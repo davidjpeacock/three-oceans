@@ -1,0 +1,84 @@
+# Three Oceans
+### Canadian Retirement & Debt Wayfinder (`v0.8.0`)
+
+**Three Oceans** is an open-source, self-contained personal finance, debt-payoff,
+and Canadian retirement drawdown modeling suite built for **Google Sheets** and
+**Google Apps Script**.
+
+From a single maintained **`Accounts`** tab, Three Oceans automatically builds
+and synchronizes six analytical schedules and chart dashboards covering all 13
+Canadian provinces and territories:
+
+- **Debt Elimination & Automatic Rollover (`Debt Payoff` & `Debt Charts`):**
+  Models Avalanche (highest APR first) or Snowball (smallest balance first)
+  repayment, monthly top-ups, and multi-date/targeted lump sums—then
+  automatically redirects freed-up monthly debt payments into your investment
+  accounts once debt-free.
+- **Portfolio Accumulation (`Projection` & `Projection Charts`):**
+  Projects monthly compound growth across unlimited investment accounts (RRSP,
+  LIRA, TFSA, non-registered, etc.) with scheduled lump-sum contributions or
+  withdrawals and debt-payoff rollover inflows.
+- **Tax-Aware Retirement Drawdown (`Drawdown` & `Drawdown Charts`):**
+  Simulates year-by-year retirement cash flow using 2026 federal and
+  provincial/territorial tax brackets, Ontario surtax and health premium,
+  Quebec federal abatement, OAS recovery tax (clawback) mitigation, CRA RRIF
+  minimums, jurisdictional LIF maximums, CPP/QPP, OAS (including the age-75
+  10% boost), and Defined Benefit pensions.
+
+---
+
+## Quick Start
+
+Choose whichever setup path fits your workflow:
+
+1. **Copy the Ready-to-Use Google Sheet Template (Fastest):**
+   - Open the **[Three Oceans Template (Make a Copy)](#)** *(replace with your `/copy` link)* and click **Make a copy**.
+   - Follow the 2-minute first-run authorization steps in **[Getting Started](docs/GETTING_STARTED.md#setup-path-a-copy-the-google-sheet-template-recommended)**.
+2. **Inspect & Install the Source Code Manually (Full Transparency):**
+   - Every line of code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Accounts Tab**.
+   - See **[Getting Started](docs/GETTING_STARTED.md#setup-path-b-manual-source-installation)** (or **[Path C](docs/GETTING_STARTED.md#setup-path-c-clasp-cli-workflow)** for `clasp`).
+
+---
+
+## Documentation
+
+- **[Getting Started Guide](docs/GETTING_STARTED.md)** — Prerequisites, template setup, manual script installation, first-run permissions, and troubleshooting.
+- **[User Guide](docs/USER_GUIDE.md)** — Complete field-by-field reference for the `Accounts` tab and walkthrough of all generated schedules and charts.
+- **[Methodology & Assumptions](docs/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
+- **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
+
+---
+
+## Repository Layout
+
+    three-oceans/
+    ├── LICENSE
+    ├── DISCLAIMER.md
+    ├── README.md
+    ├── docs/
+    │   ├── GETTING_STARTED.md
+    │   ├── USER_GUIDE.md
+    │   └── METHODOLOGY.md
+    └── src/
+        ├── appsscript.json
+        ├── ConfigAndUtils.gs
+        ├── AccountsSheet.gs
+        ├── ProjectionEngine.gs
+        ├── TaxAndDrawdown.gs
+        └── DebtPayoff.gs
+
+---
+
+## Authors & License
+
+Created and maintained by **David Peacock** (<david.j.peacock@gmail.com>) and
+**Melanie Burns** (<mel.burns42@gmail.com>).
+
+> **Educational & Informational Use Only:** Three Oceans is a personal modeling
+> tool, not financial, tax, or legal advice. Tax brackets, benefit formulas,
+> and drawdown schedules are simplified approximations. Always verify figures
+> independently and read [DISCLAIMER.md](DISCLAIMER.md) before making financial
+> decisions.
+
+Copyright (C) 2026 David Peacock & Melanie Burns. Licensed under the **GNU
+General Public License v3.0** — see [LICENSE](LICENSE) for full terms.
