@@ -26,7 +26,7 @@
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu("Peacock Financial Tools")
+    .createMenu("Three Oceans")
     .addItem("Rebuild All Sheets & Charts", "rebuildAllSheets")
     .addSeparator()
     .addItem("Initialize / Verify Accounts Tab", "initializeAccountsOnly")

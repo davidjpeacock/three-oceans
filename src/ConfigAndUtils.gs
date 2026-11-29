@@ -29,7 +29,7 @@
 
 /**
  * ============================================================================
- * PEACOCK FINANCIAL TOOLS — UNIFIED CANADIAN RETIREMENT & DEBT SUITE
+ * Three Oceans — Canadian Retirement & Debt Wayfinder
  * ============================================================================
  * Architecture:
  * - 'Accounts' is the sole maintained tab (auto-created & self-healing):
