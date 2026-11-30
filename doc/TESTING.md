@@ -81,6 +81,13 @@ regression goldens:
 - CRA minimum rates through the `1 / (90 - age)` formula, the fixed 71–95
   table, the age-95 cap, and first-year-zero-min behavior.
 - Parser fallbacks, invalid inputs, and date-overflow normalization.
+- Empty projection and empty drawdown early-return paths, plus DB-only
+  drawdown with no investment accounts.
+- Projection auto-extension to January of the drawdown start year and
+  non-negative months-to-drawdown.
+- Debt edge cases: no debts, 0% APR, one-month payoff, lump sums exceeding the
+  balance, negative amortization, the 360-month cap, and no-rollover behavior
+  when debts never pay off.
 
 ---
 
@@ -157,9 +164,9 @@ The scenario test discovers JSON files automatically and writes
 
 ## Planned next layers
 
-1. **Remaining specification tests** — empty portfolios, projection
-   auto-extension, 360-month non-payoff, invalid-jurisdiction fallbacks, and
-   property-based invariants.
+1. **Remaining specification tests** — invalid LIF jurisdiction and
+   “Same as Residence” resolution, end age equal to start age, zero/very high
+   target income, partial/zero DB indexing, and property-based invariants.
 2. **Contract tests** — `onEdit` rebuild scoping, tab order, legacy-tab cleanup,
    viewport preservation, row-readiness guards, formatting, and idempotent
    rebuilds.

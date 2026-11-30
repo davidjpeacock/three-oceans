@@ -70,7 +70,8 @@ compares normalized output against reviewed JSON goldens.
 - `test/fixtures/scenarios/*.json` — synthetic snapshot scenarios.
 - `test/golden/` — committed expected output.
 - `test/specification/` — hand-calculated correctness tests for tax
-  boundaries, LIF/CRA minimums, and parser fallbacks.
+  boundaries, LIF/CRA minimums, parser fallbacks, projection/drawdown edge
+  cases, and debt limits.
 
 Characterization tests prove stability; specification tests prove correctness.
 
