@@ -264,7 +264,13 @@ const TAX_CONFIG_2026 = {
 function makeSheetDate_(year, month1Based, day, ss) {
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
   const tz = spreadsheet ? spreadsheet.getSpreadsheetTimeZone() : Session.getScriptTimeZone();
-  const isoNoon = `${String(year).padStart(4, "0")}-${String(month1Based).padStart(2, "0")}-${String(day).padStart(2, "0")} 12:00:00`;
+  // Normalize month/day overflow (e.g. 2025-13-01 -> 2026-01-01, 2025-02-31 -> 2025-03-03)
+  // before the strict parse: Utilities.parseDate rejects out-of-range fields instead of rolling over.
+  const normalized = new Date(Date.UTC(year, month1Based - 1, day, 12));
+  const y = normalized.getUTCFullYear();
+  const m = normalized.getUTCMonth() + 1;
+  const d = normalized.getUTCDate();
+  const isoNoon = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} 12:00:00`;
   return Utilities.parseDate(isoNoon, tz, "yyyy-MM-dd HH:mm:ss");
 }
 function captureViewport_(ss) {
