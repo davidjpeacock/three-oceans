@@ -79,7 +79,7 @@ Because Three Oceans is a self-hosted open-source script rather than a commercia
 
 ## Verifying Your Installation
 
-Once initialized and rebuilt, your workbook will automatically organize its tabs in this exact left-to-right order:
+Once initialized and rebuilt, active generated tabs appear in this left-to-right order. Inactive modules are omitted, so a debt-only plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
 1. `Setup` (your sole input and control tab)
 2. `Projection`
@@ -98,3 +98,4 @@ Try changing a number on `Setup` (for example, `Monthly Top-Up:` in the Debt Set
 - **The "Three Oceans" menu doesn't appear:** Wait a few seconds after page load, or refresh the browser tab. Ensure all five `.gs` files were saved in **Extensions → Apps Script**.
 - **Edits don't trigger updates immediately:** If you type partial data into a new row (for example, an Account Name without a balance or return yet), Three Oceans waits until the required fields in that row are filled before rebuilding.
 - **Red-shaded Rollover cells on `Setup`:** If `Rollover to Investments:` is set to `On` and you enter a specific `Rollover Account:` or `Rollover Vehicle:` that does not match any row in Columns `A:B`, Three Oceans highlights those cells in light red as a warning until the names match.
+- **A generated tab is missing:** Tabs appear only when their module has data. Debt tabs need at least one active debt; Projection tabs need at least one investment account; Drawdown tabs need at least one retirement account or DB pension. Add the relevant `Setup` rows and the tab will be recreated.

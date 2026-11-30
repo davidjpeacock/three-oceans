@@ -172,6 +172,17 @@ function solveGrossNeededForNet_(baseTaxable, oasReceived, targetNet, currentTax
   return 0.5 * (low + high);
 }
 
+function accountTaxCategory_(account) {
+  const name = account && account.name !== undefined ? String(account.name) : "";
+  const vehicle = account && account.vehicle !== undefined ? String(account.vehicle) : "";
+  const typeMatch = `${name} ${vehicle}`.toUpperCase().match(/\b(RRIF|RRSP|LIRA|LIF|TFSA)\b/);
+  if (!typeMatch) return null;
+
+  if (typeMatch[1] === "LIF" || typeMatch[1] === "LIRA") return "LIF";
+  if (typeMatch[1] === "TFSA") return "TFSA";
+  return "RRIF";
+}
+
 function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
@@ -209,18 +220,8 @@ function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
   const accounts = [];
 
   rawAccounts.forEach((rawAcc) => {
-    const combinedUpper = (rawAcc.name + " " + rawAcc.vehicle).toUpperCase();
-
-    const typeMatch = combinedUpper.match(/\b(RRIF|RRSP|LIRA|LIF|TFSA)\b/);
-    if (typeMatch) {
-      const matchedType = typeMatch[1];
-      let category = "RRIF";
-      if (matchedType === "LIF" || matchedType === "LIRA") {
-        category = "LIF";
-      } else if (matchedType === "TFSA") {
-        category = "TFSA";
-      }
-
+    const category = accountTaxCategory_(rawAcc);
+    if (category) {
       accounts.push({
         name: rawAcc.name,
         vehicle: rawAcc.vehicle,

@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:characterization": "vitest run test/characterization",
     "test:specification": "vitest run test/specification",
+    "test:contract": "vitest run test/contract",
     "test:update-goldens": "UPDATE_GOLDENS=1 vitest run"
   },
   "devDependencies": {

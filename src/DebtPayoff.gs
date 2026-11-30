@@ -43,6 +43,7 @@ function rebuildAllSheets() {
   try {
     const setupSheet = ensureSetupSheet_(ss);   // format 'Setup' exactly once
     const snapshot = readSetupSnapshot_(setupSheet); // read-only snapshot; nothing mutates Setup downstream
+    syncGeneratedTabs_(ss, activeModulesForSnapshot_(snapshot));
     const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
     buildDebtPayoffSheet(snapshot, inner, debtModel);
     const projection = buildProjectionSheet(snapshot, inner, debtModel); // render Projection, return in-memory model
@@ -70,6 +71,7 @@ function rebuildOrchestrated_(ss, snapshot, options) {
   const viewport = captureViewport_(ss);
   const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
   try {
+    syncGeneratedTabs_(ss, activeModulesForSnapshot_(snapshot));
     const debtModel = computeDebtModel(snapshot, ss);
     if (needDebt) buildDebtPayoffSheet(snapshot, inner, debtModel);
     let projection = null;
@@ -80,6 +82,20 @@ function rebuildOrchestrated_(ss, snapshot, options) {
   } finally {
     try { restoreViewport_(ss, viewport); } catch (err) {}
   }
+}
+
+function activeModulesForSnapshot_(snapshot) {
+  if (!snapshot) return null;
+
+  const accounts = snapshot.accounts || [];
+  const dbPensions = snapshot.dbPensions || [];
+  const rawLoans = snapshot.rawLoans || [];
+
+  return {
+    debt: rawLoans.length > 0,
+    projection: accounts.length > 0,
+    drawdown: dbPensions.length > 0 || accounts.some((account) => accountTaxCategory_(account) !== null)
+  };
 }
 
 function initializeSetupOnly() {
@@ -488,6 +504,12 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
     }
   }
 
+  if (rawLoans.length === 0) {
+    if (!opts.skipOrdering) enforceSheetOrder_(ss);
+    if (!opts.skipViewport) restoreViewport_(ss, viewport);
+    return;
+  }
+
   let debtSheet = ss.getSheetByName("Debt Payoff");
   if (!debtSheet) {
     debtSheet = ss.insertSheet("Debt Payoff");
@@ -496,13 +518,6 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
   }
   debtSheet.setFrozenRows(0);
   debtSheet.setFrozenColumns(0);
-
-  if (rawLoans.length === 0) {
-    debtSheet.getRange("A1").setValue("Add active debts in Columns K:N on 'Setup' to generate a payoff schedule.");
-    if (!opts.skipOrdering) enforceSheetOrder_(ss);
-    if (!opts.skipViewport) restoreViewport_(ss, viewport);
-    return;
-  }
 
   // Tier 2 Step B: reuse precomputed debt model when provided (no behavior change otherwise)
   const debtModel = debtModelIn || null;

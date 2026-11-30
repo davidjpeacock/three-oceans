@@ -72,8 +72,10 @@ compares normalized output against reviewed JSON goldens.
 - `test/specification/` — hand-calculated correctness tests for tax
   boundaries, LIF/CRA minimums, parser fallbacks, projection/drawdown edge
   cases, and debt limits.
+- `test/contract/` — orchestration and generated-tab lifecycle tests.
 
-Characterization tests prove stability; specification tests prove correctness.
+Characterization tests prove stability; specification tests prove correctness;
+contract tests prove workbook behavior.
 
 Commands:
 
@@ -81,6 +83,7 @@ Commands:
 npm test                      # run the suite
 npm run test:watch            # watch mode
 npm run test:specification    # run only specification tests
+npm run test:contract         # run only contract tests
 npm run test:update-goldens   # regenerate goldens, then review the diff
 ```
 
@@ -116,7 +119,8 @@ three-oceans/
 │   ├── fixtures/scenarios/    ← synthetic Setup snapshots
 │   ├── golden/                ← reviewed expected outputs
 │   ├── characterization/      ← characterization tests
-│   └── specification/         ← hand-calculated correctness tests
+│   ├── specification/         ← hand-calculated correctness tests
+│   └── contract/              ← orchestration and tab-lifecycle tests
 └── src/
     ├── appsscript.json        ← manifest (version + scopes + timezone)
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
@@ -141,6 +145,7 @@ Full rebuild flow (`rebuildAllSheets`):
 ```
 ensureSetupSheet_(ss)                 // format Setup exactly once
 → readSetupSnapshot_(setupSheet)      // read-only in-memory snapshot
+→ syncGeneratedTabs_(ss, activeModulesForSnapshot_(snapshot)) // remove inactive tabs
 → computeDebtModel(snapshot, ss)      // debt simulation + rollover allocation
 → buildDebtPayoffSheet(...)           // Debt Payoff + Debt Charts
 → buildProjectionSheet(...)           // Projection + chart data; returns model
@@ -177,6 +182,23 @@ When adding a builder or side effect:
 - Prefer passing the in-memory `projection` / `debtModel` between stages.
   **Do not read generated sheets back** to recover model values (see the
   "in-memory" commits in `git log`).
+
+### Generated tab lifecycle
+
+Generated tabs are data-driven, not permanent:
+
+- `activeModulesForSnapshot_(snapshot)` activates `debt` when debts exist,
+  `projection` when any investment account exists, and `drawdown` when a
+  retirement account or DB pension exists.
+- `syncGeneratedTabs_(ss, modules)` deletes inactive generated tabs and their
+  chart tabs. It never deletes `Setup`, user-created sheets, or active modules.
+- `buildDebtPayoffSheet` returns without creating a tab when there are no
+  debts. Projection and Drawdown already return without rendering when empty.
+- `restoreViewport_` falls back to `Setup` if the previously active generated
+  tab was deleted.
+- Call tab synchronization only from orchestration (`rebuildAllSheets`,
+  `rebuildOrchestrated_`), not from individual builders.
+- Contract coverage lives in `test/contract/module-activation.test.js`.
 
 ## `Setup` tab schema
 
@@ -224,8 +246,10 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 
 ### `ConfigAndUtils.gs`
 
-- Global constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `PROVINCE_CODES`,
-  `LIF_JURISDICTION_OPTIONS`.
+- Global constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `MODULE_TABS`,
+  `PROVINCE_CODES`, `LIF_JURISDICTION_OPTIONS`.
+- Generated-tab cleanup: `syncGeneratedTabs_`; viewport restore falls back to
+  `Setup` when the active tab was deleted.
 - `TAX_CONFIG_2026`: federal + all 13 provincial/territorial brackets, BPAs,
   credit rates, Ontario surtax/health premium flags, Quebec federal abatement.
   Tax constants are **data**, not scattered magic numbers; put new 2026 rules
@@ -266,15 +290,16 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 - `buildDrawdownSchedule`: year-by-year sequencing (fixed income → mandatory
   minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow),
   then renders `Drawdown` and `Drawdown Charts`.
-- Account tax category is inferred from the account **name or vehicle**
-  containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Only those retirement
-  account types and DB pensions enter drawdown; accounts without a recognized
-  keyword remain projection-only. Keep that convention in mind when changing
-  account type handling.
+- `accountTaxCategory_` infers the tax category from the account **name or
+  vehicle** containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Only those
+  retirement account types and DB pensions enter drawdown; accounts without a
+  recognized keyword remain projection-only. Reuse this helper rather than
+  re-implementing the keyword match.
 
 ### `DebtPayoff.gs`
 
 - Menu + entry points + orchestration (see pipeline above).
+- `activeModulesForSnapshot_`: decides which generated tabs should exist.
 - `simulateDebtPayoff_`: monthly avalanche/snowball simulation, lump sums,
   surplus cascade, minimums-only baseline, interest/months saved.
 - `computeDebtModel`: single source of the debt model used by all builders;
@@ -320,14 +345,16 @@ When making a change:
 3. Confirm the `inner` skip flags still prevent duplicate ensure/order/flush.
 4. Update user-facing documentation for any changed field, rule, or output:
    `README.md`, `doc/USER_GUIDE.md`, `doc/METHODOLOGY.md` as applicable.
-5. If behavior changes for an existing workbook, add migration logic or make
+5. If the change affects whether a module has data, update
+   `activeModulesForSnapshot_` and `test/contract/module-activation.test.js`.
+6. If behavior changes for an existing workbook, add migration logic or make
    the change backward-compatible. Never require users to start from a blank
    sheet.
-6. Update the version string everywhere it appears (`src/appsscript.json`,
+7. Update the version string everywhere it appears (`src/appsscript.json`,
    each `.gs` header, `README.md`) when preparing a release.
-7. Run `npm test`. If behavior intentionally changed, regenerate goldens with
+8. Run `npm test`. If behavior intentionally changed, regenerate goldens with
    `npm run test:update-goldens` and review every diff before committing.
-8. Manually verify the affected tabs and charts in a real Google Sheet.
+9. Manually verify the affected tabs and charts in a real Google Sheet.
 
 ## Gotchas
 

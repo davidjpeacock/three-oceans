@@ -28,6 +28,7 @@ Useful commands:
 | `npm run test:watch` | Re-run tests on file changes |
 | `npm run test:characterization` | Run only `test/characterization` |
 | `npm run test:specification` | Run only `test/specification` |
+| `npm run test:contract` | Run only `test/contract` |
 | `npm run test:update-goldens` | Rewrite golden files from current output |
 
 CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
@@ -66,6 +67,7 @@ duplicated in the test suite.
 | Tax engine | Federal/provincial tax + clawback across all 13 jurisdictions |
 | LIF / health premium | Jurisdiction-by-age LIF rates and Ontario premium curve |
 | Shared helpers | Percent/currency/date parsing, drawdown year, inflation, rollover matching/allocation |
+| Module lifecycle | Active-module detection, generated-tab cleanup, chart-tab cleanup, viewport fallback |
 
 ### Specification tests (Phase 2)
 
@@ -88,6 +90,18 @@ regression goldens:
 - Debt edge cases: no debts, 0% APR, one-month payoff, lump sums exceeding the
   balance, negative amortization, the 360-month cap, and no-rollover behavior
   when debts never pay off.
+
+### Module lifecycle tests (start of Phase 3)
+
+`test/contract/module-activation.test.js` covers the generated-tab lifecycle:
+
+- Debt tabs are active only when debts exist.
+- Projection tabs are active only when investment accounts exist.
+- Drawdown tabs are active only when a retirement account or DB pension exists.
+- Inactive generated tabs and their chart tabs are deleted.
+- Non-generated sheets are never deleted.
+- The viewport falls back to `Setup` if the active generated tab is removed.
+- A debt-only rebuild leaves only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
 ---
 
@@ -167,8 +181,8 @@ The scenario test discovers JSON files automatically and writes
 1. **Remaining specification tests** — invalid LIF jurisdiction and
    “Same as Residence” resolution, end age equal to start age, zero/very high
    target income, partial/zero DB indexing, and property-based invariants.
-2. **Contract tests** — `onEdit` rebuild scoping, tab order, legacy-tab cleanup,
-   viewport preservation, row-readiness guards, formatting, and idempotent
-   rebuilds.
+2. **Remaining contract tests** — `onEdit` rebuild scoping, tab order,
+   legacy-tab cleanup, viewport preservation, row-readiness guards, formatting,
+   and idempotent rebuilds.
 3. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
    nightly Apps Script execution.

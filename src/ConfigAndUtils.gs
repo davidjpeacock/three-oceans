@@ -67,6 +67,12 @@ const LEGACY_CHART_TABS = [
   "Debt Chart"
 ];
 
+const MODULE_TABS = {
+  debt: ["Debt Payoff", "Debt Charts"],
+  projection: ["Projection", "Projection Charts"],
+  drawdown: ["Drawdown", "Drawdown Charts"]
+};
+
 const PROVINCE_CODES = [
   "AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"
 ];
@@ -291,7 +297,14 @@ function restoreViewport_(ss, viewport) {
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
   try {
     const targetSheet = spreadsheet.getSheetByName(viewport.sheetName);
-    if (!targetSheet) return;
+    if (!targetSheet) {
+      const setupSheet = spreadsheet.getSheetByName("Setup");
+      const activeSheet = spreadsheet.getActiveSheet();
+      if (setupSheet && (!activeSheet || activeSheet.getName() !== "Setup")) {
+        spreadsheet.setActiveSheet(setupSheet);
+      }
+      return;
+    }
     if (spreadsheet.getActiveSheet().getName() !== viewport.sheetName) {
       spreadsheet.setActiveSheet(targetSheet);
     }
@@ -333,6 +346,21 @@ function enforceSheetOrder_(ss) {
     restoreViewport_(spreadsheet, viewport);
   }
 }
+function syncGeneratedTabs_(ss, modules) {
+  if (!modules) return;
+  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
+
+  Object.keys(MODULE_TABS).forEach((moduleName) => {
+    if (modules[moduleName]) return;
+    MODULE_TABS[moduleName].forEach((tabName) => {
+      const sheet = spreadsheet.getSheetByName(tabName);
+      if (sheet && spreadsheet.getSheets().length > 1) {
+        spreadsheet.deleteSheet(sheet);
+      }
+    });
+  });
+}
+
 function resizeSetupColumns_(setupSheet) {
   if (!setupSheet) return;
   SpreadsheetApp.flush();

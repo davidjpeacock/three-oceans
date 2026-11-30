@@ -34,6 +34,8 @@ export function runScenario(runtime, snapshot) {
     spreadsheet.insertSheet("Setup");
   }
 
+  to.syncGeneratedTabs_(spreadsheet, to.activeModulesForSnapshot_(snapshot));
+
   const debtModel = to.computeDebtModel(snapshot, spreadsheet, now);
   const projection = to.buildProjectionData(snapshot, debtModel, debtModel.now);
   const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };

@@ -7,8 +7,8 @@ and Canadian retirement drawdown modeling suite built for **Google Sheets** and
 **Google Apps Script**.
 
 From a single maintained **`Setup`** tab, Three Oceans automatically builds
-and synchronizes six analytical schedules and chart dashboards covering all 13
-Canadian provinces and territories:
+and synchronizes up to six analytical schedules and chart dashboards covering
+all 13 Canadian provinces and territories:
 
 - **Debt Elimination & Automatic Rollover (`Debt Payoff` & `Debt Charts`):**
   Models Avalanche (highest APR first) or Snowball (smallest balance first)
@@ -67,7 +67,9 @@ Choose whichever setup path fits your workflow:
     │   ├── harness/
     │   ├── fixtures/
     │   ├── golden/
-    │   └── characterization/
+    │   ├── characterization/
+    │   ├── specification/
+    │   └── contract/
     └── src/
         ├── appsscript.json
         ├── ConfigAndUtils.gs

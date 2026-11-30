@@ -99,6 +99,14 @@ Leave blank if not applicable, or enter one or more workplace pensions starting 
 
 ## 6. Generated Output Tabs
 
+Tabs are created only when their module has data:
+
+- **Debt tabs** appear when there is at least one active debt.
+- **Projection tabs** appear when there is at least one investment account.
+- **Drawdown tabs** appear when there is at least one retirement account or DB pension.
+
+Clearing the relevant `Setup` rows removes the associated generated tabs. `Setup` is always present, so a debt-only plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
+
 - **`Projection` & `Projection Charts`:** Month-by-month balances, net cash flows (contributions + lump sums + debt rollovers), and investment growth per account and in total, paired with a trajectory area chart and a stacked contributions-vs.-growth column chart.
 - **`Drawdown` & `Drawdown Charts`:** Year-by-year retirement schedule showing CPP/QPP, OAS, DB pensions, CRA minimums, LIF maximums, extra pre-clawback draws, tax-free TFSA draws, overflow draws, estimated provincial/federal tax (including OAS clawback), net after-tax income vs. target, and three stacked/combo charts.
 - **`Debt Payoff` & `Debt Charts`:** Summary banner (debt-free date, total interest, interest and months saved vs. minimums only), per-loan monthly amortization columns, minimums-only baseline comparison, payoff trajectory chart, and principal-vs.-interest breakdown chart.

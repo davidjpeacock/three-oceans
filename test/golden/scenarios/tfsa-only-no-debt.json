@@ -389,11 +389,7 @@
     "totalInterestPaid": 0,
     "totalMin": 0
   },
-  "debtSheet": [
-    [
-      "Add active debts in Columns K:N on 'Setup' to generate a payoff schedule."
-    ]
-  ],
+  "debtSheet": null,
   "drawdownSheet": [
     [
       "Residence: Alberta (AB)",
