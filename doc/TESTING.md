@@ -3,11 +3,13 @@
 This repository uses a layered test strategy. The first layer is a
 **characterization suite**: it runs the real `.gs` source and locks in the
 current debt, projection, drawdown, tax, and Setup-reader behavior so refactors
-are provably safe.
+are provably safe. The second layer is a **specification suite** that checks
+hand-calculated correctness for tax boundaries, LIF/CRA minimums, and parser
+fallbacks.
 
-> Characterization tests prove the output is **stable**, not that it is
-> **correct**. Correctness-focused specification tests, fake-Sheets contract
-> tests, and real-runtime smoke tests are planned follow-up layers.
+> Characterization tests prove the output is **stable**; specification tests
+> prove it is **correct**. Fake-Sheets contract tests and real-runtime smoke
+> tests are planned follow-up layers.
 
 ---
 
@@ -22,9 +24,10 @@ Useful commands:
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm test` | Run the full characterization suite once |
+| `npm test` | Run all characterization and specification tests once |
 | `npm run test:watch` | Re-run tests on file changes |
 | `npm run test:characterization` | Run only `test/characterization` |
+| `npm run test:specification` | Run only `test/specification` |
 | `npm run test:update-goldens` | Rewrite golden files from current output |
 
 CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
@@ -63,6 +66,21 @@ duplicated in the test suite.
 | Tax engine | Federal/provincial tax + clawback across all 13 jurisdictions |
 | LIF / health premium | Jurisdiction-by-age LIF rates and Ontario premium curve |
 | Shared helpers | Percent/currency/date parsing, drawdown year, inflation, rollover matching/allocation |
+
+### Specification tests (Phase 2)
+
+`test/specification/` adds hand-checked correctness tests alongside the
+regression goldens:
+
+- Exact 2026 federal/provincial tax totals at selected incomes.
+- Marginal-rate changes at bracket boundaries, including federal BPA phaseout,
+  Manitoba BPA phaseout, Ontario surtax, and Quebec abatement.
+- OAS clawback threshold and cap behavior.
+- Ontario health premium boundary values.
+- LIF maximum rates at jurisdiction and age boundaries.
+- CRA minimum rates through the `1 / (90 - age)` formula, the fixed 71–95
+  table, the age-95 cap, and first-year-zero-min behavior.
+- Parser fallbacks, invalid inputs, and date-overflow normalization.
 
 ---
 
@@ -132,14 +150,18 @@ The scenario test discovers JSON files automatically and writes
   object. A later refactor can expose a pure `buildDrawdownData`.
 - Golden files are intentionally broad. Prefer adding focused specification
   tests for new edge cases instead of growing one scenario indefinitely.
+- Non-registered/general savings accounts are projection-only. Drawdown
+  coverage for them is out of scope until that feature is designed.
 
 ---
 
 ## Planned next layers
 
-1. **Specification tests** — hand-calculated bracket boundaries, LIF caps,
-   parser edge cases, and property-based invariants.
+1. **Remaining specification tests** — empty portfolios, projection
+   auto-extension, 360-month non-payoff, invalid-jurisdiction fallbacks, and
+   property-based invariants.
 2. **Contract tests** — `onEdit` rebuild scoping, tab order, legacy-tab cleanup,
-   viewport preservation, and idempotent rebuilds.
+   viewport preservation, row-readiness guards, formatting, and idempotent
+   rebuilds.
 3. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
    nightly Apps Script execution.

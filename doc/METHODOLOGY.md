@@ -60,5 +60,5 @@ All 2026 thresholds scale forward each year by $(1 + \text{inflation})^t$:
 ## 5. Known Simplifications (v0.8.0)
 
 - Single-individual model (no spousal income splitting or survivor benefit modeling).
-- Non-registered accounts are not separated into capital gains, eligible dividends, and interest income; any account without `TFSA`, `LIRA`, or `LIF` in its name/vehicle is treated as `RRSP`/`RRIF` for drawdown tax purposes.
+- Drawdown covers retirement accounts only: `RRSP`/`RRIF`, `LIRA`/`LIF`, `TFSA`, and defined benefit pensions. Non-registered/general savings accounts remain projection-only; modeling their capital gains, eligible dividends, and interest income in drawdown is a future feature.
 - Age credit, pension income credit, and provincial low-income tax reductions are not modeled (making tax estimates slightly conservative).

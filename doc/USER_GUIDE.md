@@ -33,6 +33,8 @@ Add as many rows as needed starting at Row 2:
 - **Monthly Contribution (`Col D`):** Ongoing monthly contribution in CAD (`$0` if inactive).
 - **Annual Return (`Col E`):** Expected nominal annual return (enter `7%` or `0.07`).
 
+> **Drawdown scope:** Only `RRSP`/`RRIF`, `LIRA`/`LIF`, `TFSA`, and DB pensions enter the Drawdown schedule. Accounts without one of those retirement keywords remain in Projection only; non-registered drawdown is a future feature.
+
 ---
 
 ## 3. Center Column: Projection, Lump Sums & Drawdown (`Cols G:I`)
