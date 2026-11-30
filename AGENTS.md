@@ -69,13 +69,18 @@ compares normalized output against reviewed JSON goldens.
 - `test/harness/time.js` — fixed clock and `America/Toronto` date helpers.
 - `test/fixtures/scenarios/*.json` — synthetic snapshot scenarios.
 - `test/golden/` — committed expected output.
+- `test/specification/` — hand-calculated correctness tests for tax
+  boundaries, LIF/CRA minimums, and parser fallbacks.
+
+Characterization tests prove stability; specification tests prove correctness.
 
 Commands:
 
 ```bash
-npm test                     # run the suite
-npm run test:watch           # watch mode
-npm run test:update-goldens  # regenerate goldens, then review the diff
+npm test                      # run the suite
+npm run test:watch            # watch mode
+npm run test:specification    # run only specification tests
+npm run test:update-goldens   # regenerate goldens, then review the diff
 ```
 
 Golden rules:
@@ -109,7 +114,8 @@ three-oceans/
 │   ├── harness/               ← VM loader, fake Sheets, fixed clock, goldens
 │   ├── fixtures/scenarios/    ← synthetic Setup snapshots
 │   ├── golden/                ← reviewed expected outputs
-│   └── characterization/      ← characterization tests
+│   ├── characterization/      ← characterization tests
+│   └── specification/         ← hand-calculated correctness tests
 └── src/
     ├── appsscript.json        ← manifest (version + scopes + timezone)
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
@@ -260,8 +266,10 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
   minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow),
   then renders `Drawdown` and `Drawdown Charts`.
 - Account tax category is inferred from the account **name or vehicle**
-  containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Keep that convention in
-  mind when changing account type handling.
+  containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Only those retirement
+  account types and DB pensions enter drawdown; accounts without a recognized
+  keyword remain projection-only. Keep that convention in mind when changing
+  account type handling.
 
 ### `DebtPayoff.gs`
 
