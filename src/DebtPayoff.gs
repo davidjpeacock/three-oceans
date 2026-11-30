@@ -55,6 +55,33 @@ function rebuildAllSheets() {
   }
 }
 
+/**
+ * Tier 2 Step E: single-pass orchestration for edits.
+ * Captures/restores the viewport once, suppresses per-builder ensure/order/flush,
+ * and performs exactly one enforceSheetOrder_ + flush. The caller must already
+ * have formatted Accounts (onEdit does this per edited section).
+ */
+function rebuildOrchestrated_(ss, snapshot, options) {
+  const o = options || {};
+  const needDebt = o.debt !== false;
+  const needProjection = o.projection !== false;
+  const needDrawdown = o.drawdown !== false;
+
+  const viewport = captureViewport_(ss);
+  const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
+  try {
+    const debtModel = computeDebtModel(snapshot, ss);
+    if (needDebt) buildDebtPayoffSheet(snapshot, inner, debtModel);
+    let projection = null;
+    if (needProjection) projection = buildProjectionSheet(snapshot, inner, debtModel);
+    if (needDrawdown) buildDrawdownSchedule(snapshot, inner, debtModel, projection);
+    enforceSheetOrder_(ss);
+    SpreadsheetApp.flush();
+  } finally {
+    try { restoreViewport_(ss, viewport); } catch (err) {}
+  }
+}
+
 function initializeAccountsOnly() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const viewport = captureViewport_(ss);
@@ -113,10 +140,7 @@ function onEdit(e) {
       }
       if (allEditedRowsReady) {
         const snapshot = readAccountsSnapshot_(sheet, centerLayout, debtLayout);
-        buildDebtPayoffSheet(snapshot);
-        const projection = buildProjectionSheet(snapshot);
-        buildDrawdownSchedule(snapshot, null, null, projection);
-        enforceSheetOrder_(ss);
+        rebuildOrchestrated_(ss, snapshot);
       }
     } else if (editedCenterColumn) {
       const centerLayout = formatCenterSettingsAndLumps_(sheet);
@@ -154,14 +178,11 @@ function onEdit(e) {
 
       if (shouldRebuildProj || shouldRebuildDrawdown) {
         const snapshot = readAccountsSnapshot_(sheet, centerLayout);
-        let projection = null;
-        if (shouldRebuildProj) {
-          projection = buildProjectionSheet(snapshot);
-        }
-        if (shouldRebuildDrawdown) {
-          buildDrawdownSchedule(snapshot, null, null, projection);
-        }
-        enforceSheetOrder_(ss);
+        rebuildOrchestrated_(ss, snapshot, {
+          debt: false,
+          projection: shouldRebuildProj,
+          drawdown: shouldRebuildDrawdown
+        });
       }
     } else if (editedDebtSection) {
       // Detect if Rollover Account cell was specifically edited so vehicle auto-syncs cleanly
@@ -196,10 +217,7 @@ function onEdit(e) {
 
       if (shouldRebuildDebt) {
         const snapshot = readAccountsSnapshot_(sheet, null, debtLayout);
-        buildDebtPayoffSheet(snapshot);
-        const projection = buildProjectionSheet(snapshot);
-        buildDrawdownSchedule(snapshot, null, null, projection);
-        enforceSheetOrder_(ss);
+        rebuildOrchestrated_(ss, snapshot);
       }
     } else if (editedPensionSection) {
       formatPensionsTable_(sheet);
@@ -214,8 +232,7 @@ function onEdit(e) {
       }
       if (allPensionsReady) {
         const snapshot = readAccountsSnapshot_(sheet);
-        buildDrawdownSchedule(snapshot);
-        enforceSheetOrder_(ss);
+        rebuildOrchestrated_(ss, snapshot, { debt: false, projection: false, drawdown: true });
       }
     }
   } finally {
