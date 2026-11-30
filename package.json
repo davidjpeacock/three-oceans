@@ -1,0 +1,20 @@
+{
+  "name": "three-oceans",
+  "version": "0.8.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Development tooling and characterization tests for the Three Oceans Google Apps Script project.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:characterization": "vitest run test/characterization",
+    "test:update-goldens": "UPDATE_GOLDENS=1 vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}

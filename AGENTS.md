@@ -8,8 +8,8 @@ not obvious from the file names alone.
 
 **Three Oceans** is a self-contained Canadian retirement and debt-payoff
 modeling suite for **Google Sheets / Google Apps Script**. It is *not* a Node,
-Python, or web application. There is no build system, package manager, test
-runner, bundler, or CI configuration.
+Python, or web application, and the production code has no build step. The repo
+does include Node-based development tooling (`npm` + Vitest) for tests and CI.
 
 - Users edit a single `Setup` tab. The script generates and maintains six other
   tabs: `Projection`, `Projection Charts`, `Drawdown`, `Drawdown Charts`,
@@ -25,9 +25,10 @@ runner, bundler, or CI configuration.
   into one global script scope by Google — there are no `import`/`export`
   statements and no module boundaries. Every top-level `function`/`const` is
   globally visible to every other file.
-- Google Sheets/Apps Script services only: `SpreadsheetApp`, `Utilities`,
-  `Charts`, `LockService`, `Session`. No external network calls or third-party
-  dependencies.
+- Production code uses Google Sheets/Apps Script services only:
+  `SpreadsheetApp`, `Utilities`, `Charts`, `LockService`, `Session`. No external
+  network calls or third-party runtime dependencies. Test-only npm packages are
+  fine and must never be pushed to Apps Script.
 - Manifest scopes are intentionally minimal (`spreadsheets.currentonly`,
   `script.container.ui`). **Do not add OAuth scopes** without an explicit
   request.
@@ -35,10 +36,16 @@ runner, bundler, or CI configuration.
   `America/Toronto`; script dates are normally derived from the spreadsheet's
   timezone.
 
-### Verification (no automated tests)
+### Verification
 
-There is no test suite. Verify changes by manually exercising the script in a
-Google Sheet (or via `clasp push`):
+Run the automated characterization suite first:
+
+```bash
+npm ci
+npm test
+```
+
+Then manually exercise the script in a Google Sheet (or via `clasp push`):
 
 1. Run `initializeSetupOnly` / **Three Oceans → Initialize / Verify Setup Tab**.
 2. Run `rebuildAllSheets` / **Three Oceans → Rebuild All Sheets & Charts**.
@@ -49,6 +56,38 @@ Google Sheet (or via `clasp push`):
 5. Check that charts render and that formulas/values contain no `NaN`,
    `undefined`, or `Infinity`.
 
+## Testing
+
+The first test layer is a **characterization suite** in `test/`. It runs the
+real `.gs` files in a Node `vm` context with mocked Apps Script globals and
+compares normalized output against reviewed JSON goldens.
+
+- `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order and
+  exports top-level constants.
+- `test/harness/fake-sheets.js` — in-memory `SpreadsheetApp`, sheets, ranges,
+  validations, and chart metadata.
+- `test/harness/time.js` — fixed clock and `America/Toronto` date helpers.
+- `test/fixtures/scenarios/*.json` — synthetic snapshot scenarios.
+- `test/golden/` — committed expected output.
+
+Commands:
+
+```bash
+npm test                     # run the suite
+npm run test:watch           # watch mode
+npm run test:update-goldens  # regenerate goldens, then review the diff
+```
+
+Golden rules:
+
+- Characterization tests prove stability, not correctness. Hand-check new or
+  changed values against the tax tables or an independent calculation.
+- Never bless a golden blindly. If the output is wrong, fix the code.
+- Keep scenario fixtures synthetic; no real personal financial data.
+- Test behavior through engine entry points, not internal helpers, so future
+  file moves do not churn the suite.
+- `test/` must stay out of `clasp push` (see `.claspignore`).
+
 ## Repository layout
 
 ```
@@ -57,10 +96,20 @@ three-oceans/
 ├── README.md                  ← user-facing overview
 ├── DISCLAIMER.md              ← financial/tax disclaimer
 ├── LICENSE                    ← GPL-3.0
+├── package.json               ← dev tooling (Vitest)
+├── vitest.config.js
+├── .claspignore               ← keeps tests out of Apps Script pushes
+├── .github/workflows/test.yml ← CI characterization run
 ├── doc/
 │   ├── GETTING_STARTED.md     ← install + first-run auth
 │   ├── USER_GUIDE.md          ← field-by-field Setup reference
-│   └── METHODOLOGY.md         ← financial math, sequencing, tax rules
+│   ├── METHODOLOGY.md         ← financial math, sequencing, tax rules
+│   └── TESTING.md             ← test strategy, commands, golden workflow
+├── test/
+│   ├── harness/               ← VM loader, fake Sheets, fixed clock, goldens
+│   ├── fixtures/scenarios/    ← synthetic Setup snapshots
+│   ├── golden/                ← reviewed expected outputs
+│   └── characterization/      ← characterization tests
 └── src/
     ├── appsscript.json        ← manifest (version + scopes + timezone)
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
@@ -267,7 +316,9 @@ When making a change:
    sheet.
 6. Update the version string everywhere it appears (`src/appsscript.json`,
    each `.gs` header, `README.md`) when preparing a release.
-7. Manually verify the affected tabs and charts in a real Google Sheet.
+7. Run `npm test`. If behavior intentionally changed, regenerate goldens with
+   `npm run test:update-goldens` and review every diff before committing.
+8. Manually verify the affected tabs and charts in a real Google Sheet.
 
 ## Gotchas
 

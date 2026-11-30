@@ -1,0 +1,137 @@
+{
+  "layouts": {
+    "center": {
+      "drawdownEndRow": 21,
+      "drawdownHeaderRow": 9,
+      "drawdownStartRow": 10,
+      "lumpBannerRow": 5,
+      "lumpEndRow": 7,
+      "lumpStartRow": 7,
+      "lumpSubHeaderRow": 6
+    },
+    "debt": {
+      "lastDebtRow": 4,
+      "lumpEndRow": 14,
+      "lumpStartRow": 14,
+      "lumpSubHeaderRow": 13,
+      "settingsHeaderRow": 6
+    }
+  },
+  "snapshot": {
+    "accounts": [
+      {
+        "annualReturn": 0.07,
+        "monthlyContrib": 400,
+        "name": "RRSP Main",
+        "sourceRow": 2,
+        "startBal": 180000,
+        "vehicle": "XEQT"
+      },
+      {
+        "annualReturn": 0.065,
+        "monthlyContrib": 300,
+        "name": "TFSA Main",
+        "sourceRow": 3,
+        "startBal": 60000,
+        "vehicle": "XEQT"
+      }
+    ],
+    "centerLayout": {
+      "drawdownHeaderRow": 9,
+      "drawdownStartRow": 10,
+      "lumpEndRow": 8,
+      "lumpStartRow": 7,
+      "lumpSubHeaderRow": 6
+    },
+    "cfg": {
+      "birthDate": "1975-11-20T17:00:00.000Z",
+      "birthDay": 20,
+      "birthMonth": 11,
+      "birthYear": 1975,
+      "cppBase65": 13000,
+      "cppStartAge": 67,
+      "desiredAfterTaxIncome": 55000,
+      "endAge": 95,
+      "firstYearZeroMin": "Yes",
+      "inflationRate": 0.025,
+      "lifJurisdiction": "BC",
+      "oasBase65": 7500,
+      "oasStartAge": 70,
+      "projLength": 20,
+      "projMonths": 240,
+      "projUnit": "Years",
+      "provinceCode": "BC",
+      "provinceName": "British Columbia",
+      "startAge": 62
+    },
+    "dbPensions": [],
+    "lumpEvents": [],
+    "lumpSumSchedule": [
+      {
+        "amountVal": 3000,
+        "dateVal": "2026-06",
+        "targetVal": "Visa"
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      },
+      {
+        "amountVal": "",
+        "dateVal": "",
+        "targetVal": ""
+      }
+    ],
+    "monthlyTopUp": 500,
+    "rawLoans": [
+      {
+        "balance": 4000,
+        "minPayment": 100,
+        "name": "Visa",
+        "rate": 0.22
+      },
+      {
+        "balance": 12000,
+        "minPayment": 250,
+        "name": "Student Loan",
+        "rate": 0.07
+      },
+      {
+        "balance": 9000,
+        "minPayment": 300,
+        "name": "Car Loan",
+        "rate": 0.05
+      }
+    ],
+    "rolloverAccount": "TFSA Main",
+    "rolloverEnabled": true,
+    "rolloverVehicle": "XEQT",
+    "strategy": "Snowball"
+  }
+}

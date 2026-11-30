@@ -1,4 +1,5 @@
 # Three Oceans
+
 ### Canadian Retirement & Debt Wayfinder (`v0.8.0`)
 
 **Three Oceans** is an open-source, self-contained personal finance, debt-payoff,
@@ -32,7 +33,7 @@ Canadian provinces and territories:
 Choose whichever setup path fits your workflow:
 
 1. **Copy the Ready-to-Use Google Sheet Template (Fastest):**
-   - Open the **[Three Oceans Template (Make a Copy)](#)** *(replace with your `/copy` link)* and click **Make a copy**.
+   - Open the **[Three Oceans Template (Make a Copy)](https://docs.google.com/spreadsheets/d/1x7bZSaCkcIY4Oq1Ie3rKfk6ioq2txCnd4NFN_Wr4-Hc/copy)** and click **Make a copy**.
    - Follow the 2-minute first-run authorization steps in **[Getting Started](doc/GETTING_STARTED.md#setup-path-a-copy-the-google-sheet-template-recommended)**.
 2. **Inspect & Install the Source Code Manually (Full Transparency):**
    - Every line of code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
@@ -45,6 +46,7 @@ Choose whichever setup path fits your workflow:
 - **[Getting Started Guide](doc/GETTING_STARTED.md)** — Prerequisites, template setup, manual script installation, first-run permissions, and troubleshooting.
 - **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Setup` tab and walkthrough of all generated schedules and charts.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
+- **[Testing Guide](doc/TESTING.md)** — How the characterization suite works, how to run it, and how to review golden-output changes.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
 
 ---
@@ -55,10 +57,17 @@ Choose whichever setup path fits your workflow:
     ├── LICENSE
     ├── DISCLAIMER.md
     ├── README.md
+    ├── package.json
     ├── doc/
     │   ├── GETTING_STARTED.md
     │   ├── USER_GUIDE.md
-    │   └── METHODOLOGY.md
+    │   ├── METHODOLOGY.md
+    │   └── TESTING.md
+    ├── test/
+    │   ├── harness/
+    │   ├── fixtures/
+    │   ├── golden/
+    │   └── characterization/
     └── src/
         ├── appsscript.json
         ├── ConfigAndUtils.gs

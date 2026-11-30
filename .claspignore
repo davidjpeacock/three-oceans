@@ -1,0 +1,4 @@
+# Never push development-only files into the Apps Script project.
+**/**
+!src/**
+!src/appsscript.json

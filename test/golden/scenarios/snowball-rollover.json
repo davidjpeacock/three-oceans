@@ -1,0 +1,7689 @@
+{
+  "charts": [
+    {
+      "numHeaders": 1,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": true,
+          "title": "Month"
+        },
+        "height": 560,
+        "isStacked": false,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "areaOpacity": 0.18,
+            "labelInLegend": "Visa",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "1": {
+            "areaOpacity": 0.18,
+            "labelInLegend": "Car Loan",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "2": {
+            "areaOpacity": 0.18,
+            "labelInLegend": "Student Loan",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "3": {
+            "color": "#1E293B",
+            "labelInLegend": "Remaining Debt (Snowball)",
+            "lineWidth": 3,
+            "type": "line"
+          },
+          "4": {
+            "color": "#94A3B8",
+            "labelInLegend": "Minimums-Only Baseline",
+            "lineDashStyle": [
+              5,
+              5
+            ],
+            "lineWidth": 2,
+            "type": "line"
+          }
+        },
+        "title": "1. Snowball Debt Payoff Trajectory vs. Minimums-Only Baseline",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Balance ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 2
+      },
+      "ranges": [
+        "A4:A24",
+        "E4:E24",
+        "I4:I24",
+        "M4:M24",
+        "R4:R24",
+        "T4:T24"
+      ],
+      "sheet": "Debt Charts",
+      "title": "1. Snowball Debt Payoff Trajectory vs. Minimums-Only Baseline",
+      "type": "COMBO"
+    },
+    {
+      "numHeaders": 1,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": true,
+          "title": "Month"
+        },
+        "height": 560,
+        "isStacked": true,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "color": "#0D9488",
+            "labelInLegend": "Principal Paid"
+          },
+          "1": {
+            "color": "#E11D48",
+            "labelInLegend": "Interest Paid"
+          }
+        },
+        "title": "2. Monthly Debt Payment Breakdown: Principal vs. Interest",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Monthly Payment ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 31
+      },
+      "ranges": [
+        "A4:A24",
+        "O4:O24",
+        "P4:P24"
+      ],
+      "sheet": "Debt Charts",
+      "title": "2. Monthly Debt Payment Breakdown: Principal vs. Interest",
+      "type": "COLUMN"
+    },
+    {
+      "numHeaders": 2,
+      "options": {
+        "areaOpacity": 0.25,
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": true,
+          "title": "Month"
+        },
+        "height": 560,
+        "isStacked": false,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "lineWidth": 2,
+        "series": {
+          "0": {
+            "labelInLegend": "RRSP Main"
+          },
+          "1": {
+            "labelInLegend": "TFSA Main"
+          },
+          "2": {
+            "labelInLegend": "Total Portfolio"
+          }
+        },
+        "title": "1. Portfolio Growth Projection",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Balance ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 2
+      },
+      "ranges": [
+        "A1:A242",
+        "B1:B242",
+        "E1:E242",
+        "H1:H242"
+      ],
+      "sheet": "Projection Charts",
+      "title": "1. Portfolio Growth Projection",
+      "type": "AREA"
+    },
+    {
+      "numHeaders": 2,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": true,
+          "title": "Month"
+        },
+        "height": 560,
+        "isStacked": true,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "color": "#0D9488",
+            "labelInLegend": "Monthly Contributions"
+          },
+          "1": {
+            "color": "#1565C0",
+            "labelInLegend": "Monthly Investment Growth"
+          }
+        },
+        "title": "2. Monthly Contributions vs. Monthly Investment Growth",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Monthly Amount ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 31
+      },
+      "ranges": [
+        "A1:A242",
+        "J1:J242",
+        "K1:K242"
+      ],
+      "sheet": "Projection Charts",
+      "title": "2. Monthly Contributions vs. Monthly Investment Growth",
+      "type": "COLUMN"
+    },
+    {
+      "numHeaders": 1,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": false,
+          "title": "Age (Jan 1)"
+        },
+        "height": 520,
+        "isStacked": false,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "areaOpacity": 0.16,
+            "color": "#1565C0",
+            "labelInLegend": "LIF Balance",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "1": {
+            "areaOpacity": 0.16,
+            "color": "#0288D1",
+            "labelInLegend": "RRIF Balance",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "2": {
+            "areaOpacity": 0.16,
+            "color": "#F59E0B",
+            "labelInLegend": "TFSA Balance",
+            "lineWidth": 2,
+            "type": "area"
+          },
+          "3": {
+            "color": "#1E293B",
+            "labelInLegend": "Total Remaining Balance",
+            "lineWidth": 3,
+            "pointSize": 4,
+            "type": "line"
+          }
+        },
+        "title": "1. Remaining Portfolio Balance (British Columbia): Account Balances & Combined Total",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Remaining Balance ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 2
+      },
+      "ranges": [
+        "U4:U38",
+        "AE4:AE38",
+        "AF4:AF38",
+        "AG4:AG38",
+        "AD4:AD38"
+      ],
+      "sheet": "Drawdown Charts",
+      "title": "1. Remaining Portfolio Balance (British Columbia): Account Balances & Combined Total",
+      "type": "COMBO"
+    },
+    {
+      "numHeaders": 1,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": false,
+          "title": "Age (Jan 1)"
+        },
+        "height": 520,
+        "isStacked": true,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "color": "#2E7D32",
+            "type": "bars"
+          },
+          "1": {
+            "color": "#1565C0",
+            "type": "bars"
+          },
+          "2": {
+            "color": "#0288D1",
+            "type": "bars"
+          },
+          "3": {
+            "color": "#F59E0B",
+            "type": "bars"
+          },
+          "4": {
+            "color": "#334155",
+            "lineDashStyle": [
+              4,
+              4
+            ],
+            "lineWidth": 2,
+            "pointSize": 3,
+            "type": "line"
+          }
+        },
+        "seriesType": "bars",
+        "title": "2. Annual Retirement Income & Withdrawals by Source (British Columbia)",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Annual Income & Withdrawals ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 29
+      },
+      "ranges": [
+        "U4:Z38"
+      ],
+      "sheet": "Drawdown Charts",
+      "title": "2. Annual Retirement Income & Withdrawals by Source (British Columbia)",
+      "type": "COMBO"
+    },
+    {
+      "numHeaders": 1,
+      "options": {
+        "hAxis": {
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "slantedText": false,
+          "title": "Age (Jan 1)"
+        },
+        "height": 520,
+        "isStacked": true,
+        "legend": {
+          "position": "top",
+          "textStyle": {
+            "fontSize": 12
+          }
+        },
+        "series": {
+          "0": {
+            "color": "#0D9488",
+            "type": "bars"
+          },
+          "1": {
+            "color": "#E11D48",
+            "type": "bars"
+          },
+          "2": {
+            "color": "#475569",
+            "lineDashStyle": [
+              4,
+              4
+            ],
+            "lineWidth": 2,
+            "pointSize": 3,
+            "type": "line"
+          },
+          "3": {
+            "color": "#15803D",
+            "lineWidth": 3,
+            "pointSize": 0,
+            "type": "line"
+          }
+        },
+        "seriesType": "bars",
+        "title": "3. Cash Flow & Tax Impact (British Columbia): Gross, Est. BC Tax (incl. OAS Clawback) & Net vs. Target",
+        "titleTextStyle": {
+          "bold": true,
+          "color": "#1E293B",
+          "fontSize": 15
+        },
+        "useFirstColumnAsDomain": true,
+        "vAxis": {
+          "format": "$#,##0",
+          "gridlines": {
+            "color": "#E2E8F0"
+          },
+          "minValue": 0,
+          "title": "Annual Cash Flow & Taxes ($)"
+        },
+        "width": 1150
+      },
+      "position": {
+        "column": 2,
+        "offsetX": 0,
+        "offsetY": 0,
+        "row": 56
+      },
+      "ranges": [
+        "U4:U38",
+        "AB4:AB38",
+        "AA4:AA38",
+        "Z4:Z38",
+        "AC4:AC38"
+      ],
+      "sheet": "Drawdown Charts",
+      "title": "3. Cash Flow & Tax Impact (British Columbia): Gross, Est. BC Tax (incl. OAS Clawback) & Net vs. Target",
+      "type": "COMBO"
+    }
+  ],
+  "debt": {
+    "baseline": {
+      "monthsToPayoff": 46,
+      "totalInterestPaid": 4913.634592
+    },
+    "effectiveBudget": 1150,
+    "freedMonthlyPool": 1150,
+    "hasAnyRollover": true,
+    "interestSaved": 3387.195567,
+    "loans": [
+      {
+        "initialBalance": 4000,
+        "name": "Visa",
+        "totalInterestPaid": 268.32464
+      },
+      {
+        "initialBalance": 9000,
+        "name": "Car Loan",
+        "totalInterestPaid": 264.908746
+      },
+      {
+        "initialBalance": 12000,
+        "name": "Student Loan",
+        "totalInterestPaid": 993.205639
+      }
+    ],
+    "monthlyTopUp": 500,
+    "monthsSaved": 26,
+    "monthsToPayoff": 20,
+    "paidOffMonthIdx": 19,
+    "payoffDateLabel": "September 2027",
+    "rolloverAccount": "TFSA Main",
+    "rolloverEnabled": true,
+    "rolloverSummary": {
+      "count": 701,
+      "first": "2027-09",
+      "last": "2086-01",
+      "total": 806150
+    },
+    "rolloverVehicle": "XEQT",
+    "simRows": [
+      {
+        "cumulativeInterest": 180.833333,
+        "label": "February 2026",
+        "perLoan": [
+          {
+            "endBal": 3473.333333,
+            "intPaid": 73.333333,
+            "paid": 600,
+            "princPaid": 526.666667
+          },
+          {
+            "endBal": 8737.5,
+            "intPaid": 37.5,
+            "paid": 300,
+            "princPaid": 262.5
+          },
+          {
+            "endBal": 11820,
+            "intPaid": 70,
+            "paid": 250,
+            "princPaid": 180
+          }
+        ],
+        "remainingDebt": 24030.833333,
+        "totalInterest": 180.833333,
+        "totalPayment": 1150,
+        "totalPrincipal": 969.166667
+      },
+      {
+        "cumulativeInterest": 349.867361,
+        "label": "March 2026",
+        "perLoan": [
+          {
+            "endBal": 2937.011111,
+            "intPaid": 63.677778,
+            "paid": 600,
+            "princPaid": 536.322222
+          },
+          {
+            "endBal": 8473.90625,
+            "intPaid": 36.40625,
+            "paid": 300,
+            "princPaid": 263.59375
+          },
+          {
+            "endBal": 11638.95,
+            "intPaid": 68.95,
+            "paid": 250,
+            "princPaid": 181.05
+          }
+        ],
+        "remainingDebt": 23049.867361,
+        "totalInterest": 169.034028,
+        "totalPayment": 1150,
+        "totalPrincipal": 980.965972
+      },
+      {
+        "cumulativeInterest": 506.914383,
+        "label": "April 2026",
+        "perLoan": [
+          {
+            "endBal": 2390.856315,
+            "intPaid": 53.845204,
+            "paid": 600,
+            "princPaid": 546.154796
+          },
+          {
+            "endBal": 8209.214193,
+            "intPaid": 35.307943,
+            "paid": 300,
+            "princPaid": 264.692057
+          },
+          {
+            "endBal": 11456.843875,
+            "intPaid": 67.893875,
+            "paid": 250,
+            "princPaid": 182.106125
+          }
+        ],
+        "remainingDebt": 22056.914383,
+        "totalInterest": 157.047021,
+        "totalPayment": 1150,
+        "totalPrincipal": 992.952979
+      },
+      {
+        "cumulativeInterest": 651.783397,
+        "label": "May 2026",
+        "perLoan": [
+          {
+            "endBal": 1834.688681,
+            "intPaid": 43.832366,
+            "paid": 600,
+            "princPaid": 556.167634
+          },
+          {
+            "endBal": 7943.419252,
+            "intPaid": 34.205059,
+            "paid": 300,
+            "princPaid": 265.794941
+          },
+          {
+            "endBal": 11273.675464,
+            "intPaid": 66.831589,
+            "paid": 250,
+            "princPaid": 183.168411
+          }
+        ],
+        "remainingDebt": 21051.783397,
+        "totalInterest": 144.869014,
+        "totalPayment": 1150,
+        "totalPrincipal": 1005.130986
+      },
+      {
+        "cumulativeInterest": 784.280043,
+        "label": "June 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 33.635959,
+            "paid": 1868.32464,
+            "princPaid": 1834.688681
+          },
+          {
+            "endBal": 5677.939052,
+            "intPaid": 33.09758,
+            "paid": 2031.67536,
+            "princPaid": 1998.57778
+          },
+          {
+            "endBal": 10905.201678,
+            "intPaid": 65.763107,
+            "paid": 250,
+            "princPaid": 184.236893
+          }
+        ],
+        "remainingDebt": 16583.14073,
+        "totalInterest": 132.496646,
+        "totalPayment": 4150,
+        "totalPrincipal": 4017.503354
+      },
+      {
+        "cumulativeInterest": 871.551799,
+        "label": "July 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 4801.597131,
+            "intPaid": 23.658079,
+            "paid": 900,
+            "princPaid": 876.341921
+          },
+          {
+            "endBal": 10718.815354,
+            "intPaid": 63.613676,
+            "paid": 250,
+            "princPaid": 186.386324
+          }
+        ],
+        "remainingDebt": 15520.412486,
+        "totalInterest": 87.271756,
+        "totalPayment": 1150,
+        "totalPrincipal": 1062.728244
+      },
+      {
+        "cumulativeInterest": 954.084876,
+        "label": "August 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 3921.603786,
+            "intPaid": 20.006655,
+            "paid": 900,
+            "princPaid": 879.993345
+          },
+          {
+            "endBal": 10531.341777,
+            "intPaid": 62.526423,
+            "paid": 250,
+            "princPaid": 187.473577
+          }
+        ],
+        "remainingDebt": 14452.945563,
+        "totalInterest": 82.533078,
+        "totalPayment": 1150,
+        "totalPrincipal": 1067.466922
+      },
+      {
+        "cumulativeInterest": 1031.857719,
+        "label": "September 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 3037.943802,
+            "intPaid": 16.340016,
+            "paid": 900,
+            "princPaid": 883.659984
+          },
+          {
+            "endBal": 10342.774604,
+            "intPaid": 61.432827,
+            "paid": 250,
+            "princPaid": 188.567173
+          }
+        ],
+        "remainingDebt": 13380.718406,
+        "totalInterest": 77.772843,
+        "totalPayment": 1150,
+        "totalPrincipal": 1072.227157
+      },
+      {
+        "cumulativeInterest": 1104.84867,
+        "label": "October 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 2150.601901,
+            "intPaid": 12.658099,
+            "paid": 900,
+            "princPaid": 887.341901
+          },
+          {
+            "endBal": 10153.107456,
+            "intPaid": 60.332852,
+            "paid": 250,
+            "princPaid": 189.667148
+          }
+        ],
+        "remainingDebt": 12303.709357,
+        "totalInterest": 72.990951,
+        "totalPayment": 1150,
+        "totalPrincipal": 1077.009049
+      },
+      {
+        "cumulativeInterest": 1173.035972,
+        "label": "November 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 1259.562742,
+            "intPaid": 8.960841,
+            "paid": 900,
+            "princPaid": 891.039159
+          },
+          {
+            "endBal": 9962.333916,
+            "intPaid": 59.22646,
+            "paid": 250,
+            "princPaid": 190.77354
+          }
+        ],
+        "remainingDebt": 11221.896659,
+        "totalInterest": 68.187301,
+        "totalPayment": 1150,
+        "totalPrincipal": 1081.812699
+      },
+      {
+        "cumulativeInterest": 1236.397764,
+        "label": "December 2026",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 364.81092,
+            "intPaid": 5.248178,
+            "paid": 900,
+            "princPaid": 894.751822
+          },
+          {
+            "endBal": 9770.447531,
+            "intPaid": 58.113615,
+            "paid": 250,
+            "princPaid": 191.886385
+          }
+        ],
+        "remainingDebt": 10135.258451,
+        "totalInterest": 63.361793,
+        "totalPayment": 1150,
+        "totalPrincipal": 1086.638207
+      },
+      {
+        "cumulativeInterest": 1294.912087,
+        "label": "January 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 1.520046,
+            "paid": 366.330966,
+            "princPaid": 364.81092
+          },
+          {
+            "endBal": 8850.767051,
+            "intPaid": 56.994277,
+            "paid": 783.669034,
+            "princPaid": 726.674757
+          }
+        ],
+        "remainingDebt": 8850.767051,
+        "totalInterest": 58.514323,
+        "totalPayment": 1150,
+        "totalPrincipal": 1091.485677
+      },
+      {
+        "cumulativeInterest": 1346.541561,
+        "label": "February 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 7752.396526,
+            "intPaid": 51.629474,
+            "paid": 1150,
+            "princPaid": 1098.370526
+          }
+        ],
+        "remainingDebt": 7752.396526,
+        "totalInterest": 51.629474,
+        "totalPayment": 1150,
+        "totalPrincipal": 1098.370526
+      },
+      {
+        "cumulativeInterest": 1391.763875,
+        "label": "March 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 6647.618839,
+            "intPaid": 45.222313,
+            "paid": 1150,
+            "princPaid": 1104.777687
+          }
+        ],
+        "remainingDebt": 6647.618839,
+        "totalInterest": 45.222313,
+        "totalPayment": 1150,
+        "totalPrincipal": 1104.777687
+      },
+      {
+        "cumulativeInterest": 1430.541651,
+        "label": "April 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 5536.396615,
+            "intPaid": 38.777777,
+            "paid": 1150,
+            "princPaid": 1111.222223
+          }
+        ],
+        "remainingDebt": 5536.396615,
+        "totalInterest": 38.777777,
+        "totalPayment": 1150,
+        "totalPrincipal": 1111.222223
+      },
+      {
+        "cumulativeInterest": 1462.837298,
+        "label": "May 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 4418.692262,
+            "intPaid": 32.295647,
+            "paid": 1150,
+            "princPaid": 1117.704353
+          }
+        ],
+        "remainingDebt": 4418.692262,
+        "totalInterest": 32.295647,
+        "totalPayment": 1150,
+        "totalPrincipal": 1117.704353
+      },
+      {
+        "cumulativeInterest": 1488.613003,
+        "label": "June 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 3294.467967,
+            "intPaid": 25.775705,
+            "paid": 1150,
+            "princPaid": 1124.224295
+          }
+        ],
+        "remainingDebt": 3294.467967,
+        "totalInterest": 25.775705,
+        "totalPayment": 1150,
+        "totalPrincipal": 1124.224295
+      },
+      {
+        "cumulativeInterest": 1507.830733,
+        "label": "July 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 2163.685697,
+            "intPaid": 19.21773,
+            "paid": 1150,
+            "princPaid": 1130.78227
+          }
+        ],
+        "remainingDebt": 2163.685697,
+        "totalInterest": 19.21773,
+        "totalPayment": 1150,
+        "totalPrincipal": 1130.78227
+      },
+      {
+        "cumulativeInterest": 1520.452233,
+        "label": "August 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 1026.307197,
+            "intPaid": 12.6215,
+            "paid": 1150,
+            "princPaid": 1137.3785
+          }
+        ],
+        "remainingDebt": 1026.307197,
+        "totalInterest": 12.6215,
+        "totalPayment": 1150,
+        "totalPrincipal": 1137.3785
+      },
+      {
+        "cumulativeInterest": 1526.439025,
+        "label": "September 2027",
+        "perLoan": [
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 0,
+            "paid": 0,
+            "princPaid": 0
+          },
+          {
+            "endBal": 0,
+            "intPaid": 5.986792,
+            "paid": 1032.293989,
+            "princPaid": 1026.307197
+          }
+        ],
+        "remainingDebt": 0,
+        "totalInterest": 5.986792,
+        "totalPayment": 1032.293989,
+        "totalPrincipal": 1026.307197
+      }
+    ],
+    "strategy": "Snowball",
+    "topUp": 500,
+    "totalInterestPaid": 1526.439025,
+    "totalMin": 650
+  },
+  "debtSheet": [
+    [
+      "Strategy: Snowball",
+      "Monthly Top-Up: +$500/mo",
+      "Total Minimums: $650/mo",
+      "Rollover: On (TFSA Main / XEQT)",
+      "Lump Sum: $3,000 (2026-06 -> Visa)",
+      "Debt-Free: September 2027 (20 mos)",
+      "Total Interest: $1,526",
+      "Saved vs. Minimums: $3,387 (26 mos faster)",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Month",
+      "Visa [Target #1]",
+      "Min: $100",
+      "Interest",
+      "22.00% APR",
+      "Car Loan",
+      "Min: $300",
+      "Interest",
+      "5.00% APR",
+      "Student Loan",
+      "Min: $250",
+      "Interest",
+      "7.00% APR",
+      "Total Payment",
+      "Total Principal",
+      "Total Interest",
+      "Cumulative Int.",
+      "Remaining Debt",
+      "",
+      "Minimums Only"
+    ],
+    [
+      "Date",
+      "Payment",
+      "Principal",
+      "Paid",
+      "End Bal",
+      "Payment",
+      "Principal",
+      "Paid",
+      "End Bal",
+      "Payment",
+      "Principal",
+      "Paid",
+      "End Bal",
+      "Monthly Outflow",
+      "Debt Reduced",
+      "Monthly Cost",
+      "Running Total",
+      "Total Balance",
+      "",
+      "Baseline Balance"
+    ],
+    [
+      "February 2026",
+      600,
+      526.666667,
+      73.333333,
+      3473.333333,
+      300,
+      262.5,
+      37.5,
+      8737.5,
+      250,
+      180,
+      70,
+      11820,
+      1150,
+      969.166667,
+      180.833333,
+      180.833333,
+      24030.833333,
+      "",
+      24530.833333
+    ],
+    [
+      "March 2026",
+      600,
+      536.322222,
+      63.677778,
+      2937.011111,
+      300,
+      263.59375,
+      36.40625,
+      8473.90625,
+      250,
+      181.05,
+      68.95,
+      11638.95,
+      1150,
+      980.965972,
+      169.034028,
+      349.867361,
+      23049.867361,
+      "",
+      24059.034028
+    ],
+    [
+      "April 2026",
+      600,
+      546.154796,
+      53.845204,
+      2390.856315,
+      300,
+      264.692057,
+      35.307943,
+      8209.214193,
+      250,
+      182.106125,
+      67.893875,
+      11456.843875,
+      1150,
+      992.952979,
+      157.047021,
+      506.914383,
+      22056.914383,
+      "",
+      23584.582438
+    ],
+    [
+      "May 2026",
+      600,
+      556.167634,
+      43.832366,
+      1834.688681,
+      300,
+      265.794941,
+      34.205059,
+      7943.419252,
+      250,
+      183.168411,
+      66.831589,
+      11273.675464,
+      1150,
+      1005.130986,
+      144.869014,
+      651.783397,
+      21051.783397,
+      "",
+      23107.4587
+    ],
+    [
+      "June 2026",
+      1868.32464,
+      1834.688681,
+      33.635959,
+      0,
+      2031.67536,
+      1998.57778,
+      33.09758,
+      5677.939052,
+      250,
+      184.236893,
+      65.763107,
+      10905.201678,
+      4150,
+      4017.503354,
+      132.496646,
+      784.280043,
+      16583.14073,
+      "",
+      22627.642727
+    ],
+    [
+      "July 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      876.341921,
+      23.658079,
+      4801.597131,
+      250,
+      186.386324,
+      63.613676,
+      10718.815354,
+      1150,
+      1062.728244,
+      87.271756,
+      871.551799,
+      15520.412486,
+      "",
+      22145.114206
+    ],
+    [
+      "August 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      879.993345,
+      20.006655,
+      3921.603786,
+      250,
+      187.473577,
+      62.526423,
+      10531.341777,
+      1150,
+      1067.466922,
+      82.533078,
+      954.084876,
+      14452.945563,
+      "",
+      21659.852597
+    ],
+    [
+      "September 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      883.659984,
+      16.340016,
+      3037.943802,
+      250,
+      188.567173,
+      61.432827,
+      10342.774604,
+      1150,
+      1072.227157,
+      77.772843,
+      1031.857719,
+      13380.718406,
+      "",
+      21171.837124
+    ],
+    [
+      "October 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      887.341901,
+      12.658099,
+      2150.601901,
+      250,
+      189.667148,
+      60.332852,
+      10153.107456,
+      1150,
+      1077.009049,
+      72.990951,
+      1104.84867,
+      12303.709357,
+      "",
+      20681.046779
+    ],
+    [
+      "November 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      891.039159,
+      8.960841,
+      1259.562742,
+      250,
+      190.77354,
+      59.22646,
+      9962.333916,
+      1150,
+      1081.812699,
+      68.187301,
+      1173.035972,
+      11221.896659,
+      "",
+      20187.460311
+    ],
+    [
+      "December 2026",
+      0,
+      0,
+      0,
+      0,
+      900,
+      894.751822,
+      5.248178,
+      364.81092,
+      250,
+      191.886385,
+      58.113615,
+      9770.447531,
+      1150,
+      1086.638207,
+      63.361793,
+      1236.397764,
+      10135.258451,
+      "",
+      19691.056227
+    ],
+    [
+      "January 2027",
+      0,
+      0,
+      0,
+      0,
+      366.330966,
+      364.81092,
+      1.520046,
+      0,
+      783.669034,
+      726.674757,
+      56.994277,
+      8850.767051,
+      1150,
+      1091.485677,
+      58.514323,
+      1294.912087,
+      8850.767051,
+      "",
+      19191.812786
+    ],
+    [
+      "February 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1098.370526,
+      51.629474,
+      7752.396526,
+      1150,
+      1098.370526,
+      51.629474,
+      1346.541561,
+      7752.396526,
+      "",
+      18689.707998
+    ],
+    [
+      "March 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1104.777687,
+      45.222313,
+      6647.618839,
+      1150,
+      1104.777687,
+      45.222313,
+      1391.763875,
+      6647.618839,
+      "",
+      18184.719616
+    ],
+    [
+      "April 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1111.222223,
+      38.777777,
+      5536.396615,
+      1150,
+      1111.222223,
+      38.777777,
+      1430.541651,
+      5536.396615,
+      "",
+      17676.825137
+    ],
+    [
+      "May 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1117.704353,
+      32.295647,
+      4418.692262,
+      1150,
+      1117.704353,
+      32.295647,
+      1462.837298,
+      4418.692262,
+      "",
+      17166.001792
+    ],
+    [
+      "June 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1124.224295,
+      25.775705,
+      3294.467967,
+      1150,
+      1124.224295,
+      25.775705,
+      1488.613003,
+      3294.467967,
+      "",
+      16652.226548
+    ],
+    [
+      "July 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1130.78227,
+      19.21773,
+      2163.685697,
+      1150,
+      1130.78227,
+      19.21773,
+      1507.830733,
+      2163.685697,
+      "",
+      16135.476101
+    ],
+    [
+      "August 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1150,
+      1137.3785,
+      12.6215,
+      1026.307197,
+      1150,
+      1137.3785,
+      12.6215,
+      1520.452233,
+      1026.307197,
+      "",
+      15615.72687
+    ],
+    [
+      "September 2027",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1032.293989,
+      1026.307197,
+      5.986792,
+      0,
+      1032.293989,
+      1026.307197,
+      5.986792,
+      1526.439025,
+      0,
+      "",
+      15092.954997
+    ]
+  ],
+  "drawdownSheet": [
+    [
+      "Residence: British Columbia (BC)",
+      "LIF Jur: BC",
+      "Ages 62–95",
+      "1st-Yr 0 Min: Yes",
+      "Target Net (2026$): $55,000",
+      "CPP @67 (+16.8%): $15,184",
+      "OAS @70 (+36.0%): $10,200",
+      "Inflation: 2.50%/yr",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "Year",
+      "Age",
+      "CPP",
+      "OAS",
+      "Gov Benefits",
+      "RRSP Main",
+      "CRA Min %",
+      "CRA Min $",
+      "Extra Draw",
+      "Overflow",
+      "End Bal",
+      "TFSA Main",
+      "Withdrawal",
+      "End Bal",
+      "Portfolio Draw",
+      "Total Gross",
+      "Est. BC Tax",
+      "Net Income",
+      "Total End Bal",
+      "",
+      "Chart Series",
+      "CPP + OAS",
+      "LIF Draw",
+      "RRIF Draw",
+      "TFSA Draw",
+      "Total Gross",
+      "Est. BC Tax",
+      "Net Income",
+      "Target Net",
+      "Total End Bal",
+      "LIF End Bal",
+      "RRIF End Bal",
+      "TFSA End Bal"
+    ],
+    [
+      "Calendar",
+      "Jan 1",
+      "Age 67 (+16.8%)",
+      "Age 70 (+36.0%)",
+      "Taxable Total",
+      "Start Bal",
+      "Factor",
+      "Mandatory",
+      "Pre-Clawback",
+      "Post-TFSA",
+      "7.00%",
+      "Start Bal",
+      "Tax-Free Shield",
+      "6.50%",
+      "All Accounts",
+      "Port + Gov",
+      "Incl. OAS Clawback",
+      "After-Tax",
+      "Remaining",
+      "",
+      "Age",
+      "CPP + OAS",
+      "LIF Draw",
+      "RRIF Draw",
+      "TFSA Draw",
+      "Total Gross",
+      "Est. BC Tax",
+      "Net After-Tax",
+      "Indexed Target",
+      "Remaining Portfolio",
+      "LIF Balance",
+      "RRIF Balance",
+      "TFSA Balance"
+    ],
+    [
+      2038,
+      62,
+      0,
+      0,
+      0,
+      494481.099531,
+      0,
+      0,
+      88213.854105,
+      0,
+      434705.952606,
+      396142.564556,
+      0,
+      421891.831252,
+      88213.854105,
+      88213.854105,
+      14244.968771,
+      73968.885334,
+      856597.783858,
+      "",
+      62,
+      0,
+      0,
+      88213.854105,
+      0,
+      88213.854105,
+      14244.968771,
+      73968.885334,
+      73968.885334,
+      856597.783858,
+      0,
+      434705.952606,
+      421891.831252
+    ],
+    [
+      2039,
+      63,
+      0,
+      0,
+      0,
+      434705.952606,
+      0.037037,
+      16100.220467,
+      74318.97999,
+      0,
+      368386.824799,
+      421891.831252,
+      0,
+      449314.800283,
+      90419.200457,
+      90419.200457,
+      14601.09299,
+      75818.107467,
+      817701.625082,
+      "",
+      63,
+      0,
+      0,
+      90419.200457,
+      0,
+      90419.200457,
+      14601.09299,
+      75818.107467,
+      75818.107467,
+      817701.625082,
+      0,
+      368386.824799,
+      449314.800283
+    ],
+    [
+      2040,
+      64,
+      0,
+      0,
+      0,
+      368386.824799,
+      0.038462,
+      14168.724031,
+      78510.956438,
+      0,
+      295006.644434,
+      449314.800283,
+      0,
+      478520.262301,
+      92679.680469,
+      92679.680469,
+      14966.120315,
+      77713.560154,
+      773526.906735,
+      "",
+      64,
+      0,
+      0,
+      92679.680469,
+      0,
+      92679.680469,
+      14966.120315,
+      77713.560154,
+      77713.560154,
+      773526.906735,
+      0,
+      295006.644434,
+      478520.262301
+    ],
+    [
+      2041,
+      65,
+      0,
+      0,
+      0,
+      295006.644434,
+      0.04,
+      11800.265777,
+      83196.406703,
+      0,
+      214010.66999,
+      478520.262301,
+      0,
+      509624.079351,
+      94996.672481,
+      94996.672481,
+      15340.273323,
+      79656.399157,
+      723634.749341,
+      "",
+      65,
+      0,
+      0,
+      94996.672481,
+      0,
+      94996.672481,
+      15340.273323,
+      79656.399157,
+      79656.399157,
+      723634.749341,
+      0,
+      214010.66999,
+      509624.079351
+    ],
+    [
+      2042,
+      66,
+      0,
+      0,
+      0,
+      214010.66999,
+      0.041667,
+      8917.11125,
+      88454.478043,
+      0,
+      124803.816346,
+      509624.079351,
+      0,
+      542749.644509,
+      97371.589293,
+      97371.589293,
+      15723.780156,
+      81647.809136,
+      667553.460855,
+      "",
+      66,
+      0,
+      0,
+      97371.589293,
+      0,
+      97371.589293,
+      15723.780156,
+      81647.809136,
+      81647.809136,
+      667553.460855,
+      0,
+      124803.816346,
+      542749.644509
+    ],
+    [
+      2043,
+      67,
+      23104.251678,
+      0,
+      23104.251678,
+      124803.816346,
+      0.043478,
+      5426.252885,
+      71275.374463,
+      0,
+      51469.342229,
+      542749.644509,
+      0,
+      578028.371402,
+      76701.627347,
+      99805.879025,
+      16116.87466,
+      83689.004365,
+      629497.713631,
+      "",
+      67,
+      23104.251678,
+      0,
+      76701.627347,
+      0,
+      99805.879025,
+      16116.87466,
+      83689.004365,
+      83689.004365,
+      629497.713631,
+      0,
+      51469.342229,
+      578028.371402
+    ],
+    [
+      2044,
+      68,
+      23681.85797,
+      0,
+      23681.85797,
+      51469.342229,
+      0.045455,
+      2339.515556,
+      49129.826673,
+      0,
+      0,
+      578028.371402,
+      20613.036605,
+      593647.331559,
+      72082.378833,
+      95764.236803,
+      9983.007329,
+      85781.229474,
+      593647.331559,
+      "",
+      68,
+      23681.85797,
+      0,
+      51469.342229,
+      20613.036605,
+      95764.236803,
+      9983.007329,
+      85781.229474,
+      85781.229474,
+      593647.331559,
+      0,
+      0,
+      593647.331559
+    ],
+    [
+      2045,
+      69,
+      24273.904419,
+      0,
+      24273.904419,
+      0,
+      0.047619,
+      0,
+      0,
+      0,
+      0,
+      593647.331559,
+      63828.039831,
+      564257.54569,
+      63828.039831,
+      88101.94425,
+      176.18404,
+      87925.760211,
+      564257.54569,
+      "",
+      69,
+      24273.904419,
+      0,
+      0,
+      63828.039831,
+      88101.94425,
+      176.18404,
+      87925.760211,
+      87925.760211,
+      564257.54569,
+      0,
+      0,
+      564257.54569
+    ],
+    [
+      2046,
+      70,
+      24880.752029,
+      16713.887691,
+      41594.63972,
+      0,
+      0.05,
+      0,
+      0,
+      0,
+      0,
+      564257.54569,
+      51694.887933,
+      545879.230511,
+      51694.887933,
+      93289.527654,
+      3165.623438,
+      90123.904216,
+      545879.230511,
+      "",
+      70,
+      41594.63972,
+      0,
+      0,
+      51694.887933,
+      93289.527654,
+      3165.623438,
+      90123.904216,
+      90123.904216,
+      545879.230511,
+      0,
+      0,
+      545879.230511
+    ],
+    [
+      2047,
+      71,
+      25502.77083,
+      17131.734883,
+      42634.505713,
+      0,
+      0.0528,
+      0,
+      0,
+      0,
+      0,
+      545879.230511,
+      52987.260132,
+      524929.948454,
+      52987.260132,
+      95621.765845,
+      3244.764024,
+      92377.001821,
+      524929.948454,
+      "",
+      71,
+      42634.505713,
+      0,
+      0,
+      52987.260132,
+      95621.765845,
+      3244.764024,
+      92377.001821,
+      92377.001821,
+      524929.948454,
+      0,
+      0,
+      524929.948454
+    ],
+    [
+      2048,
+      72,
+      26140.340101,
+      17560.028255,
+      43700.368356,
+      0,
+      0.054,
+      0,
+      0,
+      0,
+      0,
+      524929.948454,
+      54311.941635,
+      501208.177262,
+      54311.941635,
+      98012.309991,
+      3325.883124,
+      94686.426867,
+      501208.177262,
+      "",
+      72,
+      43700.368356,
+      0,
+      0,
+      54311.941635,
+      98012.309991,
+      3325.883124,
+      94686.426867,
+      94686.426867,
+      501208.177262,
+      0,
+      0,
+      501208.177262
+    ],
+    [
+      2049,
+      73,
+      26793.848603,
+      17999.028962,
+      44792.877565,
+      0,
+      0.0553,
+      0,
+      0,
+      0,
+      0,
+      501208.177262,
+      55669.740176,
+      474498.435497,
+      55669.740176,
+      100462.617741,
+      3409.030202,
+      97053.587539,
+      474498.435497,
+      "",
+      73,
+      44792.877565,
+      0,
+      0,
+      55669.740176,
+      100462.617741,
+      3409.030202,
+      97053.587539,
+      97053.587539,
+      474498.435497,
+      0,
+      0,
+      474498.435497
+    ],
+    [
+      2050,
+      74,
+      27463.694818,
+      18449.004686,
+      45912.699504,
+      0,
+      0.0567,
+      0,
+      0,
+      0,
+      0,
+      474498.435497,
+      57061.48368,
+      444570.353685,
+      57061.48368,
+      102974.183184,
+      3494.255957,
+      99479.927227,
+      444570.353685,
+      "",
+      74,
+      45912.699504,
+      0,
+      0,
+      57061.48368,
+      102974.183184,
+      3494.255957,
+      99479.927227,
+      99479.927227,
+      444570.353685,
+      0,
+      0,
+      444570.353685
+    ],
+    [
+      2051,
+      75,
+      28150.287189,
+      20801.252783,
+      48951.539972,
+      0,
+      0.0582,
+      0,
+      0,
+      0,
+      0,
+      444570.353685,
+      56967.638296,
+      412796.891889,
+      56967.638296,
+      105919.178268,
+      3952.25286,
+      101966.925408,
+      412796.891889,
+      "",
+      75,
+      48951.539972,
+      0,
+      0,
+      56967.638296,
+      105919.178268,
+      3952.25286,
+      101966.925408,
+      101966.925408,
+      412796.891889,
+      0,
+      0,
+      412796.891889
+    ],
+    [
+      2052,
+      76,
+      28854.044369,
+      21321.284103,
+      50175.328471,
+      0,
+      0.0598,
+      0,
+      0,
+      0,
+      0,
+      412796.891889,
+      58391.829253,
+      377441.391707,
+      58391.829253,
+      108567.157725,
+      4051.059182,
+      104516.098543,
+      377441.391707,
+      "",
+      76,
+      50175.328471,
+      0,
+      0,
+      58391.829253,
+      108567.157725,
+      4051.059182,
+      104516.098543,
+      104516.098543,
+      377441.391707,
+      0,
+      0,
+      377441.391707
+    ],
+    [
+      2053,
+      77,
+      29575.395478,
+      21854.316205,
+      51429.711683,
+      0,
+      0.0617,
+      0,
+      0,
+      0,
+      0,
+      377441.391707,
+      59851.624985,
+      338233.10156,
+      59851.624985,
+      111281.336668,
+      4152.335661,
+      107129.001006,
+      338233.10156,
+      "",
+      77,
+      51429.711683,
+      0,
+      0,
+      59851.624985,
+      111281.336668,
+      4152.335661,
+      107129.001006,
+      107129.001006,
+      338233.10156,
+      0,
+      0,
+      338233.10156
+    ],
+    [
+      2054,
+      78,
+      30314.780365,
+      22400.67411,
+      52715.454475,
+      0,
+      0.0636,
+      0,
+      0,
+      0,
+      0,
+      338233.10156,
+      61347.915609,
+      294882.723037,
+      61347.915609,
+      114063.370085,
+      4256.144053,
+      109807.226032,
+      294882.723037,
+      "",
+      78,
+      52715.454475,
+      0,
+      0,
+      61347.915609,
+      114063.370085,
+      4256.144053,
+      109807.226032,
+      109807.226032,
+      294882.723037,
+      0,
+      0,
+      294882.723037
+    ],
+    [
+      2055,
+      79,
+      31072.649874,
+      22960.690963,
+      54033.340837,
+      0,
+      0.0658,
+      0,
+      0,
+      0,
+      0,
+      294882.723037,
+      62881.6135,
+      247081.181657,
+      62881.6135,
+      116914.954337,
+      4362.547654,
+      112552.406682,
+      247081.181657,
+      "",
+      79,
+      54033.340837,
+      0,
+      0,
+      62881.6135,
+      116914.954337,
+      4362.547654,
+      112552.406682,
+      112552.406682,
+      247081.181657,
+      0,
+      0,
+      247081.181657
+    ],
+    [
+      2056,
+      80,
+      31849.466121,
+      23534.708237,
+      55384.174358,
+      0,
+      0.0682,
+      0,
+      0,
+      0,
+      0,
+      247081.181657,
+      64453.653837,
+      194498.317129,
+      64453.653837,
+      119837.828195,
+      4471.611346,
+      115366.216849,
+      194498.317129,
+      "",
+      80,
+      55384.174358,
+      0,
+      0,
+      64453.653837,
+      119837.828195,
+      4471.611346,
+      115366.216849,
+      115366.216849,
+      194498.317129,
+      0,
+      0,
+      194498.317129
+    ],
+    [
+      2057,
+      81,
+      32645.702774,
+      24123.075943,
+      56768.778717,
+      0,
+      0.0708,
+      0,
+      0,
+      0,
+      0,
+      194498.317129,
+      66064.995183,
+      136781.487872,
+      66064.995183,
+      122833.7739,
+      4583.401629,
+      118250.372271,
+      136781.487872,
+      "",
+      81,
+      56768.778717,
+      0,
+      0,
+      66064.995183,
+      122833.7739,
+      4583.401629,
+      118250.372271,
+      118250.372271,
+      136781.487872,
+      0,
+      0,
+      136781.487872
+    ],
+    [
+      2058,
+      82,
+      33461.845343,
+      24726.152842,
+      58187.998185,
+      0,
+      0.0738,
+      0,
+      0,
+      0,
+      0,
+      136781.487872,
+      67716.620063,
+      73554.084217,
+      67716.620063,
+      125904.618248,
+      4697.98667,
+      121206.631578,
+      73554.084217,
+      "",
+      82,
+      58187.998185,
+      0,
+      0,
+      67716.620063,
+      125904.618248,
+      4697.98667,
+      121206.631578,
+      121206.631578,
+      73554.084217,
+      0,
+      0,
+      73554.084217
+    ],
+    [
+      2059,
+      83,
+      34298.391477,
+      25344.306663,
+      59642.69814,
+      0,
+      0.0771,
+      0,
+      0,
+      0,
+      0,
+      73554.084217,
+      69409.535564,
+      4413.944316,
+      69409.535564,
+      129052.233704,
+      4815.436337,
+      124236.797367,
+      4413.944316,
+      "",
+      83,
+      59642.69814,
+      0,
+      0,
+      69409.535564,
+      129052.233704,
+      4815.436337,
+      124236.797367,
+      124236.797367,
+      4413.944316,
+      0,
+      0,
+      4413.944316
+    ],
+    [
+      2060,
+      84,
+      35155.851264,
+      25977.914329,
+      61133.765593,
+      0,
+      0.0808,
+      0,
+      0,
+      0,
+      0,
+      4413.944316,
+      4413.944316,
+      0,
+      4413.944316,
+      65547.709909,
+      4935.822245,
+      60611.887663,
+      0,
+      "",
+      84,
+      61133.765593,
+      0,
+      0,
+      4413.944316,
+      65547.709909,
+      4935.822245,
+      60611.887663,
+      127342.717301,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2061,
+      85,
+      36034.747545,
+      26627.362188,
+      62662.109733,
+      0,
+      0.0851,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      62662.109733,
+      5059.217801,
+      57602.891932,
+      0,
+      "",
+      85,
+      62662.109733,
+      0,
+      0,
+      0,
+      62662.109733,
+      5059.217801,
+      57602.891932,
+      130526.285234,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2062,
+      86,
+      36935.616234,
+      27293.046242,
+      64228.662476,
+      0,
+      0.0899,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      64228.662476,
+      5185.698246,
+      59042.96423,
+      0,
+      "",
+      86,
+      64228.662476,
+      0,
+      0,
+      0,
+      64228.662476,
+      5185.698246,
+      59042.96423,
+      133789.442364,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2063,
+      87,
+      37859.00664,
+      27975.372398,
+      65834.379038,
+      0,
+      0.0955,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      65834.379038,
+      5315.340702,
+      60519.038336,
+      0,
+      "",
+      87,
+      65834.379038,
+      0,
+      0,
+      0,
+      65834.379038,
+      5315.340702,
+      60519.038336,
+      137134.178424,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2064,
+      88,
+      38805.481806,
+      28674.756708,
+      67480.238514,
+      0,
+      0.1021,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      67480.238514,
+      5448.22422,
+      62032.014294,
+      0,
+      "",
+      88,
+      67480.238514,
+      0,
+      0,
+      0,
+      67480.238514,
+      5448.22422,
+      62032.014294,
+      140562.532884,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2065,
+      89,
+      39775.618851,
+      29391.625626,
+      69167.244477,
+      0,
+      0.1099,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      69167.244477,
+      5584.429826,
+      63582.814651,
+      0,
+      "",
+      89,
+      69167.244477,
+      0,
+      0,
+      0,
+      69167.244477,
+      5584.429826,
+      63582.814651,
+      144076.596206,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2066,
+      90,
+      40770.009322,
+      30126.416267,
+      70896.425589,
+      0,
+      0.1192,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      70896.425589,
+      5724.040571,
+      65172.385018,
+      0,
+      "",
+      90,
+      70896.425589,
+      0,
+      0,
+      0,
+      70896.425589,
+      5724.040571,
+      65172.385018,
+      147678.511111,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2067,
+      91,
+      41789.259555,
+      30879.576673,
+      72668.836229,
+      0,
+      0.1306,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      72668.836229,
+      5867.141585,
+      66801.694643,
+      0,
+      "",
+      91,
+      72668.836229,
+      0,
+      0,
+      0,
+      72668.836229,
+      5867.141585,
+      66801.694643,
+      151370.473889,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2068,
+      92,
+      42833.991044,
+      31651.56609,
+      74485.557134,
+      0,
+      0.1449,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      74485.557134,
+      6013.820125,
+      68471.737009,
+      0,
+      "",
+      92,
+      74485.557134,
+      0,
+      0,
+      0,
+      74485.557134,
+      6013.820125,
+      68471.737009,
+      155154.735736,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2069,
+      93,
+      43904.84082,
+      32442.855242,
+      76347.696063,
+      0,
+      0.1634,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      76347.696063,
+      6164.165628,
+      70183.530434,
+      0,
+      "",
+      93,
+      76347.696063,
+      0,
+      0,
+      0,
+      76347.696063,
+      6164.165628,
+      70183.530434,
+      159033.60413,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2070,
+      94,
+      45002.461841,
+      33253.926624,
+      78256.388464,
+      0,
+      0.1879,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      78256.388464,
+      6318.269769,
+      71938.118695,
+      0,
+      "",
+      94,
+      78256.388464,
+      0,
+      0,
+      0,
+      78256.388464,
+      6318.269769,
+      71938.118695,
+      163009.444233,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2071,
+      95,
+      46127.523387,
+      34085.274789,
+      80212.798176,
+      0,
+      0.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      80212.798176,
+      6476.226513,
+      73736.571663,
+      0,
+      "",
+      95,
+      80212.798176,
+      0,
+      0,
+      0,
+      80212.798176,
+      6476.226513,
+      73736.571663,
+      167084.680339,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "projection": {
+    "chartContribCol": 10,
+    "chartGrowthCol": 11,
+    "months": [
+      {
+        "combinedEndBal": 242037.287993,
+        "combinedGrowth": 1337.287993,
+        "combinedNetFlow": 700,
+        "label": "February 2026"
+      },
+      {
+        "combinedEndBal": 244085.852856,
+        "combinedGrowth": 1348.564863,
+        "combinedNetFlow": 700,
+        "label": "March 2026"
+      },
+      {
+        "combinedEndBal": 246145.757075,
+        "combinedGrowth": 1359.90422,
+        "combinedNetFlow": 700,
+        "label": "April 2026"
+      },
+      {
+        "combinedEndBal": 248217.063485,
+        "combinedGrowth": 1371.306409,
+        "combinedNetFlow": 700,
+        "label": "May 2026"
+      },
+      {
+        "combinedEndBal": 250299.835265,
+        "combinedGrowth": 1382.77178,
+        "combinedNetFlow": 700,
+        "label": "June 2026"
+      },
+      {
+        "combinedEndBal": 252394.135949,
+        "combinedGrowth": 1394.300684,
+        "combinedNetFlow": 700,
+        "label": "July 2026"
+      },
+      {
+        "combinedEndBal": 254500.02942,
+        "combinedGrowth": 1405.893471,
+        "combinedNetFlow": 700,
+        "label": "August 2026"
+      },
+      {
+        "combinedEndBal": 256617.579917,
+        "combinedGrowth": 1417.550497,
+        "combinedNetFlow": 700,
+        "label": "September 2026"
+      },
+      {
+        "combinedEndBal": 258746.852036,
+        "combinedGrowth": 1429.272119,
+        "combinedNetFlow": 700,
+        "label": "October 2026"
+      },
+      {
+        "combinedEndBal": 260887.91073,
+        "combinedGrowth": 1441.058694,
+        "combinedNetFlow": 700,
+        "label": "November 2026"
+      },
+      {
+        "combinedEndBal": 263040.821312,
+        "combinedGrowth": 1452.910582,
+        "combinedNetFlow": 700,
+        "label": "December 2026"
+      },
+      {
+        "combinedEndBal": 265205.649459,
+        "combinedGrowth": 1464.828147,
+        "combinedNetFlow": 700,
+        "label": "January 2027"
+      },
+      {
+        "combinedEndBal": 267382.46121,
+        "combinedGrowth": 1476.811751,
+        "combinedNetFlow": 700,
+        "label": "February 2027"
+      },
+      {
+        "combinedEndBal": 269571.322973,
+        "combinedGrowth": 1488.861763,
+        "combinedNetFlow": 700,
+        "label": "March 2027"
+      },
+      {
+        "combinedEndBal": 271772.301522,
+        "combinedGrowth": 1500.978549,
+        "combinedNetFlow": 700,
+        "label": "April 2027"
+      },
+      {
+        "combinedEndBal": 273985.464003,
+        "combinedGrowth": 1513.162481,
+        "combinedNetFlow": 700,
+        "label": "May 2027"
+      },
+      {
+        "combinedEndBal": 276210.877934,
+        "combinedGrowth": 1525.413931,
+        "combinedNetFlow": 700,
+        "label": "June 2027"
+      },
+      {
+        "combinedEndBal": 278448.611208,
+        "combinedGrowth": 1537.733273,
+        "combinedNetFlow": 700,
+        "label": "July 2027"
+      },
+      {
+        "combinedEndBal": 280698.732092,
+        "combinedGrowth": 1550.120884,
+        "combinedNetFlow": 700,
+        "label": "August 2027"
+      },
+      {
+        "combinedEndBal": 284117.360184,
+        "combinedGrowth": 1568.628092,
+        "combinedNetFlow": 1850,
+        "label": "September 2027"
+      },
+      {
+        "combinedEndBal": 287554.59635,
+        "combinedGrowth": 1587.236166,
+        "combinedNetFlow": 1850,
+        "label": "October 2027"
+      },
+      {
+        "combinedEndBal": 291010.542007,
+        "combinedGrowth": 1605.945657,
+        "combinedNetFlow": 1850,
+        "label": "November 2027"
+      },
+      {
+        "combinedEndBal": 294485.299127,
+        "combinedGrowth": 1624.75712,
+        "combinedNetFlow": 1850,
+        "label": "December 2027"
+      },
+      {
+        "combinedEndBal": 297978.970236,
+        "combinedGrowth": 1643.671109,
+        "combinedNetFlow": 1850,
+        "label": "January 2028"
+      },
+      {
+        "combinedEndBal": 301491.658421,
+        "combinedGrowth": 1662.688185,
+        "combinedNetFlow": 1850,
+        "label": "February 2028"
+      },
+      {
+        "combinedEndBal": 305023.467331,
+        "combinedGrowth": 1681.80891,
+        "combinedNetFlow": 1850,
+        "label": "March 2028"
+      },
+      {
+        "combinedEndBal": 308574.501182,
+        "combinedGrowth": 1701.033851,
+        "combinedNetFlow": 1850,
+        "label": "April 2028"
+      },
+      {
+        "combinedEndBal": 312144.864756,
+        "combinedGrowth": 1720.363575,
+        "combinedNetFlow": 1850,
+        "label": "May 2028"
+      },
+      {
+        "combinedEndBal": 315734.663411,
+        "combinedGrowth": 1739.798654,
+        "combinedNetFlow": 1850,
+        "label": "June 2028"
+      },
+      {
+        "combinedEndBal": 319344.003075,
+        "combinedGrowth": 1759.339664,
+        "combinedNetFlow": 1850,
+        "label": "July 2028"
+      },
+      {
+        "combinedEndBal": 322972.990258,
+        "combinedGrowth": 1778.987183,
+        "combinedNetFlow": 1850,
+        "label": "August 2028"
+      },
+      {
+        "combinedEndBal": 326621.73205,
+        "combinedGrowth": 1798.741792,
+        "combinedNetFlow": 1850,
+        "label": "September 2028"
+      },
+      {
+        "combinedEndBal": 330290.336124,
+        "combinedGrowth": 1818.604075,
+        "combinedNetFlow": 1850,
+        "label": "October 2028"
+      },
+      {
+        "combinedEndBal": 333978.910744,
+        "combinedGrowth": 1838.57462,
+        "combinedNetFlow": 1850,
+        "label": "November 2028"
+      },
+      {
+        "combinedEndBal": 337687.564762,
+        "combinedGrowth": 1858.654018,
+        "combinedNetFlow": 1850,
+        "label": "December 2028"
+      },
+      {
+        "combinedEndBal": 341416.407625,
+        "combinedGrowth": 1878.842863,
+        "combinedNetFlow": 1850,
+        "label": "January 2029"
+      },
+      {
+        "combinedEndBal": 345165.549376,
+        "combinedGrowth": 1899.141752,
+        "combinedNetFlow": 1850,
+        "label": "February 2029"
+      },
+      {
+        "combinedEndBal": 348935.100662,
+        "combinedGrowth": 1919.551286,
+        "combinedNetFlow": 1850,
+        "label": "March 2029"
+      },
+      {
+        "combinedEndBal": 352725.172731,
+        "combinedGrowth": 1940.072069,
+        "combinedNetFlow": 1850,
+        "label": "April 2029"
+      },
+      {
+        "combinedEndBal": 356535.877439,
+        "combinedGrowth": 1960.704708,
+        "combinedNetFlow": 1850,
+        "label": "May 2029"
+      },
+      {
+        "combinedEndBal": 360367.327252,
+        "combinedGrowth": 1981.449813,
+        "combinedNetFlow": 1850,
+        "label": "June 2029"
+      },
+      {
+        "combinedEndBal": 364219.635251,
+        "combinedGrowth": 2002.307999,
+        "combinedNetFlow": 1850,
+        "label": "July 2029"
+      },
+      {
+        "combinedEndBal": 368092.915133,
+        "combinedGrowth": 2023.279882,
+        "combinedNetFlow": 1850,
+        "label": "August 2029"
+      },
+      {
+        "combinedEndBal": 371987.281217,
+        "combinedGrowth": 2044.366083,
+        "combinedNetFlow": 1850,
+        "label": "September 2029"
+      },
+      {
+        "combinedEndBal": 375902.848443,
+        "combinedGrowth": 2065.567227,
+        "combinedNetFlow": 1850,
+        "label": "October 2029"
+      },
+      {
+        "combinedEndBal": 379839.732383,
+        "combinedGrowth": 2086.883939,
+        "combinedNetFlow": 1850,
+        "label": "November 2029"
+      },
+      {
+        "combinedEndBal": 383798.049235,
+        "combinedGrowth": 2108.316852,
+        "combinedNetFlow": 1850,
+        "label": "December 2029"
+      },
+      {
+        "combinedEndBal": 387777.915834,
+        "combinedGrowth": 2129.8666,
+        "combinedNetFlow": 1850,
+        "label": "January 2030"
+      },
+      {
+        "combinedEndBal": 391779.449653,
+        "combinedGrowth": 2151.533819,
+        "combinedNetFlow": 1850,
+        "label": "February 2030"
+      },
+      {
+        "combinedEndBal": 395802.768805,
+        "combinedGrowth": 2173.319152,
+        "combinedNetFlow": 1850,
+        "label": "March 2030"
+      },
+      {
+        "combinedEndBal": 399847.992048,
+        "combinedGrowth": 2195.223243,
+        "combinedNetFlow": 1850,
+        "label": "April 2030"
+      },
+      {
+        "combinedEndBal": 403915.238787,
+        "combinedGrowth": 2217.24674,
+        "combinedNetFlow": 1850,
+        "label": "May 2030"
+      },
+      {
+        "combinedEndBal": 408004.629082,
+        "combinedGrowth": 2239.390295,
+        "combinedNetFlow": 1850,
+        "label": "June 2030"
+      },
+      {
+        "combinedEndBal": 412116.283645,
+        "combinedGrowth": 2261.654563,
+        "combinedNetFlow": 1850,
+        "label": "July 2030"
+      },
+      {
+        "combinedEndBal": 416250.323849,
+        "combinedGrowth": 2284.040204,
+        "combinedNetFlow": 1850,
+        "label": "August 2030"
+      },
+      {
+        "combinedEndBal": 420406.871728,
+        "combinedGrowth": 2306.547879,
+        "combinedNetFlow": 1850,
+        "label": "September 2030"
+      },
+      {
+        "combinedEndBal": 424586.049983,
+        "combinedGrowth": 2329.178256,
+        "combinedNetFlow": 1850,
+        "label": "October 2030"
+      },
+      {
+        "combinedEndBal": 428787.981986,
+        "combinedGrowth": 2351.932003,
+        "combinedNetFlow": 1850,
+        "label": "November 2030"
+      },
+      {
+        "combinedEndBal": 433012.791779,
+        "combinedGrowth": 2374.809794,
+        "combinedNetFlow": 1850,
+        "label": "December 2030"
+      },
+      {
+        "combinedEndBal": 437260.604085,
+        "combinedGrowth": 2397.812306,
+        "combinedNetFlow": 1850,
+        "label": "January 2031"
+      },
+      {
+        "combinedEndBal": 441531.544306,
+        "combinedGrowth": 2420.94022,
+        "combinedNetFlow": 1850,
+        "label": "February 2031"
+      },
+      {
+        "combinedEndBal": 445825.738527,
+        "combinedGrowth": 2444.194221,
+        "combinedNetFlow": 1850,
+        "label": "March 2031"
+      },
+      {
+        "combinedEndBal": 450143.313523,
+        "combinedGrowth": 2467.574997,
+        "combinedNetFlow": 1850,
+        "label": "April 2031"
+      },
+      {
+        "combinedEndBal": 454484.396763,
+        "combinedGrowth": 2491.083239,
+        "combinedNetFlow": 1850,
+        "label": "May 2031"
+      },
+      {
+        "combinedEndBal": 458849.116407,
+        "combinedGrowth": 2514.719645,
+        "combinedNetFlow": 1850,
+        "label": "June 2031"
+      },
+      {
+        "combinedEndBal": 463237.601319,
+        "combinedGrowth": 2538.484912,
+        "combinedNetFlow": 1850,
+        "label": "July 2031"
+      },
+      {
+        "combinedEndBal": 467649.981065,
+        "combinedGrowth": 2562.379745,
+        "combinedNetFlow": 1850,
+        "label": "August 2031"
+      },
+      {
+        "combinedEndBal": 472086.385916,
+        "combinedGrowth": 2586.404852,
+        "combinedNetFlow": 1850,
+        "label": "September 2031"
+      },
+      {
+        "combinedEndBal": 476546.946859,
+        "combinedGrowth": 2610.560942,
+        "combinedNetFlow": 1850,
+        "label": "October 2031"
+      },
+      {
+        "combinedEndBal": 481031.795591,
+        "combinedGrowth": 2634.848732,
+        "combinedNetFlow": 1850,
+        "label": "November 2031"
+      },
+      {
+        "combinedEndBal": 485541.064531,
+        "combinedGrowth": 2659.26894,
+        "combinedNetFlow": 1850,
+        "label": "December 2031"
+      },
+      {
+        "combinedEndBal": 490074.886821,
+        "combinedGrowth": 2683.82229,
+        "combinedNetFlow": 1850,
+        "label": "January 2032"
+      },
+      {
+        "combinedEndBal": 494633.396328,
+        "combinedGrowth": 2708.509507,
+        "combinedNetFlow": 1850,
+        "label": "February 2032"
+      },
+      {
+        "combinedEndBal": 499216.72765,
+        "combinedGrowth": 2733.331323,
+        "combinedNetFlow": 1850,
+        "label": "March 2032"
+      },
+      {
+        "combinedEndBal": 503825.016122,
+        "combinedGrowth": 2758.288472,
+        "combinedNetFlow": 1850,
+        "label": "April 2032"
+      },
+      {
+        "combinedEndBal": 508458.397816,
+        "combinedGrowth": 2783.381694,
+        "combinedNetFlow": 1850,
+        "label": "May 2032"
+      },
+      {
+        "combinedEndBal": 513117.009547,
+        "combinedGrowth": 2808.611731,
+        "combinedNetFlow": 1850,
+        "label": "June 2032"
+      },
+      {
+        "combinedEndBal": 517800.988877,
+        "combinedGrowth": 2833.97933,
+        "combinedNetFlow": 1850,
+        "label": "July 2032"
+      },
+      {
+        "combinedEndBal": 522510.474119,
+        "combinedGrowth": 2859.485242,
+        "combinedNetFlow": 1850,
+        "label": "August 2032"
+      },
+      {
+        "combinedEndBal": 527245.604342,
+        "combinedGrowth": 2885.130223,
+        "combinedNetFlow": 1850,
+        "label": "September 2032"
+      },
+      {
+        "combinedEndBal": 532006.519373,
+        "combinedGrowth": 2910.915031,
+        "combinedNetFlow": 1850,
+        "label": "October 2032"
+      },
+      {
+        "combinedEndBal": 536793.359803,
+        "combinedGrowth": 2936.84043,
+        "combinedNetFlow": 1850,
+        "label": "November 2032"
+      },
+      {
+        "combinedEndBal": 541606.26699,
+        "combinedGrowth": 2962.907187,
+        "combinedNetFlow": 1850,
+        "label": "December 2032"
+      },
+      {
+        "combinedEndBal": 546445.383065,
+        "combinedGrowth": 2989.116075,
+        "combinedNetFlow": 1850,
+        "label": "January 2033"
+      },
+      {
+        "combinedEndBal": 551310.850934,
+        "combinedGrowth": 3015.467869,
+        "combinedNetFlow": 1850,
+        "label": "February 2033"
+      },
+      {
+        "combinedEndBal": 556202.814283,
+        "combinedGrowth": 3041.963349,
+        "combinedNetFlow": 1850,
+        "label": "March 2033"
+      },
+      {
+        "combinedEndBal": 561121.417583,
+        "combinedGrowth": 3068.6033,
+        "combinedNetFlow": 1850,
+        "label": "April 2033"
+      },
+      {
+        "combinedEndBal": 566066.806094,
+        "combinedGrowth": 3095.388511,
+        "combinedNetFlow": 1850,
+        "label": "May 2033"
+      },
+      {
+        "combinedEndBal": 571039.125868,
+        "combinedGrowth": 3122.319774,
+        "combinedNetFlow": 1850,
+        "label": "June 2033"
+      },
+      {
+        "combinedEndBal": 576038.523756,
+        "combinedGrowth": 3149.397888,
+        "combinedNetFlow": 1850,
+        "label": "July 2033"
+      },
+      {
+        "combinedEndBal": 581065.147409,
+        "combinedGrowth": 3176.623653,
+        "combinedNetFlow": 1850,
+        "label": "August 2033"
+      },
+      {
+        "combinedEndBal": 586119.145286,
+        "combinedGrowth": 3203.997877,
+        "combinedNetFlow": 1850,
+        "label": "September 2033"
+      },
+      {
+        "combinedEndBal": 591200.666656,
+        "combinedGrowth": 3231.521369,
+        "combinedNetFlow": 1850,
+        "label": "October 2033"
+      },
+      {
+        "combinedEndBal": 596309.861601,
+        "combinedGrowth": 3259.194945,
+        "combinedNetFlow": 1850,
+        "label": "November 2033"
+      },
+      {
+        "combinedEndBal": 601446.881025,
+        "combinedGrowth": 3287.019424,
+        "combinedNetFlow": 1850,
+        "label": "December 2033"
+      },
+      {
+        "combinedEndBal": 606611.876655,
+        "combinedGrowth": 3314.99563,
+        "combinedNetFlow": 1850,
+        "label": "January 2034"
+      },
+      {
+        "combinedEndBal": 611805.001047,
+        "combinedGrowth": 3343.124392,
+        "combinedNetFlow": 1850,
+        "label": "February 2034"
+      },
+      {
+        "combinedEndBal": 617026.407588,
+        "combinedGrowth": 3371.406542,
+        "combinedNetFlow": 1850,
+        "label": "March 2034"
+      },
+      {
+        "combinedEndBal": 622276.250506,
+        "combinedGrowth": 3399.842918,
+        "combinedNetFlow": 1850,
+        "label": "April 2034"
+      },
+      {
+        "combinedEndBal": 627554.684867,
+        "combinedGrowth": 3428.434362,
+        "combinedNetFlow": 1850,
+        "label": "May 2034"
+      },
+      {
+        "combinedEndBal": 632861.866587,
+        "combinedGrowth": 3457.18172,
+        "combinedNetFlow": 1850,
+        "label": "June 2034"
+      },
+      {
+        "combinedEndBal": 638197.952433,
+        "combinedGrowth": 3486.085845,
+        "combinedNetFlow": 1850,
+        "label": "July 2034"
+      },
+      {
+        "combinedEndBal": 643563.100025,
+        "combinedGrowth": 3515.147592,
+        "combinedNetFlow": 1850,
+        "label": "August 2034"
+      },
+      {
+        "combinedEndBal": 648957.467847,
+        "combinedGrowth": 3544.367822,
+        "combinedNetFlow": 1850,
+        "label": "September 2034"
+      },
+      {
+        "combinedEndBal": 654381.215246,
+        "combinedGrowth": 3573.7474,
+        "combinedNetFlow": 1850,
+        "label": "October 2034"
+      },
+      {
+        "combinedEndBal": 659834.502442,
+        "combinedGrowth": 3603.287196,
+        "combinedNetFlow": 1850,
+        "label": "November 2034"
+      },
+      {
+        "combinedEndBal": 665317.490527,
+        "combinedGrowth": 3632.988085,
+        "combinedNetFlow": 1850,
+        "label": "December 2034"
+      },
+      {
+        "combinedEndBal": 670830.341474,
+        "combinedGrowth": 3662.850947,
+        "combinedNetFlow": 1850,
+        "label": "January 2035"
+      },
+      {
+        "combinedEndBal": 676373.21814,
+        "combinedGrowth": 3692.876666,
+        "combinedNetFlow": 1850,
+        "label": "February 2035"
+      },
+      {
+        "combinedEndBal": 681946.284272,
+        "combinedGrowth": 3723.066132,
+        "combinedNetFlow": 1850,
+        "label": "March 2035"
+      },
+      {
+        "combinedEndBal": 687549.704511,
+        "combinedGrowth": 3753.420238,
+        "combinedNetFlow": 1850,
+        "label": "April 2035"
+      },
+      {
+        "combinedEndBal": 693183.644395,
+        "combinedGrowth": 3783.939884,
+        "combinedNetFlow": 1850,
+        "label": "May 2035"
+      },
+      {
+        "combinedEndBal": 698848.270369,
+        "combinedGrowth": 3814.625974,
+        "combinedNetFlow": 1850,
+        "label": "June 2035"
+      },
+      {
+        "combinedEndBal": 704543.749785,
+        "combinedGrowth": 3845.479416,
+        "combinedNetFlow": 1850,
+        "label": "July 2035"
+      },
+      {
+        "combinedEndBal": 710270.25091,
+        "combinedGrowth": 3876.501125,
+        "combinedNetFlow": 1850,
+        "label": "August 2035"
+      },
+      {
+        "combinedEndBal": 716027.942929,
+        "combinedGrowth": 3907.692019,
+        "combinedNetFlow": 1850,
+        "label": "September 2035"
+      },
+      {
+        "combinedEndBal": 721816.995951,
+        "combinedGrowth": 3939.053022,
+        "combinedNetFlow": 1850,
+        "label": "October 2035"
+      },
+      {
+        "combinedEndBal": 727637.581014,
+        "combinedGrowth": 3970.585063,
+        "combinedNetFlow": 1850,
+        "label": "November 2035"
+      },
+      {
+        "combinedEndBal": 733489.870091,
+        "combinedGrowth": 4002.289077,
+        "combinedNetFlow": 1850,
+        "label": "December 2035"
+      },
+      {
+        "combinedEndBal": 739374.036093,
+        "combinedGrowth": 4034.166002,
+        "combinedNetFlow": 1850,
+        "label": "January 2036"
+      },
+      {
+        "combinedEndBal": 745290.252875,
+        "combinedGrowth": 4066.216782,
+        "combinedNetFlow": 1850,
+        "label": "February 2036"
+      },
+      {
+        "combinedEndBal": 751238.695242,
+        "combinedGrowth": 4098.442367,
+        "combinedNetFlow": 1850,
+        "label": "March 2036"
+      },
+      {
+        "combinedEndBal": 757219.538954,
+        "combinedGrowth": 4130.843712,
+        "combinedNetFlow": 1850,
+        "label": "April 2036"
+      },
+      {
+        "combinedEndBal": 763232.96073,
+        "combinedGrowth": 4163.421776,
+        "combinedNetFlow": 1850,
+        "label": "May 2036"
+      },
+      {
+        "combinedEndBal": 769279.138255,
+        "combinedGrowth": 4196.177525,
+        "combinedNetFlow": 1850,
+        "label": "June 2036"
+      },
+      {
+        "combinedEndBal": 775358.250184,
+        "combinedGrowth": 4229.111929,
+        "combinedNetFlow": 1850,
+        "label": "July 2036"
+      },
+      {
+        "combinedEndBal": 781470.476148,
+        "combinedGrowth": 4262.225963,
+        "combinedNetFlow": 1850,
+        "label": "August 2036"
+      },
+      {
+        "combinedEndBal": 787615.996757,
+        "combinedGrowth": 4295.520609,
+        "combinedNetFlow": 1850,
+        "label": "September 2036"
+      },
+      {
+        "combinedEndBal": 793794.993609,
+        "combinedGrowth": 4328.996853,
+        "combinedNetFlow": 1850,
+        "label": "October 2036"
+      },
+      {
+        "combinedEndBal": 800007.649296,
+        "combinedGrowth": 4362.655686,
+        "combinedNetFlow": 1850,
+        "label": "November 2036"
+      },
+      {
+        "combinedEndBal": 806254.147403,
+        "combinedGrowth": 4396.498107,
+        "combinedNetFlow": 1850,
+        "label": "December 2036"
+      },
+      {
+        "combinedEndBal": 812534.672519,
+        "combinedGrowth": 4430.525117,
+        "combinedNetFlow": 1850,
+        "label": "January 2037"
+      },
+      {
+        "combinedEndBal": 818849.410244,
+        "combinedGrowth": 4464.737724,
+        "combinedNetFlow": 1850,
+        "label": "February 2037"
+      },
+      {
+        "combinedEndBal": 825198.547187,
+        "combinedGrowth": 4499.136943,
+        "combinedNetFlow": 1850,
+        "label": "March 2037"
+      },
+      {
+        "combinedEndBal": 831582.27098,
+        "combinedGrowth": 4533.723793,
+        "combinedNetFlow": 1850,
+        "label": "April 2037"
+      },
+      {
+        "combinedEndBal": 838000.770277,
+        "combinedGrowth": 4568.499297,
+        "combinedNetFlow": 1850,
+        "label": "May 2037"
+      },
+      {
+        "combinedEndBal": 844454.234764,
+        "combinedGrowth": 4603.464488,
+        "combinedNetFlow": 1850,
+        "label": "June 2037"
+      },
+      {
+        "combinedEndBal": 850942.855164,
+        "combinedGrowth": 4638.620399,
+        "combinedNetFlow": 1850,
+        "label": "July 2037"
+      },
+      {
+        "combinedEndBal": 857466.823238,
+        "combinedGrowth": 4673.968074,
+        "combinedNetFlow": 1850,
+        "label": "August 2037"
+      },
+      {
+        "combinedEndBal": 864026.331798,
+        "combinedGrowth": 4709.50856,
+        "combinedNetFlow": 1850,
+        "label": "September 2037"
+      },
+      {
+        "combinedEndBal": 870621.574708,
+        "combinedGrowth": 4745.242909,
+        "combinedNetFlow": 1850,
+        "label": "October 2037"
+      },
+      {
+        "combinedEndBal": 877252.746889,
+        "combinedGrowth": 4781.172181,
+        "combinedNetFlow": 1850,
+        "label": "November 2037"
+      },
+      {
+        "combinedEndBal": 883920.04433,
+        "combinedGrowth": 4817.29744,
+        "combinedNetFlow": 1850,
+        "label": "December 2037"
+      },
+      {
+        "combinedEndBal": 890623.664087,
+        "combinedGrowth": 4853.619757,
+        "combinedNetFlow": 1850,
+        "label": "January 2038"
+      },
+      {
+        "combinedEndBal": 897363.804294,
+        "combinedGrowth": 4890.140208,
+        "combinedNetFlow": 1850,
+        "label": "February 2038"
+      },
+      {
+        "combinedEndBal": 904140.664169,
+        "combinedGrowth": 4926.859874,
+        "combinedNetFlow": 1850,
+        "label": "March 2038"
+      },
+      {
+        "combinedEndBal": 910954.444014,
+        "combinedGrowth": 4963.779845,
+        "combinedNetFlow": 1850,
+        "label": "April 2038"
+      },
+      {
+        "combinedEndBal": 917805.345229,
+        "combinedGrowth": 5000.901215,
+        "combinedNetFlow": 1850,
+        "label": "May 2038"
+      },
+      {
+        "combinedEndBal": 924693.570311,
+        "combinedGrowth": 5038.225082,
+        "combinedNetFlow": 1850,
+        "label": "June 2038"
+      },
+      {
+        "combinedEndBal": 931619.322865,
+        "combinedGrowth": 5075.752554,
+        "combinedNetFlow": 1850,
+        "label": "July 2038"
+      },
+      {
+        "combinedEndBal": 938582.807607,
+        "combinedGrowth": 5113.484743,
+        "combinedNetFlow": 1850,
+        "label": "August 2038"
+      },
+      {
+        "combinedEndBal": 945584.230373,
+        "combinedGrowth": 5151.422766,
+        "combinedNetFlow": 1850,
+        "label": "September 2038"
+      },
+      {
+        "combinedEndBal": 952623.798121,
+        "combinedGrowth": 5189.567748,
+        "combinedNetFlow": 1850,
+        "label": "October 2038"
+      },
+      {
+        "combinedEndBal": 959701.718941,
+        "combinedGrowth": 5227.92082,
+        "combinedNetFlow": 1850,
+        "label": "November 2038"
+      },
+      {
+        "combinedEndBal": 966818.202059,
+        "combinedGrowth": 5266.483118,
+        "combinedNetFlow": 1850,
+        "label": "December 2038"
+      },
+      {
+        "combinedEndBal": 973973.457843,
+        "combinedGrowth": 5305.255785,
+        "combinedNetFlow": 1850,
+        "label": "January 2039"
+      },
+      {
+        "combinedEndBal": 981167.697813,
+        "combinedGrowth": 5344.23997,
+        "combinedNetFlow": 1850,
+        "label": "February 2039"
+      },
+      {
+        "combinedEndBal": 988401.134641,
+        "combinedGrowth": 5383.436828,
+        "combinedNetFlow": 1850,
+        "label": "March 2039"
+      },
+      {
+        "combinedEndBal": 995673.982163,
+        "combinedGrowth": 5422.847522,
+        "combinedNetFlow": 1850,
+        "label": "April 2039"
+      },
+      {
+        "combinedEndBal": 1002986.455382,
+        "combinedGrowth": 5462.473219,
+        "combinedNetFlow": 1850,
+        "label": "May 2039"
+      },
+      {
+        "combinedEndBal": 1010338.770475,
+        "combinedGrowth": 5502.315094,
+        "combinedNetFlow": 1850,
+        "label": "June 2039"
+      },
+      {
+        "combinedEndBal": 1017731.144802,
+        "combinedGrowth": 5542.374327,
+        "combinedNetFlow": 1850,
+        "label": "July 2039"
+      },
+      {
+        "combinedEndBal": 1025163.796908,
+        "combinedGrowth": 5582.652106,
+        "combinedNetFlow": 1850,
+        "label": "August 2039"
+      },
+      {
+        "combinedEndBal": 1032636.946534,
+        "combinedGrowth": 5623.149625,
+        "combinedNetFlow": 1850,
+        "label": "September 2039"
+      },
+      {
+        "combinedEndBal": 1040150.814618,
+        "combinedGrowth": 5663.868085,
+        "combinedNetFlow": 1850,
+        "label": "October 2039"
+      },
+      {
+        "combinedEndBal": 1047705.62331,
+        "combinedGrowth": 5704.808691,
+        "combinedNetFlow": 1850,
+        "label": "November 2039"
+      },
+      {
+        "combinedEndBal": 1055301.595968,
+        "combinedGrowth": 5745.972658,
+        "combinedNetFlow": 1850,
+        "label": "December 2039"
+      },
+      {
+        "combinedEndBal": 1062938.957174,
+        "combinedGrowth": 5787.361206,
+        "combinedNetFlow": 1850,
+        "label": "January 2040"
+      },
+      {
+        "combinedEndBal": 1070617.932735,
+        "combinedGrowth": 5828.975561,
+        "combinedNetFlow": 1850,
+        "label": "February 2040"
+      },
+      {
+        "combinedEndBal": 1078338.749693,
+        "combinedGrowth": 5870.816958,
+        "combinedNetFlow": 1850,
+        "label": "March 2040"
+      },
+      {
+        "combinedEndBal": 1086101.636329,
+        "combinedGrowth": 5912.886636,
+        "combinedNetFlow": 1850,
+        "label": "April 2040"
+      },
+      {
+        "combinedEndBal": 1093906.822173,
+        "combinedGrowth": 5955.185843,
+        "combinedNetFlow": 1850,
+        "label": "May 2040"
+      },
+      {
+        "combinedEndBal": 1101754.538005,
+        "combinedGrowth": 5997.715832,
+        "combinedNetFlow": 1850,
+        "label": "June 2040"
+      },
+      {
+        "combinedEndBal": 1109645.01587,
+        "combinedGrowth": 6040.477865,
+        "combinedNetFlow": 1850,
+        "label": "July 2040"
+      },
+      {
+        "combinedEndBal": 1117578.489078,
+        "combinedGrowth": 6083.473208,
+        "combinedNetFlow": 1850,
+        "label": "August 2040"
+      },
+      {
+        "combinedEndBal": 1125555.192216,
+        "combinedGrowth": 6126.703137,
+        "combinedNetFlow": 1850,
+        "label": "September 2040"
+      },
+      {
+        "combinedEndBal": 1133575.361149,
+        "combinedGrowth": 6170.168933,
+        "combinedNetFlow": 1850,
+        "label": "October 2040"
+      },
+      {
+        "combinedEndBal": 1141639.233034,
+        "combinedGrowth": 6213.871885,
+        "combinedNetFlow": 1850,
+        "label": "November 2040"
+      },
+      {
+        "combinedEndBal": 1149747.046322,
+        "combinedGrowth": 6257.813288,
+        "combinedNetFlow": 1850,
+        "label": "December 2040"
+      },
+      {
+        "combinedEndBal": 1157899.040768,
+        "combinedGrowth": 6301.994445,
+        "combinedNetFlow": 1850,
+        "label": "January 2041"
+      },
+      {
+        "combinedEndBal": 1166095.457434,
+        "combinedGrowth": 6346.416666,
+        "combinedNetFlow": 1850,
+        "label": "February 2041"
+      },
+      {
+        "combinedEndBal": 1174336.538702,
+        "combinedGrowth": 6391.081268,
+        "combinedNetFlow": 1850,
+        "label": "March 2041"
+      },
+      {
+        "combinedEndBal": 1182622.528277,
+        "combinedGrowth": 6435.989575,
+        "combinedNetFlow": 1850,
+        "label": "April 2041"
+      },
+      {
+        "combinedEndBal": 1190953.671196,
+        "combinedGrowth": 6481.142919,
+        "combinedNetFlow": 1850,
+        "label": "May 2041"
+      },
+      {
+        "combinedEndBal": 1199330.213833,
+        "combinedGrowth": 6526.542637,
+        "combinedNetFlow": 1850,
+        "label": "June 2041"
+      },
+      {
+        "combinedEndBal": 1207752.403911,
+        "combinedGrowth": 6572.190077,
+        "combinedNetFlow": 1850,
+        "label": "July 2041"
+      },
+      {
+        "combinedEndBal": 1216220.490503,
+        "combinedGrowth": 6618.086592,
+        "combinedNetFlow": 1850,
+        "label": "August 2041"
+      },
+      {
+        "combinedEndBal": 1224734.724045,
+        "combinedGrowth": 6664.233543,
+        "combinedNetFlow": 1850,
+        "label": "September 2041"
+      },
+      {
+        "combinedEndBal": 1233295.356342,
+        "combinedGrowth": 6710.632297,
+        "combinedNetFlow": 1850,
+        "label": "October 2041"
+      },
+      {
+        "combinedEndBal": 1241902.640573,
+        "combinedGrowth": 6757.284231,
+        "combinedNetFlow": 1850,
+        "label": "November 2041"
+      },
+      {
+        "combinedEndBal": 1250556.831301,
+        "combinedGrowth": 6804.190728,
+        "combinedNetFlow": 1850,
+        "label": "December 2041"
+      },
+      {
+        "combinedEndBal": 1259258.18448,
+        "combinedGrowth": 6851.353179,
+        "combinedNetFlow": 1850,
+        "label": "January 2042"
+      },
+      {
+        "combinedEndBal": 1268006.957462,
+        "combinedGrowth": 6898.772982,
+        "combinedNetFlow": 1850,
+        "label": "February 2042"
+      },
+      {
+        "combinedEndBal": 1276803.409004,
+        "combinedGrowth": 6946.451543,
+        "combinedNetFlow": 1850,
+        "label": "March 2042"
+      },
+      {
+        "combinedEndBal": 1285647.799281,
+        "combinedGrowth": 6994.390276,
+        "combinedNetFlow": 1850,
+        "label": "April 2042"
+      },
+      {
+        "combinedEndBal": 1294540.389884,
+        "combinedGrowth": 7042.590604,
+        "combinedNetFlow": 1850,
+        "label": "May 2042"
+      },
+      {
+        "combinedEndBal": 1303481.443838,
+        "combinedGrowth": 7091.053954,
+        "combinedNetFlow": 1850,
+        "label": "June 2042"
+      },
+      {
+        "combinedEndBal": 1312471.225602,
+        "combinedGrowth": 7139.781764,
+        "combinedNetFlow": 1850,
+        "label": "July 2042"
+      },
+      {
+        "combinedEndBal": 1321510.001082,
+        "combinedGrowth": 7188.77548,
+        "combinedNetFlow": 1850,
+        "label": "August 2042"
+      },
+      {
+        "combinedEndBal": 1330598.037635,
+        "combinedGrowth": 7238.036553,
+        "combinedNetFlow": 1850,
+        "label": "September 2042"
+      },
+      {
+        "combinedEndBal": 1339735.604081,
+        "combinedGrowth": 7287.566446,
+        "combinedNetFlow": 1850,
+        "label": "October 2042"
+      },
+      {
+        "combinedEndBal": 1348922.970708,
+        "combinedGrowth": 7337.366626,
+        "combinedNetFlow": 1850,
+        "label": "November 2042"
+      },
+      {
+        "combinedEndBal": 1358160.409279,
+        "combinedGrowth": 7387.438571,
+        "combinedNetFlow": 1850,
+        "label": "December 2042"
+      },
+      {
+        "combinedEndBal": 1367448.193045,
+        "combinedGrowth": 7437.783766,
+        "combinedNetFlow": 1850,
+        "label": "January 2043"
+      },
+      {
+        "combinedEndBal": 1376786.596749,
+        "combinedGrowth": 7488.403704,
+        "combinedNetFlow": 1850,
+        "label": "February 2043"
+      },
+      {
+        "combinedEndBal": 1386175.896634,
+        "combinedGrowth": 7539.299885,
+        "combinedNetFlow": 1850,
+        "label": "March 2043"
+      },
+      {
+        "combinedEndBal": 1395616.370454,
+        "combinedGrowth": 7590.47382,
+        "combinedNetFlow": 1850,
+        "label": "April 2043"
+      },
+      {
+        "combinedEndBal": 1405108.297479,
+        "combinedGrowth": 7641.927026,
+        "combinedNetFlow": 1850,
+        "label": "May 2043"
+      },
+      {
+        "combinedEndBal": 1414651.958508,
+        "combinedGrowth": 7693.661029,
+        "combinedNetFlow": 1850,
+        "label": "June 2043"
+      },
+      {
+        "combinedEndBal": 1424247.635872,
+        "combinedGrowth": 7745.677364,
+        "combinedNetFlow": 1850,
+        "label": "July 2043"
+      },
+      {
+        "combinedEndBal": 1433895.613445,
+        "combinedGrowth": 7797.977573,
+        "combinedNetFlow": 1850,
+        "label": "August 2043"
+      },
+      {
+        "combinedEndBal": 1443596.176653,
+        "combinedGrowth": 7850.563208,
+        "combinedNetFlow": 1850,
+        "label": "September 2043"
+      },
+      {
+        "combinedEndBal": 1453349.612482,
+        "combinedGrowth": 7903.435828,
+        "combinedNetFlow": 1850,
+        "label": "October 2043"
+      },
+      {
+        "combinedEndBal": 1463156.209484,
+        "combinedGrowth": 7956.597002,
+        "combinedNetFlow": 1850,
+        "label": "November 2043"
+      },
+      {
+        "combinedEndBal": 1473016.25779,
+        "combinedGrowth": 8010.048306,
+        "combinedNetFlow": 1850,
+        "label": "December 2043"
+      },
+      {
+        "combinedEndBal": 1482930.049116,
+        "combinedGrowth": 8063.791326,
+        "combinedNetFlow": 1850,
+        "label": "January 2044"
+      },
+      {
+        "combinedEndBal": 1492897.876771,
+        "combinedGrowth": 8117.827656,
+        "combinedNetFlow": 1850,
+        "label": "February 2044"
+      },
+      {
+        "combinedEndBal": 1502920.03567,
+        "combinedGrowth": 8172.158899,
+        "combinedNetFlow": 1850,
+        "label": "March 2044"
+      },
+      {
+        "combinedEndBal": 1512996.822336,
+        "combinedGrowth": 8226.786666,
+        "combinedNetFlow": 1850,
+        "label": "April 2044"
+      },
+      {
+        "combinedEndBal": 1523128.534914,
+        "combinedGrowth": 8281.712578,
+        "combinedNetFlow": 1850,
+        "label": "May 2044"
+      },
+      {
+        "combinedEndBal": 1533315.473178,
+        "combinedGrowth": 8336.938264,
+        "combinedNetFlow": 1850,
+        "label": "June 2044"
+      },
+      {
+        "combinedEndBal": 1543557.93854,
+        "combinedGrowth": 8392.465363,
+        "combinedNetFlow": 1850,
+        "label": "July 2044"
+      },
+      {
+        "combinedEndBal": 1553856.234061,
+        "combinedGrowth": 8448.295521,
+        "combinedNetFlow": 1850,
+        "label": "August 2044"
+      },
+      {
+        "combinedEndBal": 1564210.664455,
+        "combinedGrowth": 8504.430395,
+        "combinedNetFlow": 1850,
+        "label": "September 2044"
+      },
+      {
+        "combinedEndBal": 1574621.536105,
+        "combinedGrowth": 8560.87165,
+        "combinedNetFlow": 1850,
+        "label": "October 2044"
+      },
+      {
+        "combinedEndBal": 1585089.157065,
+        "combinedGrowth": 8617.62096,
+        "combinedNetFlow": 1850,
+        "label": "November 2044"
+      },
+      {
+        "combinedEndBal": 1595613.837074,
+        "combinedGrowth": 8674.680009,
+        "combinedNetFlow": 1850,
+        "label": "December 2044"
+      },
+      {
+        "combinedEndBal": 1606195.887565,
+        "combinedGrowth": 8732.05049,
+        "combinedNetFlow": 1850,
+        "label": "January 2045"
+      },
+      {
+        "combinedEndBal": 1616835.62167,
+        "combinedGrowth": 8789.734105,
+        "combinedNetFlow": 1850,
+        "label": "February 2045"
+      },
+      {
+        "combinedEndBal": 1627533.354234,
+        "combinedGrowth": 8847.732565,
+        "combinedNetFlow": 1850,
+        "label": "March 2045"
+      },
+      {
+        "combinedEndBal": 1638289.401824,
+        "combinedGrowth": 8906.04759,
+        "combinedNetFlow": 1850,
+        "label": "April 2045"
+      },
+      {
+        "combinedEndBal": 1649104.082736,
+        "combinedGrowth": 8964.680911,
+        "combinedNetFlow": 1850,
+        "label": "May 2045"
+      },
+      {
+        "combinedEndBal": 1659977.717004,
+        "combinedGrowth": 9023.634268,
+        "combinedNetFlow": 1850,
+        "label": "June 2045"
+      },
+      {
+        "combinedEndBal": 1670910.626413,
+        "combinedGrowth": 9082.909409,
+        "combinedNetFlow": 1850,
+        "label": "July 2045"
+      },
+      {
+        "combinedEndBal": 1681903.134506,
+        "combinedGrowth": 9142.508093,
+        "combinedNetFlow": 1850,
+        "label": "August 2045"
+      },
+      {
+        "combinedEndBal": 1692955.566595,
+        "combinedGrowth": 9202.432089,
+        "combinedNetFlow": 1850,
+        "label": "September 2045"
+      },
+      {
+        "combinedEndBal": 1704068.249769,
+        "combinedGrowth": 9262.683174,
+        "combinedNetFlow": 1850,
+        "label": "October 2045"
+      },
+      {
+        "combinedEndBal": 1715241.512905,
+        "combinedGrowth": 9323.263136,
+        "combinedNetFlow": 1850,
+        "label": "November 2045"
+      },
+      {
+        "combinedEndBal": 1726475.686677,
+        "combinedGrowth": 9384.173773,
+        "combinedNetFlow": 1850,
+        "label": "December 2045"
+      },
+      {
+        "combinedEndBal": 1737771.103568,
+        "combinedGrowth": 9445.416891,
+        "combinedNetFlow": 1850,
+        "label": "January 2046"
+      }
+    ],
+    "row1Headers": [
+      "Month",
+      "RRSP Main",
+      "XEQT",
+      "7.00%",
+      "TFSA Main",
+      "XEQT",
+      "6.50%",
+      "Total Portfolio",
+      "",
+      "Monthly Cash Flow",
+      "Monthly Growth"
+    ],
+    "row2Headers": [
+      "Date",
+      "Balance",
+      "Monthly Contrib",
+      "Monthly Growth",
+      "Balance",
+      "Net Cash Flow",
+      "Monthly Growth",
+      "Combined Balance",
+      "",
+      "Monthly Contributions",
+      "Monthly Investment Growth"
+    ],
+    "totBalCol": 8,
+    "totalCols": 11,
+    "totalMonths": 240
+  },
+  "projectionSheet": [
+    [
+      "Month",
+      "RRSP Main",
+      "XEQT",
+      "7.00%",
+      "TFSA Main",
+      "XEQT",
+      "6.50%",
+      "Total Portfolio",
+      "",
+      "Monthly Cash Flow",
+      "Monthly Growth"
+    ],
+    [
+      "Date",
+      "Balance",
+      "Monthly Contrib",
+      "Monthly Growth",
+      "Balance",
+      "Net Cash Flow",
+      "Monthly Growth",
+      "Combined Balance",
+      "",
+      "Monthly Contributions",
+      "Monthly Investment Growth"
+    ],
+    [
+      "February 2026",
+      181420.007828,
+      400,
+      1020.007828,
+      60617.280165,
+      300,
+      317.280165,
+      242037.287993,
+      "",
+      700,
+      1337.287993
+    ],
+    [
+      "March 2026",
+      182848.044586,
+      400,
+      1028.036759,
+      61237.808269,
+      300,
+      320.528104,
+      244085.852856,
+      "",
+      700,
+      1348.564863
+    ],
+    [
+      "April 2026",
+      184284.155673,
+      400,
+      1036.111086,
+      61861.601403,
+      300,
+      323.793134,
+      246145.757075,
+      "",
+      700,
+      1359.90422
+    ],
+    [
+      "May 2026",
+      185728.386739,
+      400,
+      1044.231067,
+      62488.676745,
+      300,
+      327.075342,
+      248217.063485,
+      "",
+      700,
+      1371.306409
+    ],
+    [
+      "June 2026",
+      187180.783699,
+      400,
+      1052.396959,
+      63119.051566,
+      300,
+      330.374821,
+      250299.835265,
+      "",
+      700,
+      1382.77178
+    ],
+    [
+      "July 2026",
+      188641.392722,
+      400,
+      1060.609023,
+      63752.743227,
+      300,
+      333.691661,
+      252394.135949,
+      "",
+      700,
+      1394.300684
+    ],
+    [
+      "August 2026",
+      190110.26024,
+      400,
+      1068.867519,
+      64389.769179,
+      300,
+      337.025952,
+      254500.02942,
+      "",
+      700,
+      1405.893471
+    ],
+    [
+      "September 2026",
+      191587.43295,
+      400,
+      1077.172709,
+      65030.146968,
+      300,
+      340.377788,
+      256617.579917,
+      "",
+      700,
+      1417.550497
+    ],
+    [
+      "October 2026",
+      193072.957808,
+      400,
+      1085.524858,
+      65673.894228,
+      300,
+      343.74726,
+      258746.852036,
+      "",
+      700,
+      1429.272119
+    ],
+    [
+      "November 2026",
+      194566.88204,
+      400,
+      1093.924232,
+      66321.02869,
+      300,
+      347.134462,
+      260887.91073,
+      "",
+      700,
+      1441.058694
+    ],
+    [
+      "December 2026",
+      196069.253137,
+      400,
+      1102.371097,
+      66971.568175,
+      300,
+      350.539485,
+      263040.821312,
+      "",
+      700,
+      1452.910582
+    ],
+    [
+      "January 2027",
+      197580.118858,
+      400,
+      1110.865721,
+      67625.5306,
+      300,
+      353.962425,
+      265205.649459,
+      "",
+      700,
+      1464.828147
+    ],
+    [
+      "February 2027",
+      199099.527234,
+      400,
+      1119.408376,
+      68282.933976,
+      300,
+      357.403376,
+      267382.46121,
+      "",
+      700,
+      1476.811751
+    ],
+    [
+      "March 2027",
+      200627.526566,
+      400,
+      1127.999332,
+      68943.796407,
+      300,
+      360.862431,
+      269571.322973,
+      "",
+      700,
+      1488.861763
+    ],
+    [
+      "April 2027",
+      202164.165428,
+      400,
+      1136.638862,
+      69608.136094,
+      300,
+      364.339687,
+      271772.301522,
+      "",
+      700,
+      1500.978549
+    ],
+    [
+      "May 2027",
+      203709.492669,
+      400,
+      1145.327242,
+      70275.971334,
+      300,
+      367.83524,
+      273985.464003,
+      "",
+      700,
+      1513.162481
+    ],
+    [
+      "June 2027",
+      205263.557416,
+      400,
+      1154.064747,
+      70947.320519,
+      300,
+      371.349184,
+      276210.877934,
+      "",
+      700,
+      1525.413931
+    ],
+    [
+      "July 2027",
+      206826.40907,
+      400,
+      1162.851655,
+      71622.202137,
+      300,
+      374.881619,
+      278448.611208,
+      "",
+      700,
+      1537.733273
+    ],
+    [
+      "August 2027",
+      208398.097315,
+      400,
+      1171.688245,
+      72300.634776,
+      300,
+      378.432639,
+      280698.732092,
+      "",
+      700,
+      1550.120884
+    ],
+    [
+      "September 2027",
+      209978.672114,
+      400,
+      1180.574799,
+      74138.688069,
+      1450,
+      388.053293,
+      284117.360184,
+      "",
+      1850,
+      1568.628092
+    ],
+    [
+      "October 2027",
+      211568.183713,
+      400,
+      1189.511599,
+      75986.412637,
+      1450,
+      397.724567,
+      287554.59635,
+      "",
+      1850,
+      1587.236166
+    ],
+    [
+      "November 2027",
+      213166.682641,
+      400,
+      1198.498928,
+      77843.859366,
+      1450,
+      407.446729,
+      291010.542007,
+      "",
+      1850,
+      1605.945657
+    ],
+    [
+      "December 2027",
+      214774.219715,
+      400,
+      1207.537074,
+      79711.079412,
+      1450,
+      417.220046,
+      294485.299127,
+      "",
+      1850,
+      1624.75712
+    ],
+    [
+      "January 2028",
+      216390.846036,
+      400,
+      1216.626322,
+      81588.124199,
+      1450,
+      427.044787,
+      297978.970236,
+      "",
+      1850,
+      1643.671109
+    ],
+    [
+      "February 2028",
+      218016.612999,
+      400,
+      1225.766962,
+      83475.045422,
+      1450,
+      436.921223,
+      301491.658421,
+      "",
+      1850,
+      1662.688185
+    ],
+    [
+      "March 2028",
+      219651.572284,
+      400,
+      1234.959285,
+      85371.895047,
+      1450,
+      446.849625,
+      305023.467331,
+      "",
+      1850,
+      1681.80891
+    ],
+    [
+      "April 2028",
+      221295.775866,
+      400,
+      1244.203582,
+      87278.725316,
+      1450,
+      456.830268,
+      308574.501182,
+      "",
+      1850,
+      1701.033851
+    ],
+    [
+      "May 2028",
+      222949.276014,
+      400,
+      1253.500149,
+      89195.588742,
+      1450,
+      466.863426,
+      312144.864756,
+      "",
+      1850,
+      1720.363575
+    ],
+    [
+      "June 2028",
+      224612.125293,
+      400,
+      1262.849279,
+      91122.538117,
+      1450,
+      476.949376,
+      315734.663411,
+      "",
+      1850,
+      1739.798654
+    ],
+    [
+      "July 2028",
+      226284.376564,
+      400,
+      1272.25127,
+      93059.626511,
+      1450,
+      487.088394,
+      319344.003075,
+      "",
+      1850,
+      1759.339664
+    ],
+    [
+      "August 2028",
+      227966.082986,
+      400,
+      1281.706422,
+      95006.907272,
+      1450,
+      497.280761,
+      322972.990258,
+      "",
+      1850,
+      1778.987183
+    ],
+    [
+      "September 2028",
+      229657.29802,
+      400,
+      1291.215035,
+      96964.434029,
+      1450,
+      507.526757,
+      326621.73205,
+      "",
+      1850,
+      1798.741792
+    ],
+    [
+      "October 2028",
+      231358.075431,
+      400,
+      1300.77741,
+      98932.260694,
+      1450,
+      517.826664,
+      330290.336124,
+      "",
+      1850,
+      1818.604075
+    ],
+    [
+      "November 2028",
+      233068.469284,
+      400,
+      1310.393853,
+      100910.44146,
+      1450,
+      528.180767,
+      333978.910744,
+      "",
+      1850,
+      1838.57462
+    ],
+    [
+      "December 2028",
+      234788.533953,
+      400,
+      1320.064669,
+      102899.030809,
+      1450,
+      538.589349,
+      337687.564762,
+      "",
+      1850,
+      1858.654018
+    ],
+    [
+      "January 2029",
+      236518.324117,
+      400,
+      1329.790164,
+      104898.083507,
+      1450,
+      549.052698,
+      341416.407625,
+      "",
+      1850,
+      1878.842863
+    ],
+    [
+      "February 2029",
+      238257.894767,
+      400,
+      1339.570649,
+      106907.65461,
+      1450,
+      559.571102,
+      345165.549376,
+      "",
+      1850,
+      1899.141752
+    ],
+    [
+      "March 2029",
+      240007.301202,
+      400,
+      1349.406435,
+      108927.799461,
+      1450,
+      570.144851,
+      348935.100662,
+      "",
+      1850,
+      1919.551286
+    ],
+    [
+      "April 2029",
+      241766.599035,
+      400,
+      1359.297833,
+      110958.573696,
+      1450,
+      580.774236,
+      352725.172731,
+      "",
+      1850,
+      1940.072069
+    ],
+    [
+      "May 2029",
+      243535.844194,
+      400,
+      1369.245159,
+      113000.033245,
+      1450,
+      591.459549,
+      356535.877439,
+      "",
+      1850,
+      1960.704708
+    ],
+    [
+      "June 2029",
+      245315.092922,
+      400,
+      1379.248728,
+      115052.23433,
+      1450,
+      602.201085,
+      360367.327252,
+      "",
+      1850,
+      1981.449813
+    ],
+    [
+      "July 2029",
+      247104.401781,
+      400,
+      1389.308859,
+      117115.23347,
+      1450,
+      612.99914,
+      364219.635251,
+      "",
+      1850,
+      2002.307999
+    ],
+    [
+      "August 2029",
+      248903.827653,
+      400,
+      1399.425872,
+      119189.08748,
+      1450,
+      623.85401,
+      368092.915133,
+      "",
+      1850,
+      2023.279882
+    ],
+    [
+      "September 2029",
+      250713.42774,
+      400,
+      1409.600087,
+      121273.853476,
+      1450,
+      634.765996,
+      371987.281217,
+      "",
+      1850,
+      2044.366083
+    ],
+    [
+      "October 2029",
+      252533.259569,
+      400,
+      1419.831829,
+      123369.588874,
+      1450,
+      645.735397,
+      375902.848443,
+      "",
+      1850,
+      2065.567227
+    ],
+    [
+      "November 2029",
+      254363.380992,
+      400,
+      1430.121423,
+      125476.35139,
+      1450,
+      656.762516,
+      379839.732383,
+      "",
+      1850,
+      2086.883939
+    ],
+    [
+      "December 2029",
+      256203.850188,
+      400,
+      1440.469196,
+      127594.199047,
+      1450,
+      667.847657,
+      383798.049235,
+      "",
+      1850,
+      2108.316852
+    ],
+    [
+      "January 2030",
+      258054.725664,
+      400,
+      1450.875476,
+      129723.190171,
+      1450,
+      678.991124,
+      387777.915834,
+      "",
+      1850,
+      2129.8666
+    ],
+    [
+      "February 2030",
+      259916.066259,
+      400,
+      1461.340595,
+      131863.383395,
+      1450,
+      690.193224,
+      391779.449653,
+      "",
+      1850,
+      2151.533819
+    ],
+    [
+      "March 2030",
+      261787.931144,
+      400,
+      1471.864885,
+      134014.837661,
+      1450,
+      701.454266,
+      395802.768805,
+      "",
+      1850,
+      2173.319152
+    ],
+    [
+      "April 2030",
+      263670.379825,
+      400,
+      1482.448682,
+      136177.612222,
+      1450,
+      712.774561,
+      399847.992048,
+      "",
+      1850,
+      2195.223243
+    ],
+    [
+      "May 2030",
+      265563.472145,
+      400,
+      1493.09232,
+      138351.766642,
+      1450,
+      724.15442,
+      403915.238787,
+      "",
+      1850,
+      2217.24674
+    ],
+    [
+      "June 2030",
+      267467.268285,
+      400,
+      1503.796139,
+      140537.360797,
+      1450,
+      735.594155,
+      408004.629082,
+      "",
+      1850,
+      2239.390295
+    ],
+    [
+      "July 2030",
+      269381.828764,
+      400,
+      1514.560479,
+      142734.454881,
+      1450,
+      747.094084,
+      412116.283645,
+      "",
+      1850,
+      2261.654563
+    ],
+    [
+      "August 2030",
+      271307.214447,
+      400,
+      1525.385683,
+      144943.109402,
+      1450,
+      758.654521,
+      416250.323849,
+      "",
+      1850,
+      2284.040204
+    ],
+    [
+      "September 2030",
+      273243.48654,
+      400,
+      1536.272093,
+      147163.385188,
+      1450,
+      770.275786,
+      420406.871728,
+      "",
+      1850,
+      2306.547879
+    ],
+    [
+      "October 2030",
+      275190.706597,
+      400,
+      1547.220057,
+      149395.343386,
+      1450,
+      781.958198,
+      424586.049983,
+      "",
+      1850,
+      2329.178256
+    ],
+    [
+      "November 2030",
+      277148.93652,
+      400,
+      1558.229923,
+      151639.045466,
+      1450,
+      793.70208,
+      428787.981986,
+      "",
+      1850,
+      2351.932003
+    ],
+    [
+      "December 2030",
+      279118.238559,
+      400,
+      1569.302039,
+      153894.55322,
+      1450,
+      805.507754,
+      433012.791779,
+      "",
+      1850,
+      2374.809794
+    ],
+    [
+      "January 2031",
+      281098.675318,
+      400,
+      1580.436759,
+      156161.928767,
+      1450,
+      817.375547,
+      437260.604085,
+      "",
+      1850,
+      2397.812306
+    ],
+    [
+      "February 2031",
+      283090.309755,
+      400,
+      1591.634437,
+      158441.234551,
+      1450,
+      829.305784,
+      441531.544306,
+      "",
+      1850,
+      2420.94022
+    ],
+    [
+      "March 2031",
+      285093.205182,
+      400,
+      1602.895427,
+      160732.533344,
+      1450,
+      841.298794,
+      445825.738527,
+      "",
+      1850,
+      2444.194221
+    ],
+    [
+      "April 2031",
+      287107.425271,
+      400,
+      1614.220089,
+      163035.888252,
+      1450,
+      853.354908,
+      450143.313523,
+      "",
+      1850,
+      2467.574997
+    ],
+    [
+      "May 2031",
+      289133.034054,
+      400,
+      1625.608782,
+      165351.362709,
+      1450,
+      865.474457,
+      454484.396763,
+      "",
+      1850,
+      2491.083239
+    ],
+    [
+      "June 2031",
+      291170.095923,
+      400,
+      1637.061869,
+      167679.020484,
+      1450,
+      877.657776,
+      458849.116407,
+      "",
+      1850,
+      2514.719645
+    ],
+    [
+      "July 2031",
+      293218.675636,
+      400,
+      1648.579713,
+      170018.925683,
+      1450,
+      889.905199,
+      463237.601319,
+      "",
+      1850,
+      2538.484912
+    ],
+    [
+      "August 2031",
+      295278.838316,
+      400,
+      1660.162681,
+      172371.142748,
+      1450,
+      902.217065,
+      467649.981065,
+      "",
+      1850,
+      2562.379745
+    ],
+    [
+      "September 2031",
+      297350.649456,
+      400,
+      1671.81114,
+      174735.73646,
+      1450,
+      914.593712,
+      472086.385916,
+      "",
+      1850,
+      2586.404852
+    ],
+    [
+      "October 2031",
+      299434.174917,
+      400,
+      1683.525461,
+      177112.771941,
+      1450,
+      927.035481,
+      476546.946859,
+      "",
+      1850,
+      2610.560942
+    ],
+    [
+      "November 2031",
+      301529.480934,
+      400,
+      1695.306017,
+      179502.314657,
+      1450,
+      939.542715,
+      481031.795591,
+      "",
+      1850,
+      2634.848732
+    ],
+    [
+      "December 2031",
+      303636.634116,
+      400,
+      1707.153182,
+      181904.430415,
+      1450,
+      952.115758,
+      485541.064531,
+      "",
+      1850,
+      2659.26894
+    ],
+    [
+      "January 2032",
+      305755.701449,
+      400,
+      1719.067332,
+      184319.185372,
+      1450,
+      964.754957,
+      490074.886821,
+      "",
+      1850,
+      2683.82229
+    ],
+    [
+      "February 2032",
+      307886.750296,
+      400,
+      1731.048847,
+      186746.646032,
+      1450,
+      977.460659,
+      494633.396328,
+      "",
+      1850,
+      2708.509507
+    ],
+    [
+      "March 2032",
+      310029.848403,
+      400,
+      1743.098107,
+      189186.879247,
+      1450,
+      990.233215,
+      499216.72765,
+      "",
+      1850,
+      2733.331323
+    ],
+    [
+      "April 2032",
+      312185.063899,
+      400,
+      1755.215495,
+      191639.952224,
+      1450,
+      1003.072976,
+      503825.016122,
+      "",
+      1850,
+      2758.288472
+    ],
+    [
+      "May 2032",
+      314352.465296,
+      400,
+      1767.401397,
+      194105.93252,
+      1450,
+      1015.980297,
+      508458.397816,
+      "",
+      1850,
+      2783.381694
+    ],
+    [
+      "June 2032",
+      316532.121496,
+      400,
+      1779.6562,
+      196584.888051,
+      1450,
+      1028.955531,
+      513117.009547,
+      "",
+      1850,
+      2808.611731
+    ],
+    [
+      "July 2032",
+      318724.101789,
+      400,
+      1791.980293,
+      199076.887088,
+      1450,
+      1041.999037,
+      517800.988877,
+      "",
+      1850,
+      2833.97933
+    ],
+    [
+      "August 2032",
+      320928.475857,
+      400,
+      1804.374068,
+      201581.998262,
+      1450,
+      1055.111174,
+      522510.474119,
+      "",
+      1850,
+      2859.485242
+    ],
+    [
+      "September 2032",
+      323145.313776,
+      400,
+      1816.83792,
+      204100.290565,
+      1450,
+      1068.292303,
+      527245.604342,
+      "",
+      1850,
+      2885.130223
+    ],
+    [
+      "October 2032",
+      325374.68602,
+      400,
+      1829.372244,
+      206631.833353,
+      1450,
+      1081.542787,
+      532006.519373,
+      "",
+      1850,
+      2910.915031
+    ],
+    [
+      "November 2032",
+      327616.663458,
+      400,
+      1841.977438,
+      209176.696345,
+      1450,
+      1094.862992,
+      536793.359803,
+      "",
+      1850,
+      2936.84043
+    ],
+    [
+      "December 2032",
+      329871.317363,
+      400,
+      1854.653905,
+      211734.949627,
+      1450,
+      1108.253283,
+      541606.26699,
+      "",
+      1850,
+      2962.907187
+    ],
+    [
+      "January 2033",
+      332138.719408,
+      400,
+      1867.402046,
+      214306.663657,
+      1450,
+      1121.714029,
+      546445.383065,
+      "",
+      1850,
+      2989.116075
+    ],
+    [
+      "February 2033",
+      334418.941675,
+      400,
+      1880.222266,
+      216891.909259,
+      1450,
+      1135.245602,
+      551310.850934,
+      "",
+      1850,
+      3015.467869
+    ],
+    [
+      "March 2033",
+      336712.05665,
+      400,
+      1893.114975,
+      219490.757633,
+      1450,
+      1148.848374,
+      556202.814283,
+      "",
+      1850,
+      3041.963349
+    ],
+    [
+      "April 2033",
+      339018.13723,
+      400,
+      1906.08058,
+      222103.280353,
+      1450,
+      1162.52272,
+      561121.417583,
+      "",
+      1850,
+      3068.6033
+    ],
+    [
+      "May 2033",
+      341337.256725,
+      400,
+      1919.119495,
+      224729.549369,
+      1450,
+      1176.269016,
+      566066.806094,
+      "",
+      1850,
+      3095.388511
+    ],
+    [
+      "June 2033",
+      343669.488859,
+      400,
+      1932.232134,
+      227369.63701,
+      1450,
+      1190.08764,
+      571039.125868,
+      "",
+      1850,
+      3122.319774
+    ],
+    [
+      "July 2033",
+      346014.907772,
+      400,
+      1945.418913,
+      230023.615984,
+      1450,
+      1203.978974,
+      576038.523756,
+      "",
+      1850,
+      3149.397888
+    ],
+    [
+      "August 2033",
+      348373.588025,
+      400,
+      1958.680253,
+      232691.559385,
+      1450,
+      1217.9434,
+      581065.147409,
+      "",
+      1850,
+      3176.623653
+    ],
+    [
+      "September 2033",
+      350745.604599,
+      400,
+      1972.016574,
+      235373.540688,
+      1450,
+      1231.981303,
+      586119.145286,
+      "",
+      1850,
+      3203.997877
+    ],
+    [
+      "October 2033",
+      353131.032899,
+      400,
+      1985.428301,
+      238069.633756,
+      1450,
+      1246.093069,
+      591200.666656,
+      "",
+      1850,
+      3231.521369
+    ],
+    [
+      "November 2033",
+      355529.948758,
+      400,
+      1998.915859,
+      240779.912842,
+      1450,
+      1260.279086,
+      596309.861601,
+      "",
+      1850,
+      3259.194945
+    ],
+    [
+      "December 2033",
+      357942.428436,
+      400,
+      2012.479678,
+      243504.452588,
+      1450,
+      1274.539746,
+      601446.881025,
+      "",
+      1850,
+      3287.019424
+    ],
+    [
+      "January 2034",
+      360368.548625,
+      400,
+      2026.120189,
+      246243.32803,
+      1450,
+      1288.875441,
+      606611.876655,
+      "",
+      1850,
+      3314.99563
+    ],
+    [
+      "February 2034",
+      362808.38645,
+      400,
+      2039.837825,
+      248996.614596,
+      1450,
+      1303.286567,
+      611805.001047,
+      "",
+      1850,
+      3343.124392
+    ],
+    [
+      "March 2034",
+      365262.019473,
+      400,
+      2053.633023,
+      251764.388115,
+      1450,
+      1317.773519,
+      617026.407588,
+      "",
+      1850,
+      3371.406542
+    ],
+    [
+      "April 2034",
+      367729.525694,
+      400,
+      2067.506221,
+      254546.724812,
+      1450,
+      1332.336697,
+      622276.250506,
+      "",
+      1850,
+      3399.842918
+    ],
+    [
+      "May 2034",
+      370210.983554,
+      400,
+      2081.45786,
+      257343.701313,
+      1450,
+      1346.976502,
+      627554.684867,
+      "",
+      1850,
+      3428.434362
+    ],
+    [
+      "June 2034",
+      372706.471937,
+      400,
+      2095.488383,
+      260155.394651,
+      1450,
+      1361.693337,
+      632861.866587,
+      "",
+      1850,
+      3457.18172
+    ],
+    [
+      "July 2034",
+      375216.070174,
+      400,
+      2109.598237,
+      262981.882258,
+      1450,
+      1376.487608,
+      638197.952433,
+      "",
+      1850,
+      3486.085845
+    ],
+    [
+      "August 2034",
+      377739.858045,
+      400,
+      2123.787871,
+      265823.24198,
+      1450,
+      1391.359721,
+      643563.100025,
+      "",
+      1850,
+      3515.147592
+    ],
+    [
+      "September 2034",
+      380277.915779,
+      400,
+      2138.057734,
+      268679.552068,
+      1450,
+      1406.310088,
+      648957.467847,
+      "",
+      1850,
+      3544.367822
+    ],
+    [
+      "October 2034",
+      382830.324061,
+      400,
+      2152.408282,
+      271550.891186,
+      1450,
+      1421.339118,
+      654381.215246,
+      "",
+      1850,
+      3573.7474
+    ],
+    [
+      "November 2034",
+      385397.16403,
+      400,
+      2166.839969,
+      274437.338412,
+      1450,
+      1436.447227,
+      659834.502442,
+      "",
+      1850,
+      3603.287196
+    ],
+    [
+      "December 2034",
+      387978.517285,
+      400,
+      2181.353255,
+      277338.973242,
+      1450,
+      1451.63483,
+      665317.490527,
+      "",
+      1850,
+      3632.988085
+    ],
+    [
+      "January 2035",
+      390574.465887,
+      400,
+      2195.948602,
+      280255.875587,
+      1450,
+      1466.902345,
+      670830.341474,
+      "",
+      1850,
+      3662.850947
+    ],
+    [
+      "February 2035",
+      393185.09236,
+      400,
+      2210.626473,
+      283188.12578,
+      1450,
+      1482.250193,
+      676373.21814,
+      "",
+      1850,
+      3692.876666
+    ],
+    [
+      "March 2035",
+      395810.479695,
+      400,
+      2225.387335,
+      286135.804578,
+      1450,
+      1497.678797,
+      681946.284272,
+      "",
+      1850,
+      3723.066132
+    ],
+    [
+      "April 2035",
+      398450.711351,
+      400,
+      2240.231656,
+      289098.99316,
+      1450,
+      1513.188582,
+      687549.704511,
+      "",
+      1850,
+      3753.420238
+    ],
+    [
+      "May 2035",
+      401105.871261,
+      400,
+      2255.15991,
+      292077.773134,
+      1450,
+      1528.779974,
+      693183.644395,
+      "",
+      1850,
+      3783.939884
+    ],
+    [
+      "June 2035",
+      403776.043831,
+      400,
+      2270.17257,
+      295072.226538,
+      1450,
+      1544.453404,
+      698848.270369,
+      "",
+      1850,
+      3814.625974
+    ],
+    [
+      "July 2035",
+      406461.313945,
+      400,
+      2285.270114,
+      298082.435841,
+      1450,
+      1560.209302,
+      704543.749785,
+      "",
+      1850,
+      3845.479416
+    ],
+    [
+      "August 2035",
+      409161.766966,
+      400,
+      2300.453022,
+      301108.483944,
+      1450,
+      1576.048103,
+      710270.25091,
+      "",
+      1850,
+      3876.501125
+    ],
+    [
+      "September 2035",
+      411877.488742,
+      400,
+      2315.721776,
+      304150.454187,
+      1450,
+      1591.970243,
+      716027.942929,
+      "",
+      1850,
+      3907.692019
+    ],
+    [
+      "October 2035",
+      414608.565603,
+      400,
+      2331.076861,
+      307208.430348,
+      1450,
+      1607.976161,
+      721816.995951,
+      "",
+      1850,
+      3939.053022
+    ],
+    [
+      "November 2035",
+      417355.08437,
+      400,
+      2346.518767,
+      310282.496645,
+      1450,
+      1624.066296,
+      727637.581014,
+      "",
+      1850,
+      3970.585063
+    ],
+    [
+      "December 2035",
+      420117.132353,
+      400,
+      2362.047983,
+      313372.737738,
+      1450,
+      1640.241094,
+      733489.870091,
+      "",
+      1850,
+      4002.289077
+    ],
+    [
+      "January 2036",
+      422894.797357,
+      400,
+      2377.665004,
+      316479.238735,
+      1450,
+      1656.500997,
+      739374.036093,
+      "",
+      1850,
+      4034.166002
+    ],
+    [
+      "February 2036",
+      425688.167683,
+      400,
+      2393.370326,
+      319602.085191,
+      1450,
+      1672.846456,
+      745290.252875,
+      "",
+      1850,
+      4066.216782
+    ],
+    [
+      "March 2036",
+      428497.332131,
+      400,
+      2409.164448,
+      322741.363111,
+      1450,
+      1689.277919,
+      751238.695242,
+      "",
+      1850,
+      4098.442367
+    ],
+    [
+      "April 2036",
+      431322.380004,
+      400,
+      2425.047872,
+      325897.15895,
+      1450,
+      1705.79584,
+      757219.538954,
+      "",
+      1850,
+      4130.843712
+    ],
+    [
+      "May 2036",
+      434163.401107,
+      400,
+      2441.021104,
+      329069.559623,
+      1450,
+      1722.400673,
+      763232.96073,
+      "",
+      1850,
+      4163.421776
+    ],
+    [
+      "June 2036",
+      437020.485757,
+      400,
+      2457.08465,
+      332258.652498,
+      1450,
+      1739.092875,
+      769279.138255,
+      "",
+      1850,
+      4196.177525
+    ],
+    [
+      "July 2036",
+      439893.724779,
+      400,
+      2473.239022,
+      335464.525405,
+      1450,
+      1755.872907,
+      775358.250184,
+      "",
+      1850,
+      4229.111929
+    ],
+    [
+      "August 2036",
+      442783.209512,
+      400,
+      2489.484733,
+      338687.266636,
+      1450,
+      1772.74123,
+      781470.476148,
+      "",
+      1850,
+      4262.225963
+    ],
+    [
+      "September 2036",
+      445689.031812,
+      400,
+      2505.8223,
+      341926.964945,
+      1450,
+      1789.698309,
+      787615.996757,
+      "",
+      1850,
+      4295.520609
+    ],
+    [
+      "October 2036",
+      448611.284053,
+      400,
+      2522.252242,
+      345183.709556,
+      1450,
+      1806.744611,
+      793794.993609,
+      "",
+      1850,
+      4328.996853
+    ],
+    [
+      "November 2036",
+      451550.059134,
+      400,
+      2538.775081,
+      348457.590162,
+      1450,
+      1823.880606,
+      800007.649296,
+      "",
+      1850,
+      4362.655686
+    ],
+    [
+      "December 2036",
+      454505.450476,
+      400,
+      2555.391342,
+      351748.696926,
+      1450,
+      1841.106765,
+      806254.147403,
+      "",
+      1850,
+      4396.498107
+    ],
+    [
+      "January 2037",
+      457477.552031,
+      400,
+      2572.101555,
+      355057.120489,
+      1450,
+      1858.423562,
+      812534.672519,
+      "",
+      1850,
+      4430.525117
+    ],
+    [
+      "February 2037",
+      460466.45828,
+      400,
+      2588.906249,
+      358382.951964,
+      1450,
+      1875.831476,
+      818849.410244,
+      "",
+      1850,
+      4464.737724
+    ],
+    [
+      "March 2037",
+      463472.264239,
+      400,
+      2605.805959,
+      361726.282948,
+      1450,
+      1893.330984,
+      825198.547187,
+      "",
+      1850,
+      4499.136943
+    ],
+    [
+      "April 2037",
+      466495.065462,
+      400,
+      2622.801223,
+      365087.205518,
+      1450,
+      1910.922569,
+      831582.27098,
+      "",
+      1850,
+      4533.723793
+    ],
+    [
+      "May 2037",
+      469534.958043,
+      400,
+      2639.892581,
+      368465.812234,
+      1450,
+      1928.606717,
+      838000.770277,
+      "",
+      1850,
+      4568.499297
+    ],
+    [
+      "June 2037",
+      472592.038618,
+      400,
+      2657.080575,
+      371862.196146,
+      1450,
+      1946.383912,
+      844454.234764,
+      "",
+      1850,
+      4603.464488
+    ],
+    [
+      "July 2037",
+      475666.404372,
+      400,
+      2674.365753,
+      375276.450792,
+      1450,
+      1964.254646,
+      850942.855164,
+      "",
+      1850,
+      4638.620399
+    ],
+    [
+      "August 2037",
+      478758.153036,
+      400,
+      2691.748664,
+      378708.670202,
+      1450,
+      1982.21941,
+      857466.823238,
+      "",
+      1850,
+      4673.968074
+    ],
+    [
+      "September 2037",
+      481867.382897,
+      400,
+      2709.229861,
+      382158.948901,
+      1450,
+      2000.278699,
+      864026.331798,
+      "",
+      1850,
+      4709.50856
+    ],
+    [
+      "October 2037",
+      484994.192795,
+      400,
+      2726.809899,
+      385627.381912,
+      1450,
+      2018.433011,
+      870621.574708,
+      "",
+      1850,
+      4745.242909
+    ],
+    [
+      "November 2037",
+      488138.682132,
+      400,
+      2744.489336,
+      389114.064758,
+      1450,
+      2036.682845,
+      877252.746889,
+      "",
+      1850,
+      4781.172181
+    ],
+    [
+      "December 2037",
+      491300.950868,
+      400,
+      2762.268736,
+      392619.093462,
+      1450,
+      2055.028704,
+      883920.04433,
+      "",
+      1850,
+      4817.29744
+    ],
+    [
+      "January 2038",
+      494481.099531,
+      400,
+      2780.148663,
+      396142.564556,
+      1450,
+      2073.471094,
+      890623.664087,
+      "",
+      1850,
+      4853.619757
+    ],
+    [
+      "February 2038",
+      497679.229217,
+      400,
+      2798.129686,
+      399684.575077,
+      1450,
+      2092.010521,
+      897363.804294,
+      "",
+      1850,
+      4890.140208
+    ],
+    [
+      "March 2038",
+      500895.441594,
+      400,
+      2816.212376,
+      403245.222575,
+      1450,
+      2110.647498,
+      904140.664169,
+      "",
+      1850,
+      4926.859874
+    ],
+    [
+      "April 2038",
+      504129.838903,
+      400,
+      2834.397309,
+      406824.605111,
+      1450,
+      2129.382536,
+      910954.444014,
+      "",
+      1850,
+      4963.779845
+    ],
+    [
+      "May 2038",
+      507382.523964,
+      400,
+      2852.685061,
+      410422.821265,
+      1450,
+      2148.216153,
+      917805.345229,
+      "",
+      1850,
+      5000.901215
+    ],
+    [
+      "June 2038",
+      510653.60018,
+      400,
+      2871.076216,
+      414039.970131,
+      1450,
+      2167.148866,
+      924693.570311,
+      "",
+      1850,
+      5038.225082
+    ],
+    [
+      "July 2038",
+      513943.171536,
+      400,
+      2889.571356,
+      417676.151329,
+      1450,
+      2186.181198,
+      931619.322865,
+      "",
+      1850,
+      5075.752554
+    ],
+    [
+      "August 2038",
+      517251.342607,
+      400,
+      2908.171071,
+      421331.465001,
+      1450,
+      2205.313672,
+      938582.807607,
+      "",
+      1850,
+      5113.484743
+    ],
+    [
+      "September 2038",
+      520578.218558,
+      400,
+      2926.875951,
+      425006.011815,
+      1450,
+      2224.546815,
+      945584.230373,
+      "",
+      1850,
+      5151.422766
+    ],
+    [
+      "October 2038",
+      523923.905149,
+      400,
+      2945.686591,
+      428699.892972,
+      1450,
+      2243.881157,
+      952623.798121,
+      "",
+      1850,
+      5189.567748
+    ],
+    [
+      "November 2038",
+      527288.508739,
+      400,
+      2964.60359,
+      432413.210202,
+      1450,
+      2263.31723,
+      959701.718941,
+      "",
+      1850,
+      5227.92082
+    ],
+    [
+      "December 2038",
+      530672.136287,
+      400,
+      2983.627548,
+      436146.065772,
+      1450,
+      2282.85557,
+      966818.202059,
+      "",
+      1850,
+      5266.483118
+    ],
+    [
+      "January 2039",
+      534074.895356,
+      400,
+      3002.75907,
+      439898.562487,
+      1450,
+      2302.496715,
+      973973.457843,
+      "",
+      1850,
+      5305.255785
+    ],
+    [
+      "February 2039",
+      537496.894121,
+      400,
+      3021.998764,
+      443670.803692,
+      1450,
+      2322.241205,
+      981167.697813,
+      "",
+      1850,
+      5344.23997
+    ],
+    [
+      "March 2039",
+      540938.241364,
+      400,
+      3041.347243,
+      447462.893278,
+      1450,
+      2342.089585,
+      988401.134641,
+      "",
+      1850,
+      5383.436828
+    ],
+    [
+      "April 2039",
+      544399.046484,
+      400,
+      3060.80512,
+      451274.935679,
+      1450,
+      2362.042401,
+      995673.982163,
+      "",
+      1850,
+      5422.847522
+    ],
+    [
+      "May 2039",
+      547879.4195,
+      400,
+      3080.373016,
+      455107.035882,
+      1450,
+      2382.100203,
+      1002986.455382,
+      "",
+      1850,
+      5462.473219
+    ],
+    [
+      "June 2039",
+      551379.47105,
+      400,
+      3100.051551,
+      458959.299425,
+      1450,
+      2402.263543,
+      1010338.770475,
+      "",
+      1850,
+      5502.315094
+    ],
+    [
+      "July 2039",
+      554899.312402,
+      400,
+      3119.841351,
+      462831.832401,
+      1450,
+      2422.532976,
+      1017731.144802,
+      "",
+      1850,
+      5542.374327
+    ],
+    [
+      "August 2039",
+      558439.055447,
+      400,
+      3139.743046,
+      466724.741461,
+      1450,
+      2442.90906,
+      1025163.796908,
+      "",
+      1850,
+      5582.652106
+    ],
+    [
+      "September 2039",
+      561998.812715,
+      400,
+      3159.757268,
+      470638.133819,
+      1450,
+      2463.392358,
+      1032636.946534,
+      "",
+      1850,
+      5623.149625
+    ],
+    [
+      "October 2039",
+      565578.697368,
+      400,
+      3179.884653,
+      474572.117251,
+      1450,
+      2483.983432,
+      1040150.814618,
+      "",
+      1850,
+      5663.868085
+    ],
+    [
+      "November 2039",
+      569178.823209,
+      400,
+      3200.125841,
+      478526.800101,
+      1450,
+      2504.68285,
+      1047705.62331,
+      "",
+      1850,
+      5704.808691
+    ],
+    [
+      "December 2039",
+      572799.304685,
+      400,
+      3220.481476,
+      482502.291283,
+      1450,
+      2525.491182,
+      1055301.595968,
+      "",
+      1850,
+      5745.972658
+    ],
+    [
+      "January 2040",
+      576440.25689,
+      400,
+      3240.952205,
+      486498.700284,
+      1450,
+      2546.409001,
+      1062938.957174,
+      "",
+      1850,
+      5787.361206
+    ],
+    [
+      "February 2040",
+      580101.795567,
+      400,
+      3261.538678,
+      490516.137168,
+      1450,
+      2567.436884,
+      1070617.932735,
+      "",
+      1850,
+      5828.975561
+    ],
+    [
+      "March 2040",
+      583784.037117,
+      400,
+      3282.24155,
+      494554.712576,
+      1450,
+      2588.575408,
+      1078338.749693,
+      "",
+      1850,
+      5870.816958
+    ],
+    [
+      "April 2040",
+      587487.098596,
+      400,
+      3303.061479,
+      498614.537733,
+      1450,
+      2609.825157,
+      1086101.636329,
+      "",
+      1850,
+      5912.886636
+    ],
+    [
+      "May 2040",
+      591211.097723,
+      400,
+      3323.999127,
+      502695.72445,
+      1450,
+      2631.186716,
+      1093906.822173,
+      "",
+      1850,
+      5955.185843
+    ],
+    [
+      "June 2040",
+      594956.152882,
+      400,
+      3345.055159,
+      506798.385123,
+      1450,
+      2652.660673,
+      1101754.538005,
+      "",
+      1850,
+      5997.715832
+    ],
+    [
+      "July 2040",
+      598722.383128,
+      400,
+      3366.230246,
+      510922.632742,
+      1450,
+      2674.247619,
+      1109645.01587,
+      "",
+      1850,
+      6040.477865
+    ],
+    [
+      "August 2040",
+      602509.908187,
+      400,
+      3387.525059,
+      515068.580891,
+      1450,
+      2695.948149,
+      1117578.489078,
+      "",
+      1850,
+      6083.473208
+    ],
+    [
+      "September 2040",
+      606318.848463,
+      400,
+      3408.940276,
+      519236.343752,
+      1450,
+      2717.762861,
+      1125555.192216,
+      "",
+      1850,
+      6126.703137
+    ],
+    [
+      "October 2040",
+      610149.325042,
+      400,
+      3430.476578,
+      523426.036107,
+      1450,
+      2739.692355,
+      1133575.361149,
+      "",
+      1850,
+      6170.168933
+    ],
+    [
+      "November 2040",
+      614001.459692,
+      400,
+      3452.13465,
+      527637.773342,
+      1450,
+      2761.737235,
+      1141639.233034,
+      "",
+      1850,
+      6213.871885
+    ],
+    [
+      "December 2040",
+      617875.374871,
+      400,
+      3473.915179,
+      531871.671451,
+      1450,
+      2783.898109,
+      1149747.046322,
+      "",
+      1850,
+      6257.813288
+    ],
+    [
+      "January 2041",
+      621771.19373,
+      400,
+      3495.818859,
+      536127.847038,
+      1450,
+      2806.175586,
+      1157899.040768,
+      "",
+      1850,
+      6301.994445
+    ],
+    [
+      "February 2041",
+      625689.040115,
+      400,
+      3517.846385,
+      540406.417319,
+      1450,
+      2828.570281,
+      1166095.457434,
+      "",
+      1850,
+      6346.416666
+    ],
+    [
+      "March 2041",
+      629629.038574,
+      400,
+      3539.998458,
+      544707.500129,
+      1450,
+      2851.08281,
+      1174336.538702,
+      "",
+      1850,
+      6391.081268
+    ],
+    [
+      "April 2041",
+      633591.314356,
+      400,
+      3562.275782,
+      549031.213921,
+      1450,
+      2873.713793,
+      1182622.528277,
+      "",
+      1850,
+      6435.989575
+    ],
+    [
+      "May 2041",
+      637575.993422,
+      400,
+      3584.679066,
+      553377.677774,
+      1450,
+      2896.463853,
+      1190953.671196,
+      "",
+      1850,
+      6481.142919
+    ],
+    [
+      "June 2041",
+      641583.202442,
+      400,
+      3607.20902,
+      557747.011391,
+      1450,
+      2919.333617,
+      1199330.213833,
+      "",
+      1850,
+      6526.542637
+    ],
+    [
+      "July 2041",
+      645613.068805,
+      400,
+      3629.866363,
+      562139.335106,
+      1450,
+      2942.323714,
+      1207752.403911,
+      "",
+      1850,
+      6572.190077
+    ],
+    [
+      "August 2041",
+      649665.720618,
+      400,
+      3652.651813,
+      566554.769885,
+      1450,
+      2965.434779,
+      1216220.490503,
+      "",
+      1850,
+      6618.086592
+    ],
+    [
+      "September 2041",
+      653741.286714,
+      400,
+      3675.566096,
+      570993.437331,
+      1450,
+      2988.667447,
+      1224734.724045,
+      "",
+      1850,
+      6664.233543
+    ],
+    [
+      "October 2041",
+      657839.896653,
+      400,
+      3698.609939,
+      575455.459689,
+      1450,
+      3012.022358,
+      1233295.356342,
+      "",
+      1850,
+      6710.632297
+    ],
+    [
+      "November 2041",
+      661961.680728,
+      400,
+      3721.784075,
+      579940.959845,
+      1450,
+      3035.500156,
+      1241902.640573,
+      "",
+      1850,
+      6757.284231
+    ],
+    [
+      "December 2041",
+      666106.76997,
+      400,
+      3745.089242,
+      584450.061331,
+      1450,
+      3059.101486,
+      1250556.831301,
+      "",
+      1850,
+      6804.190728
+    ],
+    [
+      "January 2042",
+      670275.296149,
+      400,
+      3768.526179,
+      588982.888331,
+      1450,
+      3082.827,
+      1259258.18448,
+      "",
+      1850,
+      6851.353179
+    ],
+    [
+      "February 2042",
+      674467.391782,
+      400,
+      3792.095632,
+      593539.56568,
+      1450,
+      3106.677349,
+      1268006.957462,
+      "",
+      1850,
+      6898.772982
+    ],
+    [
+      "March 2042",
+      678683.190132,
+      400,
+      3815.79835,
+      598120.218872,
+      1450,
+      3130.653193,
+      1276803.409004,
+      "",
+      1850,
+      6946.451543
+    ],
+    [
+      "April 2042",
+      682922.825219,
+      400,
+      3839.635087,
+      602724.974062,
+      1450,
+      3154.755189,
+      1285647.799281,
+      "",
+      1850,
+      6994.390276
+    ],
+    [
+      "May 2042",
+      687186.431819,
+      400,
+      3863.6066,
+      607353.958065,
+      1450,
+      3178.984003,
+      1294540.389884,
+      "",
+      1850,
+      7042.590604
+    ],
+    [
+      "June 2042",
+      691474.145471,
+      400,
+      3887.713652,
+      612007.298367,
+      1450,
+      3203.340302,
+      1303481.443838,
+      "",
+      1850,
+      7091.053954
+    ],
+    [
+      "July 2042",
+      695786.10248,
+      400,
+      3911.957008,
+      616685.123123,
+      1450,
+      3227.824756,
+      1312471.225602,
+      "",
+      1850,
+      7139.781764
+    ],
+    [
+      "August 2042",
+      700122.43992,
+      400,
+      3936.33744,
+      621387.561162,
+      1450,
+      3252.43804,
+      1321510.001082,
+      "",
+      1850,
+      7188.77548
+    ],
+    [
+      "September 2042",
+      704483.295642,
+      400,
+      3960.855722,
+      626114.741993,
+      1450,
+      3277.180831,
+      1330598.037635,
+      "",
+      1850,
+      7238.036553
+    ],
+    [
+      "October 2042",
+      708868.808277,
+      400,
+      3985.512635,
+      630866.795805,
+      1450,
+      3302.053811,
+      1339735.604081,
+      "",
+      1850,
+      7287.566446
+    ],
+    [
+      "November 2042",
+      713279.117238,
+      400,
+      4010.308961,
+      635643.85347,
+      1450,
+      3327.057666,
+      1348922.970708,
+      "",
+      1850,
+      7337.366626
+    ],
+    [
+      "December 2042",
+      717714.362726,
+      400,
+      4035.245489,
+      640446.046553,
+      1450,
+      3352.193083,
+      1358160.409279,
+      "",
+      1850,
+      7387.438571
+    ],
+    [
+      "January 2043",
+      722174.685738,
+      400,
+      4060.323012,
+      645273.507307,
+      1450,
+      3377.460754,
+      1367448.193045,
+      "",
+      1850,
+      7437.783766
+    ],
+    [
+      "February 2043",
+      726660.228064,
+      400,
+      4085.542326,
+      650126.368684,
+      1450,
+      3402.861377,
+      1376786.596749,
+      "",
+      1850,
+      7488.403704
+    ],
+    [
+      "March 2043",
+      731171.132299,
+      400,
+      4110.904235,
+      655004.764334,
+      1450,
+      3428.39565,
+      1386175.896634,
+      "",
+      1850,
+      7539.299885
+    ],
+    [
+      "April 2043",
+      735707.541843,
+      400,
+      4136.409543,
+      659908.828611,
+      1450,
+      3454.064277,
+      1395616.370454,
+      "",
+      1850,
+      7590.47382
+    ],
+    [
+      "May 2043",
+      740269.600905,
+      400,
+      4162.059062,
+      664838.696574,
+      1450,
+      3479.867963,
+      1405108.297479,
+      "",
+      1850,
+      7641.927026
+    ],
+    [
+      "June 2043",
+      744857.454513,
+      400,
+      4187.853608,
+      669794.503996,
+      1450,
+      3505.807421,
+      1414651.958508,
+      "",
+      1850,
+      7693.661029
+    ],
+    [
+      "July 2043",
+      749471.248511,
+      400,
+      4213.793999,
+      674776.387361,
+      1450,
+      3531.883365,
+      1424247.635872,
+      "",
+      1850,
+      7745.677364
+    ],
+    [
+      "August 2043",
+      754111.129572,
+      400,
+      4239.881061,
+      679784.483873,
+      1450,
+      3558.096512,
+      1433895.613445,
+      "",
+      1850,
+      7797.977573
+    ],
+    [
+      "September 2043",
+      758777.245195,
+      400,
+      4266.115623,
+      684818.931458,
+      1450,
+      3584.447585,
+      1443596.176653,
+      "",
+      1850,
+      7850.563208
+    ],
+    [
+      "October 2043",
+      763469.743714,
+      400,
+      4292.498519,
+      689879.868767,
+      1450,
+      3610.937309,
+      1453349.612482,
+      "",
+      1850,
+      7903.435828
+    ],
+    [
+      "November 2043",
+      768188.774302,
+      400,
+      4319.030588,
+      694967.435181,
+      1450,
+      3637.566414,
+      1463156.209484,
+      "",
+      1850,
+      7956.597002
+    ],
+    [
+      "December 2043",
+      772934.486975,
+      400,
+      4345.712673,
+      700081.770814,
+      1450,
+      3664.335633,
+      1473016.25779,
+      "",
+      1850,
+      8010.048306
+    ],
+    [
+      "January 2044",
+      777707.032598,
+      400,
+      4372.545622,
+      705223.016518,
+      1450,
+      3691.245704,
+      1482930.049116,
+      "",
+      1850,
+      8063.791326
+    ],
+    [
+      "February 2044",
+      782506.562887,
+      400,
+      4399.530289,
+      710391.313884,
+      1450,
+      3718.297367,
+      1492897.876771,
+      "",
+      1850,
+      8117.827656
+    ],
+    [
+      "March 2044",
+      787333.230419,
+      400,
+      4426.667531,
+      715586.805252,
+      1450,
+      3745.491367,
+      1502920.03567,
+      "",
+      1850,
+      8172.158899
+    ],
+    [
+      "April 2044",
+      792187.18863,
+      400,
+      4453.958211,
+      720809.633706,
+      1450,
+      3772.828454,
+      1512996.822336,
+      "",
+      1850,
+      8226.786666
+    ],
+    [
+      "May 2044",
+      797068.591827,
+      400,
+      4481.403197,
+      726059.943087,
+      1450,
+      3800.309381,
+      1523128.534914,
+      "",
+      1850,
+      8281.712578
+    ],
+    [
+      "June 2044",
+      801977.595187,
+      400,
+      4509.00336,
+      731337.877991,
+      1450,
+      3827.934904,
+      1533315.473178,
+      "",
+      1850,
+      8336.938264
+    ],
+    [
+      "July 2044",
+      806914.354765,
+      400,
+      4536.759579,
+      736643.583775,
+      1450,
+      3855.705784,
+      1543557.93854,
+      "",
+      1850,
+      8392.465363
+    ],
+    [
+      "August 2044",
+      811879.027501,
+      400,
+      4564.672735,
+      741977.20656,
+      1450,
+      3883.622786,
+      1553856.234061,
+      "",
+      1850,
+      8448.295521
+    ],
+    [
+      "September 2044",
+      816871.771217,
+      400,
+      4592.743717,
+      747338.893238,
+      1450,
+      3911.686678,
+      1564210.664455,
+      "",
+      1850,
+      8504.430395
+    ],
+    [
+      "October 2044",
+      821892.744633,
+      400,
+      4620.973415,
+      752728.791472,
+      1450,
+      3939.898234,
+      1574621.536105,
+      "",
+      1850,
+      8560.87165
+    ],
+    [
+      "November 2044",
+      826942.107362,
+      400,
+      4649.362729,
+      758147.049703,
+      1450,
+      3968.258231,
+      1585089.157065,
+      "",
+      1850,
+      8617.62096
+    ],
+    [
+      "December 2044",
+      832020.019922,
+      400,
+      4677.91256,
+      763593.817152,
+      1450,
+      3996.767449,
+      1595613.837074,
+      "",
+      1850,
+      8674.680009
+    ],
+    [
+      "January 2045",
+      837126.643738,
+      400,
+      4706.623816,
+      769069.243827,
+      1450,
+      4025.426674,
+      1606195.887565,
+      "",
+      1850,
+      8732.05049
+    ],
+    [
+      "February 2045",
+      842262.141148,
+      400,
+      4735.49741,
+      774573.480522,
+      1450,
+      4054.236695,
+      1616835.62167,
+      "",
+      1850,
+      8789.734105
+    ],
+    [
+      "March 2045",
+      847426.675406,
+      400,
+      4764.534259,
+      780106.678828,
+      1450,
+      4083.198306,
+      1627533.354234,
+      "",
+      1850,
+      8847.732565
+    ],
+    [
+      "April 2045",
+      852620.410692,
+      400,
+      4793.735286,
+      785668.991132,
+      1450,
+      4112.312304,
+      1638289.401824,
+      "",
+      1850,
+      8906.04759
+    ],
+    [
+      "May 2045",
+      857843.512113,
+      400,
+      4823.10142,
+      791260.570623,
+      1450,
+      4141.579491,
+      1649104.082736,
+      "",
+      1850,
+      8964.680911
+    ],
+    [
+      "June 2045",
+      863096.145708,
+      400,
+      4852.633595,
+      796881.571296,
+      1450,
+      4171.000673,
+      1659977.717004,
+      "",
+      1850,
+      9023.634268
+    ],
+    [
+      "July 2045",
+      868378.478457,
+      400,
+      4882.332749,
+      802532.147955,
+      1450,
+      4200.57666,
+      1670910.626413,
+      "",
+      1850,
+      9082.909409
+    ],
+    [
+      "August 2045",
+      873690.678284,
+      400,
+      4912.199827,
+      808212.456222,
+      1450,
+      4230.308267,
+      1681903.134506,
+      "",
+      1850,
+      9142.508093
+    ],
+    [
+      "September 2045",
+      879032.914061,
+      400,
+      4942.235777,
+      813922.652534,
+      1450,
+      4260.196312,
+      1692955.566595,
+      "",
+      1850,
+      9202.432089
+    ],
+    [
+      "October 2045",
+      884405.355615,
+      400,
+      4972.441555,
+      819662.894153,
+      1450,
+      4290.241619,
+      1704068.249769,
+      "",
+      1850,
+      9262.683174
+    ],
+    [
+      "November 2045",
+      889808.173735,
+      400,
+      5002.81812,
+      825433.339169,
+      1450,
+      4320.445016,
+      1715241.512905,
+      "",
+      1850,
+      9323.263136
+    ],
+    [
+      "December 2045",
+      895241.540175,
+      400,
+      5033.366439,
+      831234.146503,
+      1450,
+      4350.807333,
+      1726475.686677,
+      "",
+      1850,
+      9384.173773
+    ],
+    [
+      "January 2046",
+      900705.627658,
+      400,
+      5064.087483,
+      837065.475911,
+      1450,
+      4381.329408,
+      1737771.103568,
+      "",
+      1850,
+      9445.416891
+    ]
+  ],
+  "snapshot": {
+    "accounts": [
+      {
+        "annualReturn": 0.07,
+        "monthlyContrib": 400,
+        "name": "RRSP Main",
+        "sourceRow": 2,
+        "startBal": 180000,
+        "vehicle": "XEQT"
+      },
+      {
+        "annualReturn": 0.065,
+        "monthlyContrib": 300,
+        "name": "TFSA Main",
+        "sourceRow": 3,
+        "startBal": 60000,
+        "vehicle": "XEQT"
+      }
+    ],
+    "centerLayout": {
+      "drawdownHeaderRow": 8,
+      "drawdownStartRow": 9,
+      "lumpEndRow": 6,
+      "lumpStartRow": 6,
+      "lumpSubHeaderRow": 5
+    },
+    "cfg": {
+      "birthDate": "1975-11-20T17:00:00.000Z",
+      "birthDay": 20,
+      "birthMonth": 11,
+      "birthYear": 1975,
+      "cppBase65": 13000,
+      "cppStartAge": 67,
+      "desiredAfterTaxIncome": 55000,
+      "endAge": 95,
+      "firstYearZeroMin": "Yes",
+      "inflationRate": 0.025,
+      "lifJurisdiction": "BC",
+      "oasBase65": 7500,
+      "oasStartAge": 70,
+      "projLength": 20,
+      "projMonths": 240,
+      "projUnit": "Years",
+      "provinceCode": "BC",
+      "provinceName": "British Columbia",
+      "startAge": 62
+    },
+    "dbPensions": [],
+    "lumpEvents": [],
+    "lumpSumSchedule": [
+      {
+        "amountVal": 3000,
+        "dateVal": "2026-06",
+        "targetVal": "Visa"
+      }
+    ],
+    "monthlyTopUp": 500,
+    "rawLoans": [
+      {
+        "balance": 4000,
+        "minPayment": 100,
+        "name": "Visa",
+        "rate": 0.22
+      },
+      {
+        "balance": 12000,
+        "minPayment": 250,
+        "name": "Student Loan",
+        "rate": 0.07
+      },
+      {
+        "balance": 9000,
+        "minPayment": 300,
+        "name": "Car Loan",
+        "rate": 0.05
+      }
+    ],
+    "rolloverAccount": "TFSA Main",
+    "rolloverEnabled": true,
+    "rolloverVehicle": "XEQT",
+    "strategy": "Snowball"
+  }
+}
