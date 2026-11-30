@@ -24,10 +24,11 @@
  * ============================================================================
  */
 
-function buildProjectionSheet(snapshot) {
+function buildProjectionSheet(snapshot, inner) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const viewport = captureViewport_(ss);
-  const accountsSheet = ensureAccountsSheet_(ss);
+  const opts = inner || {};
+  const viewport = opts.skipViewport ? null : captureViewport_(ss);
+  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
   const snap = snapshot || readAccountsSnapshot_(accountsSheet);
   const cfg = readAccountsConfig_(accountsSheet, snap);
   const { accounts, lumpEvents } = readAccountsAndLumpSums_(accountsSheet, snap);
@@ -284,12 +285,12 @@ function buildProjectionSheet(snapshot) {
   projChartSheet.insertChart(chart1Builder.build());
   projChartSheet.insertChart(chart2);
 
-  SpreadsheetApp.flush();
+  if (!opts.skipFlush) SpreadsheetApp.flush();
   projSheet.autoResizeColumns(1, totalCols);
   for (let c = 1; c <= totalCols; c++) {
     projSheet.setColumnWidth(c, projSheet.getColumnWidth(c) + 14);
   }
-  enforceSheetOrder_(ss);
-  restoreViewport_(ss, viewport);
+  if (!opts.skipOrdering) enforceSheetOrder_(ss);
+  if (!opts.skipViewport) restoreViewport_(ss, viewport);
 }
 

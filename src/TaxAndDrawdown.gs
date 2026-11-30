@@ -172,10 +172,11 @@ function solveGrossNeededForNet_(baseTaxable, oasReceived, targetNet, currentTax
   return 0.5 * (low + high);
 }
 
-function buildDrawdownSchedule(snapshot) {
+function buildDrawdownSchedule(snapshot, inner) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const viewport = captureViewport_(ss);
-  const accountsSheet = ensureAccountsSheet_(ss);
+  const opts = inner || {};
+  const viewport = opts.skipViewport ? null : captureViewport_(ss);
+  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
   const snap = snapshot || readAccountsSnapshot_(accountsSheet);
   const cfg = readAccountsConfig_(accountsSheet, snap);
   const dbPensions = readDefinedBenefitPensions_(accountsSheet, snap);
@@ -187,7 +188,7 @@ function buildDrawdownSchedule(snapshot) {
 
   let projSheet = ss.getSheetByName("Projection");
   if (!projSheet || projSheet.getLastRow() < 3) {
-    buildProjectionSheet(snap);
+    buildProjectionSheet(snap, opts);
     projSheet = ss.getSheetByName("Projection");
   }
 
@@ -204,7 +205,7 @@ function buildDrawdownSchedule(snapshot) {
   }
 
   if (matchingProjRow === -1) {
-    buildProjectionSheet(snap);
+    buildProjectionSheet(snap, opts);
     projSheet = ss.getSheetByName("Projection");
     projLastRow = projSheet.getLastRow();
     const projDateLabels = projSheet.getRange(3, 1, projLastRow - 2, 1).getDisplayValues();
@@ -770,13 +771,13 @@ function buildDrawdownSchedule(snapshot) {
   drawdownSheet.setFrozenRows(4);
   drawdownSheet.setFrozenColumns(2);
 
-  SpreadsheetApp.flush();
+  if (!opts.skipFlush) SpreadsheetApp.flush();
   drawdownSheet.autoResizeColumns(1, totalSheetCols);
   for (let c = 1; c <= totalSheetCols; c++) {
     drawdownSheet.setColumnWidth(c, drawdownSheet.getColumnWidth(c) + 14);
   }
-  enforceSheetOrder_(ss);
-  restoreViewport_(ss, viewport);
+  if (!opts.skipOrdering) enforceSheetOrder_(ss);
+  if (!opts.skipViewport) restoreViewport_(ss, viewport);
 }
 
 function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, chartDataStartCol, hasDbPensions, cfg) {

@@ -38,15 +38,18 @@ function rebuildAllSheets() {
   lock.waitLock(15000);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const viewport = captureViewport_(ss);
+  // Tier 1: inner builders must not re-ensure Accounts, re-order tabs, flush, or touch viewport.
+  const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
   try {
-    const accountsSheet = ensureAccountsSheet_(ss);
-    const snapshot = readAccountsSnapshot_(accountsSheet);
-    buildDebtPayoffSheet(snapshot);
-    buildProjectionSheet(snapshot);
-    buildDrawdownSchedule(snapshot);
-    enforceSheetOrder_(ss);
-    restoreViewport_(ss, viewport);
+    const accountsSheet = ensureAccountsSheet_(ss);   // format 'Accounts' exactly once
+    const snapshot = readAccountsSnapshot_(accountsSheet); // read-only snapshot; nothing mutates Accounts downstream
+    buildDebtPayoffSheet(snapshot, inner);
+    buildProjectionSheet(snapshot, inner);            // must render before Drawdown reads Projection
+    buildDrawdownSchedule(snapshot, inner);
+    enforceSheetOrder_(ss);                           // single tab reorder (also clears legacy chart tabs)
+    SpreadsheetApp.flush();                           // single render pass
   } finally {
+    try { restoreViewport_(ss, viewport); } catch (err) {} // single restore; always runs
     lock.releaseLock();
   }
 }
@@ -400,10 +403,11 @@ function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, 
   };
 }
 
-function buildDebtPayoffSheet(snapshot) {
+function buildDebtPayoffSheet(snapshot, inner) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const viewport = captureViewport_(ss);
-  const accountsSheet = ensureAccountsSheet_(ss);
+  const opts = inner || {};
+  const viewport = opts.skipViewport ? null : captureViewport_(ss);
+  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
   const snap = snapshot || readAccountsSnapshot_(accountsSheet);
 
   let strategy;
@@ -476,8 +480,8 @@ function buildDebtPayoffSheet(snapshot) {
 
   if (rawLoans.length === 0) {
     debtSheet.getRange("A1").setValue("Add active debts in Columns K:N on 'Accounts' to generate a payoff schedule.");
-    enforceSheetOrder_(ss);
-    restoreViewport_(ss, viewport);
+    if (!opts.skipOrdering) enforceSheetOrder_(ss);
+    if (!opts.skipViewport) restoreViewport_(ss, viewport);
     return;
   }
 
@@ -652,13 +656,13 @@ function buildDebtPayoffSheet(snapshot) {
 
   buildDebtCharts_(ss, debtSheet, headerSubRow, numMonths, loanCols, totStartCol, baselineCol, strategy);
 
-  SpreadsheetApp.flush();
+  if (!opts.skipFlush) SpreadsheetApp.flush();
   debtSheet.autoResizeColumns(1, totalSheetCols);
   for (let c = 1; c <= totalSheetCols; c++) {
     debtSheet.setColumnWidth(c, debtSheet.getColumnWidth(c) + 14);
   }
-  enforceSheetOrder_(ss);
-  restoreViewport_(ss, viewport);
+  if (!opts.skipOrdering) enforceSheetOrder_(ss);
+  if (!opts.skipViewport) restoreViewport_(ss, viewport);
 }
 
 function buildDebtCharts_(ss, debtSheet, headerSubRow, numMonths, loanCols, totStartCol, baselineCol, strategy) {
