@@ -33,7 +33,7 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
 
   const debtModel = debtModelIn || computeDebtModel(snap, ss);
   const projection = buildProjectionData(snap, debtModel, debtModel.now);
-  if (projection.empty) return;
+  if (projection.empty) return projection;
 
   const projSheet = renderProjectionSheet(ss, projection);
 
@@ -42,6 +42,7 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
   for (let c = 1; c <= projection.totalCols; c++) { projSheet.setColumnWidth(c, projSheet.getColumnWidth(c) + 14); }
   if (!opts.skipOrdering) enforceSheetOrder_(ss);
   if (!opts.skipViewport) restoreViewport_(ss, viewport);
+  return projection;
 }
 
 

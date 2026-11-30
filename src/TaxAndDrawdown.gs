@@ -172,7 +172,7 @@ function solveGrossNeededForNet_(baseTaxable, oasReceived, targetNet, currentTax
   return 0.5 * (low + high);
 }
 
-function buildDrawdownSchedule(snapshot, inner, debtModelIn) {
+function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
@@ -186,37 +186,8 @@ function buildDrawdownSchedule(snapshot, inner, debtModelIn) {
   const baseCalendarYear = (debtModel.now || new Date()).getFullYear();
   const firstDrawdownYear = firstDrawdownYear_(cfg);
 
-  let projSheet = ss.getSheetByName("Projection");
-  if (!projSheet || projSheet.getLastRow() < 3) {
-    buildProjectionSheet(snap, opts, debtModel);
-    projSheet = ss.getSheetByName("Projection");
-  }
-
-  let projLastRow = projSheet.getLastRow();
-  let matchingProjRow = -1;
-  if (projLastRow >= 3) {
-    const projDateLabels = projSheet.getRange(3, 1, projLastRow - 2, 1).getDisplayValues();
-    for (let i = 0; i < projDateLabels.length; i++) {
-      if (projDateLabels[i][0].includes("January " + firstDrawdownYear)) {
-        matchingProjRow = i + 3;
-        break;
-      }
-    }
-  }
-
-  if (matchingProjRow === -1) {
-    buildProjectionSheet(snap, opts, debtModel);
-    projSheet = ss.getSheetByName("Projection");
-    projLastRow = projSheet.getLastRow();
-    const projDateLabels = projSheet.getRange(3, 1, projLastRow - 2, 1).getDisplayValues();
-    for (let i = 0; i < projDateLabels.length; i++) {
-      if (projDateLabels[i][0].includes("January " + firstDrawdownYear)) {
-        matchingProjRow = i + 3;
-        break;
-      }
-    }
-    if (matchingProjRow === -1) matchingProjRow = projLastRow;
-  }
+  // Tier 2 Step D: consume the in-memory projection; never read back the rendered sheet.
+  const projection = projectionIn || buildProjectionData(snap, debtModel, debtModel.now);
 
   const BASE_OAS_CLAWBACK_THRESHOLD = 95323;
   const craFixedMinByAge = {
@@ -233,7 +204,7 @@ function buildDrawdownSchedule(snapshot, inner, debtModelIn) {
 
   const { accounts: rawAccounts, lumpEvents } = readAccountsAndLumpSums_(accountsSheet, snap);
   assignProjectionLayout_(rawAccounts, lumpEvents, debtModel); // shared projColCursor/hasCashFlowCol
-  const projRowValues = projSheet.getRange(matchingProjRow, 1, 1, projSheet.getLastColumn()).getValues()[0];
+  const projRowValues = projection.matchingMonth ? projection.matchingMonth.row : [];
 
   const accounts = [];
 

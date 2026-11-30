@@ -45,8 +45,8 @@ function rebuildAllSheets() {
     const snapshot = readAccountsSnapshot_(accountsSheet); // read-only snapshot; nothing mutates Accounts downstream
     const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
     buildDebtPayoffSheet(snapshot, inner, debtModel);
-    buildProjectionSheet(snapshot, inner, debtModel);     // must render before Drawdown reads Projection
-    buildDrawdownSchedule(snapshot, inner, debtModel);
+    const projection = buildProjectionSheet(snapshot, inner, debtModel); // render Projection, return in-memory model
+    buildDrawdownSchedule(snapshot, inner, debtModel, projection);       // consume same projection; no sheet read-back
     enforceSheetOrder_(ss);                           // single tab reorder (also clears legacy chart tabs)
     SpreadsheetApp.flush();                           // single render pass
   } finally {
@@ -114,8 +114,8 @@ function onEdit(e) {
       if (allEditedRowsReady) {
         const snapshot = readAccountsSnapshot_(sheet, centerLayout, debtLayout);
         buildDebtPayoffSheet(snapshot);
-        buildProjectionSheet(snapshot);
-        buildDrawdownSchedule(snapshot);
+        const projection = buildProjectionSheet(snapshot);
+        buildDrawdownSchedule(snapshot, null, null, projection);
         enforceSheetOrder_(ss);
       }
     } else if (editedCenterColumn) {
@@ -154,11 +154,12 @@ function onEdit(e) {
 
       if (shouldRebuildProj || shouldRebuildDrawdown) {
         const snapshot = readAccountsSnapshot_(sheet, centerLayout);
+        let projection = null;
         if (shouldRebuildProj) {
-          buildProjectionSheet(snapshot);
+          projection = buildProjectionSheet(snapshot);
         }
         if (shouldRebuildDrawdown) {
-          buildDrawdownSchedule(snapshot);
+          buildDrawdownSchedule(snapshot, null, null, projection);
         }
         enforceSheetOrder_(ss);
       }
@@ -196,8 +197,8 @@ function onEdit(e) {
       if (shouldRebuildDebt) {
         const snapshot = readAccountsSnapshot_(sheet, null, debtLayout);
         buildDebtPayoffSheet(snapshot);
-        buildProjectionSheet(snapshot);
-        buildDrawdownSchedule(snapshot);
+        const projection = buildProjectionSheet(snapshot);
+        buildDrawdownSchedule(snapshot, null, null, projection);
         enforceSheetOrder_(ss);
       }
     } else if (editedPensionSection) {
