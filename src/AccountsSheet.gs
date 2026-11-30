@@ -1403,7 +1403,7 @@ function readDefinedBenefitPensions_(accountsSheet, snapshot) {
   return pensions;
 }
 
-function getDebtRolloverByYm_(accountsSheet, ss, snapshot) {
+function getDebtRolloverByYm_(accountsSheet, ss, snapshot, precomputedSim, now) {
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
   let strategy;
   let monthlyTopUp;
@@ -1472,14 +1472,14 @@ function getDebtRolloverByYm_(accountsSheet, ss, snapshot) {
     return { rolloverByYm, hasAnyRollover: false, rolloverTarget, matchEval };
   }
 
-  const sim = simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet);
+  const sim = precomputedSim || simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet, now);
   const freedMonthlyPool = sim.totalMin + sim.topUp;
   if (freedMonthlyPool <= 0 || sim.rows.length === 0) {
     return { rolloverByYm, hasAnyRollover: false, rolloverTarget, matchEval };
   }
 
-  const now = new Date();
-  const startMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const nowRef = now || new Date();
+  const startMonthDate = new Date(nowRef.getFullYear(), nowRef.getMonth() + 1, 1);
 
   let paidOffMonthIdx = -1;
   for (let i = 0; i < sim.rows.length; i++) {
@@ -1501,7 +1501,7 @@ function getDebtRolloverByYm_(accountsSheet, ss, snapshot) {
   return { rolloverByYm, hasAnyRollover: true, rolloverTarget, matchEval };
 }
 
-function allocateDebtRollover_(accounts, rolloverPool, rolloverTarget) {
+function allocateDebtRollover_(accounts, rolloverPool, rolloverTarget, matchEvalIn) {
   const allocations = new Array(accounts.length).fill(0);
   if (!rolloverPool || rolloverPool <= 0 || accounts.length === 0) {
     return allocations;
@@ -1509,7 +1509,7 @@ function allocateDebtRollover_(accounts, rolloverPool, rolloverTarget) {
 
   const targetAcc = rolloverTarget ? String(rolloverTarget.account || "").trim() : "";
   const targetVeh = rolloverTarget ? String(rolloverTarget.vehicle || "").trim() : "";
-  const matchEval = evaluateRolloverMatch_(accounts, targetAcc, targetVeh);
+  const matchEval = matchEvalIn || evaluateRolloverMatch_(accounts, targetAcc, targetVeh);
 
   if (matchEval.isTargeted) {
     // Strict match: if no account/vehicle matches, allocate $0 rather than silently misrouting
@@ -1575,4 +1575,45 @@ function allocateDebtRollover_(accounts, rolloverPool, rolloverTarget) {
   }
 
   return allocations;
+}
+
+/**
+ * Tier 2 Step A: shared, pure helpers (no sheet I/O, no rendering).
+ */
+function firstDrawdownYear_(cfg) {
+  const isBornJan1 = (cfg.birthMonth === 1 && cfg.birthDay === 1);
+  return cfg.birthYear + cfg.startAge + (isBornJan1 ? 0 : 1);
+}
+function infFactorFor_(cfg, calYear, baseCalendarYear) {
+  const yearsFromBase = Math.max(0, calYear - baseCalendarYear);
+  return Math.pow(1 + cfg.inflationRate, yearsFromBase);
+}
+function sampleRollover_(accounts, debtModel) {
+  const hasAnyRollover = debtModel ? !!debtModel.hasAnyRollover : false;
+  const rolloverTarget = debtModel ? debtModel.rolloverTarget : null;
+  return hasAnyRollover
+    ? allocateDebtRollover_(accounts, 1000, rolloverTarget, debtModel ? debtModel.matchEval : null)
+    : new Array(accounts.length).fill(0);
+}
+function assignProjectionLayout_(accounts, lumpEvents, debtModel) {
+  const accountsWithLumps = new Set((lumpEvents || []).map(ev => ev.accountName.toLowerCase()));
+  const sampleRolloverAllocs = sampleRollover_(accounts, debtModel);
+  let colCursor = 2;
+  accounts.forEach((acc, idx) => {
+    acc.startCol = colCursor;
+    acc.hasLump = accountsWithLumps.has(acc.name.toLowerCase());
+    acc.receivesRollover = sampleRolloverAllocs[idx] > 0;
+    acc.hasCashFlowCol = (acc.monthlyContrib > 0) || acc.hasLump || acc.receivesRollover;
+    acc.width = acc.hasCashFlowCol ? 3 : 2;
+    acc.balCol = colCursor;
+    acc.contribCol = acc.hasCashFlowCol ? colCursor + 1 : null;
+    acc.growthCol = acc.hasCashFlowCol ? colCursor + 2 : colCursor + 1;
+    acc.endCol = colCursor + acc.width - 1;
+    colCursor += acc.width;
+  });
+  const totBalCol = colCursor;
+  const chartContribCol = totBalCol + 2;
+  const chartGrowthCol = totBalCol + 3;
+  const totalCols = chartGrowthCol;
+  return { totBalCol, chartContribCol, chartGrowthCol, totalCols, accountsWithLumps, sampleRolloverAllocs };
 }

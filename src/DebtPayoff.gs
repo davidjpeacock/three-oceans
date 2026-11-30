@@ -43,9 +43,10 @@ function rebuildAllSheets() {
   try {
     const accountsSheet = ensureAccountsSheet_(ss);   // format 'Accounts' exactly once
     const snapshot = readAccountsSnapshot_(accountsSheet); // read-only snapshot; nothing mutates Accounts downstream
-    buildDebtPayoffSheet(snapshot, inner);
-    buildProjectionSheet(snapshot, inner);            // must render before Drawdown reads Projection
-    buildDrawdownSchedule(snapshot, inner);
+    const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
+    buildDebtPayoffSheet(snapshot, inner, debtModel);
+    buildProjectionSheet(snapshot, inner, debtModel);     // must render before Drawdown reads Projection
+    buildDrawdownSchedule(snapshot, inner, debtModel);
     enforceSheetOrder_(ss);                           // single tab reorder (also clears legacy chart tabs)
     SpreadsheetApp.flush();                           // single render pass
   } finally {
@@ -221,7 +222,7 @@ function onEdit(e) {
   }
 }
 
-function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet) {
+function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet, now) {
   const ss = spreadsheet || SpreadsheetApp.getActiveSpreadsheet();
   const loans = rawLoans.map(l => ({
     name: l.name,
@@ -273,8 +274,8 @@ function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, 
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
-  const now = new Date();
-  const startMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const nowRef = now || new Date();
+  const startMonthDate = new Date(nowRef.getFullYear(), nowRef.getMonth() + 1, 1);
 
   const d = loans.map(l => l.balance);
   let activeCount = loans.length;
@@ -403,7 +404,7 @@ function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, 
   };
 }
 
-function buildDebtPayoffSheet(snapshot, inner) {
+function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
@@ -485,8 +486,10 @@ function buildDebtPayoffSheet(snapshot, inner) {
     return;
   }
 
-  const sim = simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, ss);
-  const baselineSim = simulateDebtPayoff_(rawLoans, strategy, 0, [], ss);
+  // Tier 2 Step B: reuse precomputed debt model when provided (no behavior change otherwise)
+  const debtModel = debtModelIn || null;
+  const sim = debtModel ? debtModel.sim : simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, ss);
+  const baselineSim = debtModel ? debtModel.baselineSim : simulateDebtPayoff_(rawLoans, strategy, 0, [], ss);
 
   const interestSaved = Math.max(0, baselineSim.totalInterestPaid - sim.totalInterestPaid);
   const monthsSaved = Math.max(0, baselineSim.monthsToPayoff - sim.monthsToPayoff);
@@ -503,7 +506,7 @@ function buildDebtPayoffSheet(snapshot, inner) {
     lumpNote = `Lump Sums (${sim.validEntries.length}): $${Math.round(sim.totalWindfallScheduled).toLocaleString()} (${entriesSummary})`;
   }
 
-  const matchEval = evaluateRolloverMatch_(activeAccounts, rolloverAccount, rolloverVehicle);
+  const matchEval = debtModel ? debtModel.matchEval : evaluateRolloverMatch_(activeAccounts, rolloverAccount, rolloverVehicle);
   let rolloverBanner = "Rollover: Off";
   if (rolloverEnabled) {
     rolloverBanner = matchEval.isValid
@@ -748,4 +751,49 @@ function buildDebtCharts_(ss, debtSheet, headerSubRow, numMonths, loanCols, totS
 
   chartSheet.insertChart(chart1Builder.build());
   chartSheet.insertChart(chart2);
+}
+
+
+/**
+ * Tier 2 Step B: compute the entire debt model ONCE.
+ * `simulateDebtPayoff_` runs exactly twice (`sim` + minimums-only `baselineSim`);
+ * `evaluateRolloverMatch_` once; rollover (`rolloverByYm`/`hasAnyRollover`) once;
+ * reuses `sim` inside `getDebtRolloverByYm_`.
+ */
+function computeDebtModel(snapshot, ss, now) {
+  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
+  const snap = snapshot || {};
+  const rawLoans = (snap.rawLoans || []).map(l => ({ name: l.name, balance: l.balance, minPayment: l.minPayment, rate: l.rate }));
+  const strategyRaw = String(snap.strategy || "Avalanche").trim();
+  const strategy = (strategyRaw.toLowerCase() === "snowball") ? "Snowball" : "Avalanche";
+  const monthlyTopUp = Math.max(0, Number(snap.monthlyTopUp) || 0);
+  const rolloverEnabled = (snap.rolloverEnabled !== undefined) ? snap.rolloverEnabled : true;
+  const rolloverAccount = snap.rolloverAccount || "Proportional";
+  const rolloverVehicle = snap.rolloverVehicle || "Any";
+  const lumpSumSchedule = snap.lumpSumSchedule || [];
+  const accountsList = snap.accounts || [];
+  const baseNow = now || new Date();
+
+  const sim = simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet, baseNow);
+  const baselineSim = simulateDebtPayoff_(rawLoans, strategy, 0, [], spreadsheet, baseNow);
+  const rollover = getDebtRolloverByYm_(null, spreadsheet, snap, sim, baseNow);
+  const matchEval = rollover.matchEval || evaluateRolloverMatch_(accountsList, rolloverAccount, rolloverVehicle);
+
+  const interestSaved = Math.max(0, baselineSim.totalInterestPaid - sim.totalInterestPaid);
+  const monthsSaved = Math.max(0, baselineSim.monthsToPayoff - sim.monthsToPayoff);
+  const freedMonthlyPool = sim.totalMin + sim.topUp;
+  let paidOffMonthIdx = -1;
+  for (let i = 0; i < sim.rows.length; i++) { if (sim.rows[i].remainingDebt <= 0.005) { paidOffMonthIdx = i; break; } }
+
+  return {
+    rawLoans, strategy, monthlyTopUp, lumpSumSchedule, accountsList,
+    rolloverEnabled, rolloverAccount, rolloverVehicle,
+    rolloverTarget: rollover.rolloverTarget || { account: rolloverAccount, vehicle: rolloverVehicle },
+    matchEval, sim, baselineSim,
+    totalMin: sim.totalMin, topUp: sim.topUp, effectiveBudget: sim.effectiveBudget,
+    validEntries: sim.validEntries, totalWindfallScheduled: sim.totalWindfallScheduled,
+    monthsToPayoff: sim.monthsToPayoff, payoffDateLabel: sim.payoffDateLabel, totalInterestPaid: sim.totalInterestPaid,
+    interestSaved, monthsSaved, freedMonthlyPool, paidOffMonthIdx,
+    hasAnyRollover: rollover.hasAnyRollover, rolloverByYm: rollover.rolloverByYm, now: baseNow
+  };
 }

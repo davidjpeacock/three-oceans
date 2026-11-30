@@ -172,7 +172,7 @@ function solveGrossNeededForNet_(baseTaxable, oasReceived, targetNet, currentTax
   return 0.5 * (low + high);
 }
 
-function buildDrawdownSchedule(snapshot, inner) {
+function buildDrawdownSchedule(snapshot, inner, debtModelIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
@@ -182,13 +182,13 @@ function buildDrawdownSchedule(snapshot, inner) {
   const dbPensions = readDefinedBenefitPensions_(accountsSheet, snap);
   const hasDbPensions = dbPensions.length > 0;
 
-  const baseCalendarYear = new Date().getFullYear();
-  const isBornJan1 = (cfg.birthMonth === 1 && cfg.birthDay === 1);
-  const firstDrawdownYear = cfg.birthYear + cfg.startAge + (isBornJan1 ? 0 : 1);
+  const debtModel = debtModelIn || computeDebtModel(snap, ss);
+  const baseCalendarYear = (debtModel.now || new Date()).getFullYear();
+  const firstDrawdownYear = firstDrawdownYear_(cfg);
 
   let projSheet = ss.getSheetByName("Projection");
   if (!projSheet || projSheet.getLastRow() < 3) {
-    buildProjectionSheet(snap, opts);
+    buildProjectionSheet(snap, opts, debtModel);
     projSheet = ss.getSheetByName("Projection");
   }
 
@@ -205,7 +205,7 @@ function buildDrawdownSchedule(snapshot, inner) {
   }
 
   if (matchingProjRow === -1) {
-    buildProjectionSheet(snap, opts);
+    buildProjectionSheet(snap, opts, debtModel);
     projSheet = ss.getSheetByName("Projection");
     projLastRow = projSheet.getLastRow();
     const projDateLabels = projSheet.getRange(3, 1, projLastRow - 2, 1).getDisplayValues();
@@ -232,21 +232,12 @@ function buildDrawdownSchedule(snapshot, inner) {
   };
 
   const { accounts: rawAccounts, lumpEvents } = readAccountsAndLumpSums_(accountsSheet, snap);
-  const { hasAnyRollover, rolloverTarget } = getDebtRolloverByYm_(accountsSheet, ss, snap);
-  const sampleRolloverAllocs = hasAnyRollover
-    ? allocateDebtRollover_(rawAccounts, 1000, rolloverTarget)
-    : new Array(rawAccounts.length).fill(0);
-
-  const accountsWithLumps = new Set(lumpEvents.map(ev => ev.accountName.toLowerCase()));
+  assignProjectionLayout_(rawAccounts, lumpEvents, debtModel); // shared projColCursor/hasCashFlowCol
   const projRowValues = projSheet.getRange(matchingProjRow, 1, 1, projSheet.getLastColumn()).getValues()[0];
 
   const accounts = [];
-  let projColCursor = 2;
 
-  rawAccounts.forEach((rawAcc, idx) => {
-    const hasLump = accountsWithLumps.has(rawAcc.name.toLowerCase());
-    const receivesRollover = sampleRolloverAllocs[idx] > 0;
-    const hasCashFlowCol = (rawAcc.monthlyContrib > 0) || hasLump || receivesRollover;
+  rawAccounts.forEach((rawAcc) => {
     const combinedUpper = (rawAcc.name + " " + rawAcc.vehicle).toUpperCase();
 
     const typeMatch = combinedUpper.match(/\b(RRIF|RRSP|LIRA|LIF|TFSA)\b/);
@@ -264,12 +255,10 @@ function buildDrawdownSchedule(snapshot, inner) {
         vehicle: rawAcc.vehicle,
         annualReturn: rawAcc.annualReturn,
         sourceRow: rawAcc.sourceRow,
-        initialBal: Number(projRowValues[projColCursor - 1]) || 0,
+        initialBal: Number(projRowValues[rawAcc.balCol - 1]) || 0,
         category
       });
     }
-
-    projColCursor += hasCashFlowCol ? 3 : 2;
   });
 
   if (accounts.length === 0 && !hasDbPensions) return;
@@ -451,7 +440,7 @@ function buildDrawdownSchedule(snapshot, inner) {
     const calYear = firstDrawdownYear + y;
     const age = cfg.startAge + y;
     const yearsFromBase = Math.max(0, calYear - baseCalendarYear);
-    const infFactor = Math.pow(1 + cfg.inflationRate, yearsFromBase);
+    const infFactor = infFactorFor_(cfg, calYear, baseCalendarYear);
 
     const indexedTargetNet = cfg.desiredAfterTaxIncome * infFactor;
     const indexedClawbackThreshold = BASE_OAS_CLAWBACK_THRESHOLD * infFactor;

@@ -24,7 +24,7 @@
  * ============================================================================
  */
 
-function buildProjectionSheet(snapshot, inner) {
+function buildProjectionSheet(snapshot, inner, debtModelIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
@@ -35,56 +35,28 @@ function buildProjectionSheet(snapshot, inner) {
 
   if (accounts.length === 0) return;
 
-  const { rolloverByYm, hasAnyRollover, rolloverTarget } = getDebtRolloverByYm_(accountsSheet, ss, snap);
+  const debtModel = debtModelIn || computeDebtModel(snap, ss);
+  const { rolloverByYm, rolloverTarget } = debtModel;
+  const hasAnyRollover = debtModel.hasAnyRollover;
 
   const lumpByYmAndAcc = {};
-  const accountsWithLumps = new Set();
   lumpEvents.forEach((ev) => {
     const accKey = ev.accountName.toLowerCase();
-    accountsWithLumps.add(accKey);
-    if (!lumpByYmAndAcc[ev.ymStr]) {
-      lumpByYmAndAcc[ev.ymStr] = {};
-    }
+    if (!lumpByYmAndAcc[ev.ymStr]) { lumpByYmAndAcc[ev.ymStr] = {}; }
     lumpByYmAndAcc[ev.ymStr][accKey] = (lumpByYmAndAcc[ev.ymStr][accKey] || 0) + ev.amount;
   });
 
-  const now = new Date();
+  const now = debtModel.now || new Date();
   const startMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-  const isBornJan1 = (cfg.birthMonth === 1 && cfg.birthDay === 1);
-  const firstDrawdownYear = cfg.birthYear + cfg.startAge + (isBornJan1 ? 0 : 1);
+  const firstDrawdownYear = firstDrawdownYear_(cfg);
   const targetJanDate = new Date(firstDrawdownYear, 0, 1);
 
-  const monthsToDrawdown = Math.max(
-    0,
-    (targetJanDate.getFullYear() - startMonthDate.getFullYear()) * 12 +
-    (targetJanDate.getMonth() - startMonthDate.getMonth())
-  );
+  const monthsToDrawdown = Math.max(0, (targetJanDate.getFullYear() - startMonthDate.getFullYear()) * 12 + (targetJanDate.getMonth() - startMonthDate.getMonth()));
   const totalMonths = Math.max(cfg.projMonths, monthsToDrawdown + 1);
 
-  // Preview which accounts actually receive rollover dollars so Net Cash Flow columns appear cleanly
-  const sampleRolloverAllocs = hasAnyRollover
-    ? allocateDebtRollover_(accounts, 1000, rolloverTarget)
-    : new Array(accounts.length).fill(0);
-
-  let colCursor = 2;
-  accounts.forEach((acc, idx) => {
-    acc.startCol = colCursor;
-    acc.hasLump = accountsWithLumps.has(acc.name.toLowerCase());
-    acc.receivesRollover = sampleRolloverAllocs[idx] > 0;
-    acc.hasCashFlowCol = (acc.monthlyContrib > 0) || acc.hasLump || acc.receivesRollover;
-    acc.width = acc.hasCashFlowCol ? 3 : 2;
-    acc.balCol = colCursor;
-    acc.contribCol = acc.hasCashFlowCol ? colCursor + 1 : null;
-    acc.growthCol = acc.hasCashFlowCol ? colCursor + 2 : colCursor + 1;
-    acc.endCol = colCursor + acc.width - 1;
-    colCursor += acc.width;
-  });
-
-  const totBalCol = colCursor;
-  const chartContribCol = totBalCol + 2;
-  const chartGrowthCol = totBalCol + 3;
-  const totalCols = chartGrowthCol;
+  // Shared layout (hasCashFlowCol / receivesRollover / projColCursor)
+  const { totBalCol, chartContribCol, chartGrowthCol, totalCols } = assignProjectionLayout_(accounts, lumpEvents, debtModel);
 
   let projSheet = ss.getSheetByName("Projection");
   if (!projSheet) {
@@ -135,7 +107,7 @@ function buildProjectionSheet(snapshot, inner) {
     const ymKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     const monthLumps = lumpByYmAndAcc[ymKey] || {};
     const monthRolloverPool = rolloverByYm[ymKey] || 0;
-    const rolloverAllocs = allocateDebtRollover_(accounts, monthRolloverPool, rolloverTarget);
+    const rolloverAllocs = allocateDebtRollover_(accounts, monthRolloverPool, rolloverTarget, debtModel.matchEval);
 
     const rowArr = new Array(totalCols).fill("");
     rowArr[0] = label;
