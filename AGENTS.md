@@ -1,0 +1,299 @@
+# AGENTS.md — Three Oceans
+
+Guidance for AI coding agents working in this repository. Read this before
+changing code. It describes the runtime, architecture, and conventions that are
+not obvious from the file names alone.
+
+## What this project is
+
+**Three Oceans** is a self-contained Canadian retirement and debt-payoff
+modeling suite for **Google Sheets / Google Apps Script**. It is *not* a Node,
+Python, or web application. There is no build system, package manager, test
+runner, bundler, or CI configuration.
+
+- Users edit a single `Setup` tab. The script generates and maintains six other
+  tabs: `Projection`, `Projection Charts`, `Drawdown`, `Drawdown Charts`,
+  `Debt Payoff`, and `Debt Charts`.
+- Current version: **0.8.0**.
+- License: **GPL-3.0**; copyright headers must be preserved.
+- Educational/personal modeling only — never present outputs as financial,
+  tax, or legal advice.
+
+## Runtime and constraints
+
+- Apps Script **V8** runtime, plain ES5+/ES6 JavaScript. Files are concatenated
+  into one global script scope by Google — there are no `import`/`export`
+  statements and no module boundaries. Every top-level `function`/`const` is
+  globally visible to every other file.
+- Google Sheets/Apps Script services only: `SpreadsheetApp`, `Utilities`,
+  `Charts`, `LockService`, `Session`. No external network calls or third-party
+  dependencies.
+- Manifest scopes are intentionally minimal (`spreadsheets.currentonly`,
+  `script.container.ui`). **Do not add OAuth scopes** without an explicit
+  request.
+- `appsscript.json` uses `"runtimeVersion": "V8"` and timezone
+  `America/Toronto`; script dates are normally derived from the spreadsheet's
+  timezone.
+
+### Verification (no automated tests)
+
+There is no test suite. Verify changes by manually exercising the script in a
+Google Sheet (or via `clasp push`):
+
+1. Run `initializeSetupOnly` / **Three Oceans → Initialize / Verify Setup Tab**.
+2. Run `rebuildAllSheets` / **Three Oceans → Rebuild All Sheets & Charts**.
+3. Edit each `Setup` block (accounts, center settings/lump sums/drawdown,
+   debts/settings, pensions) and confirm `onEdit` rebuilds only the affected
+   sheets and that the active cell/viewport is preserved.
+4. Confirm tab order and that no legacy `* Chart` tabs remain.
+5. Check that charts render and that formulas/values contain no `NaN`,
+   `undefined`, or `Infinity`.
+
+## Repository layout
+
+```
+three-oceans/
+├── AGENTS.md                  ← this file
+├── README.md                  ← user-facing overview
+├── DISCLAIMER.md              ← financial/tax disclaimer
+├── LICENSE                    ← GPL-3.0
+├── doc/
+│   ├── GETTING_STARTED.md     ← install + first-run auth
+│   ├── USER_GUIDE.md          ← field-by-field Setup reference
+│   └── METHODOLOGY.md         ← financial math, sequencing, tax rules
+└── src/
+    ├── appsscript.json        ← manifest (version + scopes + timezone)
+    ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
+    ├── SetupSheet.gs          ← Setup formatting, self-healing, snapshot reader
+    ├── ProjectionEngine.gs    ← accumulation model + Projection rendering/charts
+    ├── TaxAndDrawdown.gs      ← tax engine, drawdown sequencing, Drawdown charts
+    └── DebtPayoff.gs          ← menu, onEdit, orchestration, debt simulation/charts
+```
+
+## Execution pipeline
+
+`DebtPayoff.gs` owns the entry points and orchestration:
+
+- `onOpen()` builds the **Three Oceans** menu.
+- `initializeSetupOnly()` formats/repairs `Setup` and enforces tab order.
+- `rebuildAllSheets()` is the full pipeline.
+- `onEdit(e)` reactively formats the edited section and rebuilds only what is
+  needed.
+
+Full rebuild flow (`rebuildAllSheets`):
+
+```
+ensureSetupSheet_(ss)                 // format Setup exactly once
+→ readSetupSnapshot_(setupSheet)      // read-only in-memory snapshot
+→ computeDebtModel(snapshot, ss)      // debt simulation + rollover allocation
+→ buildDebtPayoffSheet(...)           // Debt Payoff + Debt Charts
+→ buildProjectionSheet(...)           // Projection + chart data; returns model
+→ buildDrawdownSchedule(...)          // uses in-memory projection; Drawdown + charts
+→ enforceSheetOrder_(ss)              // single tab reorder; removes legacy chart tabs
+→ SpreadsheetApp.flush()              // single flush
+```
+
+Reactive flow (`onEdit`) calls `rebuildOrchestrated_(ss, snapshot, options)`
+with `{ debt, projection, drawdown }` flags. Edits to accounts or debts rebuild
+everything; center-column projection edits rebuild projection + drawdown;
+drawdown-settings edits rebuild drawdown only; pension edits rebuild drawdown
+only.
+
+### Tiering rules — important
+
+Each builder (`buildProjectionSheet`, `buildDrawdownSchedule`,
+`buildDebtPayoffSheet`) accepts an `inner` options object that suppresses
+chained side effects:
+
+```js
+const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
+```
+
+When adding a builder or side effect:
+
+- Do **not** call `ensureSetupSheet_`, `enforceSheetOrder_`,
+  `SpreadsheetApp.flush()`, or restore the viewport inside a builder when the
+  orchestration context already owns that responsibility.
+- Acquire `LockService.getScriptLock()` around write/rebuild flows.
+- Capture and restore the user's viewport (`captureViewport_` /
+  `restoreViewport_`) around multi-sheet operations so the active tab/cell is
+  not hijacked.
+- Prefer passing the in-memory `projection` / `debtModel` between stages.
+  **Do not read generated sheets back** to recover model values (see the
+  "in-memory" commits in `git log`).
+
+## `Setup` tab schema
+
+`Setup` is the single source of truth. Layout is defined and self-healed by
+`SetupSheet.gs`; the canonical order is in `TAB_ORDER` (`ConfigAndUtils.gs`).
+
+| Columns | Section | Key columns |
+| :--- | :--- | :--- |
+| `A:E` | Investment accounts (unlimited rows) | name, vehicle, starting balance, monthly contribution, annual return |
+| `F` | spacer | — |
+| `G:I` | Projection settings (`G1:H3`), account lump sums, drawdown settings | `H2` projection length, `H3` unit, lump-sum date/amount/account, 12 drawdown fields in `H` |
+| `J` | spacer | — |
+| `K:N` | Debts (unlimited rows) + debt settings + debt lump sums | name/balance/minimum/APR; strategy, monthly top-up, rollover toggle/account/vehicle; lump date/amount/target |
+| `O` | spacer | — |
+| `P:T` | Defined Benefit pensions (unlimited, blank by default) | name, start age, annual benefit, bridge-to-65, `% of CPI` indexing |
+
+Row labels and header text are load-bearing. `readSetupSnapshot_` locates
+dynamic sections by scanning for labels such as `"Lump Sum Date"`,
+`"Drawdown Settings"`, `"Debt Settings"`. If you rename a header, update both
+the writer (`format*` functions) and the reader. Existing workbooks are
+migrated in place; never assume a clean sheet.
+
+`readSetupSnapshot_` returns:
+
+```js
+{
+  cfg: { projLength, projUnit, projMonths, provinceCode, provinceName,
+         lifJurisdiction, birthDate, birthYear, birthMonth, birthDay,
+         startAge, endAge, firstYearZeroMin, desiredAfterTaxIncome,
+         cppBase65, cppStartAge, oasBase65, oasStartAge, inflationRate },
+  accounts: [{ name, vehicle, startBal, monthlyContrib, annualReturn, sourceRow }],
+  lumpEvents: [{ ymStr, amount, accountName }],
+  centerLayout,
+  dbPensions: [{ name, startAge, annualBenefit, bridgeTo65, indexingShare }],
+  rawLoans: [{ name, balance, minPayment, rate }],
+  strategy, monthlyTopUp, rolloverEnabled, rolloverAccount, rolloverVehicle,
+  lumpSumSchedule
+}
+```
+
+Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
+`DebtPayoff` all consume it.
+
+## File responsibilities
+
+### `ConfigAndUtils.gs`
+
+- Global constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `PROVINCE_CODES`,
+  `LIF_JURISDICTION_OPTIONS`.
+- `TAX_CONFIG_2026`: federal + all 13 provincial/territorial brackets, BPAs,
+  credit rates, Ontario surtax/health premium flags, Quebec federal abatement.
+  Tax constants are **data**, not scattered magic numbers; put new 2026 rules
+  here.
+- Shared helpers: date construction/parsing (strict timezone-safe), percent and
+  currency input parsing, viewport capture/restore, tab ordering, table border
+  styling.
+
+### `SetupSheet.gs`
+
+- `ensureSetupSheet_`: creates/repairs the whole `Setup` layout and formatting;
+  performs legacy-column migration.
+- `format*` functions: accounts, center settings/lump sums, debts/settings,
+  pensions.
+- Row-readiness guards (`isAccountRowReady_`, `isDebtRowReady_`, etc.) prevent
+  rebuilding on partially typed rows.
+- `readSetupSnapshot_` and typed readers (`readSetupConfig_`,
+  `readAccountsAndLumpSums_`, `readDefinedBenefitPensions_`).
+- Debt-rollover allocation: `getDebtRolloverByYm_`, `allocateDebtRollover_`,
+  `evaluateRolloverMatch_`.
+- Layout helpers shared by projection/drawdown: `assignProjectionLayout_`,
+  `firstDrawdownYear_`, `infFactorFor_`.
+
+### `ProjectionEngine.gs`
+
+- `buildProjectionData`: pure in-memory month-by-month accumulation model
+  (monthly rate = `(1 + annual)^(1/12) - 1`; cash flows applied at month start;
+  balances floored at zero).
+- `renderProjectionSheet`: writes the `Projection` grid and creates the two
+  charts on `Projection Charts`.
+- `buildProjectionSheet`: orchestration wrapper preserving the tier flags.
+
+### `TaxAndDrawdown.gs`
+
+- Tax primitives: `applyBrackets_`, `calculateOntarioHealthPremium_`,
+  `computeCanadianTaxAndClawback_`, `getLifMaxRateByJurisdiction_`,
+  `solveGrossNeededForNet_` (binary search for gross-up).
+- `buildDrawdownSchedule`: year-by-year sequencing (fixed income → mandatory
+  minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow),
+  then renders `Drawdown` and `Drawdown Charts`.
+- Account tax category is inferred from the account **name or vehicle**
+  containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Keep that convention in
+  mind when changing account type handling.
+
+### `DebtPayoff.gs`
+
+- Menu + entry points + orchestration (see pipeline above).
+- `simulateDebtPayoff_`: monthly avalanche/snowball simulation, lump sums,
+  surplus cascade, minimums-only baseline, interest/months saved.
+- `computeDebtModel`: single source of the debt model used by all builders;
+  it calls the rollover helpers in `SetupSheet.gs` to route the freed-up debt
+  budget into investments after payoff.
+- `buildDebtPayoffSheet` / `buildDebtCharts_`: rendering and charts.
+
+## Coding conventions
+
+- **Style:** two-space indentation; semicolons; `const`/`let` (avoid `var`);
+  `function` declarations for named/global functions; arrow functions for
+  local callbacks and array methods.
+- **Naming:** `camelCase`; private/internal helpers end with a trailing
+  underscore (e.g. `readSetupSnapshot_`, `applyBrackets_`). Public entry points
+  exposed to menus/triggers have no trailing underscore.
+- **No modules:** do not introduce `import`/`export`, `require`, or class-based
+  service layers. Follow the existing direct-function style.
+- **Sections:** re-use existing helpers instead of duplicating parsing,
+  border, column-width, or viewport logic.
+- **Formatting:** preserve the visual system — pale yellow bold labels, white
+  editable values, light red mismatch warnings, thick `#455A64` table borders,
+  and existing chart palettes.
+- **Preserve user data:** `Setup` is user-owned. Formatting/migration code may
+  add/repair rows and labels but must not silently overwrite valid inputs.
+- **Performance:** Apps Script has a ~6-minute execution limit and per-call
+  quotas. Batch reads/writes with `getValues`/`setValues`; avoid per-row or
+  per-cell service calls in loops; keep the single-flush/single-reorder
+  orchestration intact.
+- **File headers:** every `.gs` file begins with the project/version/license
+  block. Copy it when creating a new file, or update every existing header when
+  bumping the version.
+
+## Change checklist
+
+When making a change:
+
+1. Identify whether it touches the `Setup` reader/writer contract. If so,
+   update `readSetupSnapshot_`, the corresponding `format*` writer, and the
+   docs together.
+2. Keep model math inside `build*Data`/`simulate*`/`compute*` functions and
+   rendering inside `render*`/`build*Sheet`/`build*Charts` functions. Avoid
+   mixing spreadsheet I/O into pure model code.
+3. Confirm the `inner` skip flags still prevent duplicate ensure/order/flush.
+4. Update user-facing documentation for any changed field, rule, or output:
+   `README.md`, `doc/USER_GUIDE.md`, `doc/METHODOLOGY.md` as applicable.
+5. If behavior changes for an existing workbook, add migration logic or make
+   the change backward-compatible. Never require users to start from a blank
+   sheet.
+6. Update the version string everywhere it appears (`src/appsscript.json`,
+   each `.gs` header, `README.md`) when preparing a release.
+7. Manually verify the affected tabs and charts in a real Google Sheet.
+
+## Gotchas
+
+- `Utilities.parseDate` is strict: it rejects out-of-range month/day values. Use
+  `makeSheetDate_`, which normalizes overflow (e.g. `2025-13-01`) before
+  parsing.
+- Dates must be timezone-consistent. Use the spreadsheet timezone from
+  `SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone()`, not the
+  browser timezone.
+- Percent inputs may arrive as `0.07`, `7`, or `"7%"`. Use
+  `parsePercentInput_` / `parseCurrencyInput_` rather than `Number()` directly.
+- `getValues()` returns mixed types (numbers, strings, `Date`, blank). String
+  comparisons should `.trim()` and often lowercase first.
+- Empty/partial rows are common. Rebuilds are gated on row-readiness guards;
+  do not remove those guards.
+- Charts are recreated by clearing the chart sheet. Any new chart must be added
+  to the correct `* Charts` tab and counted by `enforceSheetOrder_`'s
+  `TAB_ORDER`.
+- `SpreadsheetApp.getActiveSpreadsheet()` is used throughout; scripts are
+  container-bound, so do not convert them to standalone or add `openById`
+  unless explicitly requested.
+- The `LEGACY_CHART_TABS` cleanup deletes old singular chart tabs; preserve that
+  migration path.
+
+## Git conventions observed
+
+Commit subjects are short, imperative, and sometimes prefixed with a tier label
+(e.g. `Tier 2 Step E - single rebuild on accounts page edit`). Keep commits
+focused on one behavior change.
