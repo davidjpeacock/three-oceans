@@ -1,16 +1,16 @@
 # User Guide
 
 Three Oceans uses a **single-source-of-truth** design: you only ever edit the
-**`Accounts`** tab. All other tabs (`Projection`, `Projection Charts`,
+**`Setup`** tab. All other tabs (`Projection`, `Projection Charts`,
 `Drawdown`, `Drawdown Charts`, `Debt Payoff`, and `Debt Charts`) are generated
-and formatted automatically whenever you edit `Accounts` or run **Three Oceans →
+and formatted automatically whenever you edit `Setup` or run **Three Oceans →
 Rebuild All Sheets & Charts**.
 
 ---
 
-## 1. The `Accounts` Tab Layout
+## 1. The `Setup` Tab Layout
 
-The `Accounts` tab is organized into four side-by-side column blocks separated by narrow spacer columns (`F`, `J`, and `O`):
+The `Setup` tab is organized into four side-by-side column blocks separated by narrow spacer columns (`F`, `J`, and `O`):
 
 | Columns | Section | Purpose |
 | :--- | :--- | :--- |
@@ -19,7 +19,7 @@ The `Accounts` tab is organized into four side-by-side column blocks separated b
 | **`K:N`** | **Debts & Debt Settings** | Active loans, Avalanche/Snowball strategy, rollover rules, and debt lump sums |
 | **`P:T`** | **Defined Benefit Pensions** | Optional workplace DB pensions and pre-65 bridge benefits |
 
-> **Visual Convention:** Across every table on `Accounts`, **pale yellow bold cells** indicate labels or primary row keys, **white cells** hold your editable values, and **light red cells** flag configuration mismatches.
+> **Visual Convention:** Across every table on `Setup`, **pale yellow bold cells** indicate labels or primary row keys, **white cells** hold your editable values, and **light red cells** flag configuration mismatches.
 
 ---
 

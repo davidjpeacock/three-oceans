@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * Three Oceans — Canadian Retirement & Debt Wayfinder
- * File:    AccountsSheet.gs
+ * File:    SetupSheet.gs
  * Version: 0.8.0
  * License: GNU General Public License v3.0 (GPL-3.0)
  * ============================================================================
@@ -74,25 +74,25 @@ function isPensionRowReady_(sheet, rowNum) {
   return hasName && hasAge && hasBenefit;
 }
 
-function ensureAccountsSheet_(ss) {
+function ensureSetupSheet_(ss) {
   const viewport = captureViewport_(ss);
-  let accountsSheet = ss.getSheetByName("Accounts");
-  const isNewSheet = !accountsSheet;
+  let setupSheet = ss.getSheetByName("Setup");
+  const isNewSheet = !setupSheet;
 
   if (isNewSheet) {
-    accountsSheet = ss.insertSheet("Accounts", 0);
+    setupSheet = ss.insertSheet("Setup", 0);
   }
 
   if (!isNewSheet) {
-    const oldK1 = String(accountsSheet.getRange("K1").getValue()).trim();
-    const oldJ1 = String(accountsSheet.getRange("J1").getValue()).trim();
+    const oldK1 = String(setupSheet.getRange("K1").getValue()).trim();
+    const oldJ1 = String(setupSheet.getRange("J1").getValue()).trim();
     if (oldJ1 === "Debt Name" && oldK1 !== "Debt Name") {
-      const maxR = Math.max(2, accountsSheet.getMaxRows());
-      accountsSheet.getRange(1, 10, maxR, 10).clear().clearDataValidations();
+      const maxR = Math.max(2, setupSheet.getMaxRows());
+      setupSheet.getRange(1, 10, maxR, 10).clear().clearDataValidations();
     }
   }
 
-  if (isNewSheet || String(accountsSheet.getRange("A1").getValue()).trim() === "") {
+  if (isNewSheet || String(setupSheet.getRange("A1").getValue()).trim() === "") {
     const accHeaders = [[
       "Account Name",
       "Vehicle / Ticker",
@@ -100,24 +100,24 @@ function ensureAccountsSheet_(ss) {
       "Monthly Contribution",
       "Annual Return"
     ]];
-    accountsSheet.getRange("A1:E1").setValues(accHeaders);
+    setupSheet.getRange("A1:E1").setValues(accHeaders);
 
     const starterAccounts = [
       ["Personal RRSP", "VEQT", 150000, 500, 0.07],
       ["Locked-In LIRA", "VEQT", 85000, 0, 0.07],
       ["Personal TFSA", "VEQT", 95000, 583.33, 0.07]
     ];
-    accountsSheet.getRange(2, 1, starterAccounts.length, 5).setValues(starterAccounts);
-    accountsSheet.setFrozenRows(1);
+    setupSheet.getRange(2, 1, starterAccounts.length, 5).setValues(starterAccounts);
+    setupSheet.setFrozenRows(1);
   }
 
-  const legacyAccLumps = extractAndClearLegacyAccountLumps_(accountsSheet);
+  const legacyAccLumps = extractAndClearLegacyAccountLumps_(setupSheet);
 
-  formatAccountsTable_(accountsSheet);
-  formatCenterSettingsAndLumps_(accountsSheet, legacyAccLumps);
+  formatAccountsTable_(setupSheet);
+  formatCenterSettingsAndLumps_(setupSheet, legacyAccLumps);
 
-  if (isNewSheet || String(accountsSheet.getRange("K1").getValue()).trim() === "") {
-    accountsSheet.getRange("K1:N1").setValues([[
+  if (isNewSheet || String(setupSheet.getRange("K1").getValue()).trim() === "") {
+    setupSheet.getRange("K1:N1").setValues([[
       "Debt Name",
       "Current Balance",
       "Minimum Payment",
@@ -129,9 +129,9 @@ function ensureAccountsSheet_(ss) {
       ["Line of Credit", 14000, 280, 0.0845],
       ["Auto Loan", 18500, 410, 0.0599]
     ];
-    accountsSheet.getRange(2, 11, starterDebts.length, 4).setValues(starterDebts);
+    setupSheet.getRange(2, 11, starterDebts.length, 4).setValues(starterDebts);
 
-    accountsSheet.getRange("K6:M13").setValues([
+    setupSheet.getRange("K6:M13").setValues([
       ["Debt Settings", "Value", ""],
       ["Payoff Strategy:", "Avalanche", ""],
       ["Monthly Top-Up:", 300, ""],
@@ -143,10 +143,10 @@ function ensureAccountsSheet_(ss) {
     ]);
   }
 
-  formatDebtsSection_(accountsSheet);
+  formatDebtsSection_(setupSheet);
 
-  if (isNewSheet || String(accountsSheet.getRange("P1").getValue()).trim() === "") {
-    accountsSheet.getRange("P1:T1").setValues([[
+  if (isNewSheet || String(setupSheet.getRange("P1").getValue()).trim() === "") {
+    setupSheet.getRange("P1:T1").setValues([[
       "Pension Name",
       "Start Age",
       "Annual Benefit ($)",
@@ -155,20 +155,20 @@ function ensureAccountsSheet_(ss) {
     ]]);
   }
 
-  formatPensionsTable_(accountsSheet);
-  resizeAccountsColumns_(accountsSheet);
+  formatPensionsTable_(setupSheet);
+  resizeSetupColumns_(setupSheet);
 
   if (!isNewSheet) {
     restoreViewport_(ss, viewport);
   }
 
-  return accountsSheet;
+  return setupSheet;
 }
 
-function extractAndClearLegacyAccountLumps_(accountsSheet) {
-  const ss = accountsSheet.getParent();
-  const sheetMaxRows = Math.max(2, accountsSheet.getMaxRows());
-  const aeValues = accountsSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
+function extractAndClearLegacyAccountLumps_(setupSheet) {
+  const ss = setupSheet.getParent();
+  const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
+  const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
   let legacyHeaderIdx = -1;
   let inLegacyLump = false;
   const migrated = [];
@@ -202,19 +202,19 @@ function extractAndClearLegacyAccountLumps_(accountsSheet) {
   if (legacyHeaderIdx !== -1) {
     const clearRowsCount = sheetMaxRows - (legacyHeaderIdx + 2) + 1;
     if (clearRowsCount > 0) {
-      accountsSheet.getRange(legacyHeaderIdx + 2, 1, clearRowsCount, 5).clearContent();
+      setupSheet.getRange(legacyHeaderIdx + 2, 1, clearRowsCount, 5).clearContent();
     }
   }
 
   return migrated;
 }
 
-function formatAccountsTable_(accountsSheet) {
+function formatAccountsTable_(setupSheet) {
   const borderColor = "#455A64";
   const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  const sheetMaxRows = Math.max(2, accountsSheet.getMaxRows());
+  const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
 
-  const aeValues = accountsSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
+  const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
   let lastPopulatedRow = 1;
   for (let i = 0; i < aeValues.length; i++) {
     const hasContent = aeValues[i].some(cell => cell !== "" && cell !== null);
@@ -223,33 +223,33 @@ function formatAccountsTable_(accountsSheet) {
     }
   }
 
-  accountsSheet.getRange(1, 1, sheetMaxRows, 5)
+  setupSheet.getRange(1, 1, sheetMaxRows, 5)
     .setBorder(false, false, false, false, false, false)
     .setBackground(null)
     .clearDataValidations();
 
-  accountsSheet.getRange(2, 1, sheetMaxRows - 1, 1)
+  setupSheet.getRange(2, 1, sheetMaxRows - 1, 1)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setNumberFormat("@");
 
-  accountsSheet.getRange(2, 2, sheetMaxRows - 1, 1)
+  setupSheet.getRange(2, 2, sheetMaxRows - 1, 1)
     .setFontWeight("normal")
     .setFontStyle("italic")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF")
     .setNumberFormat("@");
 
-  accountsSheet.getRange(2, 3, sheetMaxRows - 1, 3)
+  setupSheet.getRange(2, 3, sheetMaxRows - 1, 3)
     .setFontWeight("normal")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
-  accountsSheet.getRange(2, 3, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
-  accountsSheet.getRange(2, 5, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
+  setupSheet.getRange(2, 3, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
+  setupSheet.getRange(2, 5, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
 
-  accountsSheet.getRange("A1:E1")
+  setupSheet.getRange("A1:E1")
     .setValues([[
       "Account Name",
       "Vehicle / Ticker",
@@ -263,23 +263,23 @@ function formatAccountsTable_(accountsSheet) {
     .setBackground("#C5D7EB");
 
   if (lastPopulatedRow >= 2) {
-    accountsSheet.getRange(2, 1, lastPopulatedRow - 1, 1).setBackground("#FFF9C4");
+    setupSheet.getRange(2, 1, lastPopulatedRow - 1, 1).setBackground("#FFF9C4");
   }
 
   const boxBottomRow = Math.max(1, lastPopulatedRow);
-  accountsSheet.getRange(1, 1, boxBottomRow, 5)
+  setupSheet.getRange(1, 1, boxBottomRow, 5)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange("A1:E1")
+  setupSheet.getRange("A1:E1")
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 }
 
-function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
-  const ss = accountsSheet.getParent();
+function formatCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
+  const ss = setupSheet.getParent();
   const borderColor = "#455A64";
   const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  const sheetMaxRows = Math.max(20, accountsSheet.getMaxRows());
+  const sheetMaxRows = Math.max(20, setupSheet.getMaxRows());
 
-  const aeValues = accountsSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
+  const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
   const activeAccountNames = [];
   for (let i = 0; i < aeValues.length; i++) {
     const accName = String(aeValues[i][0] || "").trim();
@@ -288,7 +288,7 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
     }
   }
 
-  const existingGI = accountsSheet.getRange(1, 7, sheetMaxRows, 3).getValues();
+  const existingGI = setupSheet.getRange(1, 7, sheetMaxRows, 3).getValues();
   const savedByLabel = {};
   const savedLumpEntries = [];
   let inLumpTable = false;
@@ -326,11 +326,11 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
     savedLumpEntries.push(...extraMigratedLumps);
   }
 
-  accountsSheet.getRange(1, 7, sheetMaxRows, 3)
+  setupSheet.getRange(1, 7, sheetMaxRows, 3)
     .clear()
     .clearDataValidations();
 
-  accountsSheet.getRange("G1:H1")
+  setupSheet.getRange("G1:H1")
     .setValues([["Projection Settings", "Value"]])
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
@@ -341,28 +341,28 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
     ? "Months"
     : "Years";
 
-  accountsSheet.getRange("G2:H3")
+  setupSheet.getRange("G2:H3")
     .setValues([
       ["Projection Length:", Number(projLenVal) || 25],
       ["Projection Unit:", projUnitVal]
     ]);
-  accountsSheet.getRange("G2:G3")
+  setupSheet.getRange("G2:G3")
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#FFF9C4");
-  accountsSheet.getRange("H2:H3")
+  setupSheet.getRange("H2:H3")
     .setFontWeight("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
-  accountsSheet.getRange("H2").setNumberFormat("0");
+  setupSheet.getRange("H2").setNumberFormat("0");
 
   const unitRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(["Years", "Months"], true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange("H3").setDataValidation(unitRule);
+  setupSheet.getRange("H3").setDataValidation(unitRule);
 
-  applySettingsBoxBorders_(accountsSheet, 1, 3, 7);
+  applySettingsBoxBorders_(setupSheet, 1, 3, 7);
 
   const lumpBannerRow = 5;
   const lumpSubHeaderRow = 6;
@@ -378,35 +378,35 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
     ["Lump Sum Date (yyyy-mm)", "Amount (+/- $)", "Account Name"],
     ...displayLumpRows.map(entry => [entry.dateVal, entry.amountVal, entry.accountName])
   ];
-  accountsSheet.getRange(lumpBannerRow, 7, lumpGrid.length, 3).setValues(lumpGrid);
+  setupSheet.getRange(lumpBannerRow, 7, lumpGrid.length, 3).setValues(lumpGrid);
 
-  accountsSheet.getRange(lumpBannerRow, 7, 1, 3)
+  setupSheet.getRange(lumpBannerRow, 7, 1, 3)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#C5D7EB");
 
-  accountsSheet.getRange(lumpSubHeaderRow, 7, 1, 3)
+  setupSheet.getRange(lumpSubHeaderRow, 7, 1, 3)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#DCE7F3");
 
-  accountsSheet.getRange(lumpStartRow, 7, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 7, lumpRowCount, 1)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFF9C4")
     .setNumberFormat("yyyy-mm");
 
-  accountsSheet.getRange(lumpStartRow, 8, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 8, lumpRowCount, 1)
     .setFontWeight("normal")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF")
     .setNumberFormat("$#,##0.00");
 
-  accountsSheet.getRange(lumpStartRow, 9, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 9, lumpRowCount, 1)
     .setFontWeight("normal")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
@@ -417,27 +417,27 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
     .requireDate()
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(lumpStartRow, 7, lumpRowCount, 1).setDataValidation(lumpDateRule);
+  setupSheet.getRange(lumpStartRow, 7, lumpRowCount, 1).setDataValidation(lumpDateRule);
 
   if (activeAccountNames.length > 0) {
     const accChoiceRule = SpreadsheetApp.newDataValidation()
       .requireValueInList(activeAccountNames, true)
       .setAllowInvalid(true)
       .build();
-    accountsSheet.getRange(lumpStartRow, 9, lumpRowCount, 1).setDataValidation(accChoiceRule);
+    setupSheet.getRange(lumpStartRow, 9, lumpRowCount, 1).setDataValidation(accChoiceRule);
   }
 
-  accountsSheet.getRange(lumpBannerRow, 7, lumpBlockHeight, 3)
+  setupSheet.getRange(lumpBannerRow, 7, lumpBlockHeight, 3)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange(lumpBannerRow, 7, 1, 3)
+  setupSheet.getRange(lumpBannerRow, 7, 1, 3)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange(lumpSubHeaderRow, 7, 1, 3)
+  setupSheet.getRange(lumpSubHeaderRow, 7, 1, 3)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 
   const drawdownHeaderRow = lumpEndRow + 2;
   const drawdownStartRow = drawdownHeaderRow + 1;
 
-  accountsSheet.getRange(drawdownHeaderRow, 7, 1, 2)
+  setupSheet.getRange(drawdownHeaderRow, 7, 1, 2)
     .setValues([["Drawdown Settings", "Value"]])
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
@@ -477,58 +477,58 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
 
   const drawdownEndRow = drawdownStartRow + drawdownRows.length - 1;
 
-  accountsSheet.getRange(drawdownStartRow, 7, drawdownRows.length, 2)
+  setupSheet.getRange(drawdownStartRow, 7, drawdownRows.length, 2)
     .setValues(drawdownRows.map(r => [r.label, r.val]));
-  accountsSheet.getRange(drawdownStartRow, 7, drawdownRows.length, 1)
+  setupSheet.getRange(drawdownStartRow, 7, drawdownRows.length, 1)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#FFF9C4");
-  accountsSheet.getRange(drawdownStartRow, 8, drawdownRows.length, 1)
+  setupSheet.getRange(drawdownStartRow, 8, drawdownRows.length, 1)
     .setFontWeight("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
 
   drawdownRows.forEach((r, idx) => {
-    accountsSheet.getRange(drawdownStartRow + idx, 8).setNumberFormat(r.fmt);
+    setupSheet.getRange(drawdownStartRow + idx, 8).setNumberFormat(r.fmt);
   });
 
   const provRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(PROVINCE_CODES, true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 0, 8).setDataValidation(provRule);
+  setupSheet.getRange(drawdownStartRow + 0, 8).setDataValidation(provRule);
 
   const lifJurRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(LIF_JURISDICTION_OPTIONS, true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 1, 8).setDataValidation(lifJurRule);
+  setupSheet.getRange(drawdownStartRow + 1, 8).setDataValidation(lifJurRule);
 
   const dateRule = SpreadsheetApp.newDataValidation()
     .requireDate()
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 2, 8).setDataValidation(dateRule);
+  setupSheet.getRange(drawdownStartRow + 2, 8).setDataValidation(dateRule);
 
   const ageRule = SpreadsheetApp.newDataValidation()
     .requireNumberBetween(50, 110)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 3, 8, 2, 1).setDataValidation(ageRule);
+  setupSheet.getRange(drawdownStartRow + 3, 8, 2, 1).setDataValidation(ageRule);
 
   const yesNoRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(["Yes", "No"], true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 5, 8).setDataValidation(yesNoRule);
+  setupSheet.getRange(drawdownStartRow + 5, 8).setDataValidation(yesNoRule);
 
   const infRule = SpreadsheetApp.newDataValidation()
     .requireNumberBetween(0, 0.25)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(drawdownStartRow + 11, 8).setDataValidation(infRule);
+  setupSheet.getRange(drawdownStartRow + 11, 8).setDataValidation(infRule);
 
-  applySettingsBoxBorders_(accountsSheet, drawdownHeaderRow, drawdownEndRow, 7);
+  applySettingsBoxBorders_(setupSheet, drawdownHeaderRow, drawdownEndRow, 7);
 
   return {
     lumpBannerRow,
@@ -541,12 +541,12 @@ function formatCenterSettingsAndLumps_(accountsSheet, extraMigratedLumps) {
   };
 }
 
-function formatPensionsTable_(accountsSheet) {
+function formatPensionsTable_(setupSheet) {
   const borderColor = "#455A64";
   const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  const sheetMaxRows = Math.max(2, accountsSheet.getMaxRows());
+  const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
 
-  const ptValues = accountsSheet.getRange(2, 16, sheetMaxRows - 1, 5).getValues();
+  const ptValues = setupSheet.getRange(2, 16, sheetMaxRows - 1, 5).getValues();
   let lastPopulatedRow = 1;
   for (let i = 0; i < ptValues.length; i++) {
     const hasContent = ptValues[i].some(cell => cell !== "" && cell !== null);
@@ -555,34 +555,34 @@ function formatPensionsTable_(accountsSheet) {
     }
   }
 
-  accountsSheet.getRange(1, 16, sheetMaxRows, 5)
+  setupSheet.getRange(1, 16, sheetMaxRows, 5)
     .setBorder(false, false, false, false, false, false)
     .setBackground(null)
     .clearDataValidations();
 
-  accountsSheet.getRange(2, 16, sheetMaxRows - 1, 1)
+  setupSheet.getRange(2, 16, sheetMaxRows - 1, 1)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setNumberFormat("@");
 
-  accountsSheet.getRange(2, 17, sheetMaxRows - 1, 4)
+  setupSheet.getRange(2, 17, sheetMaxRows - 1, 4)
     .setFontWeight("normal")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
 
-  accountsSheet.getRange(2, 17, sheetMaxRows - 1, 1).setNumberFormat("0");
-  accountsSheet.getRange(2, 18, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
-  accountsSheet.getRange(2, 20, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
+  setupSheet.getRange(2, 17, sheetMaxRows - 1, 1).setNumberFormat("0");
+  setupSheet.getRange(2, 18, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
+  setupSheet.getRange(2, 20, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
 
   const startAgeRule = SpreadsheetApp.newDataValidation()
     .requireNumberBetween(50, 85)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(2, 17, sheetMaxRows - 1, 1).setDataValidation(startAgeRule);
+  setupSheet.getRange(2, 17, sheetMaxRows - 1, 1).setDataValidation(startAgeRule);
 
-  accountsSheet.getRange("P1:T1")
+  setupSheet.getRange("P1:T1")
     .setValues([[
       "Pension Name",
       "Start Age",
@@ -596,13 +596,13 @@ function formatPensionsTable_(accountsSheet) {
     .setBackground("#C5D7EB");
 
   if (lastPopulatedRow >= 2) {
-    accountsSheet.getRange(2, 16, lastPopulatedRow - 1, 1).setBackground("#FFF9C4");
+    setupSheet.getRange(2, 16, lastPopulatedRow - 1, 1).setBackground("#FFF9C4");
   }
 
   const boxBottomRow = Math.max(1, lastPopulatedRow);
-  accountsSheet.getRange(1, 16, boxBottomRow, 5)
+  setupSheet.getRange(1, 16, boxBottomRow, 5)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange("P1:T1")
+  setupSheet.getRange("P1:T1")
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 }
 
@@ -645,13 +645,13 @@ function evaluateRolloverMatch_(accounts, rolloverAccount, rolloverVehicle) {
   };
 }
 
-function formatDebtsSection_(accountsSheet, editedRolloverField) {
-  const ss = accountsSheet.getParent();
+function formatDebtsSection_(setupSheet, editedRolloverField) {
+  const ss = setupSheet.getParent();
   const borderColor = "#455A64";
   const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  const sheetMaxRows = Math.max(2, accountsSheet.getMaxRows());
+  const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
 
-  const aeValues = accountsSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
+  const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
   const activeAccounts = [];
   const activeAccountNames = [];
   const activeVehicles = [];
@@ -673,7 +673,7 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
     }
   });
 
-  const knValues = accountsSheet.getRange(2, 11, sheetMaxRows - 1, 4).getValues();
+  const knValues = setupSheet.getRange(2, 11, sheetMaxRows - 1, 4).getValues();
   const now = new Date();
   const defaultStart = makeSheetDate_(now.getFullYear(), now.getMonth() + 2, 1, ss);
 
@@ -804,7 +804,7 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
     savedTopUp = Math.max(0, legacyTotalBudget - activeMinsSum);
   }
 
-  accountsSheet.getRange(1, 11, sheetMaxRows, 4)
+  setupSheet.getRange(1, 11, sheetMaxRows, 4)
     .setBorder(false, false, false, false, false, false)
     .setBackground(null)
     .clearDataValidations();
@@ -812,25 +812,25 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
   if (settingsStartIdx !== -1) {
     const clearRowsCount = sheetMaxRows - (settingsStartIdx + 2) + 1;
     if (clearRowsCount > 0) {
-      accountsSheet.getRange(settingsStartIdx + 2, 11, clearRowsCount, 4).clearContent();
+      setupSheet.getRange(settingsStartIdx + 2, 11, clearRowsCount, 4).clearContent();
     }
   }
 
-  accountsSheet.getRange(2, 11, sheetMaxRows - 1, 1)
+  setupSheet.getRange(2, 11, sheetMaxRows - 1, 1)
     .setFontWeight("bold")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setNumberFormat("@");
 
-  accountsSheet.getRange(2, 12, sheetMaxRows - 1, 3)
+  setupSheet.getRange(2, 12, sheetMaxRows - 1, 3)
     .setFontWeight("normal")
     .setFontStyle("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
-  accountsSheet.getRange(2, 12, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
-  accountsSheet.getRange(2, 14, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
+  setupSheet.getRange(2, 12, sheetMaxRows - 1, 2).setNumberFormat("$#,##0.00");
+  setupSheet.getRange(2, 14, sheetMaxRows - 1, 1).setNumberFormat("0.00%");
 
-  accountsSheet.getRange("K1:N1")
+  setupSheet.getRange("K1:N1")
     .setValues([["Debt Name", "Current Balance", "Minimum Payment", "Annual Interest %"]])
     .setFontWeight("bold")
     .setFontStyle("normal")
@@ -838,13 +838,13 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
     .setBackground("#C5D7EB");
 
   if (lastDebtRow >= 2) {
-    accountsSheet.getRange(2, 11, lastDebtRow - 1, 1).setBackground("#FFF9C4");
+    setupSheet.getRange(2, 11, lastDebtRow - 1, 1).setBackground("#FFF9C4");
   }
 
   const debtBoxBottom = Math.max(1, lastDebtRow);
-  accountsSheet.getRange(1, 11, debtBoxBottom, 4)
+  setupSheet.getRange(1, 11, debtBoxBottom, 4)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange("K1:N1")
+  setupSheet.getRange("K1:N1")
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 
   const settingsHeaderRow = Math.max(6, lastDebtRow + 2);
@@ -856,7 +856,7 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
   const lumpRowCount = displayLumpRows.length;
   const lumpEndRow = lumpStartRow + lumpRowCount - 1;
 
-  accountsSheet.getRange(settingsHeaderRow, 11, settingsRowCount, 2).setValues([
+  setupSheet.getRange(settingsHeaderRow, 11, settingsRowCount, 2).setValues([
     ["Debt Settings", "Value"],
     ["Payoff Strategy:", savedStrategy],
     ["Monthly Top-Up:", savedTopUp],
@@ -873,23 +873,23 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
       return [entry.dateVal, entry.amountVal, cleanTarget];
     })
   ];
-  accountsSheet.getRange(lumpSubHeaderRow, 11, lumpGrid.length, 3).setValues(lumpGrid);
+  setupSheet.getRange(lumpSubHeaderRow, 11, lumpGrid.length, 3).setValues(lumpGrid);
 
-  accountsSheet.getRange(settingsHeaderRow, 11, 1, 2)
+  setupSheet.getRange(settingsHeaderRow, 11, 1, 2)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#C5D7EB");
 
-  accountsSheet.getRange(lumpSubHeaderRow, 11, 1, 3)
+  setupSheet.getRange(lumpSubHeaderRow, 11, 1, 3)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#DCE7F3");
 
-  accountsSheet.getRange(settingsHeaderRow + 1, 11, settingsRowCount - 1, 1)
+  setupSheet.getRange(settingsHeaderRow + 1, 11, settingsRowCount - 1, 1)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#FFF9C4");
-  accountsSheet.getRange(settingsHeaderRow + 1, 12, settingsRowCount - 1, 1)
+  setupSheet.getRange(settingsHeaderRow + 1, 12, settingsRowCount - 1, 1)
     .setFontWeight("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF");
@@ -897,76 +897,76 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
   // Highlight Rollover Account / Vehicle in soft red if Rollover is On and target matches 0 accounts
   const matchCheck = evaluateRolloverMatch_(activeAccounts, savedRolloverAccount, savedRolloverVehicle);
   if (savedRolloverEnabled === "On" && matchCheck.isTargeted && !matchCheck.isValid) {
-    accountsSheet.getRange(settingsHeaderRow + 4, 12, 2, 1).setBackground("#FADBD8");
+    setupSheet.getRange(settingsHeaderRow + 4, 12, 2, 1).setBackground("#FADBD8");
   }
 
-  accountsSheet.getRange(lumpStartRow, 11, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 11, lumpRowCount, 1)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setBackground("#FFF9C4")
     .setNumberFormat("yyyy-mm");
-  accountsSheet.getRange(lumpStartRow, 12, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 12, lumpRowCount, 1)
     .setFontWeight("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF")
     .setNumberFormat("$#,##0.00");
-  accountsSheet.getRange(lumpStartRow, 13, lumpRowCount, 1)
+  setupSheet.getRange(lumpStartRow, 13, lumpRowCount, 1)
     .setFontWeight("normal")
     .setHorizontalAlignment("left")
     .setBackground("#FFFFFF")
     .setNumberFormat("@");
 
-  accountsSheet.getRange(settingsHeaderRow + 1, 12).setNumberFormat("@");
-  accountsSheet.getRange(settingsHeaderRow + 2, 12).setNumberFormat("$#,##0.00");
-  accountsSheet.getRange(settingsHeaderRow + 3, 12, 3, 1).setNumberFormat("@");
+  setupSheet.getRange(settingsHeaderRow + 1, 12).setNumberFormat("@");
+  setupSheet.getRange(settingsHeaderRow + 2, 12).setNumberFormat("$#,##0.00");
+  setupSheet.getRange(settingsHeaderRow + 3, 12, 3, 1).setNumberFormat("@");
 
   const stratRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(["Avalanche", "Snowball"], true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(settingsHeaderRow + 1, 12).setDataValidation(stratRule);
+  setupSheet.getRange(settingsHeaderRow + 1, 12).setDataValidation(stratRule);
 
   const rolloverToggleRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(["On", "Off"], true)
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(settingsHeaderRow + 3, 12).setDataValidation(rolloverToggleRule);
+  setupSheet.getRange(settingsHeaderRow + 3, 12).setDataValidation(rolloverToggleRule);
 
   const accChoices = ["Proportional", ...activeAccountNames];
   const rolloverAccRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(accChoices, true)
     .setAllowInvalid(true)
     .build();
-  accountsSheet.getRange(settingsHeaderRow + 4, 12).setDataValidation(rolloverAccRule);
+  setupSheet.getRange(settingsHeaderRow + 4, 12).setDataValidation(rolloverAccRule);
 
   const vehChoices = ["Any", ...activeVehicles];
   const rolloverVehRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(vehChoices, true)
     .setAllowInvalid(true)
     .build();
-  accountsSheet.getRange(settingsHeaderRow + 5, 12).setDataValidation(rolloverVehRule);
+  setupSheet.getRange(settingsHeaderRow + 5, 12).setDataValidation(rolloverVehRule);
 
   const lumpDateRule = SpreadsheetApp.newDataValidation()
     .requireDate()
     .setAllowInvalid(false)
     .build();
-  accountsSheet.getRange(lumpStartRow, 11, lumpRowCount, 1).setDataValidation(lumpDateRule);
+  setupSheet.getRange(lumpStartRow, 11, lumpRowCount, 1).setDataValidation(lumpDateRule);
 
   const targetChoices = ["Active Strategy", ...activeLoanNames];
   const targetDebtRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(targetChoices, true)
     .setAllowInvalid(true)
     .build();
-  accountsSheet.getRange(lumpStartRow, 13, lumpRowCount, 1).setDataValidation(targetDebtRule);
+  setupSheet.getRange(lumpStartRow, 13, lumpRowCount, 1).setDataValidation(targetDebtRule);
 
-  accountsSheet.getRange(settingsHeaderRow, 11, settingsRowCount, 2)
+  setupSheet.getRange(settingsHeaderRow, 11, settingsRowCount, 2)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange(settingsHeaderRow, 11, 1, 2)
+  setupSheet.getRange(settingsHeaderRow, 11, 1, 2)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 
-  accountsSheet.getRange(lumpSubHeaderRow, 11, lumpRowCount + 1, 3)
+  setupSheet.getRange(lumpSubHeaderRow, 11, lumpRowCount + 1, 3)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  accountsSheet.getRange(lumpSubHeaderRow, 11, 1, 3)
+  setupSheet.getRange(lumpSubHeaderRow, 11, 1, 3)
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 
   return {
@@ -978,11 +978,11 @@ function formatDebtsSection_(accountsSheet, editedRolloverField) {
   };
 }
 
-function readAccountsSnapshot_(accountsSheet, knownCenterLayout, knownDebtLayout) {
-  const ss = accountsSheet.getParent();
+function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
+  const ss = setupSheet.getParent();
   const tz = ss.getSpreadsheetTimeZone();
-  const numRows = Math.max(2, accountsSheet.getLastRow());
-  const grid = accountsSheet.getRange(1, 1, numRows, 20).getValues();
+  const numRows = Math.max(2, setupSheet.getLastRow());
+  const grid = setupSheet.getRange(1, 1, numRows, 20).getValues();
 
   let lumpSubHeaderIdx = knownCenterLayout ? (knownCenterLayout.lumpSubHeaderRow - 1) : -1;
   let drawdownHeaderIdx = knownCenterLayout ? (knownCenterLayout.drawdownHeaderRow - 1) : -1;
@@ -1226,14 +1226,14 @@ function readAccountsSnapshot_(accountsSheet, knownCenterLayout, knownDebtLayout
   };
 }
 
-function readAccountsConfig_(accountsSheet, snapshot) {
+function readSetupConfig_(setupSheet, snapshot) {
   if (snapshot && snapshot.cfg) return snapshot.cfg;
-  const ss = accountsSheet.getParent();
+  const ss = setupSheet.getParent();
   const tz = ss.getSpreadsheetTimeZone();
-  const centerLayout = formatCenterSettingsAndLumps_(accountsSheet);
+  const centerLayout = formatCenterSettingsAndLumps_(setupSheet);
 
-  const projSettingsCol = accountsSheet.getRange("H2:H3").getValues().map(r => r[0]);
-  const drawdownSettingsCol = accountsSheet.getRange(centerLayout.drawdownStartRow, 8, 12, 1).getValues().map(r => r[0]);
+  const projSettingsCol = setupSheet.getRange("H2:H3").getValues().map(r => r[0]);
+  const drawdownSettingsCol = setupSheet.getRange(centerLayout.drawdownStartRow, 8, 12, 1).getValues().map(r => r[0]);
 
   const rawProjLen = Number(projSettingsCol[0]);
   const projLength = (!isNaN(rawProjLen) && rawProjLen >= 1 && rawProjLen <= 720)
@@ -1317,7 +1317,7 @@ function readAccountsConfig_(accountsSheet, snapshot) {
   };
 }
 
-function readAccountsAndLumpSums_(accountsSheet, snapshot) {
+function readAccountsAndLumpSums_(setupSheet, snapshot) {
   if (snapshot && snapshot.accounts && snapshot.lumpEvents) {
     return {
       accounts: snapshot.accounts.map(a => Object.assign({}, a)),
@@ -1325,13 +1325,13 @@ function readAccountsAndLumpSums_(accountsSheet, snapshot) {
       centerLayout: snapshot.centerLayout
     };
   }
-  const ss = accountsSheet.getParent();
-  const centerLayout = formatCenterSettingsAndLumps_(accountsSheet);
+  const ss = setupSheet.getParent();
+  const centerLayout = formatCenterSettingsAndLumps_(setupSheet);
 
-  const lastAccRow = accountsSheet.getLastRow();
+  const lastAccRow = setupSheet.getLastRow();
   const accounts = [];
   if (lastAccRow >= 2) {
-    const inputData = accountsSheet.getRange(2, 1, lastAccRow - 1, 5).getValues();
+    const inputData = setupSheet.getRange(2, 1, lastAccRow - 1, 5).getValues();
     inputData.forEach((row, idx) => {
       const hasAnyValue = row.some(cell => cell !== "" && cell !== null);
       if (hasAnyValue) {
@@ -1349,7 +1349,7 @@ function readAccountsAndLumpSums_(accountsSheet, snapshot) {
   }
 
   const lumpRowCount = Math.max(1, centerLayout.lumpEndRow - centerLayout.lumpStartRow + 1);
-  const lumpRawRows = accountsSheet.getRange(centerLayout.lumpStartRow, 7, lumpRowCount, 3).getValues();
+  const lumpRawRows = setupSheet.getRange(centerLayout.lumpStartRow, 7, lumpRowCount, 3).getValues();
   const lumpEvents = [];
 
   lumpRawRows.forEach((r) => {
@@ -1368,14 +1368,14 @@ function readAccountsAndLumpSums_(accountsSheet, snapshot) {
   return { accounts, lumpEvents, centerLayout };
 }
 
-function readDefinedBenefitPensions_(accountsSheet, snapshot) {
+function readDefinedBenefitPensions_(setupSheet, snapshot) {
   if (snapshot && snapshot.dbPensions) {
     return snapshot.dbPensions.map(p => Object.assign({}, p));
   }
-  const lastRow = accountsSheet.getLastRow();
+  const lastRow = setupSheet.getLastRow();
   if (lastRow < 2) return [];
 
-  const rows = accountsSheet.getRange(2, 16, lastRow - 1, 5).getValues();
+  const rows = setupSheet.getRange(2, 16, lastRow - 1, 5).getValues();
   const pensions = [];
 
   rows.forEach((r, idx) => {
@@ -1403,7 +1403,7 @@ function readDefinedBenefitPensions_(accountsSheet, snapshot) {
   return pensions;
 }
 
-function getDebtRolloverByYm_(accountsSheet, ss, snapshot, precomputedSim, now) {
+function getDebtRolloverByYm_(setupSheet, ss, snapshot, precomputedSim, now) {
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
   let strategy;
   let monthlyTopUp;
@@ -1424,10 +1424,10 @@ function getDebtRolloverByYm_(accountsSheet, ss, snapshot, precomputedSim, now) 
     rawLoans = snapshot.rawLoans;
     accountsList = snapshot.accounts || [];
   } else {
-    const layout = formatDebtsSection_(accountsSheet);
-    accountsList = readAccountsAndLumpSums_(accountsSheet).accounts;
+    const layout = formatDebtsSection_(setupSheet);
+    accountsList = readAccountsAndLumpSums_(setupSheet).accounts;
 
-    const settingsRange = accountsSheet.getRange(layout.settingsHeaderRow + 1, 12, 5, 1).getValues();
+    const settingsRange = setupSheet.getRange(layout.settingsHeaderRow + 1, 12, 5, 1).getValues();
     const strategyRaw = String(settingsRange[0][0] || "Avalanche").trim();
     strategy = (strategyRaw.toLowerCase() === "snowball") ? "Snowball" : "Avalanche";
     monthlyTopUp = Math.max(0, parseCurrencyInput_(settingsRange[1][0]));
@@ -1437,7 +1437,7 @@ function getDebtRolloverByYm_(accountsSheet, ss, snapshot, precomputedSim, now) 
     rolloverVehicle = String(settingsRange[4][0] || "Any").trim();
 
     const lumpRowCount = Math.max(1, layout.lumpEndRow - layout.lumpStartRow + 1);
-    const lumpRawRows = accountsSheet.getRange(layout.lumpStartRow, 11, lumpRowCount, 3).getValues();
+    const lumpRawRows = setupSheet.getRange(layout.lumpStartRow, 11, lumpRowCount, 3).getValues();
     lumpSumSchedule = lumpRawRows.map(r => ({
       dateVal: r[0],
       amountVal: r[1],
@@ -1446,7 +1446,7 @@ function getDebtRolloverByYm_(accountsSheet, ss, snapshot, precomputedSim, now) 
 
     rawLoans = [];
     if (layout.lastDebtRow >= 2) {
-      const debtRows = accountsSheet.getRange(2, 11, layout.lastDebtRow - 1, 4).getValues();
+      const debtRows = setupSheet.getRange(2, 11, layout.lastDebtRow - 1, 4).getValues();
       debtRows.forEach((r) => {
         const name = String(r[0] || "").trim();
         const bal = parseCurrencyInput_(r[1]);

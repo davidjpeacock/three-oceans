@@ -26,7 +26,7 @@ No external servers, analytics, or third-party APIs are contacted.
 1. Open the **Three Oceans Master Template** link and click **Make a copy**.
    - This clones both the spreadsheet and its bound Apps Script project into your Google Drive.
 2. Wait 5–10 seconds after the copied sheet opens for the **Three Oceans** menu to appear in the top toolbar (next to **Help**).
-3. Click **Three Oceans → Rebuild All Sheets & Charts** (or edit any value on the `Accounts` tab) to trigger first-time authorization.
+3. Click **Three Oceans → Rebuild All Sheets & Charts** (or edit any value on the `Setup` tab) to trigger first-time authorization.
 4. Complete the **First-Run Authorization** steps below.
 
 ---
@@ -42,13 +42,13 @@ If you prefer to inspect every line of code before running it:
    - Open `appsscript.json` in the editor and replace its contents with [`src/appsscript.json`](../src/appsscript.json).
    - Return to the **Editor** (`< >`) view. Rename the default `Code.gs` file to `ConfigAndUtils.gs` and paste in [`src/ConfigAndUtils.gs`](../src/ConfigAndUtils.gs).
    - Click the **`+` (Add a file) → Script** button four times to create:
-     - `AccountsSheet.gs`
+     - `SetupSheet.gs`
      - `ProjectionEngine.gs`
      - `TaxAndDrawdown.gs`
      - `DebtPayoff.gs`
    - Paste the matching code from [`src/`](../src/) into each file and click **Save project** (`Ctrl+S` / `Cmd+S`).
 4. Switch back to your Google Sheet tab and **reload the browser page**.
-5. Once the **Three Oceans** menu appears in the toolbar, click **Three Oceans → Initialize / Verify Accounts Tab**, authorize the script (see below), and then click **Three Oceans → Rebuild All Sheets & Charts**.
+5. Once the **Three Oceans** menu appears in the toolbar, click **Three Oceans → Initialize / Verify Setup Tab**, authorize the script (see below), and then click **Three Oceans → Rebuild All Sheets & Charts**.
 
 ---
 
@@ -61,7 +61,7 @@ If you prefer to inspect every line of code before running it:
     clasp create --type sheets --title "Three Oceans"
     clasp push
 
-Open the newly created Google Sheet from your Drive, reload to load the **Three Oceans** menu, and run **Initialize / Verify Accounts Tab** followed by **Rebuild All Sheets & Charts**.
+Open the newly created Google Sheet from your Drive, reload to load the **Three Oceans** menu, and run **Initialize / Verify Setup Tab** followed by **Rebuild All Sheets & Charts**.
 
 ---
 
@@ -81,7 +81,7 @@ Because Three Oceans is a self-hosted open-source script rather than a commercia
 
 Once initialized and rebuilt, your workbook will automatically organize its tabs in this exact left-to-right order:
 
-1. `Accounts` (your sole input and control tab)
+1. `Setup` (your sole input and control tab)
 2. `Projection`
 3. `Projection Charts`
 4. `Drawdown`
@@ -89,7 +89,7 @@ Once initialized and rebuilt, your workbook will automatically organize its tabs
 6. `Debt Payoff`
 7. `Debt Charts`
 
-Try changing a number on `Accounts` (for example, `Monthly Top-Up:` in the Debt Settings box) and pressing `Enter`—the dependent sheets and charts will automatically recalculate in the background while keeping your cursor right where you are.
+Try changing a number on `Setup` (for example, `Monthly Top-Up:` in the Debt Settings box) and pressing `Enter`—the dependent sheets and charts will automatically recalculate in the background while keeping your cursor right where you are.
 
 ---
 
@@ -97,4 +97,4 @@ Try changing a number on `Accounts` (for example, `Monthly Top-Up:` in the Debt 
 
 - **The "Three Oceans" menu doesn't appear:** Wait a few seconds after page load, or refresh the browser tab. Ensure all five `.gs` files were saved in **Extensions → Apps Script**.
 - **Edits don't trigger updates immediately:** If you type partial data into a new row (for example, an Account Name without a balance or return yet), Three Oceans waits until the required fields in that row are filled before rebuilding.
-- **Red-shaded Rollover cells on `Accounts`:** If `Rollover to Investments:` is set to `On` and you enter a specific `Rollover Account:` or `Rollover Vehicle:` that does not match any row in Columns `A:B`, Three Oceans highlights those cells in light red as a warning until the names match.
+- **Red-shaded Rollover cells on `Setup`:** If `Rollover to Investments:` is set to `On` and you enter a specific `Rollover Account:` or `Rollover Vehicle:` that does not match any row in Columns `A:B`, Three Oceans highlights those cells in light red as a warning until the names match.

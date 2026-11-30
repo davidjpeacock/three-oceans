@@ -5,7 +5,7 @@
 and Canadian retirement drawdown modeling suite built for **Google Sheets** and
 **Google Apps Script**.
 
-From a single maintained **`Accounts`** tab, Three Oceans automatically builds
+From a single maintained **`Setup`** tab, Three Oceans automatically builds
 and synchronizes six analytical schedules and chart dashboards covering all 13
 Canadian provinces and territories:
 
@@ -35,7 +35,7 @@ Choose whichever setup path fits your workflow:
    - Open the **[Three Oceans Template (Make a Copy)](#)** *(replace with your `/copy` link)* and click **Make a copy**.
    - Follow the 2-minute first-run authorization steps in **[Getting Started](doc/GETTING_STARTED.md#setup-path-a-copy-the-google-sheet-template-recommended)**.
 2. **Inspect & Install the Source Code Manually (Full Transparency):**
-   - Every line of code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Accounts Tab**.
+   - Every line of code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
    - See **[Getting Started](doc/GETTING_STARTED.md#setup-path-b-manual-source-installation)** (or **[Path C](doc/GETTING_STARTED.md#setup-path-c-clasp-cli-workflow)** for `clasp`).
 
 ---
@@ -43,7 +43,7 @@ Choose whichever setup path fits your workflow:
 ## Documentation
 
 - **[Getting Started Guide](doc/GETTING_STARTED.md)** — Prerequisites, template setup, manual script installation, first-run permissions, and troubleshooting.
-- **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Accounts` tab and walkthrough of all generated schedules and charts.
+- **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Setup` tab and walkthrough of all generated schedules and charts.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
 
@@ -62,7 +62,7 @@ Choose whichever setup path fits your workflow:
     └── src/
         ├── appsscript.json
         ├── ConfigAndUtils.gs
-        ├── AccountsSheet.gs
+        ├── SetupSheet.gs
         ├── ProjectionEngine.gs
         ├── TaxAndDrawdown.gs
         └── DebtPayoff.gs

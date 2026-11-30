@@ -29,7 +29,7 @@ function onOpen() {
     .createMenu("Three Oceans")
     .addItem("Rebuild All Sheets & Charts", "rebuildAllSheets")
     .addSeparator()
-    .addItem("Initialize / Verify Accounts Tab", "initializeAccountsOnly")
+    .addItem("Initialize / Verify Setup Tab", "initializeSetupOnly")
     .addToUi();
 }
 
@@ -38,11 +38,11 @@ function rebuildAllSheets() {
   lock.waitLock(15000);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const viewport = captureViewport_(ss);
-  // Tier 1: inner builders must not re-ensure Accounts, re-order tabs, flush, or touch viewport.
+  // Tier 1: inner builders must not re-ensure Setup, re-order tabs, flush, or touch viewport.
   const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
   try {
-    const accountsSheet = ensureAccountsSheet_(ss);   // format 'Accounts' exactly once
-    const snapshot = readAccountsSnapshot_(accountsSheet); // read-only snapshot; nothing mutates Accounts downstream
+    const setupSheet = ensureSetupSheet_(ss);   // format 'Setup' exactly once
+    const snapshot = readSetupSnapshot_(setupSheet); // read-only snapshot; nothing mutates Setup downstream
     const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
     buildDebtPayoffSheet(snapshot, inner, debtModel);
     const projection = buildProjectionSheet(snapshot, inner, debtModel); // render Projection, return in-memory model
@@ -59,7 +59,7 @@ function rebuildAllSheets() {
  * Tier 2 Step E: single-pass orchestration for edits.
  * Captures/restores the viewport once, suppresses per-builder ensure/order/flush,
  * and performs exactly one enforceSheetOrder_ + flush. The caller must already
- * have formatted Accounts (onEdit does this per edited section).
+ * have formatted Setup (onEdit does this per edited section).
  */
 function rebuildOrchestrated_(ss, snapshot, options) {
   const o = options || {};
@@ -82,10 +82,10 @@ function rebuildOrchestrated_(ss, snapshot, options) {
   }
 }
 
-function initializeAccountsOnly() {
+function initializeSetupOnly() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const viewport = captureViewport_(ss);
-  ensureAccountsSheet_(ss);
+  ensureSetupSheet_(ss);
   enforceSheetOrder_(ss);
   restoreViewport_(ss, viewport);
 }
@@ -94,7 +94,7 @@ function onEdit(e) {
   if (!e || !e.range) return;
 
   const sheet = e.range.getSheet();
-  if (sheet.getName() !== "Accounts") return;
+  if (sheet.getName() !== "Setup") return;
 
   const startRow = e.range.getRow();
   const endRow = e.range.getLastRow();
@@ -122,14 +122,14 @@ function onEdit(e) {
       String(sheet.getRange("K1").getValue()).trim() !== "Debt Name" ||
       String(sheet.getRange("P1").getValue()).trim() !== "Pension Name"
     ) {
-      ensureAccountsSheet_(ss);
+      ensureSetupSheet_(ss);
     }
 
     if (editedAccountData) {
       formatAccountsTable_(sheet);
       const centerLayout = formatCenterSettingsAndLumps_(sheet);
       const debtLayout = formatDebtsSection_(sheet);
-      resizeAccountsColumns_(sheet);
+      resizeSetupColumns_(sheet);
 
       let allEditedRowsReady = true;
       for (let r = Math.max(2, startRow); r <= endRow; r++) {
@@ -139,12 +139,12 @@ function onEdit(e) {
         }
       }
       if (allEditedRowsReady) {
-        const snapshot = readAccountsSnapshot_(sheet, centerLayout, debtLayout);
+        const snapshot = readSetupSnapshot_(sheet, centerLayout, debtLayout);
         rebuildOrchestrated_(ss, snapshot);
       }
     } else if (editedCenterColumn) {
       const centerLayout = formatCenterSettingsAndLumps_(sheet);
-      resizeAccountsColumns_(sheet);
+      resizeSetupColumns_(sheet);
 
       const editedProj = (startRow <= 3 && endRow >= 2);
       const editedLump = (endRow >= centerLayout.lumpStartRow && startRow <= centerLayout.lumpEndRow);
@@ -177,7 +177,7 @@ function onEdit(e) {
       }
 
       if (shouldRebuildProj || shouldRebuildDrawdown) {
-        const snapshot = readAccountsSnapshot_(sheet, centerLayout);
+        const snapshot = readSetupSnapshot_(sheet, centerLayout);
         rebuildOrchestrated_(ss, snapshot, {
           debt: false,
           projection: shouldRebuildProj,
@@ -197,7 +197,7 @@ function onEdit(e) {
       }
 
       const debtLayout = formatDebtsSection_(sheet, editedRolloverField);
-      resizeAccountsColumns_(sheet);
+      resizeSetupColumns_(sheet);
 
       let shouldRebuildDebt = true;
 
@@ -216,12 +216,12 @@ function onEdit(e) {
       }
 
       if (shouldRebuildDebt) {
-        const snapshot = readAccountsSnapshot_(sheet, null, debtLayout);
+        const snapshot = readSetupSnapshot_(sheet, null, debtLayout);
         rebuildOrchestrated_(ss, snapshot);
       }
     } else if (editedPensionSection) {
       formatPensionsTable_(sheet);
-      resizeAccountsColumns_(sheet);
+      resizeSetupColumns_(sheet);
 
       let allPensionsReady = true;
       for (let r = Math.max(2, startRow); r <= endRow; r++) {
@@ -231,7 +231,7 @@ function onEdit(e) {
         }
       }
       if (allPensionsReady) {
-        const snapshot = readAccountsSnapshot_(sheet);
+        const snapshot = readSetupSnapshot_(sheet);
         rebuildOrchestrated_(ss, snapshot, { debt: false, projection: false, drawdown: true });
       }
     }
@@ -426,8 +426,8 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
-  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
-  const snap = snapshot || readAccountsSnapshot_(accountsSheet);
+  const setupSheet = opts.skipEnsure ? ss.getSheetByName("Setup") : ensureSetupSheet_(ss);
+  const snap = snapshot || readSetupSnapshot_(setupSheet);
 
   let strategy;
   let monthlyTopUp;
@@ -448,10 +448,10 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
     rawLoans = snap.rawLoans;
     activeAccounts = snap.accounts || [];
   } else {
-    const layout = formatDebtsSection_(accountsSheet);
-    activeAccounts = readAccountsAndLumpSums_(accountsSheet).accounts;
+    const layout = formatDebtsSection_(setupSheet);
+    activeAccounts = readAccountsAndLumpSums_(setupSheet).accounts;
 
-    const settingsRange = accountsSheet.getRange(layout.settingsHeaderRow + 1, 12, 5, 1).getValues();
+    const settingsRange = setupSheet.getRange(layout.settingsHeaderRow + 1, 12, 5, 1).getValues();
     const strategyRaw = String(settingsRange[0][0] || "Avalanche").trim();
     strategy = (strategyRaw.toLowerCase() === "snowball") ? "Snowball" : "Avalanche";
     monthlyTopUp = Math.max(0, parseCurrencyInput_(settingsRange[1][0]));
@@ -461,7 +461,7 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
     rolloverVehicle = String(settingsRange[4][0] || "Any").trim();
 
     const lumpRowCount = Math.max(1, layout.lumpEndRow - layout.lumpStartRow + 1);
-    const lumpRawRows = accountsSheet.getRange(layout.lumpStartRow, 11, lumpRowCount, 3).getValues();
+    const lumpRawRows = setupSheet.getRange(layout.lumpStartRow, 11, lumpRowCount, 3).getValues();
     lumpSumSchedule = lumpRawRows.map(r => ({
       dateVal: r[0],
       amountVal: r[1],
@@ -470,7 +470,7 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
 
     rawLoans = [];
     if (layout.lastDebtRow >= 2) {
-      const debtRows = accountsSheet.getRange(2, 11, layout.lastDebtRow - 1, 4).getValues();
+      const debtRows = setupSheet.getRange(2, 11, layout.lastDebtRow - 1, 4).getValues();
       debtRows.forEach((r) => {
         const name = String(r[0] || "").trim();
         const bal = parseCurrencyInput_(r[1]);
@@ -498,7 +498,7 @@ function buildDebtPayoffSheet(snapshot, inner, debtModelIn) {
   debtSheet.setFrozenColumns(0);
 
   if (rawLoans.length === 0) {
-    debtSheet.getRange("A1").setValue("Add active debts in Columns K:N on 'Accounts' to generate a payoff schedule.");
+    debtSheet.getRange("A1").setValue("Add active debts in Columns K:N on 'Setup' to generate a payoff schedule.");
     if (!opts.skipOrdering) enforceSheetOrder_(ss);
     if (!opts.skipViewport) restoreViewport_(ss, viewport);
     return;

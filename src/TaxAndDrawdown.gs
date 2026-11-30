@@ -176,10 +176,10 @@ function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
-  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
-  const snap = snapshot || readAccountsSnapshot_(accountsSheet);
-  const cfg = readAccountsConfig_(accountsSheet, snap);
-  const dbPensions = readDefinedBenefitPensions_(accountsSheet, snap);
+  const setupSheet = opts.skipEnsure ? ss.getSheetByName("Setup") : ensureSetupSheet_(ss);
+  const snap = snapshot || readSetupSnapshot_(setupSheet);
+  const cfg = readSetupConfig_(setupSheet, snap);
+  const dbPensions = readDefinedBenefitPensions_(setupSheet, snap);
   const hasDbPensions = dbPensions.length > 0;
 
   const debtModel = debtModelIn || computeDebtModel(snap, ss);
@@ -202,7 +202,7 @@ function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
     return (capped <= 70) ? (1 / (90 - capped)) : craFixedMinByAge[capped];
   };
 
-  const { accounts: rawAccounts, lumpEvents } = readAccountsAndLumpSums_(accountsSheet, snap);
+  const { accounts: rawAccounts, lumpEvents } = readAccountsAndLumpSums_(setupSheet, snap);
   assignProjectionLayout_(rawAccounts, lumpEvents, debtModel); // shared projColCursor/hasCashFlowCol
   const projRowValues = projection.matchingMonth ? projection.matchingMonth.row : [];
 

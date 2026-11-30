@@ -28,8 +28,8 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const opts = inner || {};
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
-  const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
-  const snap = snapshot || readAccountsSnapshot_(accountsSheet);
+  const setupSheet = opts.skipEnsure ? ss.getSheetByName("Setup") : ensureSetupSheet_(ss);
+  const snap = snapshot || readSetupSnapshot_(setupSheet);
 
   const debtModel = debtModelIn || computeDebtModel(snap, ss);
   const projection = buildProjectionData(snap, debtModel, debtModel.now);

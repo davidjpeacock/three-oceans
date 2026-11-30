@@ -32,7 +32,7 @@
  * Three Oceans — Canadian Retirement & Debt Wayfinder
  * ============================================================================
  * Architecture:
- * - 'Accounts' is the sole maintained tab (auto-created & self-healing):
+ * - 'Setup' is the sole maintained tab (auto-created & self-healing):
  *     * Cols A:E  -> Investment Accounts (unlimited rows)
  *     * Col F     -> Spacer
  *     * Cols G:I  -> Projection Settings (G1:H3) -> Dynamic Lump Sum
@@ -43,16 +43,16 @@
  *                    Unlimited Multi-Lump-Sum Schedule (Cols K:M) below it
  *     * Col O     -> Spacer
  *     * Cols P:T  -> Defined Benefit Pensions Table (unlimited rows, blank by default)
- *     * Visual rule across all 'Accounts' tables: Left column = yellow & bold,
+ *     * Visual rule across all 'Setup' tables: Left column = yellow & bold,
  *       right column(s) = white & normal weight.
  * - Tab order is automatically enforced without hijacking the user's active tab/cell:
- *     Accounts -> Projection -> Projection Charts -> Drawdown ->
+ *     Setup -> Projection -> Projection Charts -> Drawdown ->
  *     Drawdown Charts -> Debt Payoff -> Debt Charts
  * ============================================================================
  */
 
 const TAB_ORDER = [
-  "Accounts",
+  "Setup",
   "Projection",
   "Projection Charts",
   "Drawdown",
@@ -333,16 +333,16 @@ function enforceSheetOrder_(ss) {
     restoreViewport_(spreadsheet, viewport);
   }
 }
-function resizeAccountsColumns_(accountsSheet) {
-  if (!accountsSheet) return;
+function resizeSetupColumns_(setupSheet) {
+  if (!setupSheet) return;
   SpreadsheetApp.flush();
-  accountsSheet.autoResizeColumns(1, 20);
+  setupSheet.autoResizeColumns(1, 20);
   const spacerCols = new Set([6, 10, 15]);
   for (let c = 1; c <= 20; c++) {
     if (spacerCols.has(c)) {
-      accountsSheet.setColumnWidth(c, 28);
+      setupSheet.setColumnWidth(c, 28);
     } else {
-      accountsSheet.setColumnWidth(c, accountsSheet.getColumnWidth(c) + 14);
+      setupSheet.setColumnWidth(c, setupSheet.getColumnWidth(c) + 14);
     }
   }
 }
