@@ -5,7 +5,7 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "description": "Development tooling and characterization tests for the Three Oceans Google Apps Script project.",
   "scripts": {

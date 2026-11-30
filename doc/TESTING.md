@@ -27,7 +27,7 @@ Useful commands:
 | `npm run test:characterization` | Run only `test/characterization` |
 | `npm run test:update-goldens` | Rewrite golden files from current output |
 
-CI runs `npm ci && npm test` on Node 20 and 22 for every pull request and push
+CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
 to `main` (`.github/workflows/test.yml`).
 
 ---
