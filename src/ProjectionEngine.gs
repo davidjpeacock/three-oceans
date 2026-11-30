@@ -30,34 +30,27 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
   const viewport = opts.skipViewport ? null : captureViewport_(ss);
   const accountsSheet = opts.skipEnsure ? ss.getSheetByName("Accounts") : ensureAccountsSheet_(ss);
   const snap = snapshot || readAccountsSnapshot_(accountsSheet);
-  const cfg = readAccountsConfig_(accountsSheet, snap);
-  const { accounts, lumpEvents } = readAccountsAndLumpSums_(accountsSheet, snap);
-
-  if (accounts.length === 0) return;
 
   const debtModel = debtModelIn || computeDebtModel(snap, ss);
-  const { rolloverByYm, rolloverTarget } = debtModel;
-  const hasAnyRollover = debtModel.hasAnyRollover;
+  const projection = buildProjectionData(snap, debtModel, debtModel.now);
+  if (projection.empty) return;
 
-  const lumpByYmAndAcc = {};
-  lumpEvents.forEach((ev) => {
-    const accKey = ev.accountName.toLowerCase();
-    if (!lumpByYmAndAcc[ev.ymStr]) { lumpByYmAndAcc[ev.ymStr] = {}; }
-    lumpByYmAndAcc[ev.ymStr][accKey] = (lumpByYmAndAcc[ev.ymStr][accKey] || 0) + ev.amount;
-  });
+  const projSheet = renderProjectionSheet(ss, projection);
 
-  const now = debtModel.now || new Date();
-  const startMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  if (!opts.skipFlush) SpreadsheetApp.flush();
+  projSheet.autoResizeColumns(1, projection.totalCols);
+  for (let c = 1; c <= projection.totalCols; c++) { projSheet.setColumnWidth(c, projSheet.getColumnWidth(c) + 14); }
+  if (!opts.skipOrdering) enforceSheetOrder_(ss);
+  if (!opts.skipViewport) restoreViewport_(ss, viewport);
+}
 
-  const firstDrawdownYear = firstDrawdownYear_(cfg);
-  const targetJanDate = new Date(firstDrawdownYear, 0, 1);
 
-  const monthsToDrawdown = Math.max(0, (targetJanDate.getFullYear() - startMonthDate.getFullYear()) * 12 + (targetJanDate.getMonth() - startMonthDate.getMonth()));
-  const totalMonths = Math.max(cfg.projMonths, monthsToDrawdown + 1);
-
-  // Shared layout (hasCashFlowCol / receivesRollover / projColCursor)
-  const { totBalCol, chartContribCol, chartGrowthCol, totalCols } = assignProjectionLayout_(accounts, lumpEvents, debtModel);
-
+/** Tier 2 Step C: render an already-computed projection. No model math here. */
+function renderProjectionSheet(ss, projection) {
+  const {
+    accounts, totalMonths, totalCols, totBalCol, chartContribCol, chartGrowthCol,
+    row1Headers, row2Headers, gridValues
+  } = projection;
   let projSheet = ss.getSheetByName("Projection");
   if (!projSheet) {
     projSheet = ss.insertSheet("Projection");
@@ -67,84 +60,11 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
   projSheet.setFrozenRows(0);
   projSheet.setFrozenColumns(0);
 
-  const row1Headers = ["Month"];
-  const row2Headers = ["Date"];
-
-  accounts.forEach((acc) => {
-    row1Headers.push(acc.name);
-    row2Headers.push("Balance");
-    if (acc.hasCashFlowCol) {
-      row1Headers.push(acc.vehicle);
-      row2Headers.push((acc.hasLump || acc.receivesRollover) ? "Net Cash Flow" : "Monthly Contrib");
-    }
-    row1Headers.push(`${(acc.annualReturn * 100).toFixed(2)}%`);
-    row2Headers.push("Monthly Growth");
-  });
-
-  row1Headers.push("Total Portfolio");
-  row2Headers.push("Combined Balance");
-
-  row1Headers.push("", "Monthly Cash Flow", "Monthly Growth");
-  row2Headers.push("", "Monthly Contributions", "Monthly Investment Growth");
-
   projSheet.getRange(1, 1, 2, totalCols)
     .setValues([row1Headers, row2Headers])
     .setFontWeight("bold")
     .setHorizontalAlignment("left");
   projSheet.getRange(2, 1, 1, totalCols).setFontStyle("italic");
-
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-  const runningBals = accounts.map(a => a.startBal);
-  const monthlyRates = accounts.map(a => Math.pow(1 + a.annualReturn, 1 / 12) - 1);
-
-  const gridValues = new Array(totalMonths);
-  for (let m = 0; m < totalMonths; m++) {
-    const d = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth() + m, 1);
-    const label = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
-    const ymKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const monthLumps = lumpByYmAndAcc[ymKey] || {};
-    const monthRolloverPool = rolloverByYm[ymKey] || 0;
-    const rolloverAllocs = allocateDebtRollover_(accounts, monthRolloverPool, rolloverTarget, debtModel.matchEval);
-
-    const rowArr = new Array(totalCols).fill("");
-    rowArr[0] = label;
-
-    let combinedEndBal = 0;
-    let combinedNetFlow = 0;
-    let combinedGrowth = 0;
-
-    for (let i = 0; i < accounts.length; i++) {
-      const acc = accounts[i];
-      const startB = runningBals[i];
-      const baseContrib = acc.monthlyContrib + rolloverAllocs[i];
-      const lumpDelta = monthLumps[acc.name.toLowerCase()] || 0;
-
-      const effectiveBase = Math.max(0, startB + baseContrib + lumpDelta);
-      const actualNetFlow = effectiveBase - startB;
-      const growth = effectiveBase * monthlyRates[i];
-      const endB = effectiveBase + growth;
-
-      runningBals[i] = endB;
-      combinedEndBal += endB;
-      combinedNetFlow += actualNetFlow;
-      combinedGrowth += growth;
-
-      let c = acc.startCol - 1;
-      rowArr[c++] = endB;
-      if (acc.hasCashFlowCol) {
-        rowArr[c++] = actualNetFlow;
-      }
-      rowArr[c] = growth;
-    }
-
-    rowArr[totBalCol - 1] = combinedEndBal;
-    rowArr[chartContribCol - 1] = combinedNetFlow;
-    rowArr[chartGrowthCol - 1] = combinedGrowth;
-    gridValues[m] = rowArr;
-  }
 
   const dataStartRow = 3;
   const lastDataRow = dataStartRow + totalMonths - 1;
@@ -257,12 +177,117 @@ function buildProjectionSheet(snapshot, inner, debtModelIn) {
   projChartSheet.insertChart(chart1Builder.build());
   projChartSheet.insertChart(chart2);
 
-  if (!opts.skipFlush) SpreadsheetApp.flush();
-  projSheet.autoResizeColumns(1, totalCols);
-  for (let c = 1; c <= totalCols; c++) {
-    projSheet.setColumnWidth(c, projSheet.getColumnWidth(c) + 14);
+
+  return projSheet;
+}
+
+
+/**
+ * Tier 2 Step C: pure projection model. No SpreadsheetApp, no rendering.
+ */
+function buildProjectionData(snapshot, debtModel, now) {
+  const snap = snapshot || {};
+  const cfg = snap.cfg || {};
+  const accounts = (snap.accounts || []).map(a => Object.assign({}, a));
+  const lumpEvents = (snap.lumpEvents || []).map(ev => Object.assign({}, ev));
+  const out = { empty: accounts.length === 0, cfg, accounts, lumpEvents, dataStartRow: 3 };
+  if (accounts.length === 0) return out;
+
+  const rolloverByYm = debtModel ? (debtModel.rolloverByYm || {}) : {};
+  const rolloverTarget = debtModel ? debtModel.rolloverTarget : null;
+  const matchEval = debtModel ? debtModel.matchEval : null;
+  const hasAnyRollover = debtModel ? !!debtModel.hasAnyRollover : false;
+  const dm = { hasAnyRollover, rolloverTarget, matchEval };
+
+  const lumpByYmAndAcc = {};
+  lumpEvents.forEach((ev) => {
+    const accKey = ev.accountName.toLowerCase();
+    if (!lumpByYmAndAcc[ev.ymStr]) { lumpByYmAndAcc[ev.ymStr] = {}; }
+    lumpByYmAndAcc[ev.ymStr][accKey] = (lumpByYmAndAcc[ev.ymStr][accKey] || 0) + ev.amount;
+  });
+
+  const nowRef = now || (debtModel && debtModel.now) || new Date();
+  const startMonthDate = new Date(nowRef.getFullYear(), nowRef.getMonth() + 1, 1);
+  const firstDrawdownYear = firstDrawdownYear_(cfg);
+  const targetJanDate = new Date(firstDrawdownYear, 0, 1);
+  const monthsToDrawdown = Math.max(0, (targetJanDate.getFullYear() - startMonthDate.getFullYear()) * 12 + (targetJanDate.getMonth() - startMonthDate.getMonth()));
+  const totalMonths = Math.max(cfg.projMonths, monthsToDrawdown + 1);
+
+  const { totBalCol, chartContribCol, chartGrowthCol, totalCols } = assignProjectionLayout_(accounts, lumpEvents, dm);
+
+  const row1Headers = ["Month"]; const row2Headers = ["Date"];
+  accounts.forEach((acc) => {
+    row1Headers.push(acc.name); row2Headers.push("Balance");
+    if (acc.hasCashFlowCol) { row1Headers.push(acc.vehicle); row2Headers.push((acc.hasLump || acc.receivesRollover) ? "Net Cash Flow" : "Monthly Contrib"); }
+    row1Headers.push(`${(acc.annualReturn * 100).toFixed(2)}%`); row2Headers.push("Monthly Growth");
+  });
+  row1Headers.push("Total Portfolio"); row2Headers.push("Combined Balance");
+  row1Headers.push("", "Monthly Cash Flow", "Monthly Growth"); row2Headers.push("", "Monthly Contributions", "Monthly Investment Growth");
+
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const runningBals = accounts.map(a => a.startBal);
+  const monthlyRates = accounts.map(a => Math.pow(1 + a.annualReturn, 1 / 12) - 1);
+
+  const gridValues = new Array(totalMonths);
+  const months = new Array(totalMonths);
+  for (let m = 0; m < totalMonths; m++) {
+    const d = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth() + m, 1);
+    const label = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+    const ymKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const monthLumps = lumpByYmAndAcc[ymKey] || {};
+    const monthRolloverPool = rolloverByYm[ymKey] || 0;
+    const rolloverAllocs = allocateDebtRollover_(accounts, monthRolloverPool, rolloverTarget, debtModel.matchEval);
+
+    const rowArr = new Array(totalCols).fill("");
+    rowArr[0] = label;
+
+    let combinedEndBal = 0;
+    let combinedNetFlow = 0;
+    let combinedGrowth = 0;
+
+    for (let i = 0; i < accounts.length; i++) {
+      const acc = accounts[i];
+      const startB = runningBals[i];
+      const baseContrib = acc.monthlyContrib + rolloverAllocs[i];
+      const lumpDelta = monthLumps[acc.name.toLowerCase()] || 0;
+
+      const effectiveBase = Math.max(0, startB + baseContrib + lumpDelta);
+      const actualNetFlow = effectiveBase - startB;
+      const growth = effectiveBase * monthlyRates[i];
+      const endB = effectiveBase + growth;
+
+      runningBals[i] = endB;
+      combinedEndBal += endB;
+      combinedNetFlow += actualNetFlow;
+      combinedGrowth += growth;
+
+      let c = acc.startCol - 1;
+      rowArr[c++] = endB;
+      if (acc.hasCashFlowCol) {
+        rowArr[c++] = actualNetFlow;
+      }
+      rowArr[c] = growth;
+    }
+
+    rowArr[totBalCol - 1] = combinedEndBal;
+    rowArr[chartContribCol - 1] = combinedNetFlow;
+    rowArr[chartGrowthCol - 1] = combinedGrowth;
+    gridValues[m] = rowArr;
+    months[m] = { label, ymKey, row: rowArr, combinedEndBal, combinedNetFlow, combinedGrowth };
   }
-  if (!opts.skipOrdering) enforceSheetOrder_(ss);
-  if (!opts.skipViewport) restoreViewport_(ss, viewport);
+
+
+
+  const totalMonthsCount = totalMonths;
+  const matchingJanIndex = months.findIndex(mm => mm.label.includes("January " + firstDrawdownYear));
+  const matchingMonth = (matchingJanIndex !== -1) ? months[matchingJanIndex] : months[totalMonthsCount - 1];
+  return Object.assign(out, {
+    debtModel, totalMonths, startMonthDate, firstDrawdownYear, monthsToDrawdown,
+    totBalCol, chartContribCol, chartGrowthCol, totalCols, row1Headers, row2Headers, gridValues, months,
+    matchingJanIndex, matchingMonth, matchingProjRowFallback: totalMonthsCount - 1, projLastRowEquivalent: 2 + totalMonthsCount
+  });
 }
 
