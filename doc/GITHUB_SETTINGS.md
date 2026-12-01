@@ -85,9 +85,11 @@ Release preparation and tagging are documented in
 
 **Settings → General → Pull Requests**
 
-- **Allow auto-merge:** enabled.
-  - With 0 required approvals, a pull request can merge automatically once
-    `CI gate` passes and the branch is up to date.
+- **Allow auto-merge:** disabled.
+  - CI is mandatory, but merging should remain an explicit maintainer action
+    while the project has no second technical reviewer.
+  - Auto-merge can be reconsidered after review and CI are both mandatory; see
+    the reviewer transition below.
 - **Automatically delete head branches:** enabled.
 - **Allow squash merging:** enabled.
 - **Allow rebase merging:** enabled.
@@ -103,8 +105,23 @@ Recommended solo-maintainer loop:
 2. Open a pull request.
 3. Run the self-review checklist below.
 4. Let `CI gate` pass.
-5. Rebase-merge or squash-merge.
+5. Review the final diff and merge manually with rebase or squash.
 6. Delete the branch automatically.
+
+### When a second technical reviewer joins
+
+Update the ruleset at that point:
+
+- Set **Required approvals** to `1`.
+- Enable **Dismiss stale pull request approvals when new commits are pushed**.
+- Enable **Require approval of the most recent reviewable push**.
+- Optionally require Code Owner review for sensitive paths such as
+  `src/**` and `.github/**`.
+- Re-evaluate auto-merge only after review and `CI gate` are both mandatory.
+
+External contributors still cannot merge without write access. Keep
+**Require approval for all external contributors** enabled for fork workflow
+runs, and review their changes manually.
 
 ---
 
