@@ -131,7 +131,7 @@ three-oceans/
 │   ├── contract/              ← orchestration and tab-lifecycle tests
 │   └── property/              ← generated-input invariant tests
 └── src/
-    ├── appsscript.json        ← manifest (version + scopes + timezone)
+    ├── appsscript.json        ← manifest (scopes + timezone + runtime)
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
     ├── SetupSheet.gs          ← Setup formatting, self-healing, snapshot reader
     ├── ProjectionEngine.gs    ← accumulation model + Projection rendering/charts
@@ -361,8 +361,8 @@ When making a change:
 6. If behavior changes for an existing workbook, add migration logic or make
    the change backward-compatible. Never require users to start from a blank
    sheet.
-7. Update the version string everywhere it appears (`src/appsscript.json`,
-   each `.gs` header, `README.md`) when preparing a release.
+7. Update the version string everywhere it appears (each `.gs` header,
+   `package.json`, `README.md`) when preparing a release.
 8. Run `npm test`. If behavior intentionally changed, regenerate goldens with
    `npm run test:update-goldens` and review every diff before committing.
 9. Manually verify the affected tabs and charts in a real Google Sheet.
@@ -387,6 +387,9 @@ When making a change:
 - `SpreadsheetApp.getActiveSpreadsheet()` is used throughout; scripts are
   container-bound, so do not convert them to standalone or add `openById`
   unless explicitly requested.
+- `src/appsscript.json` is a strict Apps Script manifest. Do not add custom
+  metadata fields such as `_meta`; Google rejects unknown top-level keys. Keep
+  version/license metadata in the `.gs` headers, `package.json`, and docs.
 - The `LEGACY_CHART_TABS` cleanup deletes old singular chart tabs; preserve that
   migration path.
 - In `simulateDebtPayoff_`, monthly total owed is snapshotted before surplus

@@ -1,12 +1,4 @@
 {
-  "_meta": {
-    "project": "Three Oceans — Canadian Retirement & Debt Wayfinder",
-    "file": "appsscript.json",
-    "version": "0.8.0",
-    "license": "GNU General Public License v3.0 (GPL-3.0)",
-    "copyright": "Copyright (C) 2026 David Peacock <david.j.peacock@gmail.com>, Melanie Burns <mel.burns42@gmail.com>",
-    "disclaimer": "Educational, informational, and personal modeling purposes only; not financial, tax, legal, or investment advice. See DISCLAIMER.md and LICENSE."
-  },
   "timeZone": "America/Toronto",
   "dependencies": {},
   "exceptionLogging": "STACKDRIVER",
