@@ -1,17 +1,25 @@
 # Testing Three Oceans
 
-This repository uses a layered test strategy. The first layer is a
-**characterization suite**: it runs the real `.gs` source and locks in the
-current debt, projection, drawdown, tax, and Setup-reader behavior so refactors
-are provably safe. The second layer is a **specification suite** that checks
-hand-calculated correctness for tax boundaries, LIF/CRA minimums, and parser
-fallbacks. A **property suite** then generates wide input ranges to verify
-invariants across the engines.
+This repository uses a layered test strategy. The automated layers run in Node
+against the real `.gs` source:
+
+1. **Characterization** locks in current debt, projection, drawdown, tax, and
+   Setup-reader behavior so refactors are provably safe.
+2. **Specification** checks hand-calculated correctness for tax boundaries,
+   LIF/CRA minimums, parsers, drawdown boundaries, DB indexing, and debt limits.
+3. **Contract** checks `onEdit` scoping, row readiness, tab order, viewport,
+   formatting, module activation, and idempotent rebuilds.
+4. **Property** generates wide input ranges to verify invariants across the
+   engines.
+
+A fifth layer is a **manual in-Spreadsheet smoke harness** that runs against a
+dedicated real Google Sheet. Its harness logic also has a local dry-run test.
 
 > Characterization tests prove the output is **stable**; specification tests
-> prove it is **correct**; property tests prove invariants hold across generated
-> inputs. Remaining contract and real-runtime smoke tests are planned follow-up
-> layers.
+> prove it is **correct**; contract tests prove workbook behavior; property
+> tests prove invariants across generated inputs. The manual smoke harness
+> covers real Spreadsheet and chart behavior; automated remote runtime testing
+> remains a future option.
 
 ---
 
@@ -73,6 +81,7 @@ duplicated in the test suite.
 | LIF / health premium | Jurisdiction-by-age LIF rates and Ontario premium curve |
 | Shared helpers | Percent/currency/date parsing, drawdown year, inflation, rollover matching/allocation |
 | Module lifecycle | Active-module detection, generated-tab cleanup, chart-tab cleanup, viewport fallback |
+| Contract behavior | `onEdit` scoping, row readiness, tab order, viewport, formatting, idempotent rebuilds |
 | Property invariants | Tax bounds/monotonicity, projection accounting, debt balance identity, drawdown accounting, rollover allocation |
 | Repository integrity | Version consistency across source and docs; Apps Script manifest keys and scopes |
 | In-Spreadsheet smoke | Local dry run plus manual real-Sheets run: tabs, charts, frozen panes, invalid values, onEdit cleanup |
@@ -145,7 +154,7 @@ twice.
 
 ### Contract behavior tests (Phase 3)
 
-The remaining contract tests cover workbook behavior around the engines:
+The contract behavior tests cover workbook behavior around the engines:
 
 - `onEdit` rebuild scoping:
   * Account and debt edits rebuild every module.
@@ -195,8 +204,10 @@ The harness seeds and rebuilds:
 - an `onEdit` cleanup that removes retirement tabs after accounts are cleared.
 
 It validates active tabs, chart counts, frozen panes, module activation, and
-scans generated values for `NaN`, `Infinity`, and spreadsheet errors. Results are
-written to the `Test Results` tab and returned as JSON in the execution log.
+scans generated values for `NaN`, `Infinity`, and spreadsheet errors. Each
+scenario logs a timestamped start/pass/fail line to the execution log. The
+`Test Results` tab is written once at the end, and a final JSON summary is
+returned and logged.
 
 A regular consumer Google account and a dedicated test spreadsheet are
 sufficient. No CI credentials are required.
@@ -262,9 +273,12 @@ create or refresh the golden, then review the diff.
 
 ## Known limitations
 
-- Charts are asserted as metadata (type, title, ranges, position), not pixels.
-- The suite does not exercise Google Apps Script quotas, triggers, or the real
-  Spreadsheet service.
+- Automated chart assertions verify metadata (type, title, ranges, position),
+  not rendered pixels. The manual smoke harness checks chart counts, not
+  rendering.
+- The automated suite does not exercise Google Apps Script quotas, real trigger
+  events, or the real Spreadsheet service. The manual in-Spreadsheet harness
+  covers real Spreadsheet and chart behavior but is not part of CI.
 - `buildDrawdownSchedule` currently computes and renders in one function, so the
   drawdown characterization captures the rendered grid rather than a pure model
   object. A later refactor can expose a pure `buildDrawdownData`.

@@ -62,10 +62,16 @@ const SELF_TEST_EMPTY_SCENARIO = {
   pensions: []
 };
 
+function selfTestLog_(message) {
+  Logger.log(`[Three Oceans smoke] ${new Date().toISOString()} ${message}`);
+}
+
 function runSelfTests() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const results = [];
   const failures = [];
+
+  selfTestLog_(`Starting at ${new Date().toISOString()}`);
 
   try {
     const setup = ensureSetupSheet_(ss);
@@ -124,12 +130,14 @@ function runSelfTests() {
     failures
   };
   const json = JSON.stringify(summary, null, 2);
-  Logger.log(json);
+  selfTestLog_(`Completed: ${summary.passed} passed, ${summary.failed} failed`);
+  selfTestLog_(json);
   return json;
 }
 
 function selfTestRunScenario_(ss, setup, scenario, expectedModules, results, failures) {
   const startFailureCount = failures.length;
+  selfTestLog_(`RUN ${scenario.name}`);
 
   try {
     selfTestSeedScenario_(setup, scenario);
@@ -140,16 +148,20 @@ function selfTestRunScenario_(ss, setup, scenario, expectedModules, results, fai
   }
 
   const scenarioFailures = failures.slice(startFailureCount);
+  const ok = scenarioFailures.length === 0;
   results.push({
     scenario: scenario.name,
-    ok: scenarioFailures.length === 0,
-    details: scenarioFailures.length === 0 ? "Passed" : scenarioFailures.join("\n")
+    ok,
+    details: ok ? "Passed" : scenarioFailures.join("\n")
   });
+  selfTestLog_(`${ok ? "PASS" : "FAIL"} ${scenario.name}`);
+  if (!ok) selfTestLog_(scenarioFailures.join("\n"));
 }
 
 function selfTestRunOnEditCleanup_(ss, setup, results, failures) {
   const startFailureCount = failures.length;
   const scenarioName = "onEdit clears retirement tabs";
+  selfTestLog_(`RUN ${scenarioName}`);
 
   try {
     setup.getRange(2, 1, 200, 5).clearContent();
@@ -164,11 +176,14 @@ function selfTestRunOnEditCleanup_(ss, setup, results, failures) {
   }
 
   const scenarioFailures = failures.slice(startFailureCount);
+  const ok = scenarioFailures.length === 0;
   results.push({
     scenario: scenarioName,
-    ok: scenarioFailures.length === 0,
-    details: scenarioFailures.length === 0 ? "Passed" : scenarioFailures.join("\n")
+    ok,
+    details: ok ? "Passed" : scenarioFailures.join("\n")
   });
+  selfTestLog_(`${ok ? "PASS" : "FAIL"} ${scenarioName}`);
+  if (!ok) selfTestLog_(scenarioFailures.join("\n"));
 }
 
 function selfTestSeedScenario_(setup, scenario) {
