@@ -143,7 +143,9 @@ three-oceans/
 │   ├── workflows/test.yml     ← CI full test suite (Node 22/24)
 │   ├── workflows/release.yml  ← tag-triggered GitHub Release
 │   ├── pull_request_template.md
-│   └── ISSUE_TEMPLATE/bug_report.yml
+│   └── ISSUE_TEMPLATE/
+│       ├── bug_report.yml
+│       └── config.yml
 ├── scripts/                   ← release validation helpers
 ├── doc/
 │   ├── GETTING_STARTED.md     ← install + first-run auth
