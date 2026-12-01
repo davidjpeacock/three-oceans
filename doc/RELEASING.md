@@ -12,13 +12,13 @@ the repository or GitHub secrets.
 
 ## 1. What the process produces
 
-Pushing a tag such as `v0.8.0` triggers `.github/workflows/release.yml`, which:
+Pushing a tag such as `v1.2.3` triggers `.github/workflows/release.yml`, which:
 
 1. Checks out the tagged commit.
 2. Installs Node 22 dependencies with `npm ci`.
 3. Runs the full test suite with `npm test`.
 4. Validates version consistency, the Apps Script manifest, and the tag.
-5. Builds `three-oceans-v0.8.0.zip`.
+5. Builds `three-oceans-v1.2.3.zip`.
 6. Creates or updates the GitHub Release for the tag and attaches the zip.
 7. Generates release notes from the commit history.
 
@@ -62,21 +62,26 @@ references disagree.
    npm test
    ```
 
-3. If the target version differs from the current `package.json` version,
-   update `package.json` and `package-lock.json` together:
+3. If the target version differs from the current version, update every
+   version reference with the bump script:
 
    ```bash
-   VERSION=0.9.0
-   npm version --no-git-tag-version "$VERSION"
+   npm run release:bump -- 0.9.0
    ```
 
-   Use a concrete semantic version. `X.Y.Z` in this guide is notation, not a
-   literal command argument.
+   Preview without writing:
+
+   ```bash
+   npm run release:bump -- 0.9.0 --dry-run
+   ```
+
+   The script updates `package.json`, `package-lock.json`, the six `.gs`
+   headers, `README.md`, `DISCLAIMER.md`, `AGENTS.md`, and
+   `doc/METHODOLOGY.md`. It refuses a same-version bump.
 
    If you are releasing the current version as-is — for example, the first
-   release at `0.8.0` when `package.json` is already `0.8.0` — skip this step.
-   `npm version` fails when the target equals the current version because there
-   is nothing to change. The package metadata is already correct.
+   release at `0.8.0` when the project is already at `0.8.0` — skip this step
+   and go directly to validation.
 
 4. Update the version in the six `.gs` headers and in:
    - `README.md`
@@ -115,7 +120,7 @@ git push origin "v${VERSION}"
 ```
 
 The tag must be exactly `v` plus the project version. A tag such as
-`v0.8.0` is valid for version `0.8.0`; `v0.8` or `release-0.8.0` is not.
+`v1.2.3` is valid for version `1.2.3`; `v1.2` or `release-1.2.3` is not.
 
 GitHub Actions handles everything after the tag push. Watch the **Release**
 workflow and confirm that the GitHub Release appears with the zip attached.

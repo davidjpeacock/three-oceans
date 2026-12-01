@@ -446,7 +446,8 @@ When making a change:
 Releases are tag-triggered and documented in full in `doc/RELEASING.md`.
 
 - A release-prep commit bumps every version reference and merges to `main`.
-- Pushing a tag such as `v0.8.0` runs `.github/workflows/release.yml`.
+  Use `npm run release:bump -- X.Y.Z` rather than hand-editing version files.
+- Pushing a tag such as `v1.2.3` runs `.github/workflows/release.yml`.
 - The workflow runs the full suite, validates versions/manifest/tag, builds a
   zip containing `src/` plus documentation, `LICENSE`, and `DISCLAIMER.md`,
   and creates the GitHub Release.

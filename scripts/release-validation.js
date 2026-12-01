@@ -149,3 +149,87 @@ export function validateRelease({ tag = process.env.RELEASE_TAG } = {}) {
   validateTag(tag, version);
   return version;
 }
+
+export function normalizeVersion(input) {
+  const version = String(input || "").trim().replace(/^v/, "");
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error(`Invalid version "${input}". Use a concrete x.y.z version.`);
+  }
+  return version;
+}
+
+function bumpGsHeader(content, version, file) {
+  const pattern = /^(\s*\*\s*Version:\s*)(\d+\.\d+\.\d+)(\s*)$/m;
+  if (!pattern.test(content)) {
+    throw new Error(`Missing "Version: x.y.z" header in ${file}`);
+  }
+  return content.replace(pattern, `$1${version}$3`);
+}
+
+function bumpDocumentationVersion(content, pattern, version, file) {
+  if (!pattern.test(content)) {
+    throw new Error(`Missing project version reference in ${file}`);
+  }
+  return content.replace(pattern, (fullMatch) =>
+    fullMatch.replace(/\d+\.\d+\.\d+/, version)
+  );
+}
+
+export function bumpProjectVersion(input, { dryRun = false } = {}) {
+  const version = normalizeVersion(input);
+  const { version: currentVersion } = validateVersionConsistency();
+
+  if (version === currentVersion) {
+    throw new Error(`Project is already at ${currentVersion}. Use a different version.`);
+  }
+
+  const updates = [];
+
+  for (const fileName of fs
+    .readdirSync(SRC_DIR)
+    .filter((name) => name.endsWith(".gs"))
+    .sort()) {
+    const file = `src/${fileName}`;
+    updates.push({
+      file,
+      content: bumpGsHeader(read(file), version, file)
+    });
+  }
+
+  for (const { file, pattern } of VERSION_FILES) {
+    updates.push({
+      file,
+      content: bumpDocumentationVersion(read(file), pattern, version, file)
+    });
+  }
+
+  const pkg = readJson("package.json");
+  pkg.version = version;
+  updates.push({
+    file: "package.json",
+    content: `${JSON.stringify(pkg, null, 2)}\n`
+  });
+
+  const lock = readJson("package-lock.json");
+  lock.version = version;
+  if (lock.packages && lock.packages[""]) {
+    lock.packages[""].version = version;
+  }
+  updates.push({
+    file: "package-lock.json",
+    content: `${JSON.stringify(lock, null, 2)}\n`
+  });
+
+  if (!dryRun) {
+    for (const { file, content } of updates) {
+      fs.writeFileSync(path.join(ROOT, file), content);
+    }
+    validateVersionConsistency();
+  }
+
+  return {
+    version,
+    previousVersion: currentVersion,
+    files: updates.map((entry) => entry.file)
+  };
+}

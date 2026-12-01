@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   EXPECTED_SCOPES,
+  bumpProjectVersion,
+  normalizeVersion,
   validateManifest,
   validateManifestObject,
   validateRelease,
@@ -46,5 +48,39 @@ describe("repository integrity", () => {
 
   it("passes full release validation without a tag", () => {
     expect(() => validateRelease({ tag: null })).not.toThrow();
+  });
+
+  it("normalizes and validates release versions", () => {
+    expect(normalizeVersion("v0.9.0")).toBe("0.9.0");
+    expect(normalizeVersion("0.9.0")).toBe("0.9.0");
+    expect(() => normalizeVersion("0.9")).toThrow(/Invalid version/);
+    expect(() => normalizeVersion("X.Y.Z")).toThrow(/Invalid version/);
+  });
+
+  it("rejects a same-version bump", () => {
+    const { version } = validateVersionConsistency();
+    expect(() => bumpProjectVersion(version, { dryRun: true })).toThrow(/already at/);
+  });
+
+  it("can plan a version bump without writing", () => {
+    const result = bumpProjectVersion("9.9.9", { dryRun: true });
+
+    expect(result.previousVersion).not.toBe(result.version);
+    expect(result.files).toEqual(
+      expect.arrayContaining([
+        "package.json",
+        "package-lock.json",
+        "README.md",
+        "DISCLAIMER.md",
+        "AGENTS.md",
+        "doc/METHODOLOGY.md",
+        "src/Main.gs",
+        "src/ConfigAndUtils.gs",
+        "src/SetupSheet.gs",
+        "src/ProjectionEngine.gs",
+        "src/TaxAndDrawdown.gs",
+        "src/DebtPayoff.gs"
+      ])
+    );
   });
 });
