@@ -7,8 +7,8 @@ Canadian tax parameters used by **Three Oceans**.
 
 ## 1. Debt Elimination & Rollover Engine (`DebtPayoff.gs`)
 
-- **Monthly Simulation:** Starts on the first day of next month and runs up to 360 months until all debt balances reach `$0`.
-- **Interest & Minimums:** Each month accrues `Balance × (APR / 12)` on every active debt and pays at least each loan's minimum due (capped at `Balance + Interest`).
+- **Monthly Simulation:** Starts on the first day of next month and runs until all debt balances reach `$0`, capped at 360 months. If minimums do not cover monthly interest, the schedule stops at the cap with a remaining balance.
+- **Interest & Minimums:** Each month accrues `Balance × (APR / 12)` once per active loan and pays at least each loan's minimum due (capped at `Balance + Interest`). Cascading overpayments do not re-accrue interest.
 - **Targeting Order:**
   - **Avalanche:** Sorts loans descending by APR.
   - **Snowball:** Sorts loans ascending by initial balance.
@@ -16,7 +16,7 @@ Canadian tax parameters used by **Three Oceans**.
 - **Investment Rollover Allocation (`allocateDebtRollover_`):**
   - When **Rollover to Investments** is `On`, starting in the month all debts reach `$0`, `Total Minimums + Monthly Top-Up` is added to monthly investment contributions.
   - If a specific **Rollover Account** and/or **Rollover Vehicle** is selected, 100% of the rollover routes to matching account(s) (weighted by starting balance if multiple match).
-  - If set to `Proportional` / `Any`, Three Oceans first allocates up to `$583.33/mo` (`$7,000/yr`) across any TFSA accounts, and distributes the remainder proportionally across all accounts by starting balance.
+  - If set to `Proportional` / `Any` and non-TFSA accounts exist, Three Oceans first allocates up to `$583.33/mo` (`$7,000/yr`) across TFSA accounts, then distributes the remainder proportionally across all accounts by starting balance. If every account is a TFSA, the rollover is split evenly across the TFSA accounts.
 
 ---
 
@@ -47,7 +47,7 @@ For each calendar year from **Start Age** through **End Age**, Three Oceans exec
 
 ## 4. 2026 Canadian Tax & Clawback Engine
 
-All 2026 thresholds scale forward each year by $(1 + \text{inflation})^t$:
+Tax brackets, basic personal amounts, surtax and phaseout thresholds, and the OAS clawback threshold scale forward each year by $(1 + \text{inflation})^t$:
 
 - **Federal Tax (2026):** 5 progressive brackets (`14%` up to `$58,523`, `20.5%`, `26%`, `29%`, `33%` above `$258,482`), Basic Personal Amount (`$16,452` phasing down to `$14,829` between `$181,440` and `$258,482`) credited at `14%`, and Quebec's `16.5%` federal tax abatement.
 - **Provincial & Territorial Tax (2026):** Full bracket and Basic Personal Amount schedules for all 13 jurisdictions (`AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `NT`, `NU`, `ON`, `PE`, `QC`, `SK`, `YT`), including:
@@ -61,4 +61,6 @@ All 2026 thresholds scale forward each year by $(1 + \text{inflation})^t$:
 
 - Single-individual model (no spousal income splitting or survivor benefit modeling).
 - Drawdown covers retirement accounts only: `RRSP`/`RRIF`, `LIRA`/`LIF`, `TFSA`, and defined benefit pensions. Non-registered/general savings accounts remain projection-only; modeling their capital gains, eligible dividends, and interest income in drawdown is a future feature.
+- Ontario Health Premium thresholds are applied to nominal income and are not inflation-indexed.
+- LIF maximum schedules and CRA minimum factors use fixed tables and simplified jurisdiction rules; verify figures against the applicable jurisdiction.
 - Age credit, pension income credit, and provincial low-income tax reductions are not modeled (making tax estimates slightly conservative).

@@ -1,10 +1,10 @@
 # User Guide
 
 Three Oceans uses a **single-source-of-truth** design: you only ever edit the
-**`Setup`** tab. All other tabs (`Projection`, `Projection Charts`,
-`Drawdown`, `Drawdown Charts`, `Debt Payoff`, and `Debt Charts`) are generated
-and formatted automatically whenever you edit `Setup` or run **Three Oceans →
-Rebuild All Sheets & Charts**.
+**`Setup`** tab. Tabs for active modules are generated and formatted
+automatically whenever you edit `Setup` or run **Three Oceans → Rebuild All
+Sheets & Charts**. Tabs for modules with no data are omitted, so a debt-only
+plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
 ---
 
@@ -14,7 +14,7 @@ The `Setup` tab is organized into four side-by-side column blocks separated by n
 
 | Columns | Section | Purpose |
 | :--- | :--- | :--- |
-| **`A:E`** | **Investment Accounts** | Your RRSP, LIRA, TFSA, and other investment accounts |
+| **`A:E`** | **Investment Accounts** | Your retirement and non-registered investment accounts |
 | **`G:I`** | **Projection, Lump Sums & Drawdown Settings** | Accumulation horizon, account lump sums, and Canadian retirement/tax parameters |
 | **`K:N`** | **Debts & Debt Settings** | Active loans, Avalanche/Snowball strategy, rollover rules, and debt lump sums |
 | **`P:T`** | **Defined Benefit Pensions** | Optional workplace DB pensions and pre-65 bridge benefits |
@@ -51,7 +51,7 @@ Schedule one-time inflows or outflows for specific investment accounts. Adding a
 
 ### C. Drawdown Settings (`Cols G:H`, Dynamic Rows)
 - **Province / Territory (`H`):** 2-letter Canadian jurisdiction code (`AB` through `YT`) used for provincial income tax, Ontario surtax/health premium, Manitoba BPA phaseout, and Quebec federal tax abatement.
-- **LIF Jurisdiction (`H`):** Dropdown (`Same as Residence`, `FED`, or provincial code) governing maximum annual LIF withdrawal percentages.
+- **LIF Jurisdiction (`H`):** Dropdown (`Same as Residence`, `FED`, or a supported provincial LIF jurisdiction: `AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `ON`, `QC`, `SK`) governing maximum annual LIF withdrawal percentages.
 - **Birth Date (`H`):** Used to determine exact calendar years and January 1 ages.
 - **Start Age (Jan 1) / End Age (Jan 1):** Retirement drawdown window (e.g., `65` to `95`).
 - **First-Year Zero Min? (`H`):** If `Yes`, sets mandatory CRA RRIF/LIF minimum withdrawals to `0%` in the first drawdown year (reflecting conversion to a RRIF/LIF in the year you turn your start age, where minimums begin the following year).
@@ -99,13 +99,13 @@ Leave blank if not applicable, or enter one or more workplace pensions starting 
 
 ## 6. Generated Output Tabs
 
-Tabs are created only when their module has data:
+Generated tabs are rebuilt automatically; edit only `Setup`. Tabs are created only when their module has data:
 
 - **Debt tabs** appear when there is at least one active debt.
 - **Projection tabs** appear when there is at least one investment account.
 - **Drawdown tabs** appear when there is at least one retirement account or DB pension.
 
-Clearing the relevant `Setup` rows removes the associated generated tabs. `Setup` is always present, so a debt-only plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
+Clearing the relevant `Setup` rows removes the associated generated tabs. If you delete rows structurally, run **Three Oceans → Rebuild All Sheets & Charts** to refresh the tab set. `Setup` is always present, so a debt-only plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
 - **`Projection` & `Projection Charts`:** Month-by-month balances, net cash flows (contributions + lump sums + debt rollovers), and investment growth per account and in total, paired with a trajectory area chart and a stacked contributions-vs.-growth column chart.
 - **`Drawdown` & `Drawdown Charts`:** Year-by-year retirement schedule showing CPP/QPP, OAS, DB pensions, CRA minimums, LIF maximums, extra pre-clawback draws, tax-free TFSA draws, overflow draws, estimated provincial/federal tax (including OAS clawback), net after-tax income vs. target, and three stacked/combo charts.

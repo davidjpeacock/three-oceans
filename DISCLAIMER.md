@@ -22,6 +22,9 @@ jurisdictional LIF maximum schedules, **it is a simplified mathematical model**:
 - It does not account for every tax credit, deduction, pension-income
   splitting rule, spousal/common-law attribution rule, capital gains inclusion
   nuance, estate/probate tax, or provincial benefit clawback.
+- Non-registered/general savings accounts are projection-only. Their capital
+  gains, eligible dividends, interest income, and drawdown tax treatment are
+  not modeled.
 - Tax brackets, government benefit amounts, and legislative rules change
   annually and may differ from the assumptions or inflation indexing used in
   this model.

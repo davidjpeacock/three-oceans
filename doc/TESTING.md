@@ -26,7 +26,7 @@ Useful commands:
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm test` | Run all characterization and specification tests once |
+| `npm test` | Run all test suites once |
 | `npm run test:watch` | Re-run tests on file changes |
 | `npm run test:characterization` | Run only `test/characterization` |
 | `npm run test:specification` | Run only `test/specification` |
@@ -53,11 +53,11 @@ source files. Instead:
    values such as `TAX_CONFIG_2026`.
 
 The tests call the same engine functions used by the real menu and `onEdit`
-flow. Orchestration entry points such as `onEdit` and `rebuildAllSheets` are
-covered by the planned contract layer, not this one. No production logic is
+flow. Contract tests also cover orchestration entry points such as `onEdit`,
+`rebuildAllSheets`, and `rebuildOrchestrated_`. No production logic is
 duplicated in the test suite.
 
-### Layers in this phase
+### Coverage overview
 
 | Area | What is captured |
 | :--- | :--- |
@@ -127,7 +127,7 @@ These tests found and drove the fix for a debt-simulation bug where a lump-sum
 overage cascading to another loan in the same month counted that loan's interest
 twice.
 
-### Module lifecycle tests (start of Phase 3)
+### Module lifecycle tests (Phase 3)
 
 `test/contract/module-activation.test.js` covers the generated-tab lifecycle:
 
@@ -208,8 +208,9 @@ Create `test/fixtures/scenarios/<name>.json`:
 }
 ```
 
-The scenario test discovers JSON files automatically and writes
-`test/golden/scenarios/<name>.json`.
+The scenario test discovers JSON files automatically and compares each result
+with `test/golden/scenarios/<name>.json`. Run `npm run test:update-goldens` to
+create or refresh the golden, then review the diff.
 
 ---
 

@@ -9,7 +9,8 @@ Apps Script authorization, and verifying your workbook.
 
 - **A Google Account** with access to Google Drive and Google Sheets.
 - **A desktop web browser** (recommended for initial setup and chart viewing).
-- *(Optional, for CLI deployment only)* **Node.js** and Google's **`@google/clasp`** CLI tool.
+- *(Optional, for CLI deployment)* **Node.js** and Google's **`@google/clasp`** CLI tool.
+- *(Optional, for development and testing)* **Node.js 22+** and npm.
 
 ### Permissions & Privacy
 Three Oceans runs entirely inside your own Google account. Its manifest
@@ -23,7 +24,7 @@ No external servers, analytics, or third-party APIs are contacted.
 
 ## Setup Path A: Copy the Google Sheet Template (Recommended)
 
-1. Open the **Three Oceans Master Template** link and click **Make a copy**.
+1. Open the **[Three Oceans Template](https://docs.google.com/spreadsheets/d/1x7bZSaCkcIY4Oq1Ie3rKfk6ioq2txCnd4NFN_Wr4-Hc/copy)** and click **Make a copy**.
    - This clones both the spreadsheet and its bound Apps Script project into your Google Drive.
 2. Wait 5–10 seconds after the copied sheet opens for the **Three Oceans** menu to appear in the top toolbar (next to **Help**).
 3. Click **Three Oceans → Rebuild All Sheets & Charts** (or edit any value on the `Setup` tab) to trigger first-time authorization.
@@ -63,6 +64,8 @@ If you prefer to inspect every line of code before running it:
 
 Open the newly created Google Sheet from your Drive, reload to load the **Three Oceans** menu, and run **Initialize / Verify Setup Tab** followed by **Rebuild All Sheets & Charts**.
 
+`clasp` runs from `src/`, so the repository's test and tooling directories are not pushed into the Apps Script project.
+
 ---
 
 ## First-Run Authorization (What to Expect)
@@ -90,6 +93,19 @@ Once initialized and rebuilt, active generated tabs appear in this left-to-right
 7. `Debt Charts`
 
 Try changing a number on `Setup` (for example, `Monthly Top-Up:` in the Debt Settings box) and pressing `Enter`—the dependent sheets and charts will automatically recalculate in the background while keeping your cursor right where you are.
+
+---
+
+## Development & Testing
+
+If you are modifying the source, the test suite runs locally with Node.js 22+:
+
+```bash
+npm ci
+npm test
+```
+
+See the **[Testing Guide](TESTING.md)** for the characterization, specification, contract, and property layers, the golden-review workflow, and CI details.
 
 ---
 

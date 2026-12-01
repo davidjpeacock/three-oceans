@@ -20,11 +20,14 @@ all 13 Canadian provinces and territories:
   LIRA, TFSA, non-registered, etc.) with scheduled lump-sum contributions or
   withdrawals and debt-payoff rollover inflows.
 - **Tax-Aware Retirement Drawdown (`Drawdown` & `Drawdown Charts`):**
-  Simulates year-by-year retirement cash flow using 2026 federal and
-  provincial/territorial tax brackets, Ontario surtax and health premium,
-  Quebec federal abatement, OAS recovery tax (clawback) mitigation, CRA RRIF
-  minimums, jurisdictional LIF maximums, CPP/QPP, OAS (including the age-75
-  10% boost), and Defined Benefit pensions.
+  Simulates year-by-year retirement cash flow for RRSP/RRIF, LIRA/LIF, TFSA,
+  and defined benefit pensions using 2026 federal and provincial/territorial
+  tax brackets, Ontario surtax and health premium, Quebec federal abatement,
+  OAS recovery tax (clawback) mitigation, CRA RRIF minimums, jurisdictional
+  LIF maximums, CPP/QPP, and OAS (including the age-75 10% boost).
+
+Generated tabs appear only when their module has data, so a debt-only plan
+shows only the debt schedules.
 
 ---
 
@@ -36,7 +39,7 @@ Choose whichever setup path fits your workflow:
    - Open the **[Three Oceans Template (Make a Copy)](https://docs.google.com/spreadsheets/d/1x7bZSaCkcIY4Oq1Ie3rKfk6ioq2txCnd4NFN_Wr4-Hc/copy)** and click **Make a copy**.
    - Follow the 2-minute first-run authorization steps in **[Getting Started](doc/GETTING_STARTED.md#setup-path-a-copy-the-google-sheet-template-recommended)**.
 2. **Inspect & Install the Source Code Manually (Full Transparency):**
-   - Every line of code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
+   - Every line of production code lives in [`src/`](src/). Create a blank Google Sheet, copy the five `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
    - See **[Getting Started](doc/GETTING_STARTED.md#setup-path-b-manual-source-installation)** (or **[Path C](doc/GETTING_STARTED.md#setup-path-c-clasp-cli-workflow)** for `clasp`).
 
 ---
@@ -54,10 +57,17 @@ Choose whichever setup path fits your workflow:
 ## Repository Layout
 
     three-oceans/
+    ├── AGENTS.md
     ├── LICENSE
     ├── DISCLAIMER.md
     ├── README.md
     ├── package.json
+    ├── package-lock.json
+    ├── vitest.config.js
+    ├── .npmrc
+    ├── .gitignore
+    ├── .claspignore
+    ├── .github/workflows/test.yml
     ├── doc/
     │   ├── GETTING_STARTED.md
     │   ├── USER_GUIDE.md
