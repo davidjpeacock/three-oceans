@@ -11,9 +11,9 @@ modeling suite for **Google Sheets / Google Apps Script**. It is *not* a Node,
 Python, or web application, and the production code has no build step. The repo
 does include Node-based development tooling (`npm` + Vitest) for tests and CI.
 
-- Users edit a single `Setup` tab. The script generates and maintains six other
-  tabs: `Projection`, `Projection Charts`, `Drawdown`, `Drawdown Charts`,
-  `Debt Payoff`, and `Debt Charts`.
+- Users edit a single `Setup` tab. The script generates and maintains up to six
+  other tabs, only for active modules: `Projection`, `Projection Charts`,
+  `Drawdown`, `Drawdown Charts`, `Debt Payoff`, and `Debt Charts`.
 - Current version: **0.8.0**.
 - License: **GPL-3.0**; copyright headers must be preserved.
 - Educational/personal modeling only — never present outputs as financial,
@@ -35,10 +35,12 @@ does include Node-based development tooling (`npm` + Vitest) for tests and CI.
 - `appsscript.json` uses `"runtimeVersion": "V8"` and timezone
   `America/Toronto`; script dates are normally derived from the spreadsheet's
   timezone.
+- Dev tooling requires Node 22+; CI runs the suite on Node 22 and 24. Production
+  code remains plain Apps Script.
 
 ### Verification
 
-Run the automated characterization suite first:
+Run the automated test suite first:
 
 ```bash
 npm ci
@@ -58,9 +60,20 @@ Then manually exercise the script in a Google Sheet (or via `clasp push`):
 
 ## Testing
 
-The first test layer is a **characterization suite** in `test/`. It runs the
-real `.gs` files in a Node `vm` context with mocked Apps Script globals and
-compares normalized output against reviewed JSON goldens.
+The suite runs the real `.gs` files in a Node `vm` context with mocked Apps
+Script globals. Four layers are implemented, and all run through `npm test`:
+
+- **Characterization** (`test/characterization`) — normalized output against
+  reviewed JSON goldens.
+- **Specification** (`test/specification`) — hand-calculated correctness for
+  tax, LIF/CRA minimums, parsers, drawdown boundaries, DB indexing, and debt
+  limits.
+- **Contract** (`test/contract`) — `onEdit` scoping, row readiness, tab order,
+  viewport preservation, formatting, module activation, and idempotent rebuilds.
+- **Property** (`test/property`) — `fast-check` invariants for tax, projection,
+  debt, drawdown, and rollover.
+
+Harness and fixtures:
 
 - `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order and
   exports top-level constants.
@@ -86,6 +99,7 @@ Commands:
 ```bash
 npm test                      # run the suite
 npm run test:watch            # watch mode
+npm run test:characterization # run only characterization tests
 npm run test:specification    # run only specification tests
 npm run test:contract         # run only contract tests
 npm run test:property         # run only property tests
@@ -102,8 +116,10 @@ Golden rules:
   changed values against the tax tables or an independent calculation.
 - Never bless a golden blindly. If the output is wrong, fix the code.
 - Keep scenario fixtures synthetic; no real personal financial data.
-- Test behavior through engine entry points, not internal helpers, so future
-  file moves do not churn the suite.
+- Prefer engine entry points for characterization tests; specification and
+  contract tests may target internal helpers when that is the unit under test.
+  This keeps the suite resilient to future file moves.
+- Property tests should express invariants, not duplicate policy values.
 - `test/` must stay out of `clasp push` (see `.claspignore`).
 
 ## Repository layout
@@ -114,10 +130,13 @@ three-oceans/
 ├── README.md                  ← user-facing overview
 ├── DISCLAIMER.md              ← financial/tax disclaimer
 ├── LICENSE                    ← GPL-3.0
-├── package.json               ← dev tooling (Vitest)
+├── package.json               ← dev tooling (Vitest, fast-check)
+├── package-lock.json
 ├── vitest.config.js
+├── .npmrc                     ← reproducible npm install settings
+├── .gitignore
 ├── .claspignore               ← keeps tests out of Apps Script pushes
-├── .github/workflows/test.yml ← CI characterization run
+├── .github/workflows/test.yml ← CI full test suite (Node 22/24)
 ├── doc/
 │   ├── GETTING_STARTED.md     ← install + first-run auth
 │   ├── USER_GUIDE.md          ← field-by-field Setup reference
@@ -168,9 +187,11 @@ Reactive flow (`onEdit`) calls `rebuildOrchestrated_(ss, snapshot, options)`
 with `{ debt, projection, drawdown }` flags. Edits to accounts or debts rebuild
 everything; center-column projection edits rebuild projection + drawdown;
 drawdown-settings edits rebuild drawdown only; pension edits rebuild drawdown
-only.
+only. Clearing the last account, debt, or pension row is a valid edit because
+the row-readiness guards accept empty rows, so tab synchronization removes the
+now-inactive generated tabs.
 
-### Tiering rules — important
+### Builder tiering rules — important
 
 Each builder (`buildProjectionSheet`, `buildDrawdownSchedule`,
 `buildDebtPayoffSheet`) accepts an `inner` options object that suppresses
@@ -208,7 +229,7 @@ Generated tabs are data-driven, not permanent:
   tab was deleted.
 - Call tab synchronization only from orchestration (`rebuildAllSheets`,
   `rebuildOrchestrated_`), not from individual builders.
-- Contract coverage lives in `test/contract/module-activation.test.js`.
+- Contract coverage lives in `test/contract/`.
 
 ## `Setup` tab schema
 
@@ -366,7 +387,11 @@ When making a change:
    `package.json`, `README.md`) when preparing a release.
 8. Run `npm test`. If behavior intentionally changed, regenerate goldens with
    `npm run test:update-goldens` and review every diff before committing.
-9. Manually verify the affected tabs and charts in a real Google Sheet.
+9. For engine-math changes, run the property suite with an alternate
+   `PROPERTY_SEED` to explore more cases.
+10. Manually verify the affected tabs and charts in a real Google Sheet.
+11. Write a structured commit message using the format in Git conventions
+    below.
 
 ## Gotchas
 
@@ -397,9 +422,45 @@ When making a change:
   cascades to other loans. Recomputing `d[c] + interest` after a settlement
   double-counts interest when one loan's overage pays another loan in the same
   month.
+- Dev tooling requires Node 22+. Node 20 may still run Vitest locally but emits
+  `EBADENGINE` and is not a supported development environment.
+- Property failures print a seed and shrunk counterexample. Reproduce with
+  `PROPERTY_SEED=<seed> npm run test:property` before changing an invariant.
 
-## Git conventions observed
+## Git conventions
 
-Commit subjects are short, imperative, and sometimes prefixed with a tier label
-(e.g. `Tier 2 Step E - single rebuild on accounts page edit`). Keep commits
-focused on one behavior change.
+Newer commits use Conventional Commit-style subjects with a structured body.
+The older `Tier N Step X` labels are historical and are not the current format.
+
+### Subject
+
+Use `type: imperative summary`, for example:
+
+- `feat: activate generated tabs only for modules with data`
+- `fix: avoid double-counting interest on cascaded debt overpayments`
+- `test: complete Phase 2 with property-based invariants`
+- `ci: require Node 22+ and update Actions to Node 24-compatible majors`
+
+Common types are `feat`, `fix`, `test`, `docs`, `ci`, `refactor`, and `chore`.
+Keep the subject around 72 characters, omit the trailing period, and describe
+the outcome rather than listing files.
+
+### Body
+
+Leave a blank line after the subject. Use short plain-text section headings as
+needed, such as `Motivation`, `Changes`, `Tests`, `Golden updates`,
+`Documentation`, `Verification`, and `Follow-ups`.
+
+A useful body explains:
+
+- why the change is needed and what behavior changes;
+- the important files, functions, and tests involved;
+- any intentional golden-output changes and why they are correct;
+- whether production code changed;
+- the exact verification performed, including Node versions;
+- remaining limitations or follow-up work.
+
+Keep each commit focused on one coherent behavior change or phase increment.
+Split a production bug fix from later test/tooling work when each can stand on
+its own; the fix commit should include its regression test and any intentional
+golden updates. Do not add co-author trailers unless explicitly requested.
