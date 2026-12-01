@@ -75,8 +75,8 @@ Script globals. Four layers are implemented, and all run through `npm test`:
 
 Harness and fixtures:
 
-- `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order and
-  exports top-level constants.
+- `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order
+  (`Main.gs` first) and exports top-level constants.
 - `test/harness/fake-sheets.js` — in-memory `SpreadsheetApp`, sheets, ranges,
   validations, and chart metadata.
 - `test/harness/time.js` — fixed clock and `America/Toronto` date helpers.
@@ -152,16 +152,17 @@ three-oceans/
 │   └── property/              ← generated-input invariant tests
 └── src/
     ├── appsscript.json        ← manifest (scopes + timezone + runtime)
+    ├── Main.gs                ← menu, triggers, orchestration, module activation
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
     ├── SetupSheet.gs          ← Setup formatting, self-healing, snapshot reader
     ├── ProjectionEngine.gs    ← accumulation model + Projection rendering/charts
     ├── TaxAndDrawdown.gs      ← tax engine, drawdown sequencing, Drawdown charts
-    └── DebtPayoff.gs          ← menu, onEdit, orchestration, debt simulation/charts
+    └── DebtPayoff.gs          ← debt simulation/charts + rollover helpers
 ```
 
 ## Execution pipeline
 
-`DebtPayoff.gs` owns the entry points and orchestration:
+`Main.gs` owns the entry points and orchestration:
 
 - `onOpen()` builds the **Three Oceans** menu.
 - `initializeSetupOnly()` formats/repairs `Setup` and enforces tab order.
@@ -275,6 +276,13 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 
 ## File responsibilities
 
+### `Main.gs`
+
+- Menu, triggers, and orchestration: `onOpen`, `onEdit`, `rebuildAllSheets`,
+  `rebuildOrchestrated_`, and `initializeSetupOnly`.
+- `activeModulesForSnapshot_`: decides which generated tabs should exist.
+- Owns viewport capture/restore and the single tab-sync/reorder/flush pass.
+
 ### `ConfigAndUtils.gs`
 
 - Global constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `MODULE_TABS`,
@@ -299,10 +307,8 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
   rebuilding on partially typed rows.
 - `readSetupSnapshot_` and typed readers (`readSetupConfig_`,
   `readAccountsAndLumpSums_`, `readDefinedBenefitPensions_`).
-- Debt-rollover allocation: `getDebtRolloverByYm_`, `allocateDebtRollover_`,
-  `evaluateRolloverMatch_`.
-- Layout helpers shared by projection/drawdown: `assignProjectionLayout_`,
-  `firstDrawdownYear_`, `infFactorFor_`.
+- Setup layout and formatting only; debt simulation, rollover allocation, and
+  model-time helpers live in their owning modules.
 
 ### `ProjectionEngine.gs`
 
@@ -312,12 +318,15 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 - `renderProjectionSheet`: writes the `Projection` grid and creates the two
   charts on `Projection Charts`.
 - `buildProjectionSheet`: orchestration wrapper preserving the tier flags.
+- `assignProjectionLayout_`: shared projection/drawdown column layout.
 
 ### `TaxAndDrawdown.gs`
 
 - Tax primitives: `applyBrackets_`, `calculateOntarioHealthPremium_`,
   `computeCanadianTaxAndClawback_`, `getLifMaxRateByJurisdiction_`,
   `solveGrossNeededForNet_` (binary search for gross-up).
+- Shared drawdown timing/inflation helpers: `firstDrawdownYear_`,
+  `infFactorFor_`.
 - `buildDrawdownSchedule`: year-by-year sequencing (fixed income → mandatory
   minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow),
   then renders `Drawdown` and `Drawdown Charts`.
@@ -329,15 +338,13 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 
 ### `DebtPayoff.gs`
 
-- Menu + entry points + orchestration (see pipeline above).
-- `activeModulesForSnapshot_`: decides which generated tabs should exist.
 - `simulateDebtPayoff_`: monthly avalanche/snowball simulation, lump sums,
   surplus cascade, minimums-only baseline, interest/months saved. The monthly
   loop snapshots each loan's total obligation before cascading surplus; do not
   recompute it from the post-settlement balance or interest is double-counted.
-- `computeDebtModel`: single source of the debt model used by all builders;
-  it calls the rollover helpers in `SetupSheet.gs` to route the freed-up debt
-  budget into investments after payoff.
+- `computeDebtModel`: single source of the debt model used by all builders.
+- Rollover helpers: `getDebtRolloverByYm_`, `allocateDebtRollover_`,
+  `evaluateRolloverMatch_`, `sampleRollover_`.
 - `buildDebtPayoffSheet` / `buildDebtCharts_`: rendering and charts.
 
 ## Coding conventions

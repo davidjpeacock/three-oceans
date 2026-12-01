@@ -893,3 +893,15 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
   chartSheet.insertChart(chart2);
   chartSheet.insertChart(chart3);
 }
+
+/**
+ * Shared drawdown time and inflation helpers.
+ */
+function firstDrawdownYear_(cfg) {
+  const isBornJan1 = (cfg.birthMonth === 1 && cfg.birthDay === 1);
+  return cfg.birthYear + cfg.startAge + (isBornJan1 ? 0 : 1);
+}
+function infFactorFor_(cfg, calYear, baseCalendarYear) {
+  const yearsFromBase = Math.max(0, calYear - baseCalendarYear);
+  return Math.pow(1 + cfg.inflationRate, yearsFromBase);
+}

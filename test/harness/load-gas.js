@@ -12,6 +12,7 @@ const SRC_DIR = path.resolve(HERE, "../../src");
 // Apps Script concatenates all files into one global scope. Keep this order
 // stable so the VM bundle mirrors a real clasp push.
 const FILE_ORDER = [
+  "Main.gs",
   "ConfigAndUtils.gs",
   "SetupSheet.gs",
   "ProjectionEngine.gs",

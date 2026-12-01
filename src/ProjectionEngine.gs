@@ -292,3 +292,28 @@ function buildProjectionData(snapshot, debtModel, now) {
   });
 }
 
+/**
+ * Assign Projection column layout. Shared by Projection and Drawdown.
+ */
+function assignProjectionLayout_(accounts, lumpEvents, debtModel) {
+  const accountsWithLumps = new Set((lumpEvents || []).map(ev => ev.accountName.toLowerCase()));
+  const sampleRolloverAllocs = sampleRollover_(accounts, debtModel);
+  let colCursor = 2;
+  accounts.forEach((acc, idx) => {
+    acc.startCol = colCursor;
+    acc.hasLump = accountsWithLumps.has(acc.name.toLowerCase());
+    acc.receivesRollover = sampleRolloverAllocs[idx] > 0;
+    acc.hasCashFlowCol = (acc.monthlyContrib > 0) || acc.hasLump || acc.receivesRollover;
+    acc.width = acc.hasCashFlowCol ? 3 : 2;
+    acc.balCol = colCursor;
+    acc.contribCol = acc.hasCashFlowCol ? colCursor + 1 : null;
+    acc.growthCol = acc.hasCashFlowCol ? colCursor + 2 : colCursor + 1;
+    acc.endCol = colCursor + acc.width - 1;
+    colCursor += acc.width;
+  });
+  const totBalCol = colCursor;
+  const chartContribCol = totBalCol + 2;
+  const chartGrowthCol = totBalCol + 3;
+  const totalCols = chartGrowthCol;
+  return { totBalCol, chartContribCol, chartGrowthCol, totalCols, accountsWithLumps, sampleRolloverAllocs };
+}

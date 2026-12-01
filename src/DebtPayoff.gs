@@ -24,238 +24,6 @@
  * ============================================================================
  */
 
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu("Three Oceans")
-    .addItem("Rebuild All Sheets & Charts", "rebuildAllSheets")
-    .addSeparator()
-    .addItem("Initialize / Verify Setup Tab", "initializeSetupOnly")
-    .addToUi();
-}
-
-function rebuildAllSheets() {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const viewport = captureViewport_(ss);
-  // Tier 1: inner builders must not re-ensure Setup, re-order tabs, flush, or touch viewport.
-  const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
-  try {
-    const setupSheet = ensureSetupSheet_(ss);   // format 'Setup' exactly once
-    const snapshot = readSetupSnapshot_(setupSheet); // read-only snapshot; nothing mutates Setup downstream
-    syncGeneratedTabs_(ss, activeModulesForSnapshot_(snapshot));
-    const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
-    buildDebtPayoffSheet(snapshot, inner, debtModel);
-    const projection = buildProjectionSheet(snapshot, inner, debtModel); // render Projection, return in-memory model
-    buildDrawdownSchedule(snapshot, inner, debtModel, projection);       // consume same projection; no sheet read-back
-    enforceSheetOrder_(ss);                           // single tab reorder (also clears legacy chart tabs)
-    SpreadsheetApp.flush();                           // single render pass
-  } finally {
-    try { restoreViewport_(ss, viewport); } catch (err) {} // single restore; always runs
-    lock.releaseLock();
-  }
-}
-
-/**
- * Tier 2 Step E: single-pass orchestration for edits.
- * Captures/restores the viewport once, suppresses per-builder ensure/order/flush,
- * and performs exactly one enforceSheetOrder_ + flush. The caller must already
- * have formatted Setup (onEdit does this per edited section).
- */
-function rebuildOrchestrated_(ss, snapshot, options) {
-  const o = options || {};
-  const needDebt = o.debt !== false;
-  const needProjection = o.projection !== false;
-  const needDrawdown = o.drawdown !== false;
-
-  const viewport = captureViewport_(ss);
-  const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
-  try {
-    syncGeneratedTabs_(ss, activeModulesForSnapshot_(snapshot));
-    const debtModel = computeDebtModel(snapshot, ss);
-    if (needDebt) buildDebtPayoffSheet(snapshot, inner, debtModel);
-    let projection = null;
-    if (needProjection) projection = buildProjectionSheet(snapshot, inner, debtModel);
-    if (needDrawdown) buildDrawdownSchedule(snapshot, inner, debtModel, projection);
-    enforceSheetOrder_(ss);
-    SpreadsheetApp.flush();
-  } finally {
-    try { restoreViewport_(ss, viewport); } catch (err) {}
-  }
-}
-
-function activeModulesForSnapshot_(snapshot) {
-  if (!snapshot) return null;
-
-  const accounts = snapshot.accounts || [];
-  const dbPensions = snapshot.dbPensions || [];
-  const rawLoans = snapshot.rawLoans || [];
-
-  return {
-    debt: rawLoans.length > 0,
-    projection: accounts.length > 0,
-    drawdown: dbPensions.length > 0 || accounts.some((account) => accountTaxCategory_(account) !== null)
-  };
-}
-
-function initializeSetupOnly() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const viewport = captureViewport_(ss);
-  ensureSetupSheet_(ss);
-  enforceSheetOrder_(ss);
-  restoreViewport_(ss, viewport);
-}
-
-function onEdit(e) {
-  if (!e || !e.range) return;
-
-  const sheet = e.range.getSheet();
-  if (sheet.getName() !== "Setup") return;
-
-  const startRow = e.range.getRow();
-  const endRow = e.range.getLastRow();
-  const startCol = e.range.getColumn();
-  const endCol = e.range.getLastColumn();
-
-  const editedAccountData = (endRow >= 2) && (startCol <= 5 && endCol >= 1);
-  const editedCenterColumn = (endRow >= 2) && (startCol <= 9 && endCol >= 7);
-  const editedDebtSection = (endRow >= 2) && (startCol <= 14 && endCol >= 11);
-  const editedPensionSection = (endRow >= 2) && (startCol <= 20 && endCol >= 16);
-
-  if (!editedAccountData && !editedCenterColumn && !editedDebtSection && !editedPensionSection) {
-    return;
-  }
-
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-
-  const ss = sheet.getParent();
-
-  try {
-    if (
-      String(sheet.getRange("A1").getValue()).trim() !== "Account Name" ||
-      String(sheet.getRange("G1").getValue()).trim() !== "Projection Settings" ||
-      String(sheet.getRange("K1").getValue()).trim() !== "Debt Name" ||
-      String(sheet.getRange("P1").getValue()).trim() !== "Pension Name"
-    ) {
-      ensureSetupSheet_(ss);
-    }
-
-    if (editedAccountData) {
-      formatAccountsTable_(sheet);
-      const centerLayout = formatCenterSettingsAndLumps_(sheet);
-      const debtLayout = formatDebtsSection_(sheet);
-      resizeSetupColumns_(sheet);
-
-      let allEditedRowsReady = true;
-      for (let r = Math.max(2, startRow); r <= endRow; r++) {
-        if (!isAccountRowReady_(sheet, r)) {
-          allEditedRowsReady = false;
-          break;
-        }
-      }
-      if (allEditedRowsReady) {
-        const snapshot = readSetupSnapshot_(sheet, centerLayout, debtLayout);
-        rebuildOrchestrated_(ss, snapshot);
-      }
-    } else if (editedCenterColumn) {
-      const centerLayout = formatCenterSettingsAndLumps_(sheet);
-      resizeSetupColumns_(sheet);
-
-      const editedProj = (startRow <= 3 && endRow >= 2);
-      const editedLump = (endRow >= centerLayout.lumpStartRow && startRow <= centerLayout.lumpEndRow);
-      const editedDrawdown = (endRow >= centerLayout.drawdownStartRow);
-
-      let shouldRebuildProj = false;
-      let shouldRebuildDrawdown = false;
-
-      if (editedProj) {
-        shouldRebuildProj = true;
-        shouldRebuildDrawdown = true;
-      }
-
-      if (editedLump) {
-        let allLumpsReady = true;
-        for (let r = Math.max(centerLayout.lumpStartRow, startRow); r <= Math.min(centerLayout.lumpEndRow, endRow); r++) {
-          if (!isAccountLumpRowReady_(sheet, r)) {
-            allLumpsReady = false;
-            break;
-          }
-        }
-        if (allLumpsReady) {
-          shouldRebuildProj = true;
-          shouldRebuildDrawdown = true;
-        }
-      }
-
-      if (editedDrawdown) {
-        shouldRebuildDrawdown = true;
-      }
-
-      if (shouldRebuildProj || shouldRebuildDrawdown) {
-        const snapshot = readSetupSnapshot_(sheet, centerLayout);
-        rebuildOrchestrated_(ss, snapshot, {
-          debt: false,
-          projection: shouldRebuildProj,
-          drawdown: shouldRebuildDrawdown
-        });
-      }
-    } else if (editedDebtSection) {
-      // Detect if Rollover Account cell was specifically edited so vehicle auto-syncs cleanly
-      let editedRolloverField = null;
-      if (startRow === endRow && startCol <= 12 && endCol >= 12) {
-        const labelAtRow = String(sheet.getRange(startRow, 11).getValue() || "").trim().toLowerCase();
-        if (labelAtRow === "rollover account:") {
-          editedRolloverField = "account";
-        } else if (labelAtRow === "rollover vehicle:") {
-          editedRolloverField = "vehicle";
-        }
-      }
-
-      const debtLayout = formatDebtsSection_(sheet, editedRolloverField);
-      resizeSetupColumns_(sheet);
-
-      let shouldRebuildDebt = true;
-
-      for (let r = Math.max(2, startRow); r <= endRow; r++) {
-        if (r <= debtLayout.lastDebtRow) {
-          if (!isDebtRowReady_(sheet, r)) {
-            shouldRebuildDebt = false;
-            break;
-          }
-        } else if (r >= debtLayout.lumpStartRow && r <= debtLayout.lumpEndRow) {
-          if (!isLumpSumRowReady_(sheet, r)) {
-            shouldRebuildDebt = false;
-            break;
-          }
-        }
-      }
-
-      if (shouldRebuildDebt) {
-        const snapshot = readSetupSnapshot_(sheet, null, debtLayout);
-        rebuildOrchestrated_(ss, snapshot);
-      }
-    } else if (editedPensionSection) {
-      formatPensionsTable_(sheet);
-      resizeSetupColumns_(sheet);
-
-      let allPensionsReady = true;
-      for (let r = Math.max(2, startRow); r <= endRow; r++) {
-        if (!isPensionRowReady_(sheet, r)) {
-          allPensionsReady = false;
-          break;
-        }
-      }
-      if (allPensionsReady) {
-        const snapshot = readSetupSnapshot_(sheet);
-        rebuildOrchestrated_(ss, snapshot, { debt: false, projection: false, drawdown: true });
-      }
-    }
-  } finally {
-    lock.releaseLock();
-  }
-}
-
 function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet, now) {
   const ss = spreadsheet || SpreadsheetApp.getActiveSpreadsheet();
   const loans = rawLoans.map(l => ({
@@ -833,4 +601,225 @@ function computeDebtModel(snapshot, ss, now) {
     interestSaved, monthsSaved, freedMonthlyPool, paidOffMonthIdx,
     hasAnyRollover: rollover.hasAnyRollover, rolloverByYm: rollover.rolloverByYm, now: baseNow
   };
+}
+
+function evaluateRolloverMatch_(accounts, rolloverAccount, rolloverVehicle) {
+  const rawAcc = String(rolloverAccount || "").trim();
+  const rawVeh = String(rolloverVehicle || "").trim();
+  const hasExplicitAcc = rawAcc !== "" && rawAcc.toLowerCase() !== "proportional";
+  const hasExplicitVeh = rawVeh !== "" && rawVeh.toLowerCase() !== "any";
+
+  if (!hasExplicitAcc && !hasExplicitVeh) {
+    return {
+      isTargeted: false,
+      isValid: true,
+      matchedIndices: [],
+      displayDesc: "Proportional",
+      mismatchDesc: ""
+    };
+  }
+
+  const matchedIndices = [];
+  accounts.forEach((acc, idx) => {
+    const accMatches = !hasExplicitAcc || (String(acc.name || "").trim().toLowerCase() === rawAcc.toLowerCase());
+    const vehMatches = !hasExplicitVeh || (String(acc.vehicle || "").trim().toLowerCase() === rawVeh.toLowerCase());
+    if (accMatches && vehMatches) {
+      matchedIndices.push(idx);
+    }
+  });
+
+  const parts = [];
+  if (hasExplicitAcc) parts.push(rawAcc);
+  if (hasExplicitVeh) parts.push(rawVeh);
+  const desc = parts.join(" / ");
+
+  return {
+    isTargeted: true,
+    isValid: matchedIndices.length > 0,
+    matchedIndices,
+    displayDesc: desc,
+    mismatchDesc: matchedIndices.length === 0 ? desc : ""
+  };
+}
+
+function getDebtRolloverByYm_(setupSheet, ss, snapshot, precomputedSim, now) {
+  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
+  let strategy;
+  let monthlyTopUp;
+  let rolloverEnabled;
+  let rolloverAccount;
+  let rolloverVehicle;
+  let lumpSumSchedule;
+  let rawLoans;
+  let accountsList;
+
+  if (snapshot && snapshot.rawLoans) {
+    strategy = snapshot.strategy;
+    monthlyTopUp = snapshot.monthlyTopUp;
+    rolloverEnabled = (snapshot.rolloverEnabled !== undefined) ? snapshot.rolloverEnabled : true;
+    rolloverAccount = snapshot.rolloverAccount || "Proportional";
+    rolloverVehicle = snapshot.rolloverVehicle || "Any";
+    lumpSumSchedule = snapshot.lumpSumSchedule;
+    rawLoans = snapshot.rawLoans;
+    accountsList = snapshot.accounts || [];
+  } else {
+    const layout = formatDebtsSection_(setupSheet);
+    accountsList = readAccountsAndLumpSums_(setupSheet).accounts;
+
+    const settingsRange = setupSheet.getRange(layout.settingsHeaderRow + 1, 12, 5, 1).getValues();
+    const strategyRaw = String(settingsRange[0][0] || "Avalanche").trim();
+    strategy = (strategyRaw.toLowerCase() === "snowball") ? "Snowball" : "Avalanche";
+    monthlyTopUp = Math.max(0, parseCurrencyInput_(settingsRange[1][0]));
+    const rToggleRaw = String(settingsRange[2][0] || "On").trim().toLowerCase();
+    rolloverEnabled = !(rToggleRaw === "off" || rToggleRaw === "no" || rToggleRaw === "false");
+    rolloverAccount = String(settingsRange[3][0] || "Proportional").trim();
+    rolloverVehicle = String(settingsRange[4][0] || "Any").trim();
+
+    const lumpRowCount = Math.max(1, layout.lumpEndRow - layout.lumpStartRow + 1);
+    const lumpRawRows = setupSheet.getRange(layout.lumpStartRow, 11, lumpRowCount, 3).getValues();
+    lumpSumSchedule = lumpRawRows.map(r => ({
+      dateVal: r[0],
+      amountVal: r[1],
+      targetVal: r[2]
+    }));
+
+    rawLoans = [];
+    if (layout.lastDebtRow >= 2) {
+      const debtRows = setupSheet.getRange(2, 11, layout.lastDebtRow - 1, 4).getValues();
+      debtRows.forEach((r) => {
+        const name = String(r[0] || "").trim();
+        const bal = parseCurrencyInput_(r[1]);
+        const minPay = parseCurrencyInput_(r[2]);
+        const rate = parsePercentInput_(r[3], 0, 1.0);
+        if (name && bal > 0) {
+          rawLoans.push({
+            name,
+            balance: bal,
+            minPayment: Math.max(0, minPay),
+            rate: Math.max(0, rate)
+          });
+        }
+      });
+    }
+  }
+
+  const rolloverTarget = { account: rolloverAccount, vehicle: rolloverVehicle };
+  const matchEval = evaluateRolloverMatch_(accountsList, rolloverAccount, rolloverVehicle);
+  const rolloverByYm = {};
+
+  if (!rolloverEnabled || rawLoans.length === 0 || (matchEval.isTargeted && !matchEval.isValid)) {
+    return { rolloverByYm, hasAnyRollover: false, rolloverTarget, matchEval };
+  }
+
+  const sim = precomputedSim || simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, spreadsheet, now);
+  const freedMonthlyPool = sim.totalMin + sim.topUp;
+  if (freedMonthlyPool <= 0 || sim.rows.length === 0) {
+    return { rolloverByYm, hasAnyRollover: false, rolloverTarget, matchEval };
+  }
+
+  const nowRef = now || new Date();
+  const startMonthDate = new Date(nowRef.getFullYear(), nowRef.getMonth() + 1, 1);
+
+  let paidOffMonthIdx = -1;
+  for (let i = 0; i < sim.rows.length; i++) {
+    if (sim.rows[i].remainingDebt <= 0.005) {
+      paidOffMonthIdx = i;
+      break;
+    }
+  }
+  if (paidOffMonthIdx === -1) {
+    return { rolloverByYm, hasAnyRollover: false, rolloverTarget, matchEval };
+  }
+
+  for (let m = paidOffMonthIdx; m < 720; m++) {
+    const dt = new Date(startMonthDate.getFullYear(), startMonthDate.getMonth() + m, 1);
+    const ymKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    rolloverByYm[ymKey] = freedMonthlyPool;
+  }
+
+  return { rolloverByYm, hasAnyRollover: true, rolloverTarget, matchEval };
+}
+
+function allocateDebtRollover_(accounts, rolloverPool, rolloverTarget, matchEvalIn) {
+  const allocations = new Array(accounts.length).fill(0);
+  if (!rolloverPool || rolloverPool <= 0 || accounts.length === 0) {
+    return allocations;
+  }
+
+  const targetAcc = rolloverTarget ? String(rolloverTarget.account || "").trim() : "";
+  const targetVeh = rolloverTarget ? String(rolloverTarget.vehicle || "").trim() : "";
+  const matchEval = matchEvalIn || evaluateRolloverMatch_(accounts, targetAcc, targetVeh);
+
+  if (matchEval.isTargeted) {
+    // Strict match: if no account/vehicle matches, allocate $0 rather than silently misrouting
+    if (!matchEval.isValid) {
+      return allocations;
+    }
+
+    const matchedIndices = matchEval.matchedIndices;
+    const totalMatchedBal = matchedIndices.reduce((s, idx) => s + Math.max(0, accounts[idx].startBal), 0);
+    if (totalMatchedBal > 0) {
+      matchedIndices.forEach((idx) => {
+        allocations[idx] += rolloverPool * (Math.max(0, accounts[idx].startBal) / totalMatchedBal);
+      });
+    } else {
+      const evenShare = rolloverPool / matchedIndices.length;
+      matchedIndices.forEach((idx) => {
+        allocations[idx] += evenShare;
+      });
+    }
+    return allocations;
+  }
+
+  // Proportional mode (default TFSA-cap priority + starting-balance proportional split)
+  let remaining = rolloverPool;
+  const tfsaMonthlyCap = 7000 / 12;
+
+  const tfsaIndices = [];
+  accounts.forEach((acc, idx) => {
+    const tag = `${acc.name} ${acc.vehicle}`.toUpperCase();
+    if (/\bTFSA\b/.test(tag)) {
+      tfsaIndices.push(idx);
+    }
+  });
+
+  if (tfsaIndices.length > 0) {
+    if (accounts.length === tfsaIndices.length) {
+      const perTfsa = remaining / tfsaIndices.length;
+      tfsaIndices.forEach(idx => { allocations[idx] += perTfsa; });
+      return allocations;
+    }
+
+    const perTfsaCap = tfsaMonthlyCap / tfsaIndices.length;
+    tfsaIndices.forEach((idx) => {
+      const addAmt = Math.min(remaining, perTfsaCap);
+      allocations[idx] += addAmt;
+      remaining -= addAmt;
+    });
+  }
+
+  if (remaining > 0.0001) {
+    const totalStartBal = accounts.reduce((s, a) => s + Math.max(0, a.startBal), 0);
+    if (totalStartBal > 0) {
+      accounts.forEach((acc, idx) => {
+        const share = Math.max(0, acc.startBal) / totalStartBal;
+        allocations[idx] += remaining * share;
+      });
+    } else {
+      const evenShare = remaining / accounts.length;
+      for (let i = 0; i < accounts.length; i++) {
+        allocations[i] += evenShare;
+      }
+    }
+  }
+
+  return allocations;
+}
+
+function sampleRollover_(accounts, debtModel) {
+  const hasAnyRollover = debtModel ? !!debtModel.hasAnyRollover : false;
+  const rolloverTarget = debtModel ? debtModel.rolloverTarget : null;
+  return hasAnyRollover
+    ? allocateDebtRollover_(accounts, 1000, rolloverTarget, debtModel ? debtModel.matchEval : null)
+    : new Array(accounts.length).fill(0);
 }
