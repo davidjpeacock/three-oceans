@@ -47,8 +47,9 @@ A release version must be updated in every place it is declared:
 `src/appsscript.json` intentionally has no version field. It is a strict
 manifest and must contain only Apps Script configuration keys.
 
-The repository-integrity test and the release validator both fail if these
-references disagree.
+The bump script updates all of these locations in one pass. Do not edit them by
+hand; the repository-integrity test and the release validator both fail if they
+disagree.
 
 ---
 
@@ -83,25 +84,19 @@ references disagree.
    release at `0.8.0` when the project is already at `0.8.0` — skip this step
    and go directly to validation.
 
-4. Update the version in the six `.gs` headers and in:
-   - `README.md`
-   - `DISCLAIMER.md`
-   - `AGENTS.md`
-   - `doc/METHODOLOGY.md`
-
-5. Run the release validator without a tag:
+4. Run the release validator without a tag:
 
    ```bash
    npm run validate:release
    ```
 
-6. Run the full suite again:
+5. Run the full suite again:
 
    ```bash
    npm test
    ```
 
-7. Commit the release-prep changes and merge them to `main`.
+6. Commit the release-prep changes and merge them to `main`.
 
 Development PRs do not need to bump the version. They simply must not leave
 the existing version references inconsistent.
@@ -209,18 +204,20 @@ This means a failed workflow can be rerun after fixing the problem.
 
 ## 8. Verifying locally
 
-Before tagging:
+Before tagging, with `VERSION` set to the release version:
 
 ```bash
+VERSION=0.9.0
 npm test
-RELEASE_TAG=vX.Y.Z npm run validate:release
+RELEASE_TAG="v${VERSION}" npm run validate:release
 ```
 
 To inspect a release artifact after the workflow runs:
 
 ```bash
-gh release download vX.Y.Z --pattern "three-oceans-vX.Y.Z.zip"
-unzip -l three-oceans-vX.Y.Z.zip
+VERSION=0.9.0
+gh release download "v${VERSION}" --pattern "three-oceans-v${VERSION}.zip"
+unzip -l "three-oceans-v${VERSION}.zip"
 ```
 
 Check that the zip contains `src/`, the user documentation, `LICENSE`, and
@@ -235,23 +232,31 @@ Check that the zip contains `src/`, the user documentation, `LICENSE`, and
 Fix the issue on `main`, then delete and recreate the tag:
 
 ```bash
-git tag -d vX.Y.Z
-git push origin :refs/tags/vX.Y.Z
+VERSION=0.9.0
+git tag -d "v${VERSION}"
+git push origin ":refs/tags/v${VERSION}"
 # fix, commit, merge
-git tag vX.Y.Z
-git push origin vX.Y.Z
+git tag "v${VERSION}"
+git push origin "v${VERSION}"
 ```
 
 If a GitHub Release was already created with the bad tag, delete it first:
 
 ```bash
-gh release delete vX.Y.Z
+VERSION=0.9.0
+gh release delete "v${VERSION}"
 ```
 
 ### Version and tag disagree
 
-The validator reports the expected tag. Update every version reference listed
-in section 2, regenerate the lockfile if necessary, and retag.
+The validator reports the expected tag. If the source version is wrong, run:
+
+```bash
+npm run release:bump -- <correct-version>
+```
+
+Then run the tests, commit, and retag. If only the tag is wrong, delete and
+recreate the tag without changing the source.
 
 ### The workflow fails after creating the release
 
