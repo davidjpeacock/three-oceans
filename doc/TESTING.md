@@ -139,6 +139,22 @@ twice.
 - The viewport falls back to `Setup` if the active generated tab is removed.
 - A debt-only rebuild leaves only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
+### Contract behavior tests (Phase 3)
+
+The remaining contract tests cover workbook behavior around the engines:
+
+- `onEdit` rebuild scoping:
+  * Account and debt edits rebuild every module.
+  * Projection and account-lump edits rebuild projection and drawdown.
+  * Drawdown-setting and pension edits rebuild drawdown only.
+  * Partial rows and edits outside tracked columns do not rebuild.
+- Row-readiness guards for accounts, account lumps, debts, debt lumps, and
+  pensions, including empty-row acceptance.
+- Tab order, legacy chart-tab removal, and viewport preservation.
+- Setup headers, frozen rows, spacer widths, and data-validation lists.
+- Generated-sheet frozen panes and chart counts.
+- Identical output on a second full rebuild.
+
 ---
 
 ## Golden files
@@ -216,10 +232,7 @@ The scenario test discovers JSON files automatically and writes
 
 ---
 
-## Planned next layers
+## Planned next layer
 
-1. **Remaining contract tests** — `onEdit` rebuild scoping, tab order,
-   legacy-tab cleanup, viewport preservation, row-readiness guards, formatting,
-   and idempotent rebuilds.
-2. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
-   nightly Apps Script execution.
+1. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
+   nightly Apps Script execution, plus release-pipeline integration.

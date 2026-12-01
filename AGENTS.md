@@ -77,8 +77,9 @@ compares normalized output against reviewed JSON goldens.
   drawdown, and rollover.
 
 Characterization tests prove stability; specification tests prove correctness;
-contract tests prove workbook behavior; property tests prove invariants across
-generated inputs.
+contract tests prove workbook behavior (`onEdit` scoping, row readiness, tab
+order, viewport, formatting, and idempotent rebuilds); property tests prove
+invariants across generated inputs.
 
 Commands:
 
