@@ -119,6 +119,28 @@ describe("debt edge-case specification", () => {
     expect(result.rows[0].remainingDebt).toBe(0);
   });
 
+  it("does not double-count interest when a lump-sum overage cascades", () => {
+    const result = simulate(
+      [
+        { name: "A", balance: 4, minPayment: 0, rate: 0.1329 },
+        { name: "B", balance: 1, minPayment: 0, rate: 0.133 }
+      ],
+      {
+        lumps: [{ dateVal: "2027-01", amountVal: 2, targetVal: "" }]
+      }
+    );
+
+    const januaryIndex = result.rows.findIndex((row) => row.label === "January 2027");
+    expect(januaryIndex).toBeGreaterThan(0);
+
+    const previous = result.rows[januaryIndex - 1];
+    const january = result.rows[januaryIndex];
+    expect(january.remainingDebt).toBeCloseTo(
+      previous.remainingDebt + january.totalInterest - january.totalPayment,
+      10
+    );
+  });
+
   it("reports no rollover when debts never pay off inside the cap", () => {
     const snapshot = makeDebtSnapshot(to, spreadsheet, [
       { name: "Negative Amortization", balance: 10000, minPayment: 100, rate: 0.24 }

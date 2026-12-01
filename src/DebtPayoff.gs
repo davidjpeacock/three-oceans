@@ -362,6 +362,10 @@ function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, 
       }
     });
 
+    // Snapshot each loan's total obligation for the month. Cascading overage
+    // can settle the same loan more than once, so d[c] must not re-add interest.
+    const owedArr = d.map((balance, c) => balance + interestArr[c]);
+
     let firstPass = true;
     while ((pool > 0.0001 || firstPass) && activeCount > 0) {
       for (let c = 0; c < loans.length; c++) {
@@ -372,7 +376,7 @@ function simulateDebtPayoff_(rawLoans, strategy, monthlyTopUp, lumpSumSchedule, 
       }
       for (let c = 0; c < loans.length; c++) {
         if (d[c] > 0.005) {
-          const totalOwed = d[c] + interestArr[c];
+          const totalOwed = owedArr[c];
           if (paymentArr[c] < totalOwed - 0.005) {
             d[c] = totalOwed - paymentArr[c];
           } else {

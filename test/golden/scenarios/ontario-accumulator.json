@@ -517,7 +517,7 @@
     "effectiveBudget": 800,
     "freedMonthlyPool": 800,
     "hasAnyRollover": true,
-    "interestSaved": 5913.915446,
+    "interestSaved": 5892.241008,
     "loans": [
       {
         "initialBalance": 8000,
@@ -527,7 +527,7 @@
       {
         "initialBalance": 15000,
         "name": "Line of Credit",
-        "totalInterestPaid": 1735.418
+        "totalInterestPaid": 1757.092437
       }
     ],
     "monthlyTopUp": 300,
@@ -798,19 +798,19 @@
             "princPaid": 3612.564676
           },
           {
-            "endBal": 10537.781427,
+            "endBal": 10747.753844,
             "intPaid": 90.027584,
             "paid": 2127.256017,
             "princPaid": 2037.228434
           }
         ],
-        "remainingDebt": 10537.781427,
+        "remainingDebt": 10747.753844,
         "totalInterest": 150.20689,
         "totalPayment": 5800,
         "totalPrincipal": 5649.79311
       },
       {
-        "cumulativeInterest": 2421.957388,
+        "cumulativeInterest": 2423.435944,
         "label": "February 2027",
         "perLoan": [
           {
@@ -820,19 +820,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 9811.984971,
-            "intPaid": 74.203544,
+            "endBal": 10023.435944,
+            "intPaid": 75.6821,
             "paid": 800,
-            "princPaid": 725.796456
+            "princPaid": 724.3179
           }
         ],
-        "remainingDebt": 9811.984971,
-        "totalInterest": 74.203544,
+        "remainingDebt": 10023.435944,
+        "totalInterest": 75.6821,
         "totalPayment": 800,
-        "totalPrincipal": 725.796456
+        "totalPrincipal": 724.3179
       },
       {
-        "cumulativeInterest": 2491.050115,
+        "cumulativeInterest": 2494.017638,
         "label": "March 2027",
         "perLoan": [
           {
@@ -842,19 +842,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 9081.077699,
-            "intPaid": 69.092728,
+            "endBal": 9294.017638,
+            "intPaid": 70.581695,
             "paid": 800,
-            "princPaid": 730.907272
+            "princPaid": 729.418305
           }
         ],
-        "remainingDebt": 9081.077699,
-        "totalInterest": 69.092728,
+        "remainingDebt": 9294.017638,
+        "totalInterest": 70.581695,
         "totalPayment": 800,
-        "totalPrincipal": 730.907272
+        "totalPrincipal": 729.418305
       },
       {
-        "cumulativeInterest": 2554.996038,
+        "cumulativeInterest": 2559.463013,
         "label": "April 2027",
         "perLoan": [
           {
@@ -864,19 +864,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 8345.023621,
-            "intPaid": 63.945922,
+            "endBal": 8559.463013,
+            "intPaid": 65.445374,
             "paid": 800,
-            "princPaid": 736.054078
+            "princPaid": 734.554626
           }
         ],
-        "remainingDebt": 8345.023621,
-        "totalInterest": 63.945922,
+        "remainingDebt": 8559.463013,
+        "totalInterest": 65.445374,
         "totalPayment": 800,
-        "totalPrincipal": 736.054078
+        "totalPrincipal": 734.554626
       },
       {
-        "cumulativeInterest": 2613.758912,
+        "cumulativeInterest": 2619.735898,
         "label": "May 2027",
         "perLoan": [
           {
@@ -886,19 +886,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 7603.786496,
-            "intPaid": 58.762875,
+            "endBal": 7819.735898,
+            "intPaid": 60.272885,
             "paid": 800,
-            "princPaid": 741.237125
+            "princPaid": 739.727115
           }
         ],
-        "remainingDebt": 7603.786496,
-        "totalInterest": 58.762875,
+        "remainingDebt": 7819.735898,
+        "totalInterest": 60.272885,
         "totalPayment": 800,
-        "totalPrincipal": 741.237125
+        "totalPrincipal": 739.727115
       },
       {
-        "cumulativeInterest": 2667.302242,
+        "cumulativeInterest": 2674.799872,
         "label": "June 2027",
         "perLoan": [
           {
@@ -908,19 +908,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 6857.329826,
-            "intPaid": 53.54333,
+            "endBal": 7074.799872,
+            "intPaid": 55.063974,
             "paid": 800,
-            "princPaid": 746.45667
+            "princPaid": 744.936026
           }
         ],
-        "remainingDebt": 6857.329826,
-        "totalInterest": 53.54333,
+        "remainingDebt": 7074.799872,
+        "totalInterest": 55.063974,
         "totalPayment": 800,
-        "totalPrincipal": 746.45667
+        "totalPrincipal": 744.936026
       },
       {
-        "cumulativeInterest": 2715.589273,
+        "cumulativeInterest": 2724.618254,
         "label": "July 2027",
         "perLoan": [
           {
@@ -930,19 +930,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 6105.616856,
-            "intPaid": 48.287031,
+            "endBal": 6324.618254,
+            "intPaid": 49.818382,
             "paid": 800,
-            "princPaid": 751.712969
+            "princPaid": 750.181618
           }
         ],
-        "remainingDebt": 6105.616856,
-        "totalInterest": 48.287031,
+        "remainingDebt": 6324.618254,
+        "totalInterest": 49.818382,
         "totalPayment": 800,
-        "totalPrincipal": 751.712969
+        "totalPrincipal": 750.181618
       },
       {
-        "cumulativeInterest": 2758.582992,
+        "cumulativeInterest": 2769.154108,
         "label": "August 2027",
         "perLoan": [
           {
@@ -952,19 +952,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 5348.610575,
-            "intPaid": 42.993719,
+            "endBal": 5569.154108,
+            "intPaid": 44.535854,
             "paid": 800,
-            "princPaid": 757.006281
+            "princPaid": 755.464146
           }
         ],
-        "remainingDebt": 5348.610575,
-        "totalInterest": 42.993719,
+        "remainingDebt": 5569.154108,
+        "totalInterest": 44.535854,
         "totalPayment": 800,
-        "totalPrincipal": 757.006281
+        "totalPrincipal": 755.464146
       },
       {
-        "cumulativeInterest": 2796.246124,
+        "cumulativeInterest": 2808.370234,
         "label": "September 2027",
         "perLoan": [
           {
@@ -974,19 +974,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 4586.273708,
-            "intPaid": 37.663133,
+            "endBal": 4808.370234,
+            "intPaid": 39.216127,
             "paid": 800,
-            "princPaid": 762.336867
+            "princPaid": 760.783873
           }
         ],
-        "remainingDebt": 4586.273708,
-        "totalInterest": 37.663133,
+        "remainingDebt": 4808.370234,
+        "totalInterest": 39.216127,
         "totalPayment": 800,
-        "totalPrincipal": 762.336867
+        "totalPrincipal": 760.783873
       },
       {
-        "cumulativeInterest": 2828.541135,
+        "cumulativeInterest": 2842.229175,
         "label": "October 2027",
         "perLoan": [
           {
@@ -996,19 +996,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 3818.568719,
-            "intPaid": 32.295011,
+            "endBal": 4042.229175,
+            "intPaid": 33.85894,
             "paid": 800,
-            "princPaid": 767.704989
+            "princPaid": 766.14106
           }
         ],
-        "remainingDebt": 3818.568719,
-        "totalInterest": 32.295011,
+        "remainingDebt": 4042.229175,
+        "totalInterest": 33.85894,
         "totalPayment": 800,
-        "totalPrincipal": 767.704989
+        "totalPrincipal": 766.14106
       },
       {
-        "cumulativeInterest": 2855.430223,
+        "cumulativeInterest": 2870.693205,
         "label": "November 2027",
         "perLoan": [
           {
@@ -1018,19 +1018,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 3045.457807,
-            "intPaid": 26.889088,
+            "endBal": 3270.693205,
+            "intPaid": 28.46403,
             "paid": 800,
-            "princPaid": 773.110912
+            "princPaid": 771.53597
           }
         ],
-        "remainingDebt": 3045.457807,
-        "totalInterest": 26.889088,
+        "remainingDebt": 3270.693205,
+        "totalInterest": 28.46403,
         "totalPayment": 800,
-        "totalPrincipal": 773.110912
+        "totalPrincipal": 771.53597
       },
       {
-        "cumulativeInterest": 2876.875322,
+        "cumulativeInterest": 2893.724337,
         "label": "December 2027",
         "perLoan": [
           {
@@ -1040,19 +1040,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 2266.902905,
-            "intPaid": 21.445099,
+            "endBal": 2493.724337,
+            "intPaid": 23.031131,
             "paid": 800,
-            "princPaid": 778.554901
+            "princPaid": 776.968869
           }
         ],
-        "remainingDebt": 2266.902905,
-        "totalInterest": 21.445099,
+        "remainingDebt": 2493.724337,
+        "totalInterest": 23.031131,
         "totalPayment": 800,
-        "totalPrincipal": 778.554901
+        "totalPrincipal": 776.968869
       },
       {
-        "cumulativeInterest": 2892.838097,
+        "cumulativeInterest": 2911.284312,
         "label": "January 2028",
         "perLoan": [
           {
@@ -1062,19 +1062,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 1482.86568,
-            "intPaid": 15.962775,
+            "endBal": 1711.284312,
+            "intPaid": 17.559976,
             "paid": 800,
-            "princPaid": 784.037225
+            "princPaid": 782.440024
           }
         ],
-        "remainingDebt": 1482.86568,
-        "totalInterest": 15.962775,
+        "remainingDebt": 1711.284312,
+        "totalInterest": 17.559976,
         "totalPayment": 800,
-        "totalPrincipal": 784.037225
+        "totalPrincipal": 782.440024
       },
       {
-        "cumulativeInterest": 2903.279942,
+        "cumulativeInterest": 2923.334606,
         "label": "February 2028",
         "perLoan": [
           {
@@ -1084,19 +1084,19 @@
             "princPaid": 0
           },
           {
-            "endBal": 693.307526,
-            "intPaid": 10.441846,
+            "endBal": 923.334606,
+            "intPaid": 12.050294,
             "paid": 800,
-            "princPaid": 789.558154
+            "princPaid": 787.949706
           }
         ],
-        "remainingDebt": 693.307526,
-        "totalInterest": 10.441846,
+        "remainingDebt": 923.334606,
+        "totalInterest": 12.050294,
         "totalPayment": 800,
-        "totalPrincipal": 789.558154
+        "totalPrincipal": 787.949706
       },
       {
-        "cumulativeInterest": 2908.161983,
+        "cumulativeInterest": 2929.83642,
         "label": "March 2028",
         "perLoan": [
           {
@@ -1107,20 +1107,20 @@
           },
           {
             "endBal": 0,
-            "intPaid": 4.88204,
-            "paid": 698.189566,
-            "princPaid": 693.307526
+            "intPaid": 6.501815,
+            "paid": 929.83642,
+            "princPaid": 923.334606
           }
         ],
         "remainingDebt": 0,
-        "totalInterest": 4.88204,
-        "totalPayment": 698.189566,
-        "totalPrincipal": 693.307526
+        "totalInterest": 6.501815,
+        "totalPayment": 929.83642,
+        "totalPrincipal": 923.334606
       }
     ],
     "strategy": "Avalanche",
     "topUp": 300,
-    "totalInterestPaid": 2908.161983,
+    "totalInterestPaid": 2929.83642,
     "totalMin": 500
   },
   "debtSheet": [
@@ -1131,8 +1131,8 @@
       "Rollover: On (Proportional)",
       "Lump Sums (2): $7,000 (2027-01 -> Credit Card, 2028-03)",
       "Debt-Free: March 2028 (26 mos)",
-      "Total Interest: $2,908",
-      "Saved vs. Minimums: $5,914 (38 mos faster)",
+      "Total Interest: $2,930",
+      "Saved vs. Minimums: $5,892 (38 mos faster)",
       "",
       "",
       "",
@@ -1403,12 +1403,12 @@
       2127.256017,
       2037.228434,
       90.027584,
-      10537.781427,
+      10747.753844,
       5800,
       5649.79311,
       150.20689,
       2347.753844,
-      10537.781427,
+      10747.753844,
       "",
       19696.608975
     ],
@@ -1419,14 +1419,14 @@
       0,
       0,
       800,
-      725.796456,
-      74.203544,
-      9811.984971,
+      724.3179,
+      75.6821,
+      10023.435944,
       800,
-      725.796456,
-      74.203544,
-      2421.957388,
-      9811.984971,
+      724.3179,
+      75.6821,
+      2423.435944,
+      10023.435944,
       "",
       19403.791975
     ],
@@ -1437,14 +1437,14 @@
       0,
       0,
       800,
-      730.907272,
-      69.092728,
-      9081.077699,
+      729.418305,
+      70.581695,
+      9294.017638,
       800,
-      730.907272,
-      69.092728,
-      2491.050115,
-      9081.077699,
+      729.418305,
+      70.581695,
+      2494.017638,
+      9294.017638,
       "",
       19108.130585
     ],
@@ -1455,14 +1455,14 @@
       0,
       0,
       800,
-      736.054078,
-      63.945922,
-      8345.023621,
+      734.554626,
+      65.445374,
+      8559.463013,
       800,
-      736.054078,
-      63.945922,
-      2554.996038,
-      8345.023621,
+      734.554626,
+      65.445374,
+      2559.463013,
+      8559.463013,
       "",
       18809.591741
     ],
@@ -1473,14 +1473,14 @@
       0,
       0,
       800,
-      741.237125,
-      58.762875,
-      7603.786496,
+      739.727115,
+      60.272885,
+      7819.735898,
       800,
-      741.237125,
-      58.762875,
-      2613.758912,
-      7603.786496,
+      739.727115,
+      60.272885,
+      2619.735898,
+      7819.735898,
       "",
       18508.14193
     ],
@@ -1491,14 +1491,14 @@
       0,
       0,
       800,
-      746.45667,
-      53.54333,
-      6857.329826,
+      744.936026,
+      55.063974,
+      7074.799872,
       800,
-      746.45667,
-      53.54333,
-      2667.302242,
-      6857.329826,
+      744.936026,
+      55.063974,
+      2674.799872,
+      7074.799872,
       "",
       18203.747181
     ],
@@ -1509,14 +1509,14 @@
       0,
       0,
       800,
-      751.712969,
-      48.287031,
-      6105.616856,
+      750.181618,
+      49.818382,
+      6324.618254,
       800,
-      751.712969,
-      48.287031,
-      2715.589273,
-      6105.616856,
+      750.181618,
+      49.818382,
+      2724.618254,
+      6324.618254,
       "",
       17896.37306
     ],
@@ -1527,14 +1527,14 @@
       0,
       0,
       800,
-      757.006281,
-      42.993719,
-      5348.610575,
+      755.464146,
+      44.535854,
+      5569.154108,
       800,
-      757.006281,
-      42.993719,
-      2758.582992,
-      5348.610575,
+      755.464146,
+      44.535854,
+      2769.154108,
+      5569.154108,
       "",
       17585.984661
     ],
@@ -1545,14 +1545,14 @@
       0,
       0,
       800,
-      762.336867,
-      37.663133,
-      4586.273708,
+      760.783873,
+      39.216127,
+      4808.370234,
       800,
-      762.336867,
-      37.663133,
-      2796.246124,
-      4586.273708,
+      760.783873,
+      39.216127,
+      2808.370234,
+      4808.370234,
       "",
       17272.546603
     ],
@@ -1563,14 +1563,14 @@
       0,
       0,
       800,
-      767.704989,
-      32.295011,
-      3818.568719,
+      766.14106,
+      33.85894,
+      4042.229175,
       800,
-      767.704989,
-      32.295011,
-      2828.541135,
-      3818.568719,
+      766.14106,
+      33.85894,
+      2842.229175,
+      4042.229175,
       "",
       16956.023018
     ],
@@ -1581,14 +1581,14 @@
       0,
       0,
       800,
-      773.110912,
-      26.889088,
-      3045.457807,
+      771.53597,
+      28.46403,
+      3270.693205,
       800,
-      773.110912,
-      26.889088,
-      2855.430223,
-      3045.457807,
+      771.53597,
+      28.46403,
+      2870.693205,
+      3270.693205,
       "",
       16636.377545
     ],
@@ -1599,14 +1599,14 @@
       0,
       0,
       800,
-      778.554901,
-      21.445099,
-      2266.902905,
+      776.968869,
+      23.031131,
+      2493.724337,
       800,
-      778.554901,
-      21.445099,
-      2876.875322,
-      2266.902905,
+      776.968869,
+      23.031131,
+      2893.724337,
+      2493.724337,
       "",
       16313.573325
     ],
@@ -1617,14 +1617,14 @@
       0,
       0,
       800,
-      784.037225,
-      15.962775,
-      1482.86568,
+      782.440024,
+      17.559976,
+      1711.284312,
       800,
-      784.037225,
-      15.962775,
-      2892.838097,
-      1482.86568,
+      782.440024,
+      17.559976,
+      2911.284312,
+      1711.284312,
       "",
       15987.572991
     ],
@@ -1635,14 +1635,14 @@
       0,
       0,
       800,
-      789.558154,
-      10.441846,
-      693.307526,
+      787.949706,
+      12.050294,
+      923.334606,
       800,
-      789.558154,
-      10.441846,
-      2903.279942,
-      693.307526,
+      787.949706,
+      12.050294,
+      2923.334606,
+      923.334606,
       "",
       15658.33866
     ],
@@ -1652,14 +1652,14 @@
       0,
       0,
       0,
-      698.189566,
-      693.307526,
-      4.88204,
+      929.83642,
+      923.334606,
+      6.501815,
       0,
-      698.189566,
-      693.307526,
-      4.88204,
-      2908.161983,
+      929.83642,
+      923.334606,
+      6.501815,
+      2929.83642,
       0,
       "",
       15325.831928
