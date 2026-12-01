@@ -79,7 +79,8 @@ Apps Script manifest as part of `npm test`.
 `test/gas/SelfTests.gs` is a manual in-Spreadsheet smoke harness. Its logic has a
 local dry-run test in `test/gas/self-tests.test.js`; the real run still requires
 a dedicated test spreadsheet with the real Spreadsheet service and charts. The
-harness is not part of the release artifact. See `doc/TESTING.md`.
+harness is not part of the release artifact. See `doc/TESTING.md`. The proposed
+CI-driven release gate is documented in `doc/REMOTE_SMOKE.md`.
 
 Harness and fixtures:
 

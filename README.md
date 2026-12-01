@@ -50,6 +50,7 @@ Choose whichever setup path fits your workflow:
 - **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Setup` tab and walkthrough of all generated schedules and charts.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
 - **[Testing Guide](doc/TESTING.md)** — How the characterization, specification, contract, and property suites work, how to run them, and how to review golden-output changes.
+- **[Remote Smoke Plan](doc/REMOTE_SMOKE.md)** — Proposal for a release-gated CI smoke test against a dedicated Apps Script test workbook.
 - **[Releasing Guide](doc/RELEASING.md)** — Maintainer workflow for versioning, tagging, automated artifact builds, and GitHub Releases.
 - **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — Maintainer checklist for branch/tag rulesets, required checks, and merge policy.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
@@ -77,6 +78,7 @@ Choose whichever setup path fits your workflow:
     │   ├── USER_GUIDE.md
     │   ├── METHODOLOGY.md
     │   ├── TESTING.md
+    │   ├── REMOTE_SMOKE.md
     │   ├── RELEASING.md
     │   └── GITHUB_SETTINGS.md
     ├── test/

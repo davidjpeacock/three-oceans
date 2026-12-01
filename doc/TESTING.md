@@ -295,6 +295,6 @@ create or refresh the golden, then review the diff.
 
 ## Planned next layer
 
-1. **Remote runtime smoke automation** — optional Apps Script Execution API or
-   `clasp run` against the dedicated smoke-test spreadsheet, plus release-pipeline
-   integration if the credential model becomes worthwhile.
+1. **Remote runtime smoke automation** — proposed release-gated CI design using
+   the Apps Script API against a dedicated test project. See
+   [REMOTE_SMOKE.md](REMOTE_SMOKE.md).
