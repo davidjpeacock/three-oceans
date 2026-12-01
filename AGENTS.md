@@ -328,8 +328,10 @@ Keep this shape stable; `ProjectionEngine`, `RetirementDrawdown`, and
 
 - `ensureSetupSheet_`: creates/repairs the whole `Setup` layout and formatting;
   performs legacy-column migration.
-- `format*` functions: accounts, center settings/lump sums, debts/settings,
-  pensions.
+- `formatCenterSettingsAndLumps_`: compatibility wrapper; its
+  `readCenterSettingsAndLumps_` step parses existing projection, lump-sum, and
+  drawdown state, and `renderCenterSettingsAndLumps_` writes and formats it.
+- Other `format*` functions: accounts, debts/settings, pensions.
 - Row-readiness guards (`isAccountRowReady_`, `isDebtRowReady_`, etc.) prevent
   rebuilding on partially typed rows.
 - `parseSetupConfig_`: single parser for projection and drawdown settings,

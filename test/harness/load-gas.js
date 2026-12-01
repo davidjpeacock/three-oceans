@@ -51,6 +51,8 @@ const EXPORTS = [
   "ensureSetupSheet_",
   "extractAndClearLegacyAccountLumps_",
   "formatAccountsTable_",
+  "readCenterSettingsAndLumps_",
+  "renderCenterSettingsAndLumps_",
   "formatCenterSettingsAndLumps_",
   "formatPensionsTable_",
   "evaluateRolloverMatch_",

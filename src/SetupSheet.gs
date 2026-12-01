@@ -273,10 +273,8 @@ function formatAccountsTable_(setupSheet) {
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 }
 
-function formatCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
+function readCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
   const ss = setupSheet.getParent();
-  const borderColor = "#455A64";
-  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
   const sheetMaxRows = Math.max(20, setupSheet.getMaxRows());
 
   const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
@@ -325,6 +323,24 @@ function formatCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
   if (Array.isArray(extraMigratedLumps) && extraMigratedLumps.length > 0) {
     savedLumpEntries.push(...extraMigratedLumps);
   }
+
+  return {
+    activeAccountNames,
+    savedByLabel,
+    savedLumpEntries
+  };
+}
+
+function renderCenterSettingsAndLumps_(setupSheet, centerState) {
+  const {
+    activeAccountNames,
+    savedByLabel,
+    savedLumpEntries
+  } = centerState;
+  const ss = setupSheet.getParent();
+  const borderColor = "#455A64";
+  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
+  const sheetMaxRows = Math.max(20, setupSheet.getMaxRows());
 
   setupSheet.getRange(1, 7, sheetMaxRows, 3)
     .clear()
@@ -539,6 +555,11 @@ function formatCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
     drawdownStartRow,
     drawdownEndRow
   };
+}
+
+function formatCenterSettingsAndLumps_(setupSheet, extraMigratedLumps) {
+  const centerState = readCenterSettingsAndLumps_(setupSheet, extraMigratedLumps);
+  return renderCenterSettingsAndLumps_(setupSheet, centerState);
 }
 
 function formatPensionsTable_(setupSheet) {
