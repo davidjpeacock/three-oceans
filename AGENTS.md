@@ -175,7 +175,7 @@ three-oceans/
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
     ├── SetupSheet.gs          ← Setup formatting, self-healing, snapshot reader
     ├── ProjectionEngine.gs    ← accumulation model + Projection rendering/charts
-    ├── TaxAndDrawdown.gs      ← tax engine, drawdown sequencing, Drawdown charts
+    ├── RetirementDrawdown.gs  ← tax engine, drawdown sequencing, Drawdown charts
     └── DebtPayoff.gs          ← debt simulation/charts + rollover helpers
 ```
 
@@ -290,7 +290,7 @@ migrated in place; never assume a clean sheet.
 }
 ```
 
-Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
+Keep this shape stable; `ProjectionEngine`, `RetirementDrawdown`, and
 `DebtPayoff` all consume it.
 
 ## File responsibilities
@@ -339,7 +339,7 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 - `buildProjectionSheet`: orchestration wrapper preserving the tier flags.
 - `assignProjectionLayout_`: shared projection/drawdown column layout.
 
-### `TaxAndDrawdown.gs`
+### `RetirementDrawdown.gs`
 
 - Tax primitives: `applyBrackets_`, `calculateOntarioHealthPremium_`,
   `computeCanadianTaxAndClawback_`, `getLifMaxRateByJurisdiction_`,

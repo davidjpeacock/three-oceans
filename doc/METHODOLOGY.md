@@ -28,7 +28,7 @@ Canadian tax parameters used by **Three Oceans**.
 
 ---
 
-## 3. Retirement Drawdown Sequencing (`TaxAndDrawdown.gs`)
+## 3. Retirement Drawdown Sequencing (`RetirementDrawdown.gs`)
 
 For each calendar year from **Start Age** through **End Age**, Three Oceans executes a four-step tax- and clawback-aware withdrawal sequence to hit your inflation-indexed **Desired After-Tax Income**:
 

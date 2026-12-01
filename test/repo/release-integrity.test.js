@@ -85,7 +85,7 @@ describe("repository integrity", () => {
         "src/ConfigAndUtils.gs",
         "src/SetupSheet.gs",
         "src/ProjectionEngine.gs",
-        "src/TaxAndDrawdown.gs",
+        "src/RetirementDrawdown.gs",
         "src/DebtPayoff.gs"
       ])
     );

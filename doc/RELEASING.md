@@ -35,7 +35,7 @@ A release version must be updated in every place it is declared:
 - `src/ConfigAndUtils.gs`
 - `src/SetupSheet.gs`
 - `src/ProjectionEngine.gs`
-- `src/TaxAndDrawdown.gs`
+- `src/RetirementDrawdown.gs`
 - `src/DebtPayoff.gs`
 - `package.json`
 - `package-lock.json` (root package version and lockfile version)
@@ -140,7 +140,7 @@ three-oceans-vX.Y.Z/
 │   ├── ConfigAndUtils.gs
 │   ├── SetupSheet.gs
 │   ├── ProjectionEngine.gs
-│   ├── TaxAndDrawdown.gs
+│   ├── RetirementDrawdown.gs
 │   └── DebtPayoff.gs
 └── doc/
     ├── GETTING_STARTED.md
