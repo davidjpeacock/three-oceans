@@ -139,8 +139,11 @@ three-oceans/
 ├── .npmrc                     ← reproducible npm install settings
 ├── .gitignore
 ├── .claspignore               ← keeps tests out of Apps Script pushes
-├── .github/workflows/test.yml ← CI full test suite (Node 22/24)
-├── .github/workflows/release.yml ← tag-triggered GitHub Release
+├── .github/
+│   ├── workflows/test.yml     ← CI full test suite (Node 22/24)
+│   ├── workflows/release.yml  ← tag-triggered GitHub Release
+│   ├── pull_request_template.md
+│   └── ISSUE_TEMPLATE/bug_report.yml
 ├── scripts/                   ← release validation helpers
 ├── doc/
 │   ├── GETTING_STARTED.md     ← install + first-run auth

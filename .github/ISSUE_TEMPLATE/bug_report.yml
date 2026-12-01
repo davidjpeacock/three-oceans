@@ -1,0 +1,126 @@
+name: Bug report
+description: Report a defect or unexpected behavior in Three Oceans.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please remove or anonymize any personal
+        financial data, account numbers, balances, or other sensitive information
+        before submitting. Do not paste an entire personal `Setup` tab.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: A short description of the problem.
+      placeholder: "Example: Debt Payoff shows the wrong payoff date after a targeted lump sum"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Three Oceans version
+      description: Shown in README or the `.gs` file headers.
+      placeholder: "0.8.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How are you running Three Oceans?
+      options:
+        - Google Sheets template copy
+        - Manual Apps Script source installation
+        - clasp / local development
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Setup tab
+        - Debt Payoff
+        - Debt Charts
+        - Projection
+        - Projection Charts
+        - Drawdown
+        - Drawdown Charts
+        - Release artifact installation
+        - Tests or development tooling
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest sequence that reproduces the problem, using synthetic values where possible.
+      placeholder: |
+        1. Open the Setup tab
+        2. Enter...
+        3. Click...
+        4. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots, logs, or error messages
+      description: Optional. Include the Apps Script execution log or a screenshot if useful. Remove personal financial data first.
+      placeholder: Paste screenshots or text here.
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and operating system
+      description: Optional, but useful for UI or chart issues.
+      placeholder: "Chrome 140 on macOS 15"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: data_safety
+    attributes:
+      label: Data and safety confirmation
+      options:
+        - label: I have removed or anonymized personal financial data from this report.
+          required: true
+        - label: I understand Three Oceans is a modeling tool, not financial, tax, or legal advice.
+          required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Anything else that may help diagnose the issue.
+    validations:
+      required: false

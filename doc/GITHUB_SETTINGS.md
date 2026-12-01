@@ -128,7 +128,8 @@ runs, and review their changes manually.
 ## 4. Solo self-review checklist
 
 Because there is currently no second technical reviewer, use the pull request
-itself as the review record:
+itself as the review record. The repository's PR template contains this
+checklist:
 
 - [ ] The change is focused on one behavior or phase.
 - [ ] Production changes are separated from test/tooling changes where practical.
