@@ -80,6 +80,8 @@ regression goldens:
 - OAS clawback threshold and cap behavior.
 - Ontario health premium boundary values.
 - LIF maximum rates at jurisdiction and age boundaries.
+- LIF jurisdiction resolution: `Same as Residence`, empty values, and unknown
+  codes falling back to the standard table.
 - CRA minimum rates through the `1 / (90 - age)` formula, the fixed 71–95
   table, the age-95 cap, and first-year-zero-min behavior.
 - Parser fallbacks, invalid inputs, and date-overflow normalization.
@@ -90,6 +92,11 @@ regression goldens:
 - Debt edge cases: no debts, 0% APR, one-month payoff, lump sums exceeding the
   balance, negative amortization, the 360-month cap, and no-rollover behavior
   when debts never pay off.
+- Drawdown boundaries: `endAge === startAge`, zero target income with mandatory
+  minimums only, and a very high target that depletes assets and leaves a
+  shortfall.
+- DB pension indexing at 0%, 50%, and 100% CPI, bridge benefits only before 65,
+  and lifetime benefits starting at the configured DB start age.
 
 ### Module lifecycle tests (start of Phase 3)
 
@@ -178,9 +185,8 @@ The scenario test discovers JSON files automatically and writes
 
 ## Planned next layers
 
-1. **Remaining specification tests** — invalid LIF jurisdiction and
-   “Same as Residence” resolution, end age equal to start age, zero/very high
-   target income, partial/zero DB indexing, and property-based invariants.
+1. **Remaining Phase 2 work** — property-based invariants for tax, projection,
+   debt, drawdown, and rollover.
 2. **Remaining contract tests** — `onEdit` rebuild scoping, tab order,
    legacy-tab cleanup, viewport preservation, row-readiness guards, formatting,
    and idempotent rebuilds.
