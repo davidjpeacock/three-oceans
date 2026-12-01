@@ -75,6 +75,7 @@ duplicated in the test suite.
 | Module lifecycle | Active-module detection, generated-tab cleanup, chart-tab cleanup, viewport fallback |
 | Property invariants | Tax bounds/monotonicity, projection accounting, debt balance identity, drawdown accounting, rollover allocation |
 | Repository integrity | Version consistency across source and docs; Apps Script manifest keys and scopes |
+| In-Spreadsheet smoke | Local dry run plus manual real-Sheets run: tabs, charts, frozen panes, invalid values, onEdit cleanup |
 
 ### Specification tests (Phase 2)
 
@@ -169,6 +170,37 @@ The tag-triggered release workflow runs the same validation through
 Release. The full maintainer process is documented in
 [RELEASING.md](RELEASING.md).
 
+### In-Spreadsheet smoke harness (manual)
+
+`test/gas/SelfTests.gs` is a test-only harness for a dedicated test spreadsheet.
+Its logic has a local dry-run test in `test/gas/self-tests.test.js`, which runs
+as part of `npm test`. The real runtime run is manual, and the harness is not
+part of the release artifact.
+
+Setup:
+
+1. Create a dedicated Google Sheet for smoke tests. Do not use a personal
+   financial workbook.
+2. Open **Extensions → Apps Script** and copy the six production `.gs` files,
+   `appsscript.json`, and `test/gas/SelfTests.gs`.
+3. Save the project and run `runSelfTests` from the Apps Script editor.
+
+The harness seeds and rebuilds:
+
+- full plan,
+- debt-only,
+- retirement-only,
+- DB-pension-only,
+- empty plan,
+- an `onEdit` cleanup that removes retirement tabs after accounts are cleared.
+
+It validates active tabs, chart counts, frozen panes, module activation, and
+scans generated values for `NaN`, `Infinity`, and spreadsheet errors. Results are
+written to the `Test Results` tab and returned as JSON in the execution log.
+
+A regular consumer Google account and a dedicated test spreadsheet are
+sufficient. No CI credentials are required.
+
 ---
 
 ## Golden files
@@ -249,5 +281,6 @@ create or refresh the golden, then review the diff.
 
 ## Planned next layer
 
-1. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
-   nightly Apps Script execution, plus release-pipeline integration.
+1. **Remote runtime smoke automation** — optional Apps Script Execution API or
+   `clasp run` against the dedicated smoke-test spreadsheet, plus release-pipeline
+   integration if the credential model becomes worthwhile.

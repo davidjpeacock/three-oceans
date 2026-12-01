@@ -382,9 +382,17 @@ export class FakeSheet {
     return this;
   }
 
+  getFrozenRows() {
+    return this.frozenRows;
+  }
+
   setFrozenColumns(count) {
     this.frozenColumns = count;
     return this;
+  }
+
+  getFrozenColumns() {
+    return this.frozenColumns;
   }
 
   newChart() {
@@ -559,5 +567,9 @@ export function createGasGlobals({ spreadsheet, timeZone = DEFAULT_TIME_ZONE }) 
     }
   };
 
-  return { SpreadsheetApp, Utilities, Charts, LockService, Session };
+  const Logger = {
+    log() {}
+  };
+
+  return { SpreadsheetApp, Utilities, Charts, LockService, Session, Logger };
 }

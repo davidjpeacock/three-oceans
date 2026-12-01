@@ -87,7 +87,8 @@ Choose whichever setup path fits your workflow:
     │   ├── specification/
     │   ├── contract/
     │   ├── property/
-    │   └── repo/
+    │   ├── repo/
+    │   └── gas/
     └── src/
         ├── appsscript.json
         ├── Main.gs

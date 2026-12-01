@@ -1,3 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,6 +15,8 @@ import {
   validateVersionConsistency,
   validateTag
 } from "../../scripts/release-validation.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("repository integrity", () => {
   it("keeps every declared project version consistent", () => {
@@ -82,5 +89,10 @@ describe("repository integrity", () => {
         "src/DebtPayoff.gs"
       ])
     );
+  });
+
+  it("keeps the in-Spreadsheet smoke harness syntactically valid", () => {
+    const source = fs.readFileSync(path.join(ROOT, "test/gas/SelfTests.gs"), "utf8");
+    expect(() => new vm.Script(source, { filename: "test/gas/SelfTests.gs" })).not.toThrow();
   });
 });

@@ -76,6 +76,11 @@ Script globals. Four layers are implemented, and all run through `npm test`:
 Repository-integrity tests in `test/repo` validate version consistency and the
 Apps Script manifest as part of `npm test`.
 
+`test/gas/SelfTests.gs` is a manual in-Spreadsheet smoke harness. Its logic has a
+local dry-run test in `test/gas/self-tests.test.js`; the real run still requires
+a dedicated test spreadsheet with the real Spreadsheet service and charts. The
+harness is not part of the release artifact. See `doc/TESTING.md`.
+
 Harness and fixtures:
 
 - `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order
@@ -162,7 +167,8 @@ three-oceans/
 │   ├── specification/         ← hand-calculated correctness tests
 │   ├── contract/              ← orchestration and tab-lifecycle tests
 │   ├── property/              ← generated-input invariant tests
-│   └── repo/                  ← version and manifest integrity tests
+│   ├── repo/                  ← version and manifest integrity tests
+│   └── gas/                   ← manual in-Spreadsheet smoke harness
 └── src/
     ├── appsscript.json        ← manifest (scopes + timezone + runtime)
     ├── Main.gs                ← menu, triggers, orchestration, module activation
