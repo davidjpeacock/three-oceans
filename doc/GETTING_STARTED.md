@@ -42,8 +42,9 @@ If you prefer to inspect every line of code before running it:
    - Click the **Project Settings** gear icon on the left and check **Show "appsscript.json" manifest file in editor**.
    - Open `appsscript.json` in the editor and replace its contents with [`src/appsscript.json`](../src/appsscript.json).
    - Return to the **Editor** (`< >`) view. Rename the default `Code.gs` file to `Main.gs` and paste in [`src/Main.gs`](../src/Main.gs).
-   - Click the **`+` (Add a file) → Script** button five times to create:
-     - `ConfigAndUtils.gs`
+   - Click the **`+` (Add a file) → Script** button six times to create:
+     - `AppConfig.gs`
+     - `SheetSupport.gs`
      - `SetupSheet.gs`
      - `ProjectionEngine.gs`
      - `RetirementDrawdown.gs`
@@ -112,7 +113,7 @@ See the **[Testing Guide](TESTING.md)** for the characterization, specification,
 
 ## Troubleshooting
 
-- **The "Three Oceans" menu doesn't appear:** Wait a few seconds after page load, or refresh the browser tab. Ensure all six `.gs` files were saved in **Extensions → Apps Script**.
+- **The "Three Oceans" menu doesn't appear:** Wait a few seconds after page load, or refresh the browser tab. Ensure all seven `.gs` files were saved in **Extensions → Apps Script**.
 - **Edits don't trigger updates immediately:** If you type partial data into a new row (for example, an Account Name without a balance or return yet), Three Oceans waits until the required fields in that row are filled before rebuilding.
 - **Red-shaded Rollover cells on `Setup`:** If `Rollover to Investments:` is set to `On` and you enter a specific `Rollover Account:` or `Rollover Vehicle:` that does not match any row in Columns `A:B`, Three Oceans highlights those cells in light red as a warning until the names match.
 - **A generated tab is missing:** Tabs appear only when their module has data. Debt tabs need at least one active debt; Projection tabs need at least one investment account; Drawdown tabs need at least one retirement account or DB pension. Add the relevant `Setup` rows and the tab will be recreated.

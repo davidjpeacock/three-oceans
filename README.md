@@ -39,7 +39,7 @@ Choose whichever setup path fits your workflow:
    - Open the **[Three Oceans Template (Make a Copy)](https://docs.google.com/spreadsheets/d/1x7bZSaCkcIY4Oq1Ie3rKfk6ioq2txCnd4NFN_Wr4-Hc/copy)** and click **Make a copy**.
    - Follow the 2-minute first-run authorization steps in **[Getting Started](doc/GETTING_STARTED.md#setup-path-a-copy-the-google-sheet-template-recommended)**.
 2. **Inspect & Install the Source Code Manually (Full Transparency):**
-   - Every line of production code lives in [`src/`](src/). Create a blank Google Sheet, copy the six `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
+   - Every line of production code lives in [`src/`](src/). Create a blank Google Sheet, copy the seven `.gs` files and `appsscript.json` into **Extensions → Apps Script**, and run **Three Oceans → Initialize / Verify Setup Tab**.
    - See **[Getting Started](doc/GETTING_STARTED.md#setup-path-b-manual-source-installation)** (or **[Path C](doc/GETTING_STARTED.md#setup-path-c-clasp-cli-workflow)** for `clasp`).
 
 ---
@@ -92,7 +92,8 @@ Choose whichever setup path fits your workflow:
     └── src/
         ├── appsscript.json
         ├── Main.gs
-        ├── ConfigAndUtils.gs
+        ├── AppConfig.gs
+        ├── SheetSupport.gs
         ├── SetupSheet.gs
         ├── ProjectionEngine.gs
         ├── RetirementDrawdown.gs

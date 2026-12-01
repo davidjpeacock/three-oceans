@@ -13,7 +13,8 @@ const SRC_DIR = path.resolve(HERE, "../../src");
 // stable so the VM bundle mirrors a real clasp push.
 const FILE_ORDER = [
   "Main.gs",
-  "ConfigAndUtils.gs",
+  "AppConfig.gs",
+  "SheetSupport.gs",
   "SetupSheet.gs",
   "ProjectionEngine.gs",
   "RetirementDrawdown.gs",

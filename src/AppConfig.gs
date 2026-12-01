@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * Three Oceans — Canadian Retirement & Debt Wayfinder
- * File:    ConfigAndUtils.gs
+ * File:    AppConfig.gs
  * Version: 0.8.0
  * License: GNU General Public License v3.0 (GPL-3.0)
  * ============================================================================
@@ -24,54 +24,8 @@
  * ============================================================================
  */
 /**
- * ConfigAndUtils.gs
+ * App-configuration constants and shared input parsing.
  */
-
-/**
- * ============================================================================
- * Three Oceans — Canadian Retirement & Debt Wayfinder
- * ============================================================================
- * Architecture:
- * - 'Setup' is the sole maintained tab (auto-created & self-healing):
- *     * Cols A:E  -> Investment Accounts (unlimited rows)
- *     * Col F     -> Spacer
- *     * Cols G:I  -> Projection Settings (G1:H3) -> Dynamic Lump Sum
- *                    Contributions / Withdrawals Schedule (Cols G:I, right-bordered) ->
- *                    Dynamic Drawdown Settings (Cols G:H)
- *     * Col J     -> Spacer
- *     * Cols K:N  -> Debts Table (unlimited rows) + Dynamic Debt Settings &
- *                    Unlimited Multi-Lump-Sum Schedule (Cols K:M) below it
- *     * Col O     -> Spacer
- *     * Cols P:T  -> Defined Benefit Pensions Table (unlimited rows, blank by default)
- *     * Visual rule across all 'Setup' tables: Left column = yellow & bold,
- *       right column(s) = white & normal weight.
- * - Tab order is automatically enforced without hijacking the user's active tab/cell:
- *     Setup -> Projection -> Projection Charts -> Drawdown ->
- *     Drawdown Charts -> Debt Payoff -> Debt Charts
- * ============================================================================
- */
-
-const TAB_ORDER = [
-  "Setup",
-  "Projection",
-  "Projection Charts",
-  "Drawdown",
-  "Drawdown Charts",
-  "Debt Payoff",
-  "Debt Charts"
-];
-
-const LEGACY_CHART_TABS = [
-  "Projection Chart",
-  "Drawdown Chart",
-  "Debt Chart"
-];
-
-const MODULE_TABS = {
-  debt: ["Debt Payoff", "Debt Charts"],
-  projection: ["Projection", "Projection Charts"],
-  drawdown: ["Drawdown", "Drawdown Charts"]
-};
 
 const PROVINCE_CODES = [
   "AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"
@@ -279,101 +233,7 @@ function makeSheetDate_(year, month1Based, day, ss) {
   const isoNoon = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")} 12:00:00`;
   return Utilities.parseDate(isoNoon, tz, "yyyy-MM-dd HH:mm:ss");
 }
-function captureViewport_(ss) {
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
-  try {
-    const activeSheet = spreadsheet.getActiveSheet();
-    const activeRange = activeSheet ? activeSheet.getActiveRange() : null;
-    return {
-      sheetName: activeSheet ? activeSheet.getName() : null,
-      rangeA1: activeRange ? activeRange.getA1Notation() : null
-    };
-  } catch (err) {
-    return { sheetName: null, rangeA1: null };
-  }
-}
-function restoreViewport_(ss, viewport) {
-  if (!viewport || !viewport.sheetName) return;
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
-  try {
-    const targetSheet = spreadsheet.getSheetByName(viewport.sheetName);
-    if (!targetSheet) {
-      const setupSheet = spreadsheet.getSheetByName("Setup");
-      const activeSheet = spreadsheet.getActiveSheet();
-      if (setupSheet && (!activeSheet || activeSheet.getName() !== "Setup")) {
-        spreadsheet.setActiveSheet(setupSheet);
-      }
-      return;
-    }
-    if (spreadsheet.getActiveSheet().getName() !== viewport.sheetName) {
-      spreadsheet.setActiveSheet(targetSheet);
-    }
-    if (viewport.rangeA1) {
-      targetSheet.setActiveRange(targetSheet.getRange(viewport.rangeA1));
-    }
-  } catch (err) {
-  }
-}
-function removeLegacyChartTabs_(ss) {
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
-  LEGACY_CHART_TABS.forEach((legacyName) => {
-    const oldSheet = spreadsheet.getSheetByName(legacyName);
-    if (oldSheet && spreadsheet.getSheets().length > 1) {
-      spreadsheet.deleteSheet(oldSheet);
-    }
-  });
-}
-function enforceSheetOrder_(ss) {
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
-  removeLegacyChartTabs_(spreadsheet);
-  const viewport = captureViewport_(spreadsheet);
-  let targetPos = 1;
-  let movedAny = false;
 
-  TAB_ORDER.forEach((tabName) => {
-    const sh = spreadsheet.getSheetByName(tabName);
-    if (sh) {
-      if (sh.getIndex() !== targetPos) {
-        spreadsheet.setActiveSheet(sh);
-        spreadsheet.moveActiveSheet(targetPos);
-        movedAny = true;
-      }
-      targetPos++;
-    }
-  });
-
-  if (movedAny) {
-    restoreViewport_(spreadsheet, viewport);
-  }
-}
-function syncGeneratedTabs_(ss, modules) {
-  if (!modules) return;
-  const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
-
-  Object.keys(MODULE_TABS).forEach((moduleName) => {
-    if (modules[moduleName]) return;
-    MODULE_TABS[moduleName].forEach((tabName) => {
-      const sheet = spreadsheet.getSheetByName(tabName);
-      if (sheet && spreadsheet.getSheets().length > 1) {
-        spreadsheet.deleteSheet(sheet);
-      }
-    });
-  });
-}
-
-function resizeSetupColumns_(setupSheet) {
-  if (!setupSheet) return;
-  SpreadsheetApp.flush();
-  setupSheet.autoResizeColumns(1, 20);
-  const spacerCols = new Set([6, 10, 15]);
-  for (let c = 1; c <= 20; c++) {
-    if (spacerCols.has(c)) {
-      setupSheet.setColumnWidth(c, 28);
-    } else {
-      setupSheet.setColumnWidth(c, setupSheet.getColumnWidth(c) + 14);
-    }
-  }
-}
 function parseLumpSumYearMonth_(rawVal, ss) {
   if (rawVal === undefined || rawVal === null || rawVal === "") return null;
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();
@@ -444,6 +304,7 @@ function parseLumpSumYearMonth_(rawVal, ss) {
 
   return null;
 }
+
 function parsePercentInput_(rawVal, defaultVal, maxDecimal) {
   const cap = (maxDecimal !== undefined) ? maxDecimal : 1.0;
   if (rawVal === undefined || rawVal === null || rawVal === "") return defaultVal;
@@ -454,6 +315,7 @@ function parsePercentInput_(rawVal, defaultVal, maxDecimal) {
   if (num > cap && Math.abs(num) <= 100) num = num / 100;
   return (num >= -1 && num <= cap) ? num : defaultVal;
 }
+
 function parseCurrencyInput_(rawVal) {
   if (rawVal === undefined || rawVal === null || rawVal === "") return 0;
   if (typeof rawVal === "number") return isNaN(rawVal) ? 0 : rawVal;
@@ -461,46 +323,7 @@ function parseCurrencyInput_(rawVal) {
   const num = Number(cleaned);
   return isNaN(num) ? 0 : num;
 }
-function applySettingsBoxBorders_(sheet, headerRow, lastRow, startCol) {
-  const col = startCol || 7;
-  const borderColor = "#455A64";
-  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
 
-  sheet.getRange(headerRow, col, lastRow - headerRow + 1, 2)
-    .setBorder(true, true, true, true, false, false, borderColor, thick);
-  sheet.getRange(headerRow, col, 1, 2)
-    .setBorder(true, true, true, true, false, false, borderColor, thick);
-}
-function applyTableGroupBorders_(sheet, topRow, subHeaderRow, lastRow, groupEndCols) {
-  const borderColor = "#455A64";
-  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  const totalCols = groupEndCols[groupEndCols.length - 1];
-  const numRows = lastRow - topRow + 1;
-
-  sheet.getRange(topRow, 1, numRows, totalCols)
-    .setBorder(true, true, true, true, false, false, borderColor, thick);
-
-  sheet.getRange(subHeaderRow, 1, 1, totalCols)
-    .setBorder(false, true, true, true, false, false, borderColor, thick);
-
-  groupEndCols.forEach((endCol) => {
-    if (lastRow > subHeaderRow) {
-      sheet.getRange(subHeaderRow + 1, endCol, lastRow - subHeaderRow, 1)
-        .setBorder(false, false, false, true, false, false, borderColor, thick);
-    }
-    sheet.getRange(topRow, endCol)
-      .setBorder(true, false, false, true, false, false, borderColor, thick);
-    sheet.getRange(subHeaderRow, endCol)
-      .setBorder(false, false, true, true, false, false, borderColor, thick);
-    sheet.getRange(lastRow, endCol)
-      .setBorder(false, false, true, true, false, false, borderColor, thick);
-  });
-
-  const colAHasRightDivider = groupEndCols.includes(1);
-  sheet.getRange(topRow, 1).setBorder(true, true, false, colAHasRightDivider, false, false, borderColor, thick);
-  sheet.getRange(subHeaderRow, 1).setBorder(false, true, true, colAHasRightDivider, false, false, borderColor, thick);
-  sheet.getRange(lastRow, 1).setBorder(false, true, true, colAHasRightDivider, false, false, borderColor, thick);
-}
 function parseLocalBirthDate_(rawVal, ss) {
   if (rawVal === undefined || rawVal === null || rawVal === "") return null;
   const spreadsheet = ss || SpreadsheetApp.getActiveSpreadsheet();

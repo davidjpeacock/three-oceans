@@ -32,7 +32,8 @@ Installing it into Google Sheets remains a manual step.
 A release version must be updated in every place it is declared:
 
 - `src/Main.gs`
-- `src/ConfigAndUtils.gs`
+- `src/AppConfig.gs`
+- `src/SheetSupport.gs`
 - `src/SetupSheet.gs`
 - `src/ProjectionEngine.gs`
 - `src/RetirementDrawdown.gs`
@@ -76,7 +77,7 @@ disagree.
    npm run release:bump -- 0.9.0 --dry-run
    ```
 
-   The script updates `package.json`, `package-lock.json`, the six `.gs`
+   The script updates `package.json`, `package-lock.json`, the seven `.gs`
    headers, `README.md`, `DISCLAIMER.md`, `AGENTS.md`, and
    `doc/METHODOLOGY.md`. It refuses a same-version bump.
 
@@ -137,7 +138,8 @@ three-oceans-vX.Y.Z/
 ├── src/
 │   ├── appsscript.json
 │   ├── Main.gs
-│   ├── ConfigAndUtils.gs
+│   ├── AppConfig.gs
+│   ├── SheetSupport.gs
 │   ├── SetupSheet.gs
 │   ├── ProjectionEngine.gs
 │   ├── RetirementDrawdown.gs
@@ -174,7 +176,7 @@ documentation links remain valid.
 ## 6. Installing from the artifact
 
 Unzip the release, then follow **Setup Path B** in
-[Getting Started](GETTING_STARTED.md). Copy the six `.gs` files and
+[Getting Started](GETTING_STARTED.md). Copy the seven `.gs` files and
 `appsscript.json` from the zip's `src/` directory into the Apps Script editor.
 
 The release artifact is source code plus documentation, not a Google Sheets

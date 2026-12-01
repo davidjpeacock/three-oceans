@@ -172,7 +172,8 @@ three-oceans/
 └── src/
     ├── appsscript.json        ← manifest (scopes + timezone + runtime)
     ├── Main.gs                ← menu, triggers, orchestration, module activation
-    ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
+    ├── AppConfig.gs           ← constants, 2026 tax config, input parsing
+    ├── SheetSupport.gs        ← tab order, viewport, borders, column sizing
     ├── SetupSheet.gs          ← Setup formatting, self-healing, snapshot reader
     ├── ProjectionEngine.gs    ← accumulation model + Projection rendering/charts
     ├── RetirementDrawdown.gs  ← tax engine, drawdown sequencing, Drawdown charts
@@ -254,7 +255,7 @@ Generated tabs are data-driven, not permanent:
 ## `Setup` tab schema
 
 `Setup` is the single source of truth. Layout is defined and self-healed by
-`SetupSheet.gs`; the canonical order is in `TAB_ORDER` (`ConfigAndUtils.gs`).
+`SetupSheet.gs`; the canonical order is in `TAB_ORDER` (`SheetSupport.gs`).
 
 | Columns | Section | Key columns |
 | :--- | :--- | :--- |
@@ -302,19 +303,26 @@ Keep this shape stable; `ProjectionEngine`, `RetirementDrawdown`, and
 - `activeModulesForSnapshot_`: decides which generated tabs should exist.
 - Owns viewport capture/restore and the single tab-sync/reorder/flush pass.
 
-### `ConfigAndUtils.gs`
+### `AppConfig.gs`
 
-- Global constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `MODULE_TABS`,
-  `PROVINCE_CODES`, `LIF_JURISDICTION_OPTIONS`.
-- Generated-tab cleanup: `syncGeneratedTabs_`; viewport restore falls back to
-  `Setup` when the active tab was deleted.
+- Tax and jurisdiction constants: `PROVINCE_CODES`,
+  `LIF_JURISDICTION_OPTIONS`, `TAX_CONFIG_2026`.
 - `TAX_CONFIG_2026`: federal + all 13 provincial/territorial brackets, BPAs,
   credit rates, Ontario surtax/health premium flags, Quebec federal abatement.
   Tax constants are **data**, not scattered magic numbers; put new 2026 rules
   here.
-- Shared helpers: date construction/parsing (strict timezone-safe), percent and
-  currency input parsing, viewport capture/restore, tab ordering, table border
-  styling.
+- Shared input parsing: `makeSheetDate_` (strict timezone-safe date
+  construction), `parseLocalBirthDate_`, `parseLumpSumYearMonth_`,
+  `parsePercentInput_`, `parseCurrencyInput_`.
+
+### `SheetSupport.gs`
+
+- Global tab constants: `TAB_ORDER`, `LEGACY_CHART_TABS`, `MODULE_TABS`.
+- Generated-tab cleanup: `syncGeneratedTabs_`; viewport restore falls back to
+  `Setup` when the active tab was deleted.
+- Workbook layout helpers: `captureViewport_`, `restoreViewport_`,
+  `enforceSheetOrder_`, `resizeSetupColumns_`, `applySettingsBoxBorders_`,
+  `applyTableGroupBorders_`.
 
 ### `SetupSheet.gs`
 

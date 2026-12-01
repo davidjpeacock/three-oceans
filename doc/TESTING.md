@@ -190,7 +190,7 @@ Setup:
 
 1. Create a dedicated Google Sheet for smoke tests. Do not use a personal
    financial workbook.
-2. Open **Extensions → Apps Script** and copy the six production `.gs` files,
+2. Open **Extensions → Apps Script** and copy the seven production `.gs` files,
    `appsscript.json`, and `test/gas/SelfTests.gs`.
 3. Save the project and run `runSelfTests` from the Apps Script editor.
 
