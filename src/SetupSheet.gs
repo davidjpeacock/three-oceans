@@ -939,9 +939,93 @@ function formatDebtsSection_(setupSheet, editedRolloverField) {
   };
 }
 
+function parseSetupConfig_(projectionSettings, drawdownSettings, spreadsheet) {
+  const tz = spreadsheet.getSpreadsheetTimeZone();
+
+  const rawProjLen = Number(projectionSettings[0]);
+  const projLength = (!isNaN(rawProjLen) && rawProjLen >= 1 && rawProjLen <= 720)
+    ? Math.round(rawProjLen)
+    : 25;
+
+  const rawUnit = String(projectionSettings[1] || "").trim();
+  const projUnit = (rawUnit.toLowerCase() === "months") ? "Months" : "Years";
+  const projMonths = (projUnit === "Months") ? projLength : projLength * 12;
+
+  const rawProv = String(drawdownSettings[0] || "ON").trim().toUpperCase();
+  const provinceCode = PROVINCE_CODES.includes(rawProv) ? rawProv : "ON";
+  const provinceName = TAX_CONFIG_2026.PROVINCES[provinceCode].name;
+
+  const rawLifJur = String(drawdownSettings[1] || "Same as Residence").trim().toUpperCase();
+  const lifJurisdiction = (rawLifJur === "SAME AS RESIDENCE" || rawLifJur === "")
+    ? provinceCode
+    : rawLifJur;
+
+  const parsedBirthDate = parseLocalBirthDate_(drawdownSettings[2], spreadsheet);
+  const birthDate = parsedBirthDate || makeSheetDate_(1978, 5, 15, spreadsheet);
+  const birthYmdParts = Utilities.formatDate(birthDate, tz, "yyyy-MM-dd").split("-").map(Number);
+  const birthYear = birthYmdParts[0];
+  const birthMonth = birthYmdParts[1];
+  const birthDay = birthYmdParts[2];
+
+  const rawStartAge = Number(drawdownSettings[3]);
+  const startAge = (!isNaN(rawStartAge) && rawStartAge >= 50 && rawStartAge <= 95)
+    ? Math.round(rawStartAge)
+    : 65;
+
+  const rawEndAge = Number(drawdownSettings[4]);
+  const endAge = (!isNaN(rawEndAge) && rawEndAge >= startAge && rawEndAge <= 110)
+    ? Math.round(rawEndAge)
+    : 95;
+
+  const rawFirstYearRule = String(drawdownSettings[5] || "").trim();
+  const firstYearZeroMin = (rawFirstYearRule === "No") ? "No" : "Yes";
+
+  const rawDesiredNet = Number(drawdownSettings[6]);
+  const desiredAfterTaxIncome = (!isNaN(rawDesiredNet) && rawDesiredNet > 0) ? rawDesiredNet : 0;
+
+  const rawCppBase65 = Number(drawdownSettings[7]);
+  const cppBase65 = (!isNaN(rawCppBase65) && rawCppBase65 > 0) ? rawCppBase65 : 0;
+
+  const rawCppAge = Number(drawdownSettings[8]);
+  const cppStartAge = (!isNaN(rawCppAge) && rawCppAge >= 60 && rawCppAge <= 70)
+    ? Math.round(rawCppAge)
+    : 65;
+
+  const rawOasBase65 = Number(drawdownSettings[9]);
+  const oasBase65 = (!isNaN(rawOasBase65) && rawOasBase65 > 0) ? rawOasBase65 : 0;
+
+  const rawOasAge = Number(drawdownSettings[10]);
+  const oasStartAge = (!isNaN(rawOasAge) && rawOasAge >= 65 && rawOasAge <= 70)
+    ? Math.round(rawOasAge)
+    : 65;
+
+  const inflationRate = parsePercentInput_(drawdownSettings[11], 0.02, 0.25);
+
+  return {
+    projLength,
+    projUnit,
+    projMonths,
+    provinceCode,
+    provinceName,
+    lifJurisdiction,
+    birthDate,
+    birthYear,
+    birthMonth,
+    birthDay,
+    startAge,
+    endAge,
+    firstYearZeroMin,
+    desiredAfterTaxIncome,
+    cppBase65,
+    cppStartAge,
+    oasBase65,
+    oasStartAge,
+    inflationRate
+  };
+}
+
 function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
   const ss = setupSheet.getParent();
-  const tz = ss.getSpreadsheetTimeZone();
   const numRows = Math.max(2, setupSheet.getLastRow());
   const grid = setupSheet.getRange(1, 1, numRows, 20).getValues();
 
@@ -974,92 +1058,13 @@ function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
     drawdownStartRow: drawdownHeaderIdx + 2
   };
 
-  const rawProjLen = Number(grid[1][7]);
-  const projLength = (!isNaN(rawProjLen) && rawProjLen >= 1 && rawProjLen <= 720)
-    ? Math.round(rawProjLen)
-    : 25;
-
-  const rawUnit = String(grid[2][7] || "").trim();
-  const projUnit = (rawUnit.toLowerCase() === "months") ? "Months" : "Years";
-  const projMonths = (projUnit === "Months") ? projLength : projLength * 12;
-
   const ddStartIdx = Math.max(0, centerLayout.drawdownStartRow - 1);
   const ddCol = [];
   for (let i = 0; i < 12; i++) {
     ddCol.push(grid[ddStartIdx + i] ? grid[ddStartIdx + i][7] : "");
   }
 
-  const rawProv = String(ddCol[0] || "ON").trim().toUpperCase();
-  const provinceCode = PROVINCE_CODES.includes(rawProv) ? rawProv : "ON";
-  const provinceName = TAX_CONFIG_2026.PROVINCES[provinceCode].name;
-
-  const rawLifJur = String(ddCol[1] || "Same as Residence").trim().toUpperCase();
-  const lifJurisdiction = (rawLifJur === "SAME AS RESIDENCE" || rawLifJur === "")
-    ? provinceCode
-    : rawLifJur;
-
-  const parsedB1 = parseLocalBirthDate_(ddCol[2], ss);
-  const birthDate = parsedB1 || makeSheetDate_(1978, 5, 15, ss);
-  const birthYmdParts = Utilities.formatDate(birthDate, tz, "yyyy-MM-dd").split("-").map(Number);
-  const birthYear = birthYmdParts[0];
-  const birthMonth = birthYmdParts[1];
-  const birthDay = birthYmdParts[2];
-
-  const rawStartAge = Number(ddCol[3]);
-  const startAge = (!isNaN(rawStartAge) && rawStartAge >= 50 && rawStartAge <= 95)
-    ? Math.round(rawStartAge)
-    : 65;
-
-  const rawEndAge = Number(ddCol[4]);
-  const endAge = (!isNaN(rawEndAge) && rawEndAge >= startAge && rawEndAge <= 110)
-    ? Math.round(rawEndAge)
-    : 95;
-
-  const rawFirstYearRule = String(ddCol[5] || "").trim();
-  const firstYearZeroMin = (rawFirstYearRule === "No") ? "No" : "Yes";
-
-  const rawDesiredNet = Number(ddCol[6]);
-  const desiredAfterTaxIncome = (!isNaN(rawDesiredNet) && rawDesiredNet > 0) ? rawDesiredNet : 0;
-
-  const rawCppBase65 = Number(ddCol[7]);
-  const cppBase65 = (!isNaN(rawCppBase65) && rawCppBase65 > 0) ? rawCppBase65 : 0;
-
-  const rawCppAge = Number(ddCol[8]);
-  const cppStartAge = (!isNaN(rawCppAge) && rawCppAge >= 60 && rawCppAge <= 70)
-    ? Math.round(rawCppAge)
-    : 65;
-
-  const rawOasBase65 = Number(ddCol[9]);
-  const oasBase65 = (!isNaN(rawOasBase65) && rawOasBase65 > 0) ? rawOasBase65 : 0;
-
-  const rawOasAge = Number(ddCol[10]);
-  const oasStartAge = (!isNaN(rawOasAge) && rawOasAge >= 65 && rawOasAge <= 70)
-    ? Math.round(rawOasAge)
-    : 65;
-
-  const inflationRate = parsePercentInput_(ddCol[11], 0.02, 0.25);
-
-  const cfg = {
-    projLength,
-    projUnit,
-    projMonths,
-    provinceCode,
-    provinceName,
-    lifJurisdiction,
-    birthDate,
-    birthYear,
-    birthMonth,
-    birthDay,
-    startAge,
-    endAge,
-    firstYearZeroMin,
-    desiredAfterTaxIncome,
-    cppBase65,
-    cppStartAge,
-    oasBase65,
-    oasStartAge,
-    inflationRate
-  };
+  const cfg = parseSetupConfig_([grid[1][7], grid[2][7]], ddCol, ss);
 
   const accounts = [];
   for (let r = 1; r < grid.length; r++) {
@@ -1190,92 +1195,12 @@ function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
 function readSetupConfig_(setupSheet, snapshot) {
   if (snapshot && snapshot.cfg) return snapshot.cfg;
   const ss = setupSheet.getParent();
-  const tz = ss.getSpreadsheetTimeZone();
   const centerLayout = formatCenterSettingsAndLumps_(setupSheet);
 
   const projSettingsCol = setupSheet.getRange("H2:H3").getValues().map(r => r[0]);
   const drawdownSettingsCol = setupSheet.getRange(centerLayout.drawdownStartRow, 8, 12, 1).getValues().map(r => r[0]);
 
-  const rawProjLen = Number(projSettingsCol[0]);
-  const projLength = (!isNaN(rawProjLen) && rawProjLen >= 1 && rawProjLen <= 720)
-    ? Math.round(rawProjLen)
-    : 25;
-
-  const rawUnit = String(projSettingsCol[1] || "").trim();
-  const projUnit = (rawUnit.toLowerCase() === "months") ? "Months" : "Years";
-  const projMonths = (projUnit === "Months") ? projLength : projLength * 12;
-
-  const rawProv = String(drawdownSettingsCol[0] || "ON").trim().toUpperCase();
-  const provinceCode = PROVINCE_CODES.includes(rawProv) ? rawProv : "ON";
-  const provinceName = TAX_CONFIG_2026.PROVINCES[provinceCode].name;
-
-  const rawLifJur = String(drawdownSettingsCol[1] || "Same as Residence").trim().toUpperCase();
-  const lifJurisdiction = (rawLifJur === "SAME AS RESIDENCE" || rawLifJur === "")
-    ? provinceCode
-    : rawLifJur;
-
-  const parsedB1 = parseLocalBirthDate_(drawdownSettingsCol[2], ss);
-  const birthDate = parsedB1 || makeSheetDate_(1978, 5, 15, ss);
-  const birthYmdParts = Utilities.formatDate(birthDate, tz, "yyyy-MM-dd").split("-").map(Number);
-  const birthYear = birthYmdParts[0];
-  const birthMonth = birthYmdParts[1];
-  const birthDay = birthYmdParts[2];
-
-  const rawStartAge = Number(drawdownSettingsCol[3]);
-  const startAge = (!isNaN(rawStartAge) && rawStartAge >= 50 && rawStartAge <= 95)
-    ? Math.round(rawStartAge)
-    : 65;
-
-  const rawEndAge = Number(drawdownSettingsCol[4]);
-  const endAge = (!isNaN(rawEndAge) && rawEndAge >= startAge && rawEndAge <= 110)
-    ? Math.round(rawEndAge)
-    : 95;
-
-  const rawFirstYearRule = String(drawdownSettingsCol[5] || "").trim();
-  const firstYearZeroMin = (rawFirstYearRule === "No") ? "No" : "Yes";
-
-  const rawDesiredNet = Number(drawdownSettingsCol[6]);
-  const desiredAfterTaxIncome = (!isNaN(rawDesiredNet) && rawDesiredNet > 0) ? rawDesiredNet : 0;
-
-  const rawCppBase65 = Number(drawdownSettingsCol[7]);
-  const cppBase65 = (!isNaN(rawCppBase65) && rawCppBase65 > 0) ? rawCppBase65 : 0;
-
-  const rawCppAge = Number(drawdownSettingsCol[8]);
-  const cppStartAge = (!isNaN(rawCppAge) && rawCppAge >= 60 && rawCppAge <= 70)
-    ? Math.round(rawCppAge)
-    : 65;
-
-  const rawOasBase65 = Number(drawdownSettingsCol[9]);
-  const oasBase65 = (!isNaN(rawOasBase65) && rawOasBase65 > 0) ? rawOasBase65 : 0;
-
-  const rawOasAge = Number(drawdownSettingsCol[10]);
-  const oasStartAge = (!isNaN(rawOasAge) && rawOasAge >= 65 && rawOasAge <= 70)
-    ? Math.round(rawOasAge)
-    : 65;
-
-  const inflationRate = parsePercentInput_(drawdownSettingsCol[11], 0.02, 0.25);
-
-  return {
-    projLength,
-    projUnit,
-    projMonths,
-    provinceCode,
-    provinceName,
-    lifJurisdiction,
-    birthDate,
-    birthYear,
-    birthMonth,
-    birthDay,
-    startAge,
-    endAge,
-    firstYearZeroMin,
-    desiredAfterTaxIncome,
-    cppBase65,
-    cppStartAge,
-    oasBase65,
-    oasStartAge,
-    inflationRate
-  };
+  return parseSetupConfig_(projSettingsCol, drawdownSettingsCol, ss);
 }
 
 function readAccountsAndLumpSums_(setupSheet, snapshot) {

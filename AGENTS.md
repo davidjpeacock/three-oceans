@@ -332,6 +332,8 @@ Keep this shape stable; `ProjectionEngine`, `RetirementDrawdown`, and
   pensions.
 - Row-readiness guards (`isAccountRowReady_`, `isDebtRowReady_`, etc.) prevent
   rebuilding on partially typed rows.
+- `parseSetupConfig_`: single parser for projection and drawdown settings,
+  shared by `readSetupSnapshot_` and `readSetupConfig_`.
 - `readSetupSnapshot_` and typed readers (`readSetupConfig_`,
   `readAccountsAndLumpSums_`, `readDefinedBenefitPensions_`).
 - Setup layout and formatting only; debt simulation, rollover allocation, and

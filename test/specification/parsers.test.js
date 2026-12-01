@@ -108,4 +108,76 @@ describe("parser specification", () => {
       expect(formatInTimeZone(parsed, TZ, "yyyy-MM-dd")).toBe(expected);
     }
   });
+
+  it("parses projection and drawdown settings into one config", () => {
+    const config = to.parseSetupConfig_(
+      [30, "Months"],
+      ["BC", "FED", "1970-06-15", 60, 90, "No", 50000, 12000, 64, 8000, 68, 0.025],
+      spreadsheet
+    );
+
+    expect(config).toMatchObject({
+      projLength: 30,
+      projUnit: "Months",
+      projMonths: 30,
+      provinceCode: "BC",
+      provinceName: "British Columbia",
+      lifJurisdiction: "FED",
+      startAge: 60,
+      endAge: 90,
+      firstYearZeroMin: "No",
+      desiredAfterTaxIncome: 50000,
+      cppBase65: 12000,
+      cppStartAge: 64,
+      oasBase65: 8000,
+      oasStartAge: 68,
+      inflationRate: 0.025
+    });
+    expect(formatInTimeZone(config.birthDate, TZ, "yyyy-MM-dd")).toBe("1970-06-15");
+    expect([config.birthYear, config.birthMonth, config.birthDay]).toEqual([1970, 6, 15]);
+  });
+
+  it("applies setup defaults and clamps out-of-range settings", () => {
+    const defaults = to.parseSetupConfig_([0, ""], [], spreadsheet);
+
+    expect(defaults).toMatchObject({
+      projLength: 25,
+      projUnit: "Years",
+      projMonths: 300,
+      provinceCode: "ON",
+      provinceName: "Ontario",
+      lifJurisdiction: "ON",
+      startAge: 65,
+      endAge: 95,
+      firstYearZeroMin: "Yes",
+      desiredAfterTaxIncome: 0,
+      cppBase65: 0,
+      cppStartAge: 65,
+      oasBase65: 0,
+      oasStartAge: 65,
+      inflationRate: 0.02
+    });
+    expect(formatInTimeZone(defaults.birthDate, TZ, "yyyy-MM-dd")).toBe("1978-05-15");
+
+    const clamped = to.parseSetupConfig_(
+      [1000, "Years"],
+      ["ZZ", "Same as Residence", "1970-06-15", 40, 40, "No", -1, -1, 55, -1, 60, 2],
+      spreadsheet
+    );
+
+    expect(clamped).toMatchObject({
+      projLength: 25,
+      projMonths: 300,
+      provinceCode: "ON",
+      lifJurisdiction: "ON",
+      startAge: 65,
+      endAge: 95,
+      desiredAfterTaxIncome: 0,
+      cppBase65: 0,
+      cppStartAge: 65,
+      oasBase65: 0,
+      oasStartAge: 65,
+      inflationRate: 0.02
+    });
+  });
 });

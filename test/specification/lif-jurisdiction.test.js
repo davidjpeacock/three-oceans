@@ -84,6 +84,17 @@ describe("LIF jurisdiction specification", () => {
     expect(lifMaxRateAtAge(header, rows, 65)).toBe(0.072);
   });
 
+  it("returns the same config from the snapshot and standalone readers", () => {
+    const spreadsheet = new FakeSpreadsheet("America/Toronto");
+    const runtime = createRuntime({ spreadsheet });
+    const setup = seedLifSetup(runtime, { province: "BC", lifJurisdiction: "Same as Residence" });
+
+    const snapshot = runtime.to.readSetupSnapshot_(setup);
+    const config = runtime.to.readSetupConfig_(setup);
+
+    expect(config).toEqual(snapshot.cfg);
+  });
+
   it("treats an empty LIF jurisdiction as Same as Residence", () => {
     const spreadsheet = new FakeSpreadsheet("America/Toronto");
     const runtime = createRuntime({ spreadsheet });
