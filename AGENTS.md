@@ -14,7 +14,7 @@ does include Node-based development tooling (`npm` + Vitest) for tests and CI.
 - Users edit a single `Setup` tab. The script generates and maintains up to six
   other tabs, only for active modules: `Projection`, `Projection Charts`,
   `Drawdown`, `Drawdown Charts`, `Debt Payoff`, and `Debt Charts`.
-- Current version: **0.8.0**.
+- Current version: **0.8.1**.
 - License: **GPL-3.0**; copyright headers must be preserved.
 - Educational/personal modeling only — never present outputs as financial,
   tax, or legal advice.

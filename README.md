@@ -1,6 +1,6 @@
 # Three Oceans
 
-### Canadian Retirement & Debt Wayfinder (`v0.8.0`)
+### Canadian Retirement & Debt Wayfinder (`v0.8.1`)
 
 **Three Oceans** is an open-source, self-contained personal finance, debt-payoff,
 and Canadian retirement drawdown modeling suite built for **Google Sheets** and

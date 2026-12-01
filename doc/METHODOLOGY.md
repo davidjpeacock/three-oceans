@@ -57,7 +57,7 @@ Tax brackets, basic personal amounts, surtax and phaseout thresholds, and the OA
 
 ---
 
-## 5. Known Simplifications (v0.8.0)
+## 5. Known Simplifications (v0.8.1)
 
 - Single-individual model (no spousal income splitting or survivor benefit modeling).
 - Drawdown covers retirement accounts only: `RRSP`/`RRIF`, `LIRA`/`LIF`, `TFSA`, and defined benefit pensions. Non-registered/general savings accounts remain projection-only; modeling their capital gains, eligible dividends, and interest income in drawdown is a future feature.
