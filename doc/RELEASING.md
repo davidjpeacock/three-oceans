@@ -62,11 +62,21 @@ references disagree.
    npm test
    ```
 
-3. Update `package.json` and `package-lock.json` together. For example:
+3. If the target version differs from the current `package.json` version,
+   update `package.json` and `package-lock.json` together:
 
    ```bash
-   npm version --no-git-tag-version X.Y.Z
+   VERSION=0.9.0
+   npm version --no-git-tag-version "$VERSION"
    ```
+
+   Use a concrete semantic version. `X.Y.Z` in this guide is notation, not a
+   literal command argument.
+
+   If you are releasing the current version as-is — for example, the first
+   release at `0.8.0` when `package.json` is already `0.8.0` — skip this step.
+   `npm version` fails when the target equals the current version because there
+   is nothing to change. The package metadata is already correct.
 
 4. Update the version in the six `.gs` headers and in:
    - `README.md`
@@ -95,11 +105,13 @@ the existing version references inconsistent.
 
 ## 4. Tagging
 
-After the release-prep commit is on `main`:
+After the release-prep commit is on `main`, replace the example version below
+with the real one:
 
 ```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z
+VERSION=0.9.0
+git tag "v${VERSION}"
+git push origin "v${VERSION}"
 ```
 
 The tag must be exactly `v` plus the project version. A tag such as
