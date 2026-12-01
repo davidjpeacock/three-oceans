@@ -331,7 +331,10 @@ Keep this shape stable; `ProjectionEngine`, `RetirementDrawdown`, and
 - `formatCenterSettingsAndLumps_`: compatibility wrapper; its
   `readCenterSettingsAndLumps_` step parses existing projection, lump-sum, and
   drawdown state, and `renderCenterSettingsAndLumps_` writes and formats it.
-- Other `format*` functions: accounts, debts/settings, pensions.
+- `formatDebtsSection_`: compatibility wrapper; `readDebtsSection_` parses
+  existing debt, settings, and lump-sum state, and `renderDebtsSection_` writes
+  and formats it.
+- Other `format*` functions: accounts, pensions.
 - Row-readiness guards (`isAccountRowReady_`, `isDebtRowReady_`, etc.) prevent
   rebuilding on partially typed rows.
 - `parseSetupConfig_`: single parser for projection and drawdown settings,

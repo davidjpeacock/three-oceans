@@ -56,6 +56,8 @@ const EXPORTS = [
   "formatCenterSettingsAndLumps_",
   "formatPensionsTable_",
   "evaluateRolloverMatch_",
+  "readDebtsSection_",
+  "renderDebtsSection_",
   "formatDebtsSection_",
   "parseSetupConfig_",
   "readSetupSnapshot_",

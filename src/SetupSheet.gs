@@ -627,10 +627,8 @@ function formatPensionsTable_(setupSheet) {
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 }
 
-function formatDebtsSection_(setupSheet, editedRolloverField) {
+function readDebtsSection_(setupSheet, editedRolloverField) {
   const ss = setupSheet.getParent();
-  const borderColor = "#455A64";
-  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
   const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
 
   const aeValues = setupSheet.getRange(2, 1, sheetMaxRows - 1, 5).getValues();
@@ -785,6 +783,41 @@ function formatDebtsSection_(setupSheet, editedRolloverField) {
   if (!hasSavedTopUp && legacyTotalBudget !== null) {
     savedTopUp = Math.max(0, legacyTotalBudget - activeMinsSum);
   }
+
+  return {
+    activeAccounts,
+    activeAccountNames,
+    activeVehicles,
+    savedStrategy,
+    savedTopUp,
+    savedRolloverEnabled,
+    savedRolloverAccount,
+    savedRolloverVehicle,
+    savedLumpEntries,
+    settingsStartIdx,
+    lastDebtRow,
+    activeLoanNames
+  };
+}
+
+function renderDebtsSection_(setupSheet, debtState) {
+  const {
+    activeAccounts,
+    activeAccountNames,
+    activeVehicles,
+    savedStrategy,
+    savedTopUp,
+    savedRolloverEnabled,
+    savedRolloverAccount,
+    savedRolloverVehicle,
+    savedLumpEntries,
+    settingsStartIdx,
+    lastDebtRow,
+    activeLoanNames
+  } = debtState;
+  const borderColor = "#455A64";
+  const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
+  const sheetMaxRows = Math.max(2, setupSheet.getMaxRows());
 
   setupSheet.getRange(1, 11, sheetMaxRows, 4)
     .setBorder(false, false, false, false, false, false)
@@ -958,6 +991,11 @@ function formatDebtsSection_(setupSheet, editedRolloverField) {
     lumpStartRow,
     lumpEndRow
   };
+}
+
+function formatDebtsSection_(setupSheet, editedRolloverField) {
+  const debtState = readDebtsSection_(setupSheet, editedRolloverField);
+  return renderDebtsSection_(setupSheet, debtState);
 }
 
 function parseSetupConfig_(projectionSettings, drawdownSettings, spreadsheet) {
