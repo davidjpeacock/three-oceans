@@ -5,11 +5,13 @@ This repository uses a layered test strategy. The first layer is a
 current debt, projection, drawdown, tax, and Setup-reader behavior so refactors
 are provably safe. The second layer is a **specification suite** that checks
 hand-calculated correctness for tax boundaries, LIF/CRA minimums, and parser
-fallbacks.
+fallbacks. A **property suite** then generates wide input ranges to verify
+invariants across the engines.
 
 > Characterization tests prove the output is **stable**; specification tests
-> prove it is **correct**. Fake-Sheets contract tests and real-runtime smoke
-> tests are planned follow-up layers.
+> prove it is **correct**; property tests prove invariants hold across generated
+> inputs. Remaining contract and real-runtime smoke tests are planned follow-up
+> layers.
 
 ---
 
@@ -29,6 +31,7 @@ Useful commands:
 | `npm run test:characterization` | Run only `test/characterization` |
 | `npm run test:specification` | Run only `test/specification` |
 | `npm run test:contract` | Run only `test/contract` |
+| `npm run test:property` | Run only `test/property` |
 | `npm run test:update-goldens` | Rewrite golden files from current output |
 
 CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
@@ -68,6 +71,7 @@ duplicated in the test suite.
 | LIF / health premium | Jurisdiction-by-age LIF rates and Ontario premium curve |
 | Shared helpers | Percent/currency/date parsing, drawdown year, inflation, rollover matching/allocation |
 | Module lifecycle | Active-module detection, generated-tab cleanup, chart-tab cleanup, viewport fallback |
+| Property invariants | Tax bounds/monotonicity, projection accounting, debt balance identity, drawdown accounting, rollover allocation |
 
 ### Specification tests (Phase 2)
 
@@ -97,6 +101,31 @@ regression goldens:
   shortfall.
 - DB pension indexing at 0%, 50%, and 100% CPI, bridge benefits only before 65,
   and lifetime benefits starting at the configured DB start age.
+
+### Property tests (Phase 2)
+
+`test/property/` uses `fast-check` to generate valid inputs and assert
+invariants across the engines:
+
+- Tax: finite, non-negative, no greater than income, monotonic in income, and
+  clawback no greater than OAS received.
+- Projection: per-account and combined balance/flow/growth conservation, and
+  non-negative balances.
+- Debt: remaining-balance identity, cumulative interest, 360-month cap, and
+  zero interest when every APR is 0%.
+- Drawdown: net equals gross minus tax, total ending balance equals account
+  endings, non-negative balances, and TFSA withdrawals within the starting
+  balance.
+- Rollover: allocations are non-negative, sum to the pool for valid targets,
+  are zero for invalid targets, and only hit matched accounts.
+
+Runs are deterministic by default with seed `20261130`. Override locally with
+`PROPERTY_SEED` and `PROPERTY_RUNS`; a failing run prints its seed and shrunk
+counterexample.
+
+These tests found and drove the fix for a debt-simulation bug where a lump-sum
+overage cascading to another loan in the same month counted that loan's interest
+twice.
 
 ### Module lifecycle tests (start of Phase 3)
 
@@ -180,15 +209,17 @@ The scenario test discovers JSON files automatically and writes
   tests for new edge cases instead of growing one scenario indefinitely.
 - Non-registered/general savings accounts are projection-only. Drawdown
   coverage for them is out of scope until that feature is designed.
+- Property tests verify invariants, not exact policy values. Tax-table and
+  threshold correctness still comes from the specification suite.
+- Property runs are deterministic in CI; use `PROPERTY_SEED` and
+  `PROPERTY_RUNS` to explore additional cases locally.
 
 ---
 
 ## Planned next layers
 
-1. **Remaining Phase 2 work** — property-based invariants for tax, projection,
-   debt, drawdown, and rollover.
-2. **Remaining contract tests** — `onEdit` rebuild scoping, tab order,
+1. **Remaining contract tests** — `onEdit` rebuild scoping, tab order,
    legacy-tab cleanup, viewport preservation, row-readiness guards, formatting,
    and idempotent rebuilds.
-3. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
+2. **Real-runtime smoke tests** — a dedicated test spreadsheet and optional
    nightly Apps Script execution.

@@ -46,7 +46,7 @@ Choose whichever setup path fits your workflow:
 - **[Getting Started Guide](doc/GETTING_STARTED.md)** — Prerequisites, template setup, manual script installation, first-run permissions, and troubleshooting.
 - **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Setup` tab and walkthrough of all generated schedules and charts.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
-- **[Testing Guide](doc/TESTING.md)** — How the characterization and specification suites work, how to run them, and how to review golden-output changes.
+- **[Testing Guide](doc/TESTING.md)** — How the characterization, specification, contract, and property suites work, how to run them, and how to review golden-output changes.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
 
 ---
@@ -69,7 +69,8 @@ Choose whichever setup path fits your workflow:
     │   ├── golden/
     │   ├── characterization/
     │   ├── specification/
-    │   └── contract/
+    │   ├── contract/
+    │   └── property/
     └── src/
         ├── appsscript.json
         ├── ConfigAndUtils.gs

@@ -14,9 +14,11 @@
     "test:characterization": "vitest run test/characterization",
     "test:specification": "vitest run test/specification",
     "test:contract": "vitest run test/contract",
+    "test:property": "vitest run test/property",
     "test:update-goldens": "UPDATE_GOLDENS=1 vitest run"
   },
   "devDependencies": {
+    "fast-check": "^4.11.0",
     "vitest": "^4.1.12"
   }
 }

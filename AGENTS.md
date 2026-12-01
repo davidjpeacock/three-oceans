@@ -73,9 +73,12 @@ compares normalized output against reviewed JSON goldens.
   boundaries, LIF/CRA minimums and jurisdiction resolution, parser fallbacks,
   projection/drawdown edge cases, DB indexing, and debt limits.
 - `test/contract/` — orchestration and generated-tab lifecycle tests.
+- `test/property/` — `fast-check` invariants for tax, projection, debt,
+  drawdown, and rollover.
 
 Characterization tests prove stability; specification tests prove correctness;
-contract tests prove workbook behavior.
+contract tests prove workbook behavior; property tests prove invariants across
+generated inputs.
 
 Commands:
 
@@ -84,8 +87,13 @@ npm test                      # run the suite
 npm run test:watch            # watch mode
 npm run test:specification    # run only specification tests
 npm run test:contract         # run only contract tests
+npm run test:property         # run only property tests
 npm run test:update-goldens   # regenerate goldens, then review the diff
 ```
+
+Property runs use a fixed seed (`20261130`) for reproducibility. Use
+`PROPERTY_SEED` and `PROPERTY_RUNS` locally to explore more cases. Failing runs
+print the seed and shrunk counterexample.
 
 Golden rules:
 
@@ -120,7 +128,8 @@ three-oceans/
 │   ├── golden/                ← reviewed expected outputs
 │   ├── characterization/      ← characterization tests
 │   ├── specification/         ← hand-calculated correctness tests
-│   └── contract/              ← orchestration and tab-lifecycle tests
+│   ├── contract/              ← orchestration and tab-lifecycle tests
+│   └── property/              ← generated-input invariant tests
 └── src/
     ├── appsscript.json        ← manifest (version + scopes + timezone)
     ├── ConfigAndUtils.gs      ← constants, 2026 tax config, parsing/layout helpers
@@ -301,7 +310,9 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
 - Menu + entry points + orchestration (see pipeline above).
 - `activeModulesForSnapshot_`: decides which generated tabs should exist.
 - `simulateDebtPayoff_`: monthly avalanche/snowball simulation, lump sums,
-  surplus cascade, minimums-only baseline, interest/months saved.
+  surplus cascade, minimums-only baseline, interest/months saved. The monthly
+  loop snapshots each loan's total obligation before cascading surplus; do not
+  recompute it from the post-settlement balance or interest is double-counted.
 - `computeDebtModel`: single source of the debt model used by all builders;
   it calls the rollover helpers in `SetupSheet.gs` to route the freed-up debt
   budget into investments after payoff.
@@ -378,6 +389,10 @@ When making a change:
   unless explicitly requested.
 - The `LEGACY_CHART_TABS` cleanup deletes old singular chart tabs; preserve that
   migration path.
+- In `simulateDebtPayoff_`, monthly total owed is snapshotted before surplus
+  cascades to other loans. Recomputing `d[c] + interest` after a settlement
+  double-counts interest when one loan's overage pays another loan in the same
+  month.
 
 ## Git conventions observed
 
