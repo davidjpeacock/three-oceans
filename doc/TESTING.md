@@ -33,6 +33,7 @@ Useful commands:
 | `npm run test:contract` | Run only `test/contract` |
 | `npm run test:property` | Run only `test/property` |
 | `npm run test:update-goldens` | Rewrite golden files from current output |
+| `npm run validate:release` | Validate version, manifest, and optional release tag |
 
 CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
 to `main` (`.github/workflows/test.yml`).
@@ -72,6 +73,7 @@ duplicated in the test suite.
 | Shared helpers | Percent/currency/date parsing, drawdown year, inflation, rollover matching/allocation |
 | Module lifecycle | Active-module detection, generated-tab cleanup, chart-tab cleanup, viewport fallback |
 | Property invariants | Tax bounds/monotonicity, projection accounting, debt balance identity, drawdown accounting, rollover allocation |
+| Repository integrity | Version consistency across source and docs; Apps Script manifest keys and scopes |
 
 ### Specification tests (Phase 2)
 
@@ -154,6 +156,17 @@ The remaining contract tests cover workbook behavior around the engines:
 - Setup headers, frozen rows, spacer widths, and data-validation lists.
 - Generated-sheet frozen panes and chart counts.
 - Identical output on a second full rebuild.
+
+### Repository integrity and release checks
+
+`test/repo/release-integrity.test.js` checks that every declared project version
+is consistent and that `src/appsscript.json` contains only recognized manifest
+keys and the expected OAuth scopes.
+
+The tag-triggered release workflow runs the same validation through
+`npm run validate:release`, then builds the artifact and publishes the GitHub
+Release. The full maintainer process is documented in
+[RELEASING.md](RELEASING.md).
 
 ---
 

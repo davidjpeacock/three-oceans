@@ -1,0 +1,255 @@
+# Releasing Three Oceans
+
+This is the maintainer runbook for versioning, tagging, building the release
+artifact, and publishing the GitHub Release. It applies to maintainers; end
+users should start with [Getting Started](GETTING_STARTED.md).
+
+The release process is automated after a version tag is pushed. There is no
+Google Apps Script deployment in CI, and no Google credentials are stored in
+the repository or GitHub secrets.
+
+---
+
+## 1. What the process produces
+
+Pushing a tag such as `v0.8.0` triggers `.github/workflows/release.yml`, which:
+
+1. Checks out the tagged commit.
+2. Installs Node 22 dependencies with `npm ci`.
+3. Runs the full test suite with `npm test`.
+4. Validates version consistency, the Apps Script manifest, and the tag.
+5. Builds `three-oceans-v0.8.0.zip`.
+6. Creates or updates the GitHub Release for the tag and attaches the zip.
+7. Generates release notes from the commit history.
+
+The GitHub Release is the release. The zip is the Apps Script source package.
+Installing it into Google Sheets remains a manual step.
+
+---
+
+## 2. Version locations
+
+A release version must be updated in every place it is declared:
+
+- `src/Main.gs`
+- `src/ConfigAndUtils.gs`
+- `src/SetupSheet.gs`
+- `src/ProjectionEngine.gs`
+- `src/TaxAndDrawdown.gs`
+- `src/DebtPayoff.gs`
+- `package.json`
+- `package-lock.json` (root package version and lockfile version)
+- `README.md`
+- `DISCLAIMER.md`
+- `AGENTS.md`
+- `doc/METHODOLOGY.md`
+
+`src/appsscript.json` intentionally has no version field. It is a strict
+manifest and must contain only Apps Script configuration keys.
+
+The repository-integrity test and the release validator both fail if these
+references disagree.
+
+---
+
+## 3. Release preparation
+
+1. Confirm `main` is clean and green.
+2. Run:
+
+   ```bash
+   npm ci
+   npm test
+   ```
+
+3. Update `package.json` and `package-lock.json` together. For example:
+
+   ```bash
+   npm version --no-git-tag-version X.Y.Z
+   ```
+
+4. Update the version in the six `.gs` headers and in:
+   - `README.md`
+   - `DISCLAIMER.md`
+   - `AGENTS.md`
+   - `doc/METHODOLOGY.md`
+
+5. Run the release validator without a tag:
+
+   ```bash
+   npm run validate:release
+   ```
+
+6. Run the full suite again:
+
+   ```bash
+   npm test
+   ```
+
+7. Commit the release-prep changes and merge them to `main`.
+
+Development PRs do not need to bump the version. They simply must not leave
+the existing version references inconsistent.
+
+---
+
+## 4. Tagging
+
+After the release-prep commit is on `main`:
+
+```bash
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+The tag must be exactly `v` plus the project version. A tag such as
+`v0.8.0` is valid for version `0.8.0`; `v0.8` or `release-0.8.0` is not.
+
+GitHub Actions handles everything after the tag push. Watch the **Release**
+workflow and confirm that the GitHub Release appears with the zip attached.
+
+---
+
+## 5. Release artifact
+
+The zip contains:
+
+```text
+three-oceans-vX.Y.Z/
+├── README.md
+├── LICENSE
+├── DISCLAIMER.md
+├── src/
+│   ├── appsscript.json
+│   ├── Main.gs
+│   ├── ConfigAndUtils.gs
+│   ├── SetupSheet.gs
+│   ├── ProjectionEngine.gs
+│   ├── TaxAndDrawdown.gs
+│   └── DebtPayoff.gs
+└── doc/
+    ├── GETTING_STARTED.md
+    ├── USER_GUIDE.md
+    ├── METHODOLOGY.md
+    ├── TESTING.md
+    └── RELEASING.md
+```
+
+The original relative paths are preserved so links in `README.md` and
+`GETTING_STARTED.md` continue to work inside the zip.
+
+Excluded from the artifact:
+
+- `test/`
+- `package.json`
+- `package-lock.json`
+- `vitest.config.js`
+- `.github/`
+- `.npmrc`
+- `.gitignore`
+- `.claspignore`
+- `AGENTS.md`
+- `scripts/`
+
+The test suite does not ship, but `doc/TESTING.md` does so the README's
+documentation links remain valid.
+
+---
+
+## 6. Installing from the artifact
+
+Unzip the release, then follow **Setup Path B** in
+[Getting Started](GETTING_STARTED.md). Copy the six `.gs` files and
+`appsscript.json` from the zip's `src/` directory into the Apps Script editor.
+
+The release artifact is source code plus documentation, not a Google Sheets
+template. The public template copy link remains separate in `README.md`.
+
+---
+
+## 7. Workflow details
+
+The release workflow is `.github/workflows/release.yml`.
+
+It triggers only on tags matching `v*`, and it requests `contents: write` so it
+can create the GitHub Release.
+
+The workflow runs `npm test` before publishing. If any test fails, no release is
+created.
+
+Release notes use GitHub's generated notes from commits and pull requests. The
+project's structured commit format makes those notes useful without a separate
+changelog file.
+
+The release publish step is idempotent for reruns:
+
+- If the release does not exist, it creates it and attaches the zip.
+- If the release already exists, it uploads the zip with `--clobber`.
+
+This means a failed workflow can be rerun after fixing the problem.
+
+---
+
+## 8. Verifying locally
+
+Before tagging:
+
+```bash
+npm test
+RELEASE_TAG=vX.Y.Z npm run validate:release
+```
+
+To inspect a release artifact after the workflow runs:
+
+```bash
+gh release download vX.Y.Z --pattern "three-oceans-vX.Y.Z.zip"
+unzip -l three-oceans-vX.Y.Z.zip
+```
+
+Check that the zip contains `src/`, the user documentation, `LICENSE`, and
+`DISCLAIMER.md`, and does not contain `test/` or tooling files.
+
+---
+
+## 9. Failure handling
+
+### Tests or validation fail before publishing
+
+Fix the issue on `main`, then delete and recreate the tag:
+
+```bash
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
+# fix, commit, merge
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+If a GitHub Release was already created with the bad tag, delete it first:
+
+```bash
+gh release delete vX.Y.Z
+```
+
+### Version and tag disagree
+
+The validator reports the expected tag. Update every version reference listed
+in section 2, regenerate the lockfile if necessary, and retag.
+
+### The workflow fails after creating the release
+
+Fix the underlying problem and rerun the workflow. The publish step updates the
+existing release asset rather than failing on a duplicate release.
+
+---
+
+## 10. Out of scope
+
+- Google Apps Script deployment from CI.
+- Google credentials in GitHub Actions.
+- Automated version bumps on feature PRs.
+- Publishing the Google Sheets template copy.
+- Real-runtime smoke testing during release.
+
+Real-runtime smoke testing, when added, will use a separate test-only Apps Script
+project and will not be part of the release artifact or the tag workflow.

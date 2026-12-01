@@ -73,6 +73,9 @@ Script globals. Four layers are implemented, and all run through `npm test`:
 - **Property** (`test/property`) — `fast-check` invariants for tax, projection,
   debt, drawdown, and rollover.
 
+Repository-integrity tests in `test/repo` validate version consistency and the
+Apps Script manifest as part of `npm test`.
+
 Harness and fixtures:
 
 - `test/harness/load-gas.js` — concatenates `src/*.gs` in deployment order
@@ -137,11 +140,14 @@ three-oceans/
 ├── .gitignore
 ├── .claspignore               ← keeps tests out of Apps Script pushes
 ├── .github/workflows/test.yml ← CI full test suite (Node 22/24)
+├── .github/workflows/release.yml ← tag-triggered GitHub Release
+├── scripts/                   ← release validation helpers
 ├── doc/
 │   ├── GETTING_STARTED.md     ← install + first-run auth
 │   ├── USER_GUIDE.md          ← field-by-field Setup reference
 │   ├── METHODOLOGY.md         ← financial math, sequencing, tax rules
-│   └── TESTING.md             ← test strategy, commands, golden workflow
+│   ├── TESTING.md             ← test strategy, commands, golden workflow
+│   └── RELEASING.md           ← versioning, tagging, artifact, release runbook
 ├── test/
 │   ├── harness/               ← VM loader, fake Sheets, fixed clock, goldens
 │   ├── fixtures/scenarios/    ← synthetic Setup snapshots
@@ -149,7 +155,8 @@ three-oceans/
 │   ├── characterization/      ← characterization tests
 │   ├── specification/         ← hand-calculated correctness tests
 │   ├── contract/              ← orchestration and tab-lifecycle tests
-│   └── property/              ← generated-input invariant tests
+│   ├── property/              ← generated-input invariant tests
+│   └── repo/                  ← version and manifest integrity tests
 └── src/
     ├── appsscript.json        ← manifest (scopes + timezone + runtime)
     ├── Main.gs                ← menu, triggers, orchestration, module activation
@@ -390,8 +397,8 @@ When making a change:
 6. If behavior changes for an existing workbook, add migration logic or make
    the change backward-compatible. Never require users to start from a blank
    sheet.
-7. Update the version string everywhere it appears (each `.gs` header,
-   `package.json`, `README.md`) when preparing a release.
+7. For a release, follow `doc/RELEASING.md`. It lists every version location
+   and the tag/validation steps; run `npm run validate:release` before tagging.
 8. Run `npm test`. If behavior intentionally changed, regenerate goldens with
    `npm run test:update-goldens` and review every diff before committing.
 9. For engine-math changes, run the property suite with an alternate
@@ -433,6 +440,20 @@ When making a change:
   `EBADENGINE` and is not a supported development environment.
 - Property failures print a seed and shrunk counterexample. Reproduce with
   `PROPERTY_SEED=<seed> npm run test:property` before changing an invariant.
+
+## Releases
+
+Releases are tag-triggered and documented in full in `doc/RELEASING.md`.
+
+- A release-prep commit bumps every version reference and merges to `main`.
+- Pushing a tag such as `v0.8.0` runs `.github/workflows/release.yml`.
+- The workflow runs the full suite, validates versions/manifest/tag, builds a
+  zip containing `src/` plus documentation, `LICENSE`, and `DISCLAIMER.md`,
+  and creates the GitHub Release.
+- Tests and tooling are excluded from the artifact.
+- CI does not deploy to Apps Script and holds no Google credentials.
+- `scripts/release-validation.js` is shared by the integrity tests and the
+  release validator.
 
 ## Git conventions
 

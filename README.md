@@ -50,6 +50,7 @@ Choose whichever setup path fits your workflow:
 - **[User Guide](doc/USER_GUIDE.md)** — Complete field-by-field reference for the `Setup` tab and walkthrough of all generated schedules and charts.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — How the debt rollover engine, drawdown sequencing, LIF/RRIF rules, and 2026 Canadian tax calculations work under the hood.
 - **[Testing Guide](doc/TESTING.md)** — How the characterization, specification, contract, and property suites work, how to run them, and how to review golden-output changes.
+- **[Releasing Guide](doc/RELEASING.md)** — Maintainer workflow for versioning, tagging, automated artifact builds, and GitHub Releases.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)** — Important scope, accuracy, and liability limitations.
 
 ---
@@ -68,11 +69,14 @@ Choose whichever setup path fits your workflow:
     ├── .gitignore
     ├── .claspignore
     ├── .github/workflows/test.yml
+    ├── .github/workflows/release.yml
+    ├── scripts/
     ├── doc/
     │   ├── GETTING_STARTED.md
     │   ├── USER_GUIDE.md
     │   ├── METHODOLOGY.md
-    │   └── TESTING.md
+    │   ├── TESTING.md
+    │   └── RELEASING.md
     ├── test/
     │   ├── harness/
     │   ├── fixtures/
@@ -80,7 +84,8 @@ Choose whichever setup path fits your workflow:
     │   ├── characterization/
     │   ├── specification/
     │   ├── contract/
-    │   └── property/
+    │   ├── property/
+    │   └── repo/
     └── src/
         ├── appsscript.json
         ├── Main.gs
