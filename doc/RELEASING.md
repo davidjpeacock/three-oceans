@@ -117,6 +117,9 @@ git push origin "v${VERSION}"
 The tag must be exactly `v` plus the project version. A tag such as
 `v1.2.3` is valid for version `1.2.3`; `v1.2` or `release-1.2.3` is not.
 
+Release tags should be protected against updates and deletions; see
+[GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
+
 GitHub Actions handles everything after the tag push. Watch the **Release**
 workflow and confirm that the GitHub Release appears with the zip attached.
 

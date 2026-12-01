@@ -147,7 +147,8 @@ three-oceans/
 │   ├── USER_GUIDE.md          ← field-by-field Setup reference
 │   ├── METHODOLOGY.md         ← financial math, sequencing, tax rules
 │   ├── TESTING.md             ← test strategy, commands, golden workflow
-│   └── RELEASING.md           ← versioning, tagging, artifact, release runbook
+│   ├── RELEASING.md           ← versioning, tagging, artifact, release runbook
+│   └── GITHUB_SETTINGS.md     ← rulesets, required checks, merge policy
 ├── test/
 │   ├── harness/               ← VM loader, fake Sheets, fixed clock, goldens
 │   ├── fixtures/scenarios/    ← synthetic Setup snapshots
@@ -455,6 +456,8 @@ Releases are tag-triggered and documented in full in `doc/RELEASING.md`.
 - CI does not deploy to Apps Script and holds no Google credentials.
 - `scripts/release-validation.js` is shared by the integrity tests and the
   release validator.
+- Branch/tag rulesets and required checks are documented in
+  `doc/GITHUB_SETTINGS.md`; the required aggregate check is `CI gate`.
 
 ## Git conventions
 

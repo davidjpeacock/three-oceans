@@ -36,7 +36,8 @@ Useful commands:
 | `npm run validate:release` | Validate version, manifest, and optional release tag |
 
 CI runs `npm ci && npm test` on Node 22 and 24 for every pull request and push
-to `main` (`.github/workflows/test.yml`).
+to `main` (`.github/workflows/test.yml`). Branch protection should require the
+aggregate `CI gate` check; see [GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
 
 ---
 
