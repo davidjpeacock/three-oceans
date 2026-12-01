@@ -13,9 +13,12 @@ check. Those rules must be configured in GitHub.
 
 Create a ruleset targeting `main`:
 
-**Settings → Rules → Rulesets → New branch ruleset**
+**Settings → Rulesets → New ruleset → New branch ruleset**
 
-Use these settings:
+In the current repository UI, **Rulesets** is under the “Code, planning, and
+automation” section of the Settings sidebar.
+
+Name the ruleset something like `main-protection`, then use these settings:
 
 - **Target branches:** `main`
 - **Enforcement status:** Active
@@ -29,22 +32,23 @@ Use these settings:
     - GitHub does not allow self-approval. Requiring one approval would block
       the sole maintainer. If the current GitHub UI will not accept zero,
       require a pull request without enabling the review requirement.
-  - **Dismiss stale pull request approvals:** not applicable with 0 approvals.
+  - **Dismiss stale pull request approvals when new commits are pushed:** not
+    applicable with 0 approvals.
   - **Require review from Code Owners:** disabled for now. Re-enable if a
     second technical reviewer joins.
   - **Require approval of the most recent reviewable push:** not applicable
     with 0 approvals.
-- **Require status checks to pass:** enabled
+- **Require status checks to pass before merging:** enabled
   - Add **`CI gate`**.
   - Enable **Require branches to be up to date before merging**.
 - **Require conversation resolution before merging:** enabled
 - **Require linear history:** enabled
 - **Require signed commits:** optional; not required for correctness.
-- **Require deployments to succeed:** disabled.
 
-The required check may appear in the selection list as `Tests / CI gate` or
-`CI gate`. Select the aggregate job, not the individual Node 22/24 matrix
-entries. The aggregate job is present in `.github/workflows/test.yml`.
+The required check name is the job name. Select **`CI gate`**, not the
+individual Node 22/24 matrix entries. If GitHub displays the check with a
+workflow prefix, select the entry ending in `CI gate`. The aggregate job is
+present in `.github/workflows/test.yml`.
 
 ### Required check behavior
 
@@ -61,9 +65,9 @@ The test workflow has no path filters, so the check cannot remain in an
 
 Create a ruleset targeting tags:
 
-**Settings → Rules → Rulesets → New tag ruleset**
+**Settings → Rulesets → New ruleset → New tag ruleset**
 
-Use these settings:
+Name the ruleset something like `release-tags`, then use these settings:
 
 - **Target tags:** `v*`
 - **Enforcement status:** Active
@@ -90,8 +94,8 @@ Release preparation and tagging are documented in
 - **Allow merge commits:** disabled.
   - Use rebase merge by default to preserve the project's structured commits.
     Use squash only when the PR's individual commits are noisy.
-- **Default commit message:** use the pull request title or the first commit,
-  depending on merge method. Keep PR titles meaningful either way.
+  - Set the commit-message dropdown for each allowed merge method to the format
+    you want. Keep pull request titles meaningful either way.
 
 Recommended solo-maintainer loop:
 
@@ -129,15 +133,19 @@ repository has another technical maintainer.
 
 **Settings → Actions → General**
 
-- **Actions permissions:** allow the repository's own actions.
-- **Workflow permissions:** default to read-only repository contents.
+- **Actions permissions:** choose **Allow all actions and reusable workflows**
+  (or a restricted policy if you pin the allowed actions).
+- **Workflow permissions:** default to **Read repository contents and packages
+  permissions**.
   - The test workflow explicitly requests `contents: read`.
   - The release workflow explicitly requests `contents: write`.
 - **Allow GitHub Actions to create and approve pull requests:** disabled unless
   an automation actually needs it.
-- **Fork pull request workflows:** require approval for first-time contributors
-  if the repository accepts external contributions.
-  - The test workflow needs no secrets, so external PR checks can run safely.
+- **Approval for running fork pull request workflows from contributors:**
+  select **Require approval for all external contributors** if the repository
+  accepts external pull requests.
+  - The test workflow needs no secrets, so external PR checks can run safely
+    once approved.
 
 ---
 
