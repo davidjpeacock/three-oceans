@@ -172,6 +172,19 @@ function solveGrossNeededForNet_(baseTaxable, oasReceived, targetNet, currentTax
   return 0.5 * (low + high);
 }
 
+const CRA_FIXED_MIN_RATE_BY_AGE = {
+  71: 0.0528, 72: 0.0540, 73: 0.0553, 74: 0.0567, 75: 0.0582,
+  76: 0.0598, 77: 0.0617, 78: 0.0636, 79: 0.0658, 80: 0.0682,
+  81: 0.0708, 82: 0.0738, 83: 0.0771, 84: 0.0808, 85: 0.0851,
+  86: 0.0899, 87: 0.0955, 88: 0.1021, 89: 0.1099, 90: 0.1192,
+  91: 0.1306, 92: 0.1449, 93: 0.1634, 94: 0.1879, 95: 0.2000
+};
+
+function getCraMinimumRate_(age) {
+  const capped = Math.min(Math.max(50, age), 95);
+  return (capped <= 70) ? (1 / (90 - capped)) : CRA_FIXED_MIN_RATE_BY_AGE[capped];
+}
+
 function accountTaxCategory_(account) {
   const name = account && account.name !== undefined ? String(account.name) : "";
   const vehicle = account && account.vehicle !== undefined ? String(account.vehicle) : "";
@@ -183,591 +196,639 @@ function accountTaxCategory_(account) {
   return "RRIF";
 }
 
-function buildDrawdownSchedule(snapshot, inner, debtModelIn, projectionIn) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const opts = inner || {};
-  const viewport = opts.skipViewport ? null : captureViewport_(ss);
-  const setupSheet = opts.skipEnsure ? ss.getSheetByName("Setup") : ensureSetupSheet_(ss);
-  const snap = snapshot || readSetupSnapshot_(setupSheet);
-  const cfg = readSetupConfig_(setupSheet, snap);
-  const dbPensions = readDefinedBenefitPensions_(setupSheet, snap);
+function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtModel, projection) {
   const hasDbPensions = dbPensions.length > 0;
-
-  const debtModel = debtModelIn || computeDebtModel(snap, ss);
   const baseCalendarYear = (debtModel.now || new Date()).getFullYear();
-  const firstDrawdownYear = firstDrawdownYear_(cfg);
+  const firstDrawdownCalendarYear = firstDrawdownYear_(config);
 
-  // Tier 2 Step D: consume the in-memory projection; never read back the rendered sheet.
-  const projection = projectionIn || buildProjectionData(snap, debtModel, debtModel.now);
+  const OAS_CLAWBACK_THRESHOLD_2026 = 95323;
 
-  const BASE_OAS_CLAWBACK_THRESHOLD = 95323;
-  const craFixedMinByAge = {
-    71: 0.0528, 72: 0.0540, 73: 0.0553, 74: 0.0567, 75: 0.0582,
-    76: 0.0598, 77: 0.0617, 78: 0.0636, 79: 0.0658, 80: 0.0682,
-    81: 0.0708, 82: 0.0738, 83: 0.0771, 84: 0.0808, 85: 0.0851,
-    86: 0.0899, 87: 0.0955, 88: 0.1021, 89: 0.1099, 90: 0.1192,
-    91: 0.1306, 92: 0.1449, 93: 0.1634, 94: 0.1879, 95: 0.2000
-  };
-  const getCraMinRate = (age) => {
-    const capped = Math.min(Math.max(50, age), 95);
-    return (capped <= 70) ? (1 / (90 - capped)) : craFixedMinByAge[capped];
-  };
-
-  const { accounts: rawAccounts, lumpEvents } = readAccountsAndLumpSums_(setupSheet, snap);
-  assignProjectionLayout_(rawAccounts, lumpEvents, debtModel); // shared projColCursor/hasCashFlowCol
-  const projRowValues = projection.matchingMonth ? projection.matchingMonth.row : [];
-
+  assignProjectionLayout_(rawAccounts, lumpEvents, debtModel);
+  const projectionRowValues = projection.matchingMonth ? projection.matchingMonth.row : [];
   const accounts = [];
 
-  rawAccounts.forEach((rawAcc) => {
-    const category = accountTaxCategory_(rawAcc);
+  rawAccounts.forEach((rawAccount) => {
+    const category = accountTaxCategory_(rawAccount);
     if (category) {
       accounts.push({
-        name: rawAcc.name,
-        vehicle: rawAcc.vehicle,
-        annualReturn: rawAcc.annualReturn,
-        sourceRow: rawAcc.sourceRow,
-        initialBal: Number(projRowValues[rawAcc.balCol - 1]) || 0,
+        name: rawAccount.name,
+        vehicle: rawAccount.vehicle,
+        annualReturn: rawAccount.annualReturn,
+        sourceRow: rawAccount.sourceRow,
+        initialBalance: Number(projectionRowValues[rawAccount.balCol - 1]) || 0,
         category
       });
     }
   });
 
-  if (accounts.length === 0 && !hasDbPensions) return;
+  if (accounts.length === 0 && !hasDbPensions) return { empty: true };
 
-  let colCursor = 3;
-  const govStartCol = colCursor;
-  const totGovCol = govStartCol + 2;
-  colCursor += 3;
+  let columnCursor = 3;
+  const governmentStartColumn = columnCursor;
+  const totalGovernmentColumn = governmentStartColumn + 2;
+  columnCursor += 3;
 
-  const dbStartCol = hasDbPensions ? colCursor : null;
-  const totDbCol = hasDbPensions ? colCursor + 2 : null;
+  const dbPensionStartColumn = hasDbPensions ? columnCursor : null;
+  const totalDbPensionColumn = hasDbPensions ? columnCursor + 2 : null;
   if (hasDbPensions) {
-    colCursor += 3;
+    columnCursor += 3;
   }
 
-  accounts.forEach((acc) => {
-    acc.startCol = colCursor;
-    if (acc.category === "RRIF") {
-      acc.width = 6;
-      acc.endCol = colCursor + 5;
-    } else if (acc.category === "LIF") {
-      acc.width = 8;
-      acc.endCol = colCursor + 7;
+  accounts.forEach((account) => {
+    account.startColumn = columnCursor;
+    if (account.category === "RRIF") {
+      account.width = 6;
+      account.endColumn = columnCursor + 5;
+    } else if (account.category === "LIF") {
+      account.width = 8;
+      account.endColumn = columnCursor + 7;
     } else {
-      acc.width = 3;
-      acc.endCol = colCursor + 2;
+      account.width = 3;
+      account.endColumn = columnCursor + 2;
     }
-    colCursor += acc.width;
+    columnCursor += account.width;
   });
 
-  const sumStartCol = colCursor;
-  const sumEndBalCol = sumStartCol + 4;
-  const mainTableTotalCols = sumEndBalCol;
-  const chartDataStartCol = mainTableTotalCols + 2;
-  const chartHelperCols = hasDbPensions ? 14 : 13;
-  const totalSheetCols = chartDataStartCol + chartHelperCols - 1;
+  const summaryStartColumn = columnCursor;
+  const summaryEndBalanceColumn = summaryStartColumn + 4;
+  const mainTableLastColumn = summaryEndBalanceColumn;
+  const chartDataStartColumn = mainTableLastColumn + 2;
+  const chartHelperColumnCount = hasDbPensions ? 14 : 13;
+  const totalSheetColumnCount = chartDataStartColumn + chartHelperColumnCount - 1;
 
-  let drawdownSheet = ss.getSheetByName("Drawdown");
+  const cppLabel = (config.provinceCode === "QC") ? "QPP" : "CPP";
+  const cppAdjustmentFactor = (config.cppStartAge < 65)
+    ? 1 - (65 - config.cppStartAge) * 0.072
+    : 1 + (config.cppStartAge - 65) * 0.084;
+  const oasAdjustmentFactor = 1 + (config.oasStartAge - 65) * 0.072;
+
+  const cppAdjustmentLabel = `${cppAdjustmentFactor >= 1 ? "+" : ""}${((cppAdjustmentFactor - 1) * 100).toFixed(1)}%`;
+  const oasAdjustmentLabel = `${oasAdjustmentFactor >= 1 ? "+" : ""}${((oasAdjustmentFactor - 1) * 100).toFixed(1)}%`;
+
+  const totalBaseDbPension = dbPensions.reduce((sum, pension) => sum + pension.annualBenefit, 0);
+  const bannerCells = [
+    `Residence: ${config.provinceName} (${config.provinceCode})`,
+    `LIF Jur: ${config.lifJurisdiction}`,
+    `Ages ${config.startAge}–${config.endAge}`,
+    `1st-Yr 0 Min: ${config.firstYearZeroMin}`,
+    `Target Net (${baseCalendarYear}$): $${Math.round(config.desiredAfterTaxIncome).toLocaleString()}`,
+    `${cppLabel} @${config.cppStartAge} (${cppAdjustmentLabel}): $${Math.round(config.cppBase65 * cppAdjustmentFactor).toLocaleString()}`,
+    `OAS @${config.oasStartAge} (${oasAdjustmentLabel}): $${Math.round(config.oasBase65 * oasAdjustmentFactor).toLocaleString()}`,
+    ...(hasDbPensions ? [`DB Pension (${baseCalendarYear}$): $${Math.round(totalBaseDbPension).toLocaleString()}/yr`] : []),
+    `Inflation: ${(config.inflationRate * 100).toFixed(2)}%/yr`
+  ];
+  const headerTopRow = 3;
+  const headerSubRow = 4;
+  const dataStartRow = 5;
+  const drawdownYearCount = Math.max(1, config.endAge - config.startAge + 1);
+  const lastDataRow = dataStartRow + drawdownYearCount - 1;
+
+  const headerLabels = new Array(totalSheetColumnCount).fill("");
+  const headerSubLabels = new Array(totalSheetColumnCount).fill("");
+
+  headerLabels[0] = "Year";
+  headerSubLabels[0] = "Calendar";
+  headerLabels[1] = "Age";
+  headerSubLabels[1] = "Jan 1";
+
+  headerLabels[2] = cppLabel;
+  headerSubLabels[2] = `Age ${config.cppStartAge} (${cppAdjustmentLabel})`;
+  headerLabels[3] = "OAS";
+  headerSubLabels[3] = `Age ${config.oasStartAge} (${oasAdjustmentLabel})`;
+  headerLabels[4] = "Gov Benefits";
+  headerSubLabels[4] = "Taxable Total";
+
+  if (hasDbPensions) {
+    const dbColumn = dbPensionStartColumn - 1;
+    headerLabels[dbColumn] = "DB Lifetime";     headerSubLabels[dbColumn] = "Indexed Benefit";
+    headerLabels[dbColumn + 1] = "DB Bridge";     headerSubLabels[dbColumn + 1] = "Until Age 65";
+    headerLabels[dbColumn + 2] = "DB Pension";    headerSubLabels[dbColumn + 2] = "Taxable Total";
+  }
+
+  accounts.forEach((account) => {
+    const column = account.startColumn - 1;
+    const rateLabel = `${(account.annualReturn * 100).toFixed(2)}%`;
+    if (account.category === "RRIF") {
+      headerLabels[column] = account.name;        headerSubLabels[column] = "Start Bal";
+      headerLabels[column + 1] = "CRA Min %"; headerSubLabels[column + 1] = "Factor";
+      headerLabels[column + 2] = "CRA Min $"; headerSubLabels[column + 2] = "Mandatory";
+      headerLabels[column + 3] = "Extra Draw";headerSubLabels[column + 3] = "Pre-Clawback";
+      headerLabels[column + 4] = "Overflow";  headerSubLabels[column + 4] = "Post-TFSA";
+      headerLabels[column + 5] = "End Bal";   headerSubLabels[column + 5] = rateLabel;
+    } else if (account.category === "LIF") {
+      headerLabels[column] = account.name;                         headerSubLabels[column] = "Start Bal";
+      headerLabels[column + 1] = "CRA Min %";                  headerSubLabels[column + 1] = "Floor";
+      headerLabels[column + 2] = `${config.lifJurisdiction} Max %`; headerSubLabels[column + 2] = "LIF Cap";
+      headerLabels[column + 3] = "Min Draw $";                 headerSubLabels[column + 3] = "Mandatory";
+      headerLabels[column + 4] = "Max Draw $";                 headerSubLabels[column + 4] = "LIF Ceiling";
+      headerLabels[column + 5] = "Extra Draw";                 headerSubLabels[column + 5] = "Pre-Clawback";
+      headerLabels[column + 6] = "Overflow";                   headerSubLabels[column + 6] = "Post-TFSA";
+      headerLabels[column + 7] = "End Bal";                    headerSubLabels[column + 7] = rateLabel;
+    } else {
+      headerLabels[column] = account.name;         headerSubLabels[column] = "Start Bal";
+      headerLabels[column + 1] = "Withdrawal"; headerSubLabels[column + 1] = "Tax-Free Shield";
+      headerLabels[column + 2] = "End Bal";    headerSubLabels[column + 2] = rateLabel;
+    }
+  });
+
+  const summaryColumn = summaryStartColumn - 1;
+  headerLabels[summaryColumn] = "Portfolio Draw";                  headerSubLabels[summaryColumn] = "All Accounts";
+  headerLabels[summaryColumn + 1] = "Total Gross";                 headerSubLabels[summaryColumn + 1] = hasDbPensions ? "Port + Gov + DB" : "Port + Gov";
+  headerLabels[summaryColumn + 2] = `Est. ${config.provinceCode} Tax`;headerSubLabels[summaryColumn + 2] = "Incl. OAS Clawback";
+  headerLabels[summaryColumn + 3] = "Net Income";                  headerSubLabels[summaryColumn + 3] = "After-Tax";
+  headerLabels[summaryColumn + 4] = "Total End Bal";               headerSubLabels[summaryColumn + 4] = "Remaining";
+
+  const chartColumn = chartDataStartColumn - 1;
+  if (hasDbPensions) {
+    headerLabels[chartColumn] = "Chart Series";                    headerSubLabels[chartColumn] = "Age";
+    headerLabels[chartColumn + 1] = `${cppLabel} + OAS`;           headerSubLabels[chartColumn + 1] = `${cppLabel} + OAS`;
+    headerLabels[chartColumn + 2] = "DB Pension";                  headerSubLabels[chartColumn + 2] = "DB Pension";
+    headerLabels[chartColumn + 3] = "LIF Draw";                    headerSubLabels[chartColumn + 3] = "LIF Draw";
+    headerLabels[chartColumn + 4] = "RRIF Draw";                   headerSubLabels[chartColumn + 4] = "RRIF Draw";
+    headerLabels[chartColumn + 5] = "TFSA Draw";                   headerSubLabels[chartColumn + 5] = "TFSA Draw";
+    headerLabels[chartColumn + 6] = "Total Gross";                 headerSubLabels[chartColumn + 6] = "Total Gross";
+    headerLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;
+    headerLabels[chartColumn + 8] = "Net Income";                  headerSubLabels[chartColumn + 8] = "Net After-Tax";
+    headerLabels[chartColumn + 9] = "Target Net";                  headerSubLabels[chartColumn + 9] = "Indexed Target";
+    headerLabels[chartColumn + 10] = "Total End Bal";              headerSubLabels[chartColumn + 10] = "Remaining Portfolio";
+    headerLabels[chartColumn + 11] = "LIF End Bal";                headerSubLabels[chartColumn + 11] = "LIF Balance";
+    headerLabels[chartColumn + 12] = "RRIF End Bal";               headerSubLabels[chartColumn + 12] = "RRIF Balance";
+    headerLabels[chartColumn + 13] = "TFSA End Bal";               headerSubLabels[chartColumn + 13] = "TFSA Balance";
+  } else {
+    headerLabels[chartColumn] = "Chart Series";                   headerSubLabels[chartColumn] = "Age";
+    headerLabels[chartColumn + 1] = `${cppLabel} + OAS`;          headerSubLabels[chartColumn + 1] = `${cppLabel} + OAS`;
+    headerLabels[chartColumn + 2] = "LIF Draw";                   headerSubLabels[chartColumn + 2] = "LIF Draw";
+    headerLabels[chartColumn + 3] = "RRIF Draw";                  headerSubLabels[chartColumn + 3] = "RRIF Draw";
+    headerLabels[chartColumn + 4] = "TFSA Draw";                  headerSubLabels[chartColumn + 4] = "TFSA Draw";
+    headerLabels[chartColumn + 5] = "Total Gross";                headerSubLabels[chartColumn + 5] = "Total Gross";
+    headerLabels[chartColumn + 6] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 6] = `Est. ${config.provinceCode} Tax`;
+    headerLabels[chartColumn + 7] = "Net Income";                 headerSubLabels[chartColumn + 7] = "Net After-Tax";
+    headerLabels[chartColumn + 8] = "Target Net";                 headerSubLabels[chartColumn + 8] = "Indexed Target";
+    headerLabels[chartColumn + 9] = "Total End Bal";              headerSubLabels[chartColumn + 9] = "Remaining Portfolio";
+    headerLabels[chartColumn + 10] = "LIF End Bal";               headerSubLabels[chartColumn + 10] = "LIF Balance";
+    headerLabels[chartColumn + 11] = "RRIF End Bal";              headerSubLabels[chartColumn + 11] = "RRIF Balance";
+    headerLabels[chartColumn + 12] = "TFSA End Bal";              headerSubLabels[chartColumn + 12] = "TFSA Balance";
+  }
+
+  const runningBalances = accounts.map((account) => account.initialBalance);
+  const previousLifStartingBalances = accounts.map(() => 0);
+  const previousLifTotalDraws = accounts.map(() => 0);
+
+  const dataGrid = new Array(drawdownYearCount);
+
+  for (let yearIndex = 0; yearIndex < drawdownYearCount; yearIndex++) {
+    const calendarYear = firstDrawdownCalendarYear + yearIndex;
+    const age = config.startAge + yearIndex;
+    const yearsFromBase = Math.max(0, calendarYear - baseCalendarYear);
+    const inflationFactor = inflationFactorForYear_(config, calendarYear, baseCalendarYear);
+
+    const indexedTargetIncome = config.desiredAfterTaxIncome * inflationFactor;
+    const indexedClawbackThreshold = OAS_CLAWBACK_THRESHOLD_2026 * inflationFactor;
+
+    const rowValues = new Array(totalSheetColumnCount).fill("");
+
+    const cppBenefit = (age >= config.cppStartAge)
+      ? config.cppBase65 * cppAdjustmentFactor * inflationFactor
+      : 0;
+    const oasBaseAtStart = (age >= config.oasStartAge)
+      ? config.oasBase65 * oasAdjustmentFactor * inflationFactor
+      : 0;
+    const oasBenefit = (age >= 75) ? oasBaseAtStart * 1.1 : oasBaseAtStart;
+    const totalGovernmentBenefits = cppBenefit + oasBenefit;
+
+    let dbLifetimeTotal = 0;
+    let dbBridgeTotal = 0;
+    dbPensions.forEach((pension) => {
+      if (age >= pension.startAge) {
+        const effectiveInflationFactor = Math.pow(1 + config.inflationRate * pension.indexingShare, yearsFromBase);
+        dbLifetimeTotal += pension.annualBenefit * effectiveInflationFactor;
+        if (age < 65) {
+          dbBridgeTotal += pension.bridgeTo65 * effectiveInflationFactor;
+        }
+      }
+    });
+    const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
+
+    rowValues[0] = calendarYear;
+    rowValues[1] = age;
+    rowValues[2] = cppBenefit;
+    rowValues[3] = oasBenefit;
+    rowValues[4] = totalGovernmentBenefits;
+
+    if (hasDbPensions) {
+      const dbColumn = dbPensionStartColumn - 1;
+      rowValues[dbColumn] = dbLifetimeTotal;
+      rowValues[dbColumn + 1] = dbBridgeTotal;
+      rowValues[dbColumn + 2] = totalDbPension;
+    }
+
+    const accountStates = accounts.map((account, accountIndex) => {
+      const startingBalance = runningBalances[accountIndex];
+      const craMinimumRate = (yearIndex === 0 && config.firstYearZeroMin === "Yes") ? 0 : getCraMinimumRate_(age);
+      if (account.category === "RRIF") {
+        const minimumDraw = Math.min(startingBalance, startingBalance * craMinimumRate);
+        return { startingBalance, minimumRate: craMinimumRate, minimumDraw, extraDraw: 0, overflowDraw: 0, endingBalance: 0 };
+      } else if (account.category === "LIF") {
+        const maximumRate = getLifMaxRateByJurisdiction_(age, config.lifJurisdiction);
+        const minimumDraw = Math.min(startingBalance, startingBalance * craMinimumRate);
+        let maximumDraw = Math.min(startingBalance, startingBalance * maximumRate);
+        if (yearIndex > 0 && maximumRate < 1.0) {
+          const priorYearEarnings = Math.max(0, previousLifStartingBalances[accountIndex] - previousLifTotalDraws[accountIndex]) * account.annualReturn;
+          maximumDraw = Math.min(startingBalance, Math.max(startingBalance * maximumRate, priorYearEarnings));
+        }
+        return { startingBalance, minimumRate: craMinimumRate, maximumRate, minimumDraw, maximumDraw, extraDraw: 0, overflowDraw: 0, endingBalance: 0 };
+      } else {
+        return { startingBalance, withdrawal: 0, endingBalance: 0 };
+      }
+    });
+
+    let taxableIncome = totalGovernmentBenefits + totalDbPension;
+    accounts.forEach((account, accountIndex) => {
+      if (account.category === "LIF" || account.category === "RRIF") {
+        taxableIncome += accountStates[accountIndex].minimumDraw;
+      }
+    });
+
+    if (indexedTargetIncome > 0) {
+      ["LIF", "RRIF"].forEach((targetCategory) => {
+        accounts.forEach((account, accountIndex) => {
+          if (account.category !== targetCategory) return;
+          const accountState = accountStates[accountIndex];
+          const availableRoom = (account.category === "LIF")
+            ? Math.max(0, accountState.maximumDraw - accountState.minimumDraw)
+            : Math.max(0, accountState.startingBalance - accountState.minimumDraw);
+          if (availableRoom <= 0) return;
+
+          const clawbackRoom = (oasBenefit > 0)
+            ? Math.max(0, indexedClawbackThreshold - taxableIncome)
+            : availableRoom;
+          if (clawbackRoom <= 0) return;
+
+          const grossNeeded = solveGrossNeededForNet_(
+            taxableIncome,
+            oasBenefit,
+            indexedTargetIncome,
+            0,
+            inflationFactor,
+            config.provinceCode
+          );
+          const withdrawalAmount = Math.min(availableRoom, clawbackRoom, grossNeeded);
+          accountState.extraDraw = withdrawalAmount;
+          taxableIncome += withdrawalAmount;
+        });
+      });
+    }
+
+    let tfsaTotalWithdrawal = 0;
+    if (indexedTargetIncome > 0) {
+      accounts.forEach((account, accountIndex) => {
+        if (account.category !== "TFSA") return;
+        const accountState = accountStates[accountIndex];
+        const currentTax = computeCanadianTaxAndClawback_(taxableIncome, oasBenefit, inflationFactor, config.provinceCode);
+        const currentNet = (taxableIncome - currentTax) + tfsaTotalWithdrawal;
+        const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
+        const withdrawalAmount = Math.min(accountState.startingBalance, netShortfall);
+        accountState.withdrawal = withdrawalAmount;
+        tfsaTotalWithdrawal += withdrawalAmount;
+      });
+    }
+
+    if (indexedTargetIncome > 0) {
+      ["LIF", "RRIF"].forEach((targetCategory) => {
+        accounts.forEach((account, accountIndex) => {
+          if (account.category !== targetCategory) return;
+          const accountState = accountStates[accountIndex];
+          const availableOverflow = (account.category === "LIF")
+            ? Math.max(0, accountState.maximumDraw - accountState.minimumDraw - accountState.extraDraw)
+            : Math.max(0, accountState.startingBalance - accountState.minimumDraw - accountState.extraDraw);
+          if (availableOverflow <= 0) return;
+
+          const grossNeeded = solveGrossNeededForNet_(
+            taxableIncome,
+            oasBenefit,
+            indexedTargetIncome,
+            tfsaTotalWithdrawal,
+            inflationFactor,
+            config.provinceCode
+          );
+          const withdrawalAmount = Math.min(availableOverflow, grossNeeded);
+          accountState.overflowDraw = withdrawalAmount;
+          taxableIncome += withdrawalAmount;
+        });
+      });
+    }
+
+    let lifDrawTotal = 0;
+    let rrifDrawTotal = 0;
+    let lifEndingBalanceTotal = 0;
+    let rrifEndingBalanceTotal = 0;
+    let tfsaEndingBalanceTotal = 0;
+    let totalEndingBalance = 0;
+
+    accounts.forEach((account, accountIndex) => {
+      const accountState = accountStates[accountIndex];
+      const column = account.startColumn - 1;
+
+      if (account.category === "RRIF") {
+        const totalWithdrawal = accountState.minimumDraw + accountState.extraDraw + accountState.overflowDraw;
+        accountState.endingBalance = Math.max(0, (accountState.startingBalance - totalWithdrawal) * (1 + account.annualReturn));
+        rrifDrawTotal += totalWithdrawal;
+        rrifEndingBalanceTotal += accountState.endingBalance;
+
+        rowValues[column] = accountState.startingBalance;
+        rowValues[column + 1] = accountState.minimumRate;
+        rowValues[column + 2] = accountState.minimumDraw;
+        rowValues[column + 3] = accountState.extraDraw;
+        rowValues[column + 4] = accountState.overflowDraw;
+        rowValues[column + 5] = accountState.endingBalance;
+      } else if (account.category === "LIF") {
+        const totalWithdrawal = accountState.minimumDraw + accountState.extraDraw + accountState.overflowDraw;
+        accountState.endingBalance = Math.max(0, (accountState.startingBalance - totalWithdrawal) * (1 + account.annualReturn));
+        lifDrawTotal += totalWithdrawal;
+        lifEndingBalanceTotal += accountState.endingBalance;
+        previousLifStartingBalances[accountIndex] = accountState.startingBalance;
+        previousLifTotalDraws[accountIndex] = totalWithdrawal;
+
+        rowValues[column] = accountState.startingBalance;
+        rowValues[column + 1] = accountState.minimumRate;
+        rowValues[column + 2] = accountState.maximumRate;
+        rowValues[column + 3] = accountState.minimumDraw;
+        rowValues[column + 4] = accountState.maximumDraw;
+        rowValues[column + 5] = accountState.extraDraw;
+        rowValues[column + 6] = accountState.overflowDraw;
+        rowValues[column + 7] = accountState.endingBalance;
+      } else {
+        accountState.endingBalance = Math.max(0, (accountState.startingBalance - accountState.withdrawal) * (1 + account.annualReturn));
+        tfsaEndingBalanceTotal += accountState.endingBalance;
+        rowValues[column] = accountState.startingBalance;
+        rowValues[column + 1] = accountState.withdrawal;
+        rowValues[column + 2] = accountState.endingBalance;
+      }
+
+      runningBalances[accountIndex] = accountState.endingBalance;
+      totalEndingBalance += accountState.endingBalance;
+    });
+
+    const portfolioWithdrawal = lifDrawTotal + rrifDrawTotal + tfsaTotalWithdrawal;
+    const totalGross = portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
+    const estimatedTax = computeCanadianTaxAndClawback_(taxableIncome, oasBenefit, inflationFactor, config.provinceCode);
+    const netIncome = totalGross - estimatedTax;
+
+    rowValues[summaryColumn] = portfolioWithdrawal;
+    rowValues[summaryColumn + 1] = totalGross;
+    rowValues[summaryColumn + 2] = estimatedTax;
+    rowValues[summaryColumn + 3] = netIncome;
+    rowValues[summaryColumn + 4] = totalEndingBalance;
+
+    if (hasDbPensions) {
+      rowValues[chartColumn] = age;
+      rowValues[chartColumn + 1] = totalGovernmentBenefits;
+      rowValues[chartColumn + 2] = totalDbPension;
+      rowValues[chartColumn + 3] = lifDrawTotal;
+      rowValues[chartColumn + 4] = rrifDrawTotal;
+      rowValues[chartColumn + 5] = tfsaTotalWithdrawal;
+      rowValues[chartColumn + 6] = totalGross;
+      rowValues[chartColumn + 7] = estimatedTax;
+      rowValues[chartColumn + 8] = netIncome;
+      rowValues[chartColumn + 9] = indexedTargetIncome;
+      rowValues[chartColumn + 10] = totalEndingBalance;
+      rowValues[chartColumn + 11] = lifEndingBalanceTotal;
+      rowValues[chartColumn + 12] = rrifEndingBalanceTotal;
+      rowValues[chartColumn + 13] = tfsaEndingBalanceTotal;
+    } else {
+      rowValues[chartColumn] = age;
+      rowValues[chartColumn + 1] = totalGovernmentBenefits;
+      rowValues[chartColumn + 2] = lifDrawTotal;
+      rowValues[chartColumn + 3] = rrifDrawTotal;
+      rowValues[chartColumn + 4] = tfsaTotalWithdrawal;
+      rowValues[chartColumn + 5] = totalGross;
+      rowValues[chartColumn + 6] = estimatedTax;
+      rowValues[chartColumn + 7] = netIncome;
+      rowValues[chartColumn + 8] = indexedTargetIncome;
+      rowValues[chartColumn + 9] = totalEndingBalance;
+      rowValues[chartColumn + 10] = lifEndingBalanceTotal;
+      rowValues[chartColumn + 11] = rrifEndingBalanceTotal;
+      rowValues[chartColumn + 12] = tfsaEndingBalanceTotal;
+    }
+
+    dataGrid[yearIndex] = rowValues;
+  }
+
+  return {
+    empty: false,
+    config,
+    accounts,
+    dbPensions,
+    hasDbPensions,
+    baseCalendarYear,
+    firstDrawdownCalendarYear,
+    bannerCells,
+    headerTopRow,
+    headerSubRow,
+    dataStartRow,
+    drawdownYearCount,
+    lastDataRow,
+    totalSheetColumnCount,
+    governmentStartColumn,
+    totalGovernmentColumn,
+    dbPensionStartColumn,
+    totalDbPensionColumn,
+    summaryStartColumn,
+    summaryEndBalanceColumn,
+    chartDataStartColumn,
+    chartHelperColumnCount,
+    headerLabels,
+    headerSubLabels,
+    dataGrid
+  };
+}
+
+function renderDrawdownSheet(spreadsheet, drawdown, options, viewport) {
+  const {
+    config,
+    accounts,
+    hasDbPensions,
+    bannerCells,
+    headerTopRow,
+    headerSubRow,
+    dataStartRow,
+    drawdownYearCount,
+    lastDataRow,
+    totalSheetColumnCount,
+    governmentStartColumn,
+    totalGovernmentColumn,
+    dbPensionStartColumn,
+    totalDbPensionColumn,
+    summaryStartColumn,
+    summaryEndBalanceColumn,
+    chartDataStartColumn,
+    chartHelperColumnCount,
+    headerLabels,
+    headerSubLabels,
+    dataGrid
+  } = drawdown;
+
+  let drawdownSheet = spreadsheet.getSheetByName("Drawdown");
   if (!drawdownSheet) {
-    drawdownSheet = ss.insertSheet("Drawdown");
+    drawdownSheet = spreadsheet.insertSheet("Drawdown");
   } else {
     drawdownSheet.clear();
   }
   drawdownSheet.setFrozenRows(0);
   drawdownSheet.setFrozenColumns(0);
 
-  const cppLabel = (cfg.provinceCode === "QC") ? "QPP" : "CPP";
-  const cppAdjFactor = (cfg.cppStartAge < 65)
-    ? 1 - (65 - cfg.cppStartAge) * 0.072
-    : 1 + (cfg.cppStartAge - 65) * 0.084;
-  const oasAdjFactor = 1 + (cfg.oasStartAge - 65) * 0.072;
-
-  const cppAdjPctStr = `${cppAdjFactor >= 1 ? "+" : ""}${((cppAdjFactor - 1) * 100).toFixed(1)}%`;
-  const oasAdjPctStr = `${oasAdjFactor >= 1 ? "+" : ""}${((oasAdjFactor - 1) * 100).toFixed(1)}%`;
-
-  const totalBaseDb = dbPensions.reduce((s, p) => s + p.annualBenefit, 0);
-  const bannerCells = [
-    `Residence: ${cfg.provinceName} (${cfg.provinceCode})`,
-    `LIF Jur: ${cfg.lifJurisdiction}`,
-    `Ages ${cfg.startAge}–${cfg.endAge}`,
-    `1st-Yr 0 Min: ${cfg.firstYearZeroMin}`,
-    `Target Net (${baseCalendarYear}$): $${Math.round(cfg.desiredAfterTaxIncome).toLocaleString()}`,
-    `${cppLabel} @${cfg.cppStartAge} (${cppAdjPctStr}): $${Math.round(cfg.cppBase65 * cppAdjFactor).toLocaleString()}`,
-    `OAS @${cfg.oasStartAge} (${oasAdjPctStr}): $${Math.round(cfg.oasBase65 * oasAdjFactor).toLocaleString()}`,
-    ...(hasDbPensions ? [`DB Pension (${baseCalendarYear}$): $${Math.round(totalBaseDb).toLocaleString()}/yr`] : []),
-    `Inflation: ${(cfg.inflationRate * 100).toFixed(2)}%/yr`
-  ];
   drawdownSheet.getRange(1, 1, 1, bannerCells.length)
     .setValues([bannerCells])
     .setFontWeight("bold")
     .setBackground("#EDF2F7");
 
-  const headerTopRow = 3;
-  const headerSubRow = 4;
-  const dataStartRow = 5;
-  const drawdownYears = Math.max(1, cfg.endAge - cfg.startAge + 1);
-  const lastDataRow = dataStartRow + drawdownYears - 1;
-
-  const row3 = new Array(totalSheetCols).fill("");
-  const row4 = new Array(totalSheetCols).fill("");
-
-  row3[0] = "Year";
-  row4[0] = "Calendar";
-  row3[1] = "Age";
-  row4[1] = "Jan 1";
-
-  row3[2] = cppLabel;
-  row4[2] = `Age ${cfg.cppStartAge} (${cppAdjPctStr})`;
-  row3[3] = "OAS";
-  row4[3] = `Age ${cfg.oasStartAge} (${oasAdjPctStr})`;
-  row3[4] = "Gov Benefits";
-  row4[4] = "Taxable Total";
-
-  if (hasDbPensions) {
-    const dc = dbStartCol - 1;
-    row3[dc] = "DB Lifetime";     row4[dc] = "Indexed Benefit";
-    row3[dc + 1] = "DB Bridge";     row4[dc + 1] = "Until Age 65";
-    row3[dc + 2] = "DB Pension";    row4[dc + 2] = "Taxable Total";
-  }
-
-  accounts.forEach((acc) => {
-    const c = acc.startCol - 1;
-    const rateLabel = `${(acc.annualReturn * 100).toFixed(2)}%`;
-    if (acc.category === "RRIF") {
-      row3[c] = acc.name;        row4[c] = "Start Bal";
-      row3[c + 1] = "CRA Min %"; row4[c + 1] = "Factor";
-      row3[c + 2] = "CRA Min $"; row4[c + 2] = "Mandatory";
-      row3[c + 3] = "Extra Draw";row4[c + 3] = "Pre-Clawback";
-      row3[c + 4] = "Overflow";  row4[c + 4] = "Post-TFSA";
-      row3[c + 5] = "End Bal";   row4[c + 5] = rateLabel;
-    } else if (acc.category === "LIF") {
-      row3[c] = acc.name;                         row4[c] = "Start Bal";
-      row3[c + 1] = "CRA Min %";                  row4[c + 1] = "Floor";
-      row3[c + 2] = `${cfg.lifJurisdiction} Max %`; row4[c + 2] = "LIF Cap";
-      row3[c + 3] = "Min Draw $";                 row4[c + 3] = "Mandatory";
-      row3[c + 4] = "Max Draw $";                 row4[c + 4] = "LIF Ceiling";
-      row3[c + 5] = "Extra Draw";                 row4[c + 5] = "Pre-Clawback";
-      row3[c + 6] = "Overflow";                   row4[c + 6] = "Post-TFSA";
-      row3[c + 7] = "End Bal";                    row4[c + 7] = rateLabel;
-    } else {
-      row3[c] = acc.name;         row4[c] = "Start Bal";
-      row3[c + 1] = "Withdrawal"; row4[c + 1] = "Tax-Free Shield";
-      row3[c + 2] = "End Bal";    row4[c + 2] = rateLabel;
-    }
-  });
-
-  const sc = sumStartCol - 1;
-  row3[sc] = "Portfolio Draw";                  row4[sc] = "All Accounts";
-  row3[sc + 1] = "Total Gross";                 row4[sc + 1] = hasDbPensions ? "Port + Gov + DB" : "Port + Gov";
-  row3[sc + 2] = `Est. ${cfg.provinceCode} Tax`;row4[sc + 2] = "Incl. OAS Clawback";
-  row3[sc + 3] = "Net Income";                  row4[sc + 3] = "After-Tax";
-  row3[sc + 4] = "Total End Bal";               row4[sc + 4] = "Remaining";
-
-  const cc = chartDataStartCol - 1;
-  if (hasDbPensions) {
-    row3[cc] = "Chart Series";                    row4[cc] = "Age";
-    row3[cc + 1] = `${cppLabel} + OAS`;           row4[cc + 1] = `${cppLabel} + OAS`;
-    row3[cc + 2] = "DB Pension";                  row4[cc + 2] = "DB Pension";
-    row3[cc + 3] = "LIF Draw";                    row4[cc + 3] = "LIF Draw";
-    row3[cc + 4] = "RRIF Draw";                   row4[cc + 4] = "RRIF Draw";
-    row3[cc + 5] = "TFSA Draw";                   row4[cc + 5] = "TFSA Draw";
-    row3[cc + 6] = "Total Gross";                 row4[cc + 6] = "Total Gross";
-    row3[cc + 7] = `Est. ${cfg.provinceCode} Tax`;row4[cc + 7] = `Est. ${cfg.provinceCode} Tax`;
-    row3[cc + 8] = "Net Income";                  row4[cc + 8] = "Net After-Tax";
-    row3[cc + 9] = "Target Net";                  row4[cc + 9] = "Indexed Target";
-    row3[cc + 10] = "Total End Bal";              row4[cc + 10] = "Remaining Portfolio";
-    row3[cc + 11] = "LIF End Bal";                row4[cc + 11] = "LIF Balance";
-    row3[cc + 12] = "RRIF End Bal";               row4[cc + 12] = "RRIF Balance";
-    row3[cc + 13] = "TFSA End Bal";               row4[cc + 13] = "TFSA Balance";
-  } else {
-    row3[cc] = "Chart Series";                   row4[cc] = "Age";
-    row3[cc + 1] = `${cppLabel} + OAS`;          row4[cc + 1] = `${cppLabel} + OAS`;
-    row3[cc + 2] = "LIF Draw";                   row4[cc + 2] = "LIF Draw";
-    row3[cc + 3] = "RRIF Draw";                  row4[cc + 3] = "RRIF Draw";
-    row3[cc + 4] = "TFSA Draw";                  row4[cc + 4] = "TFSA Draw";
-    row3[cc + 5] = "Total Gross";                row4[cc + 5] = "Total Gross";
-    row3[cc + 6] = `Est. ${cfg.provinceCode} Tax`;row4[cc + 6] = `Est. ${cfg.provinceCode} Tax`;
-    row3[cc + 7] = "Net Income";                 row4[cc + 7] = "Net After-Tax";
-    row3[cc + 8] = "Target Net";                 row4[cc + 8] = "Indexed Target";
-    row3[cc + 9] = "Total End Bal";              row4[cc + 9] = "Remaining Portfolio";
-    row3[cc + 10] = "LIF End Bal";               row4[cc + 10] = "LIF Balance";
-    row3[cc + 11] = "RRIF End Bal";              row4[cc + 11] = "RRIF Balance";
-    row3[cc + 12] = "TFSA End Bal";              row4[cc + 12] = "TFSA Balance";
-  }
-
-  drawdownSheet.getRange(headerTopRow, 1, 2, totalSheetCols)
-    .setValues([row3, row4])
+  drawdownSheet.getRange(headerTopRow, 1, 2, totalSheetColumnCount)
+    .setValues([headerLabels, headerSubLabels])
     .setFontWeight("bold")
     .setHorizontalAlignment("left");
-  drawdownSheet.getRange(headerSubRow, 1, 1, totalSheetCols).setFontStyle("italic");
+  drawdownSheet.getRange(headerSubRow, 1, 1, totalSheetColumnCount).setFontStyle("italic");
 
-  const runningBals = accounts.map(a => a.initialBal);
-  const prevLifStartBals = accounts.map(() => 0);
-  const prevLifTotalDraws = accounts.map(() => 0);
+  drawdownSheet.getRange(dataStartRow, 1, drawdownYearCount, totalSheetColumnCount).setValues(dataGrid);
 
-  const outputGrid = new Array(drawdownYears);
-
-  for (let y = 0; y < drawdownYears; y++) {
-    const calYear = firstDrawdownYear + y;
-    const age = cfg.startAge + y;
-    const yearsFromBase = Math.max(0, calYear - baseCalendarYear);
-    const infFactor = infFactorFor_(cfg, calYear, baseCalendarYear);
-
-    const indexedTargetNet = cfg.desiredAfterTaxIncome * infFactor;
-    const indexedClawbackThreshold = BASE_OAS_CLAWBACK_THRESHOLD * infFactor;
-
-    const rowArr = new Array(totalSheetCols).fill("");
-
-    const cppVal = (age >= cfg.cppStartAge)
-      ? cfg.cppBase65 * cppAdjFactor * infFactor
-      : 0;
-    const oasBaseAtStart = (age >= cfg.oasStartAge)
-      ? cfg.oasBase65 * oasAdjFactor * infFactor
-      : 0;
-    const oasVal = (age >= 75) ? oasBaseAtStart * 1.1 : oasBaseAtStart;
-    const totGov = cppVal + oasVal;
-
-    let dbLifetimeSum = 0;
-    let dbBridgeSum = 0;
-    dbPensions.forEach((p) => {
-      if (age >= p.startAge) {
-        const effInfFactor = Math.pow(1 + cfg.inflationRate * p.indexingShare, yearsFromBase);
-        dbLifetimeSum += p.annualBenefit * effInfFactor;
-        if (age < 65) {
-          dbBridgeSum += p.bridgeTo65 * effInfFactor;
-        }
-      }
-    });
-    const totDb = dbLifetimeSum + dbBridgeSum;
-
-    rowArr[0] = calYear;
-    rowArr[1] = age;
-    rowArr[2] = cppVal;
-    rowArr[3] = oasVal;
-    rowArr[4] = totGov;
-
-    if (hasDbPensions) {
-      const dc = dbStartCol - 1;
-      rowArr[dc] = dbLifetimeSum;
-      rowArr[dc + 1] = dbBridgeSum;
-      rowArr[dc + 2] = totDb;
-    }
-
-    const accState = accounts.map((acc, i) => {
-      const startBal = runningBals[i];
-      const craRate = (y === 0 && cfg.firstYearZeroMin === "Yes") ? 0 : getCraMinRate(age);
-      if (acc.category === "RRIF") {
-        const minDol = Math.min(startBal, startBal * craRate);
-        return { startBal, minPct: craRate, minDol, extraDol: 0, overflowDol: 0, endBal: 0 };
-      } else if (acc.category === "LIF") {
-        const maxPct = getLifMaxRateByJurisdiction_(age, cfg.lifJurisdiction);
-        const minDol = Math.min(startBal, startBal * craRate);
-        let maxDol = Math.min(startBal, startBal * maxPct);
-        if (y > 0 && maxPct < 1.0) {
-          const priorYearEarnings = Math.max(0, prevLifStartBals[i] - prevLifTotalDraws[i]) * acc.annualReturn;
-          maxDol = Math.min(startBal, Math.max(startBal * maxPct, priorYearEarnings));
-        }
-        return { startBal, minPct: craRate, maxPct, minDol, maxDol, extraDol: 0, overflowDol: 0, endBal: 0 };
-      } else {
-        return { startBal, drawDol: 0, endBal: 0 };
-      }
-    });
-
-    let taxableSoFar = totGov + totDb;
-    accounts.forEach((acc, i) => {
-      if (acc.category === "LIF" || acc.category === "RRIF") {
-        taxableSoFar += accState[i].minDol;
-      }
-    });
-
-    if (indexedTargetNet > 0) {
-      ["LIF", "RRIF"].forEach((targetCat) => {
-        accounts.forEach((acc, i) => {
-          if (acc.category !== targetCat) return;
-          const st = accState[i];
-          const availRoom = (acc.category === "LIF")
-            ? Math.max(0, st.maxDol - st.minDol)
-            : Math.max(0, st.startBal - st.minDol);
-          if (availRoom <= 0) return;
-
-          const clawbackRoom = (oasVal > 0)
-            ? Math.max(0, indexedClawbackThreshold - taxableSoFar)
-            : availRoom;
-          if (clawbackRoom <= 0) return;
-
-          const grossNeeded = solveGrossNeededForNet_(
-            taxableSoFar,
-            oasVal,
-            indexedTargetNet,
-            0,
-            infFactor,
-            cfg.provinceCode
-          );
-          const draw = Math.min(availRoom, clawbackRoom, grossNeeded);
-          st.extraDol = draw;
-          taxableSoFar += draw;
-        });
-      });
-    }
-
-    let tfsaTotalDraw = 0;
-    if (indexedTargetNet > 0) {
-      accounts.forEach((acc, i) => {
-        if (acc.category !== "TFSA") return;
-        const st = accState[i];
-        const currentTax = computeCanadianTaxAndClawback_(taxableSoFar, oasVal, infFactor, cfg.provinceCode);
-        const currentNet = (taxableSoFar - currentTax) + tfsaTotalDraw;
-        const netShortfall = Math.max(0, indexedTargetNet - currentNet);
-        const draw = Math.min(st.startBal, netShortfall);
-        st.drawDol = draw;
-        tfsaTotalDraw += draw;
-      });
-    }
-
-    if (indexedTargetNet > 0) {
-      ["LIF", "RRIF"].forEach((targetCat) => {
-        accounts.forEach((acc, i) => {
-          if (acc.category !== targetCat) return;
-          const st = accState[i];
-          const availOverflow = (acc.category === "LIF")
-            ? Math.max(0, st.maxDol - st.minDol - st.extraDol)
-            : Math.max(0, st.startBal - st.minDol - st.extraDol);
-          if (availOverflow <= 0) return;
-
-          const grossNeeded = solveGrossNeededForNet_(
-            taxableSoFar,
-            oasVal,
-            indexedTargetNet,
-            tfsaTotalDraw,
-            infFactor,
-            cfg.provinceCode
-          );
-          const draw = Math.min(availOverflow, grossNeeded);
-          st.overflowDol = draw;
-          taxableSoFar += draw;
-        });
-      });
-    }
-
-    let lifDrawSum = 0;
-    let rrifDrawSum = 0;
-    let lifEndBalSum = 0;
-    let rrifEndBalSum = 0;
-    let tfsaEndBalSum = 0;
-    let totalEndBal = 0;
-
-    accounts.forEach((acc, i) => {
-      const st = accState[i];
-      const c = acc.startCol - 1;
-
-      if (acc.category === "RRIF") {
-        const totalDraw = st.minDol + st.extraDol + st.overflowDol;
-        st.endBal = Math.max(0, (st.startBal - totalDraw) * (1 + acc.annualReturn));
-        rrifDrawSum += totalDraw;
-        rrifEndBalSum += st.endBal;
-
-        rowArr[c] = st.startBal;
-        rowArr[c + 1] = st.minPct;
-        rowArr[c + 2] = st.minDol;
-        rowArr[c + 3] = st.extraDol;
-        rowArr[c + 4] = st.overflowDol;
-        rowArr[c + 5] = st.endBal;
-      } else if (acc.category === "LIF") {
-        const totalDraw = st.minDol + st.extraDol + st.overflowDol;
-        st.endBal = Math.max(0, (st.startBal - totalDraw) * (1 + acc.annualReturn));
-        lifDrawSum += totalDraw;
-        lifEndBalSum += st.endBal;
-        prevLifStartBals[i] = st.startBal;
-        prevLifTotalDraws[i] = totalDraw;
-
-        rowArr[c] = st.startBal;
-        rowArr[c + 1] = st.minPct;
-        rowArr[c + 2] = st.maxPct;
-        rowArr[c + 3] = st.minDol;
-        rowArr[c + 4] = st.maxDol;
-        rowArr[c + 5] = st.extraDol;
-        rowArr[c + 6] = st.overflowDol;
-        rowArr[c + 7] = st.endBal;
-      } else {
-        st.endBal = Math.max(0, (st.startBal - st.drawDol) * (1 + acc.annualReturn));
-        tfsaEndBalSum += st.endBal;
-        rowArr[c] = st.startBal;
-        rowArr[c + 1] = st.drawDol;
-        rowArr[c + 2] = st.endBal;
-      }
-
-      runningBals[i] = st.endBal;
-      totalEndBal += st.endBal;
-    });
-
-    const portfolioDraw = lifDrawSum + rrifDrawSum + tfsaTotalDraw;
-    const totalGross = portfolioDraw + totGov + totDb;
-    const estProvTax = computeCanadianTaxAndClawback_(taxableSoFar, oasVal, infFactor, cfg.provinceCode);
-    const netIncome = totalGross - estProvTax;
-
-    rowArr[sc] = portfolioDraw;
-    rowArr[sc + 1] = totalGross;
-    rowArr[sc + 2] = estProvTax;
-    rowArr[sc + 3] = netIncome;
-    rowArr[sc + 4] = totalEndBal;
-
-    if (hasDbPensions) {
-      rowArr[cc] = age;
-      rowArr[cc + 1] = totGov;
-      rowArr[cc + 2] = totDb;
-      rowArr[cc + 3] = lifDrawSum;
-      rowArr[cc + 4] = rrifDrawSum;
-      rowArr[cc + 5] = tfsaTotalDraw;
-      rowArr[cc + 6] = totalGross;
-      rowArr[cc + 7] = estProvTax;
-      rowArr[cc + 8] = netIncome;
-      rowArr[cc + 9] = indexedTargetNet;
-      rowArr[cc + 10] = totalEndBal;
-      rowArr[cc + 11] = lifEndBalSum;
-      rowArr[cc + 12] = rrifEndBalSum;
-      rowArr[cc + 13] = tfsaEndBalSum;
-    } else {
-      rowArr[cc] = age;
-      rowArr[cc + 1] = totGov;
-      rowArr[cc + 2] = lifDrawSum;
-      rowArr[cc + 3] = rrifDrawSum;
-      rowArr[cc + 4] = tfsaTotalDraw;
-      rowArr[cc + 5] = totalGross;
-      rowArr[cc + 6] = estProvTax;
-      rowArr[cc + 7] = netIncome;
-      rowArr[cc + 8] = indexedTargetNet;
-      rowArr[cc + 9] = totalEndBal;
-      rowArr[cc + 10] = lifEndBalSum;
-      rowArr[cc + 11] = rrifEndBalSum;
-      rowArr[cc + 12] = tfsaEndBalSum;
-    }
-
-    outputGrid[y] = rowArr;
-  }
-
-  drawdownSheet.getRange(dataStartRow, 1, drawdownYears, totalSheetCols).setValues(outputGrid);
-
-  drawdownSheet.getRange(dataStartRow, 1, drawdownYears, 2)
+  drawdownSheet.getRange(dataStartRow, 1, drawdownYearCount, 2)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setNumberFormat("0");
-  drawdownSheet.getRange(dataStartRow, 3, drawdownYears, 3).setNumberFormat("$#,##0.00");
+  drawdownSheet.getRange(dataStartRow, 3, drawdownYearCount, 3).setNumberFormat("$#,##0.00");
 
   if (hasDbPensions) {
-    drawdownSheet.getRange(dataStartRow, dbStartCol, drawdownYears, 3).setNumberFormat("$#,##0.00");
+    drawdownSheet.getRange(dataStartRow, dbPensionStartColumn, drawdownYearCount, 3).setNumberFormat("$#,##0.00");
   }
 
-  accounts.forEach((acc) => {
-    if (acc.category === "RRIF") {
-      drawdownSheet.getRange(dataStartRow, acc.startCol, drawdownYears, 1).setNumberFormat("$#,##0.00");
-      drawdownSheet.getRange(dataStartRow, acc.startCol + 1, drawdownYears, 1).setNumberFormat("0.00%");
-      drawdownSheet.getRange(dataStartRow, acc.startCol + 2, drawdownYears, 4).setNumberFormat("$#,##0.00");
-    } else if (acc.category === "LIF") {
-      drawdownSheet.getRange(dataStartRow, acc.startCol, drawdownYears, 1).setNumberFormat("$#,##0.00");
-      drawdownSheet.getRange(dataStartRow, acc.startCol + 1, drawdownYears, 2).setNumberFormat("0.00%");
-      drawdownSheet.getRange(dataStartRow, acc.startCol + 3, drawdownYears, 5).setNumberFormat("$#,##0.00");
+  accounts.forEach((account) => {
+    if (account.category === "RRIF") {
+      drawdownSheet.getRange(dataStartRow, account.startColumn, drawdownYearCount, 1).setNumberFormat("$#,##0.00");
+      drawdownSheet.getRange(dataStartRow, account.startColumn + 1, drawdownYearCount, 1).setNumberFormat("0.00%");
+      drawdownSheet.getRange(dataStartRow, account.startColumn + 2, drawdownYearCount, 4).setNumberFormat("$#,##0.00");
+    } else if (account.category === "LIF") {
+      drawdownSheet.getRange(dataStartRow, account.startColumn, drawdownYearCount, 1).setNumberFormat("$#,##0.00");
+      drawdownSheet.getRange(dataStartRow, account.startColumn + 1, drawdownYearCount, 2).setNumberFormat("0.00%");
+      drawdownSheet.getRange(dataStartRow, account.startColumn + 3, drawdownYearCount, 5).setNumberFormat("$#,##0.00");
     } else {
-      drawdownSheet.getRange(dataStartRow, acc.startCol, drawdownYears, 3).setNumberFormat("$#,##0.00");
+      drawdownSheet.getRange(dataStartRow, account.startColumn, drawdownYearCount, 3).setNumberFormat("$#,##0.00");
     }
   });
 
-  drawdownSheet.getRange(dataStartRow, sumStartCol, drawdownYears, 5)
+  drawdownSheet.getRange(dataStartRow, summaryStartColumn, drawdownYearCount, 5)
     .setFontWeight("normal")
     .setNumberFormat("$#,##0.00");
 
-  drawdownSheet.getRange(dataStartRow, chartDataStartCol, drawdownYears, 1)
+  drawdownSheet.getRange(dataStartRow, chartDataStartColumn, drawdownYearCount, 1)
     .setNumberFormat("0")
     .setHorizontalAlignment("left");
-  drawdownSheet.getRange(dataStartRow, chartDataStartCol + 1, drawdownYears, chartHelperCols - 1)
+  drawdownSheet.getRange(dataStartRow, chartDataStartColumn + 1, drawdownYearCount, chartHelperColumnCount - 1)
     .setNumberFormat("$#,##0.00");
 
   drawdownSheet.getRange(headerTopRow, 1, 2, 2).setBackground("#C5D7EB");
-  drawdownSheet.getRange(dataStartRow, 1, drawdownYears, 2).setBackground("#DCE7F3");
+  drawdownSheet.getRange(dataStartRow, 1, drawdownYearCount, 2).setBackground("#DCE7F3");
 
-  drawdownSheet.getRange(headerTopRow, govStartCol, drawdownYears + 2, 3).setBackground("#FFFFFF");
-  drawdownSheet.getRange(headerTopRow, govStartCol, 2, 3).setBackground("#EDF2F7");
+  drawdownSheet.getRange(headerTopRow, governmentStartColumn, drawdownYearCount + 2, 3).setBackground("#FFFFFF");
+  drawdownSheet.getRange(headerTopRow, governmentStartColumn, 2, 3).setBackground("#EDF2F7");
 
   let colorToggleOffset = 0;
   if (hasDbPensions) {
-    drawdownSheet.getRange(headerTopRow, dbStartCol, drawdownYears + 2, 3).setBackground("#DCE7F3");
-    drawdownSheet.getRange(headerTopRow, dbStartCol, 2, 3).setBackground("#C5D7EB");
+    drawdownSheet.getRange(headerTopRow, dbPensionStartColumn, drawdownYearCount + 2, 3).setBackground("#DCE7F3");
+    drawdownSheet.getRange(headerTopRow, dbPensionStartColumn, 2, 3).setBackground("#C5D7EB");
     colorToggleOffset = 1;
   }
 
-  accounts.forEach((acc, index) => {
+  accounts.forEach((account, index) => {
     const isBlue = ((index + colorToggleOffset) % 2 === 0);
-    drawdownSheet.getRange(headerTopRow, acc.startCol, drawdownYears + 2, acc.width)
+    drawdownSheet.getRange(headerTopRow, account.startColumn, drawdownYearCount + 2, account.width)
       .setBackground(isBlue ? "#DCE7F3" : "#FFFFFF");
-    drawdownSheet.getRange(headerTopRow, acc.startCol, 2, acc.width)
+    drawdownSheet.getRange(headerTopRow, account.startColumn, 2, account.width)
       .setBackground(isBlue ? "#C5D7EB" : "#EDF2F7");
   });
 
   const sumIsBlue = ((accounts.length + colorToggleOffset) % 2 === 0);
-  drawdownSheet.getRange(headerTopRow, sumStartCol, drawdownYears + 2, 5)
+  drawdownSheet.getRange(headerTopRow, summaryStartColumn, drawdownYearCount + 2, 5)
     .setBackground(sumIsBlue ? "#DCE7F3" : "#FFFFFF");
-  drawdownSheet.getRange(headerTopRow, sumStartCol, 2, 5)
+  drawdownSheet.getRange(headerTopRow, summaryStartColumn, 2, 5)
     .setBackground(sumIsBlue ? "#C5D7EB" : "#EDF2F7");
 
   const groupEndCols = [
     2,
-    totGovCol,
-    ...(hasDbPensions ? [totDbCol] : []),
-    ...accounts.map(a => a.endCol),
-    sumEndBalCol
+    totalGovernmentColumn,
+    ...(hasDbPensions ? [totalDbPensionColumn] : []),
+    ...accounts.map((account) => account.endColumn),
+    summaryEndBalanceColumn
   ];
   applyTableGroupBorders_(drawdownSheet, headerTopRow, headerSubRow, lastDataRow, groupEndCols);
 
   const borderColor = "#455A64";
   const thick = SpreadsheetApp.BorderStyle.SOLID_THICK;
-  drawdownSheet.getRange(headerTopRow, chartDataStartCol, drawdownYears + 2, chartHelperCols)
+  drawdownSheet.getRange(headerTopRow, chartDataStartColumn, drawdownYearCount + 2, chartHelperColumnCount)
     .setBackground("#F8FAFC")
     .setBorder(true, true, true, true, false, false, borderColor, thick);
-  drawdownSheet.getRange(headerTopRow, chartDataStartCol, 2, chartHelperCols)
+  drawdownSheet.getRange(headerTopRow, chartDataStartColumn, 2, chartHelperColumnCount)
     .setBackground("#E2E8F0")
     .setBorder(true, true, true, true, false, false, borderColor, thick);
 
-  buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, chartDataStartCol, hasDbPensions, cfg);
+  buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdownYearCount, chartDataStartColumn, hasDbPensions, config);
 
   drawdownSheet.setFrozenRows(4);
   drawdownSheet.setFrozenColumns(2);
 
-  if (!opts.skipFlush) SpreadsheetApp.flush();
-  drawdownSheet.autoResizeColumns(1, totalSheetCols);
-  for (let c = 1; c <= totalSheetCols; c++) {
-    drawdownSheet.setColumnWidth(c, drawdownSheet.getColumnWidth(c) + 14);
+  if (!options.skipFlush) SpreadsheetApp.flush();
+  drawdownSheet.autoResizeColumns(1, totalSheetColumnCount);
+  for (let columnIndex = 1; columnIndex <= totalSheetColumnCount; columnIndex++) {
+    drawdownSheet.setColumnWidth(columnIndex, drawdownSheet.getColumnWidth(columnIndex) + 14);
   }
-  if (!opts.skipOrdering) enforceSheetOrder_(ss);
-  if (!opts.skipViewport) restoreViewport_(ss, viewport);
+  if (!options.skipOrdering) enforceSheetOrder_(spreadsheet);
+  if (!options.skipViewport) restoreViewport_(spreadsheet, viewport);
 }
 
-function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, chartDataStartCol, hasDbPensions, cfg) {
-  const cAgeCol = chartDataStartCol;
-  const cGrossCol = chartDataStartCol + (hasDbPensions ? 6 : 5);
-  const cTaxCol = chartDataStartCol + (hasDbPensions ? 7 : 6);
-  const cNetCol = chartDataStartCol + (hasDbPensions ? 8 : 7);
-  const cTgtCol = chartDataStartCol + (hasDbPensions ? 9 : 8);
-  const cTotBalCol = chartDataStartCol + (hasDbPensions ? 10 : 9);
-  const cLifBalCol = chartDataStartCol + (hasDbPensions ? 11 : 10);
-  const cRrifBalCol = chartDataStartCol + (hasDbPensions ? 12 : 11);
-  const cTfsaBalCol = chartDataStartCol + (hasDbPensions ? 13 : 12);
+function buildDrawdownSheet(snapshot, options, debtModelOverride, projectionOverride) {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const resolvedOptions = options || {};
+  const viewport = resolvedOptions.skipViewport ? null : captureViewport_(spreadsheet);
+  const setupSheet = resolvedOptions.skipEnsure
+    ? spreadsheet.getSheetByName("Setup")
+    : ensureSetupSheet_(spreadsheet);
+  const resolvedSnapshot = snapshot || readSetupSnapshot_(setupSheet);
+  const config = readSetupConfig_(setupSheet, resolvedSnapshot);
+  const dbPensions = readDefinedBenefitPensions_(setupSheet, resolvedSnapshot);
+  const debtModel = debtModelOverride || computeDebtModel(resolvedSnapshot, spreadsheet);
+  const projection = projectionOverride || buildProjectionData(resolvedSnapshot, debtModel, debtModel.now);
+  const { accounts: setupAccounts, lumpEvents } = readAccountsAndLumpSums_(setupSheet, resolvedSnapshot);
+  const drawdown = buildDrawdownData(config, setupAccounts, lumpEvents, dbPensions, debtModel, projection);
 
-  let chartSheet = ss.getSheetByName("Drawdown Charts");
+  if (drawdown.empty) return;
+  renderDrawdownSheet(spreadsheet, drawdown, resolvedOptions, viewport);
+}
+
+function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdownYearCount, chartDataStartColumn, hasDbPensions, config) {
+  const ageColumn = chartDataStartColumn;
+  const grossIncomeColumn = chartDataStartColumn + (hasDbPensions ? 6 : 5);
+  const taxColumn = chartDataStartColumn + (hasDbPensions ? 7 : 6);
+  const netIncomeColumn = chartDataStartColumn + (hasDbPensions ? 8 : 7);
+  const targetNetColumn = chartDataStartColumn + (hasDbPensions ? 9 : 8);
+  const totalBalanceColumn = chartDataStartColumn + (hasDbPensions ? 10 : 9);
+  const lifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 11 : 10);
+  const rrifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 12 : 11);
+  const tfsaBalanceColumn = chartDataStartColumn + (hasDbPensions ? 13 : 12);
+
+  let chartSheet = spreadsheet.getSheetByName("Drawdown Charts");
   if (!chartSheet) {
-    chartSheet = ss.insertSheet("Drawdown Charts");
+    chartSheet = spreadsheet.insertSheet("Drawdown Charts");
   } else {
     chartSheet.clear();
-    chartSheet.getCharts().forEach(c => chartSheet.removeChart(c));
+    chartSheet.getCharts().forEach((chart) => chartSheet.removeChart(chart));
   }
 
-  const ageRange = drawdownSheet.getRange(headerSubRow, cAgeCol, drawdownYears + 1, 1);
+  const ageRange = drawdownSheet.getRange(headerSubRow, ageColumn, drawdownYearCount + 1, 1);
 
-  const lifBalRange = drawdownSheet.getRange(headerSubRow, cLifBalCol, drawdownYears + 1, 1);
-  const rrifBalRange = drawdownSheet.getRange(headerSubRow, cRrifBalCol, drawdownYears + 1, 1);
-  const tfsaBalRange = drawdownSheet.getRange(headerSubRow, cTfsaBalCol, drawdownYears + 1, 1);
-  const totBalRange = drawdownSheet.getRange(headerSubRow, cTotBalCol, drawdownYears + 1, 1);
+  const lifBalRange = drawdownSheet.getRange(headerSubRow, lifBalanceColumn, drawdownYearCount + 1, 1);
+  const rrifBalRange = drawdownSheet.getRange(headerSubRow, rrifBalanceColumn, drawdownYearCount + 1, 1);
+  const tfsaBalRange = drawdownSheet.getRange(headerSubRow, tfsaBalanceColumn, drawdownYearCount + 1, 1);
+  const totBalRange = drawdownSheet.getRange(headerSubRow, totalBalanceColumn, drawdownYearCount + 1, 1);
 
-  const chart1 = chartSheet.newChart()
+  const balanceChart = chartSheet.newChart()
     .setChartType(Charts.ChartType.COMBO)
     .addRange(ageRange)
     .addRange(lifBalRange)
@@ -776,7 +837,7 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
     .addRange(totBalRange)
     .setNumHeaders(1)
     .setOption("useFirstColumnAsDomain", true)
-    .setOption("title", `1. Remaining Portfolio Balance (${cfg.provinceName}): Account Balances & Combined Total`)
+    .setOption("title", `1. Remaining Portfolio Balance (${config.provinceName}): Account Balances & Combined Total`)
     .setOption("titleTextStyle", { fontSize: 15, bold: true, color: "#1E293B" })
     .setOption("legend", { position: "top", textStyle: { fontSize: 12 } })
     .setOption("isStacked", false)
@@ -802,8 +863,8 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
     .setPosition(2, 2, 0, 0)
     .build();
 
-  const c2Cols = hasDbPensions ? 7 : 6;
-  const c2Series = hasDbPensions
+  const incomeChartColumnCount = hasDbPensions ? 7 : 6;
+  const incomeChartSeries = hasDbPensions
     ? {
         0: { type: "bars", color: "#2E7D32" },
         1: { type: "bars", color: "#00897B" },
@@ -820,18 +881,18 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
         4: { type: "line", color: "#334155", lineWidth: 2, lineDashStyle: [4, 4], pointSize: 3 }
       };
 
-  const chart2Range = drawdownSheet.getRange(headerSubRow, cAgeCol, drawdownYears + 1, c2Cols);
-  const chart2 = chartSheet.newChart()
+  const chart2Range = drawdownSheet.getRange(headerSubRow, ageColumn, drawdownYearCount + 1, incomeChartColumnCount);
+  const incomeChart = chartSheet.newChart()
     .setChartType(Charts.ChartType.COMBO)
     .addRange(chart2Range)
     .setNumHeaders(1)
     .setOption("useFirstColumnAsDomain", true)
-    .setOption("title", `2. Annual Retirement Income & Withdrawals by Source (${cfg.provinceName})`)
+    .setOption("title", `2. Annual Retirement Income & Withdrawals by Source (${config.provinceName})`)
     .setOption("titleTextStyle", { fontSize: 15, bold: true, color: "#1E293B" })
     .setOption("legend", { position: "top", textStyle: { fontSize: 12 } })
     .setOption("isStacked", true)
     .setOption("seriesType", "bars")
-    .setOption("series", c2Series)
+    .setOption("series", incomeChartSeries)
     .setOption("hAxis", {
       title: "Age (Jan 1)",
       slantedText: false,
@@ -848,12 +909,12 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
     .setPosition(29, 2, 0, 0)
     .build();
 
-  const netRange = drawdownSheet.getRange(headerSubRow, cNetCol, drawdownYears + 1, 1);
-  const taxRange = drawdownSheet.getRange(headerSubRow, cTaxCol, drawdownYears + 1, 1);
-  const grossRange = drawdownSheet.getRange(headerSubRow, cGrossCol, drawdownYears + 1, 1);
-  const targetRange = drawdownSheet.getRange(headerSubRow, cTgtCol, drawdownYears + 1, 1);
+  const netRange = drawdownSheet.getRange(headerSubRow, netIncomeColumn, drawdownYearCount + 1, 1);
+  const taxRange = drawdownSheet.getRange(headerSubRow, taxColumn, drawdownYearCount + 1, 1);
+  const grossRange = drawdownSheet.getRange(headerSubRow, grossIncomeColumn, drawdownYearCount + 1, 1);
+  const targetRange = drawdownSheet.getRange(headerSubRow, targetNetColumn, drawdownYearCount + 1, 1);
 
-  const chart3 = chartSheet.newChart()
+  const cashFlowChart = chartSheet.newChart()
     .setChartType(Charts.ChartType.COMBO)
     .addRange(ageRange)
     .addRange(netRange)
@@ -862,7 +923,7 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
     .addRange(targetRange)
     .setNumHeaders(1)
     .setOption("useFirstColumnAsDomain", true)
-    .setOption("title", `3. Cash Flow & Tax Impact (${cfg.provinceName}): Gross, Est. ${cfg.provinceCode} Tax (incl. OAS Clawback) & Net vs. Target`)
+    .setOption("title", `3. Cash Flow & Tax Impact (${config.provinceName}): Gross, Est. ${config.provinceCode} Tax (incl. OAS Clawback) & Net vs. Target`)
     .setOption("titleTextStyle", { fontSize: 15, bold: true, color: "#1E293B" })
     .setOption("legend", { position: "top", textStyle: { fontSize: 12 } })
     .setOption("isStacked", true)
@@ -889,19 +950,19 @@ function buildDrawdownCharts_(ss, drawdownSheet, headerSubRow, drawdownYears, ch
     .setPosition(56, 2, 0, 0)
     .build();
 
-  chartSheet.insertChart(chart1);
-  chartSheet.insertChart(chart2);
-  chartSheet.insertChart(chart3);
+  chartSheet.insertChart(balanceChart);
+  chartSheet.insertChart(incomeChart);
+  chartSheet.insertChart(cashFlowChart);
 }
 
 /**
  * Shared drawdown time and inflation helpers.
  */
-function firstDrawdownYear_(cfg) {
-  const isBornJan1 = (cfg.birthMonth === 1 && cfg.birthDay === 1);
-  return cfg.birthYear + cfg.startAge + (isBornJan1 ? 0 : 1);
+function firstDrawdownYear_(config) {
+  const isBornJanuaryFirst = (config.birthMonth === 1 && config.birthDay === 1);
+  return config.birthYear + config.startAge + (isBornJanuaryFirst ? 0 : 1);
 }
-function infFactorFor_(cfg, calYear, baseCalendarYear) {
+function inflationFactorForYear_(config, calYear, baseCalendarYear) {
   const yearsFromBase = Math.max(0, calYear - baseCalendarYear);
-  return Math.pow(1 + cfg.inflationRate, yearsFromBase);
+  return Math.pow(1 + config.inflationRate, yearsFromBase);
 }

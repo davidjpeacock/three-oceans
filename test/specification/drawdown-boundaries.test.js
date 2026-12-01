@@ -55,7 +55,7 @@ function runDrawdown(snapshotFactory) {
   spreadsheet.insertSheet("Setup");
   const debtModel = runtime.to.computeDebtModel(snapshot, spreadsheet, runtime.now);
   const projection = runtime.to.buildProjectionData(snapshot, debtModel, debtModel.now);
-  runtime.to.buildDrawdownSchedule(snapshot, INNER, debtModel, projection);
+  runtime.to.buildDrawdownSheet(snapshot, INNER, debtModel, projection);
 
   const grid = sheetGrid(spreadsheet, "Drawdown");
   return {

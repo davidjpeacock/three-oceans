@@ -3,10 +3,7 @@ import { describe, it } from "vitest";
 
 import { FakeSpreadsheet } from "../harness/fake-sheets.js";
 import { createRuntime } from "../harness/load-gas.js";
-import { sheetGrid } from "../harness/scenario.js";
 import { runProperty } from "./property-helpers.js";
-
-const INNER = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
 
 function assertClose(actual, expected, label) {
   const tolerance = 1e-6 * Math.max(1, Math.abs(actual), Math.abs(expected));
@@ -104,13 +101,17 @@ describe("drawdown property invariants", () => {
           spreadsheet.insertSheet("Setup");
           const debtModel = localTo.computeDebtModel(snapshot, spreadsheet, localRuntime.now);
           const projection = localTo.buildProjectionData(snapshot, debtModel, debtModel.now);
-          localTo.buildDrawdownSchedule(snapshot, INNER, debtModel, projection);
+          const drawdown = localTo.buildDrawdownData(
+            snapshot.cfg,
+            snapshot.accounts,
+            snapshot.lumpEvents,
+            snapshot.dbPensions,
+            debtModel,
+            projection
+          );
 
-          const grid = sheetGrid(spreadsheet, "Drawdown");
-          const header = grid[2];
-          const rows = grid
-            .slice(4)
-            .filter((row) => Number.isFinite(row[0]) && Number.isFinite(row[1]));
+          const header = drawdown.headerLabels;
+          const rows = drawdown.dataGrid;
 
           if (rows.length !== 11) throw new Error(`expected 11 drawdown rows, got ${rows.length}`);
 

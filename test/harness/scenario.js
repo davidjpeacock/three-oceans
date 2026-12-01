@@ -42,7 +42,7 @@ export function runScenario(runtime, snapshot) {
 
   to.buildDebtPayoffSheet(snapshot, inner, debtModel);
   to.renderProjectionSheet(spreadsheet, projection);
-  to.buildDrawdownSchedule(snapshot, inner, debtModel, projection);
+  to.buildDrawdownSheet(snapshot, inner, debtModel, projection);
 
   return { debtModel, projection };
 }

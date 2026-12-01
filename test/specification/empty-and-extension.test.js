@@ -86,7 +86,7 @@ describe("empty portfolio specification", () => {
     const { debtModel, projection } = makeProjection(runtime, snapshot);
 
     spreadsheet.insertSheet("Setup");
-    runtime.to.buildDrawdownSchedule(snapshot, INNER, debtModel, projection);
+    runtime.to.buildDrawdownSheet(snapshot, INNER, debtModel, projection);
 
     expect(spreadsheet.getSheetByName("Drawdown")).toBeNull();
     expect(spreadsheet.getSheetByName("Drawdown Charts")).toBeNull();
@@ -113,7 +113,7 @@ describe("empty portfolio specification", () => {
     const { debtModel, projection } = makeProjection(runtime, snapshot);
 
     spreadsheet.insertSheet("Setup");
-    runtime.to.buildDrawdownSchedule(snapshot, INNER, debtModel, projection);
+    runtime.to.buildDrawdownSheet(snapshot, INNER, debtModel, projection);
 
     const drawdown = spreadsheet.getSheetByName("Drawdown");
     expect(drawdown).not.toBeNull();

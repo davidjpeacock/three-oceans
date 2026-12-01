@@ -54,7 +54,7 @@ function readDrawdown(runtime, snapshot) {
   const { to, spreadsheet } = runtime;
   const debtModel = to.computeDebtModel(snapshot, spreadsheet, runtime.now);
   const projection = to.buildProjectionData(snapshot, debtModel, debtModel.now);
-  to.buildDrawdownSchedule(snapshot, INNER, debtModel, projection);
+  to.buildDrawdownSheet(snapshot, INNER, debtModel, projection);
 
   const grid = sheetGrid(spreadsheet, "Drawdown");
   return {

@@ -93,7 +93,7 @@ function renderDrawdownForMinimums(firstYearZeroMin, endAge = 95) {
   const debtModel = to.computeDebtModel(snapshot, spreadsheet, runtime.now);
   const projection = to.buildProjectionData(snapshot, debtModel, debtModel.now);
   const inner = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFlush: true };
-  to.buildDrawdownSchedule(snapshot, inner, debtModel, projection);
+  to.buildDrawdownSheet(snapshot, inner, debtModel, projection);
 
   const grid = sheetGrid(spreadsheet, "Drawdown");
   const headerRow = grid[2];
@@ -158,6 +158,14 @@ describe("LIF rate specification", () => {
 });
 
 describe("CRA minimum specification", () => {
+  it("exposes the CRA minimum rate directly", () => {
+    const { to } = createRuntime();
+
+    for (let age = 50; age <= 100; age++) {
+      expect(to.getCraMinimumRate_(age)).toBeCloseTo(expectedCraMinRate(age), 10);
+    }
+  });
+
   it("uses the 1/(90 - age) formula through age 70", () => {
     const rows = renderDrawdownForMinimums("No");
 

@@ -61,7 +61,7 @@ const EXPORTS = [
   "getDebtRolloverByYm_",
   "allocateDebtRollover_",
   "firstDrawdownYear_",
-  "infFactorFor_",
+  "inflationFactorForYear_",
   "sampleRollover_",
   "assignProjectionLayout_",
   "onOpen",
@@ -83,7 +83,10 @@ const EXPORTS = [
   "computeCanadianTaxAndClawback_",
   "getLifMaxRateByJurisdiction_",
   "solveGrossNeededForNet_",
-  "buildDrawdownSchedule",
+  "getCraMinimumRate_",
+  "buildDrawdownData",
+  "renderDrawdownSheet",
+  "buildDrawdownSheet",
   "buildDrawdownCharts_"
 ];
 

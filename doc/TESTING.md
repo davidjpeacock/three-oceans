@@ -279,9 +279,9 @@ create or refresh the golden, then review the diff.
 - The automated suite does not exercise Google Apps Script quotas, real trigger
   events, or the real Spreadsheet service. The manual in-Spreadsheet harness
   covers real Spreadsheet and chart behavior but is not part of CI.
-- `buildDrawdownSchedule` currently computes and renders in one function, so the
-  drawdown characterization captures the rendered grid rather than a pure model
-  object. A later refactor can expose a pure `buildDrawdownData`.
+- Drawdown is split into a pure `buildDrawdownData` model and
+  `renderDrawdownSheet`; characterization still captures the rendered grid,
+  while the property suite consumes the model directly.
 - Golden files are intentionally broad. Prefer adding focused specification
   tests for new edge cases instead of growing one scenario indefinitely.
 - Non-registered/general savings accounts are projection-only. Drawdown

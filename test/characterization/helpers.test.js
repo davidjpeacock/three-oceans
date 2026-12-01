@@ -85,8 +85,8 @@ describe("shared helper characterization", () => {
   it("computes drawdown year and inflation factors", () => {
     expect(to.firstDrawdownYear_({ birthYear: 1980, birthMonth: 1, birthDay: 1, startAge: 55 })).toBe(2035);
     expect(to.firstDrawdownYear_({ birthYear: 1970, birthMonth: 6, birthDay: 15, startAge: 65 })).toBe(2036);
-    expect(to.infFactorFor_({ inflationRate: 0.02 }, 2030, 2026)).toBeCloseTo(1.02 ** 4, 10);
-    expect(to.infFactorFor_({ inflationRate: 0.02 }, 2020, 2026)).toBe(1);
+    expect(to.inflationFactorForYear_({ inflationRate: 0.02 }, 2030, 2026)).toBeCloseTo(1.02 ** 4, 10);
+    expect(to.inflationFactorForYear_({ inflationRate: 0.02 }, 2020, 2026)).toBe(1);
   });
 
   it("matches and allocates debt rollover", () => {

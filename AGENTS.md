@@ -198,7 +198,7 @@ ensureSetupSheet_(ss)                 // format Setup exactly once
 → computeDebtModel(snapshot, ss)      // debt simulation + rollover allocation
 → buildDebtPayoffSheet(...)           // Debt Payoff + Debt Charts
 → buildProjectionSheet(...)           // Projection + chart data; returns model
-→ buildDrawdownSchedule(...)          // uses in-memory projection; Drawdown + charts
+→ buildDrawdownSheet(...)             // uses in-memory projection; Drawdown + charts
 → enforceSheetOrder_(ss)              // single tab reorder; removes legacy chart tabs
 → SpreadsheetApp.flush()              // single flush
 ```
@@ -213,7 +213,7 @@ now-inactive generated tabs.
 
 ### Builder tiering rules — important
 
-Each builder (`buildProjectionSheet`, `buildDrawdownSchedule`,
+Each builder (`buildProjectionSheet`, `buildDrawdownSheet`,
 `buildDebtPayoffSheet`) accepts an `inner` options object that suppresses
 chained side effects:
 
@@ -345,10 +345,13 @@ Keep this shape stable; `ProjectionEngine`, `TaxAndDrawdown`, and
   `computeCanadianTaxAndClawback_`, `getLifMaxRateByJurisdiction_`,
   `solveGrossNeededForNet_` (binary search for gross-up).
 - Shared drawdown timing/inflation helpers: `firstDrawdownYear_`,
-  `infFactorFor_`.
-- `buildDrawdownSchedule`: year-by-year sequencing (fixed income → mandatory
-  minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow),
-  then renders `Drawdown` and `Drawdown Charts`.
+  `inflationFactorForYear_`, `getCraMinimumRate_`.
+- `buildDrawdownData`: pure year-by-year model (fixed income → mandatory
+  minimums → LIF/RRIF to clawback threshold → TFSA → registered overflow) that
+  returns the grid, headers, layout, and chart-series values.
+- `renderDrawdownSheet`: writes and formats the `Drawdown` grid and creates
+  `Drawdown Charts`.
+- `buildDrawdownSheet`: orchestration wrapper preserving the tier flags.
 - `accountTaxCategory_` infers the tax category from the account **name or
   vehicle** containing `RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`. Only those
   retirement account types and DB pensions enter drawdown; accounts without a

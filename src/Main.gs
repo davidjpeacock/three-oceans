@@ -47,7 +47,7 @@ function rebuildAllSheets() {
     const debtModel = computeDebtModel(snapshot, ss);     // Tier 2 Step B: compute debt + rollover once
     buildDebtPayoffSheet(snapshot, inner, debtModel);
     const projection = buildProjectionSheet(snapshot, inner, debtModel); // render Projection, return in-memory model
-    buildDrawdownSchedule(snapshot, inner, debtModel, projection);       // consume same projection; no sheet read-back
+    buildDrawdownSheet(snapshot, inner, debtModel, projection);         // consume same projection; no sheet read-back
     enforceSheetOrder_(ss);                           // single tab reorder (also clears legacy chart tabs)
     SpreadsheetApp.flush();                           // single render pass
   } finally {
@@ -76,7 +76,7 @@ function rebuildOrchestrated_(ss, snapshot, options) {
     if (needDebt) buildDebtPayoffSheet(snapshot, inner, debtModel);
     let projection = null;
     if (needProjection) projection = buildProjectionSheet(snapshot, inner, debtModel);
-    if (needDrawdown) buildDrawdownSchedule(snapshot, inner, debtModel, projection);
+    if (needDrawdown) buildDrawdownSheet(snapshot, inner, debtModel, projection);
     enforceSheetOrder_(ss);
     SpreadsheetApp.flush();
   } finally {
