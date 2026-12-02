@@ -1,7 +1,7 @@
 {
   "layouts": {
     "center": {
-      "drawdownEndRow": 21,
+      "drawdownEndRow": 23,
       "drawdownHeaderRow": 9,
       "drawdownStartRow": 10,
       "lumpBannerRow": 5,
@@ -52,9 +52,10 @@
       "cppStartAge": 67,
       "desiredAfterTaxIncome": 55000,
       "endAge": 95,
-      "firstYearZeroMin": "Yes",
       "inflationRate": 0.025,
       "lifJurisdiction": "BC",
+      "liraConversionAge": 71,
+      "liraUnlockPercent": 0,
       "oasBase65": 7500,
       "oasStartAge": 70,
       "projLength": 20,
@@ -62,6 +63,7 @@
       "projUnit": "Years",
       "provinceCode": "BC",
       "provinceName": "British Columbia",
+      "rrspConversionAge": 71,
       "startAge": 62
     },
     "dbPensions": [],
@@ -71,41 +73,6 @@
         "amountVal": 3000,
         "dateVal": "2026-06",
         "targetVal": "Visa"
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
       }
     ],
     "monthlyTopUp": 500,

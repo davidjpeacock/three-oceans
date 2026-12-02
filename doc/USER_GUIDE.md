@@ -28,6 +28,10 @@ The `Setup` tab is organized into four side-by-side column blocks separated by n
 Add as many rows as needed starting at Row 2:
 
 - **Account Name (`Col A`):** Include the account type keyword (`RRSP`, `RRIF`, `LIRA`, `LIF`, or `TFSA`) anywhere in the name or vehicle so the Drawdown engine applies the proper tax and minimum/maximum rules (e.g., `Personal RRSP`, `Locked-In LIRA`, `Spousal RRSP`, `Personal TFSA`).
+  - `RRSP` remains an RRSP until its global **RRSP to RRIF Age** setting. Withdrawals are optional and fully taxable, with no CRA minimum before maturity.
+  - `RRIF` means the account is already in income mode before the drawdown window; CRA minimums apply from the first year.
+  - `LIRA` is locked until its global **LIRA to LIF Age** setting. No withdrawals are allowed before conversion.
+  - `LIF` means the account is already in income mode before the drawdown window; LIF minimums and jurisdiction maximums apply from the first year.
 - **Vehicle / Ticker (`Col B`):** Optional label or ETF ticker (e.g., `VEQT`, `XBAL`). Used for display and optional rollover matching.
 - **Starting Balance (`Col C`):** Current market value in CAD.
 - **Monthly Contribution (`Col D`):** Ongoing monthly contribution in CAD (`$0` if inactive).
@@ -54,11 +58,15 @@ Schedule one-time inflows or outflows for specific investment accounts. Adding a
 - **LIF Jurisdiction (`H`):** Dropdown (`Same as Residence`, `FED`, or a supported provincial LIF jurisdiction: `AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `ON`, `QC`, `SK`) governing maximum annual LIF withdrawal percentages.
 - **Birth Date (`H`):** Used to determine exact calendar years and January 1 ages.
 - **Start Age (Jan 1) / End Age (Jan 1):** Retirement drawdown window (e.g., `65` to `95`).
-- **First-Year Zero Min? (`H`):** If `Yes`, sets mandatory CRA RRIF/LIF minimum withdrawals to `0%` in the first drawdown year (reflecting conversion to a RRIF/LIF in the year you turn your start age, where minimums begin the following year).
+- **RRSP to RRIF Age:** The age you turn when your `RRSP` accounts mature into `RRIF`s. Defaults to `71` (the legal deadline). The conversion year has no minimum; the first CRA minimum is the following year.
+- **LIRA to LIF Age:** The age you turn when your `LIRA` accounts mature into `LIF`s. Defaults to `71` (the legal deadline). A `LIRA` cannot be drawn before this age. Set this to at least the earliest income age allowed by the pension law governing the account (for example, 55 in Ontario or 50 in Alberta/BC). The conversion year has no minimum; the first LIF minimum is the following year.
+- **LIRA One-Time Unlock %:** The percentage of each `LIRA` to unlock once when it matures, entered as `50%` or `0.50`. The model caps this by the selected LIF jurisdiction and treats the unlocked portion as a tax-deferred transfer to an unlocked `RRSP`. Enter `0%` if you are not unlocking. See the jurisdiction caps below.
 - **Desired After-Tax (`H`):** Target annual spendable income **expressed in today's dollars**; automatically indexed by your inflation rate each year.
 - **CPP @ 65 ($) / CPP Start Age:** Estimated annual CPP (or QPP in Quebec) at age 65 in today's dollars, plus your chosen start age (`60`–`70`). Early/late actuarial adjustments (`-0.6%/mo` before 65, `+0.7%/mo` after 65) are applied automatically.
 - **OAS @ 65 ($) / OAS Start Age:** Estimated annual OAS at age 65 in today's dollars, plus start age (`65`–`70`, `+0.6%/mo` deferral bonus). Automatically includes the 10% OAS increase at age 75.
 - **Inflation % (`H`):** Annual inflation rate used to index your target after-tax income, tax brackets, OAS clawback threshold, and benefits.
+
+> **LIRA unlock caps (2026):** `ON`, `AB`, `FED`, `NS` = up to `50%`; `MB` = up to `50%` from 55 and `100%` from 65; `SK` = `100%` from 55; `NB` = up to `25%`; `BC`, `NL`, `QC`, and `PE` = no one-time transfer modelled. Eligibility ages and rules are set by the pension law that governs the LIRA, which may differ from your residence. The model highlights the unlock cell when your entry exceeds the selected jurisdiction's cap.
 
 ---
 
@@ -108,5 +116,5 @@ Generated tabs are rebuilt automatically; edit only `Setup`. Tabs are created on
 Clearing the relevant `Setup` rows removes the associated generated tabs. If you delete rows structurally, run **Three Oceans → Rebuild All Sheets & Charts** to refresh the tab set. `Setup` is always present, so a debt-only plan shows only `Setup`, `Debt Payoff`, and `Debt Charts`.
 
 - **`Projection` & `Projection Charts`:** Month-by-month balances, net cash flows (contributions + lump sums + debt rollovers), and investment growth per account and in total, paired with a trajectory area chart and a stacked contributions-vs.-growth column chart.
-- **`Drawdown` & `Drawdown Charts`:** Year-by-year retirement schedule showing CPP/QPP, OAS, DB pensions, CRA minimums, LIF maximums, extra pre-clawback draws, tax-free TFSA draws, overflow draws, estimated provincial/federal tax (including OAS clawback), net after-tax income vs. target, and three stacked/combo charts.
+- **`Drawdown` & `Drawdown Charts`:** Year-by-year retirement schedule showing CPP/QPP, OAS, DB pensions, RRSP/RRIF and LIRA/LIF balances and conversions, CRA minimums, LIF maximums, extra pre-clawback draws, tax-free TFSA draws, overflow draws, estimated provincial/federal tax (including OAS clawback), net after-tax income vs. target, and three stacked/combo charts with separate RRSP, RRIF, LIF, and TFSA series.
 - **`Debt Payoff` & `Debt Charts`:** Summary banner (debt-free date, total interest, interest and months saved vs. minimums only), per-loan monthly amortization columns, minimums-only baseline comparison, payoff trajectory chart, and principal-vs.-interest breakdown chart.

@@ -316,8 +316,52 @@
       "",
       "",
       "",
-      "First-Year Zero Min?",
-      "Yes",
+      "RRSP to RRIF Age:",
+      71,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "LIRA to LIF Age:",
+      71,
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "LIRA One-Time Unlock %:",
+      0,
       "",
       "",
       "",
@@ -507,9 +551,10 @@
       "cppStartAge": 65,
       "desiredAfterTaxIncome": 80000,
       "endAge": 95,
-      "firstYearZeroMin": "Yes",
       "inflationRate": 0.02,
       "lifJurisdiction": "ON",
+      "liraConversionAge": 71,
+      "liraUnlockPercent": 0,
       "oasBase65": 8732,
       "oasStartAge": 65,
       "projLength": 25,
@@ -517,52 +562,12 @@
       "projUnit": "Years",
       "provinceCode": "ON",
       "provinceName": "Ontario",
+      "rrspConversionAge": 71,
       "startAge": 65
     },
     "dbPensions": [],
     "lumpEvents": [],
-    "lumpSumSchedule": [
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      },
-      {
-        "amountVal": "",
-        "dateVal": "",
-        "targetVal": ""
-      }
-    ],
+    "lumpSumSchedule": [],
     "monthlyTopUp": 300,
     "rawLoans": [
       {

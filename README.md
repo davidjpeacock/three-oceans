@@ -24,7 +24,9 @@ all 13 Canadian provinces and territories:
   and defined benefit pensions using 2026 federal and provincial/territorial
   tax brackets, Ontario surtax and health premium, Quebec federal abatement,
   OAS recovery tax (clawback) mitigation, CRA RRIF minimums, jurisdictional
-  LIF maximums, CPP/QPP, and OAS (including the age-75 10% boost).
+  LIF maximums, CPP/QPP, and OAS (including the age-75 10% boost). RRSPs and
+  LIRAs stay unconverted until their configurable maturity age (default 71),
+  and a one-time LIRA unlock can be modelled at conversion.
 
 Generated tabs appear only when their module has data, so a debt-only plan
 shows only the debt schedules.

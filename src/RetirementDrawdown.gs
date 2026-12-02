@@ -191,9 +191,7 @@ function accountTaxCategory_(account) {
   const typeMatch = `${name} ${vehicle}`.toUpperCase().match(/\b(RRIF|RRSP|LIRA|LIF|TFSA)\b/);
   if (!typeMatch) return null;
 
-  if (typeMatch[1] === "LIF" || typeMatch[1] === "LIRA") return "LIF";
-  if (typeMatch[1] === "TFSA") return "TFSA";
-  return "RRIF";
+  return typeMatch[1];
 }
 
 function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtModel, projection) {
@@ -203,22 +201,67 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
 
   const OAS_CLAWBACK_THRESHOLD_2026 = 95323;
 
+  const clampConversionAge = (value, fallback) => {
+    const age = Number(value);
+    return (!isNaN(age) && age >= 50 && age <= 71) ? Math.round(age) : fallback;
+  };
+  const rrspConversionAge = clampConversionAge(config.rrspConversionAge, 71);
+  const liraConversionAge = clampConversionAge(config.liraConversionAge, 71);
+  const rawLiraUnlockPercent = (config.liraUnlockPercent === undefined || config.liraUnlockPercent === null)
+    ? 0
+    : Math.min(1, Math.max(0, Number(config.liraUnlockPercent)));
+  const liraUnlockPercent = Math.min(
+    rawLiraUnlockPercent,
+    getLiraUnlockCapByJurisdiction_(config.lifJurisdiction, liraConversionAge)
+  );
+
   assignProjectionLayout_(rawAccounts, lumpEvents, debtModel);
   const projectionRowValues = projection.matchingMonth ? projection.matchingMonth.row : [];
   const accounts = [];
 
   rawAccounts.forEach((rawAccount) => {
     const category = accountTaxCategory_(rawAccount);
-    if (category) {
-      accounts.push({
-        name: rawAccount.name,
-        vehicle: rawAccount.vehicle,
-        annualReturn: rawAccount.annualReturn,
-        sourceRow: rawAccount.sourceRow,
-        initialBalance: Number(projectionRowValues[rawAccount.balCol - 1]) || 0,
-        category
-      });
+    if (!category) return;
+
+    const startingBalance = Number(projectionRowValues[rawAccount.balCol - 1]) || 0;
+    const common = {
+      vehicle: rawAccount.vehicle,
+      annualReturn: rawAccount.annualReturn,
+      sourceRow: rawAccount.sourceRow
+    };
+
+    if (category === "LIRA" && liraUnlockPercent > 0) {
+      const lockedShare = 1 - liraUnlockPercent;
+      if (lockedShare > 0) {
+        accounts.push(Object.assign({}, common, {
+          name: `${rawAccount.name} (Locked)`,
+          category: "LIRA",
+          conversionTurnAge: liraConversionAge,
+          availableFromTurnAge: liraConversionAge,
+          initialBalance: startingBalance * lockedShare
+        }));
+      }
+      accounts.push(Object.assign({}, common, {
+        name: `${rawAccount.name} (Unlocked)`,
+        category: "RRSP",
+        conversionTurnAge: rrspConversionAge,
+        availableFromTurnAge: liraConversionAge,
+        initialBalance: startingBalance * liraUnlockPercent
+      }));
+      return;
     }
+
+    const conversionTurnAge = (category === "RRSP")
+      ? rrspConversionAge
+      : ((category === "LIRA") ? liraConversionAge : null);
+    const availableFromTurnAge = (category === "LIRA") ? liraConversionAge : 0;
+    accounts.push(Object.assign({}, common, {
+      name: rawAccount.name,
+      category,
+      conversionTurnAge,
+      availableFromTurnAge,
+      initialBalance: startingBalance
+    }));
   });
 
   if (accounts.length === 0 && !hasDbPensions) return { empty: true };
@@ -236,10 +279,10 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
 
   accounts.forEach((account) => {
     account.startColumn = columnCursor;
-    if (account.category === "RRIF") {
+    if (account.category === "RRIF" || account.category === "RRSP") {
       account.width = 6;
       account.endColumn = columnCursor + 5;
-    } else if (account.category === "LIF") {
+    } else if (account.category === "LIF" || account.category === "LIRA") {
       account.width = 8;
       account.endColumn = columnCursor + 7;
     } else {
@@ -253,7 +296,7 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
   const summaryEndBalanceColumn = summaryStartColumn + 4;
   const mainTableLastColumn = summaryEndBalanceColumn;
   const chartDataStartColumn = mainTableLastColumn + 2;
-  const chartHelperColumnCount = hasDbPensions ? 14 : 13;
+  const chartHelperColumnCount = hasDbPensions ? 16 : 15;
   const totalSheetColumnCount = chartDataStartColumn + chartHelperColumnCount - 1;
 
   const cppLabel = (config.provinceCode === "QC") ? "QPP" : "CPP";
@@ -270,7 +313,7 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
     `Residence: ${config.provinceName} (${config.provinceCode})`,
     `LIF Jur: ${config.lifJurisdiction}`,
     `Ages ${config.startAge}–${config.endAge}`,
-    `1st-Yr 0 Min: ${config.firstYearZeroMin}`,
+    `RRSP->RRIF @${rrspConversionAge} | LIRA->LIF @${liraConversionAge} | Unlock ${Math.round(liraUnlockPercent * 100)}%`,
     `Target Net (${baseCalendarYear}$): $${Math.round(config.desiredAfterTaxIncome).toLocaleString()}`,
     `${cppLabel} @${config.cppStartAge} (${cppAdjustmentLabel}): $${Math.round(config.cppBase65 * cppAdjustmentFactor).toLocaleString()}`,
     `OAS @${config.oasStartAge} (${oasAdjustmentLabel}): $${Math.round(config.oasBase65 * oasAdjustmentFactor).toLocaleString()}`,
@@ -308,15 +351,17 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
   accounts.forEach((account) => {
     const column = account.startColumn - 1;
     const rateLabel = `${(account.annualReturn * 100).toFixed(2)}%`;
-    if (account.category === "RRIF") {
+    if (account.category === "RRIF" || account.category === "RRSP") {
+      const isRrsp = (account.category === "RRSP");
       headerLabels[column] = account.name;        headerSubLabels[column] = "Start Bal";
-      headerLabels[column + 1] = "CRA Min %"; headerSubLabels[column + 1] = "Factor";
-      headerLabels[column + 2] = "CRA Min $"; headerSubLabels[column + 2] = "Mandatory";
-      headerLabels[column + 3] = "Extra Draw";headerSubLabels[column + 3] = "Pre-Clawback";
-      headerLabels[column + 4] = "Overflow";  headerSubLabels[column + 4] = "Post-TFSA";
-      headerLabels[column + 5] = "End Bal";   headerSubLabels[column + 5] = rateLabel;
-    } else if (account.category === "LIF") {
-      headerLabels[column] = account.name;                         headerSubLabels[column] = "Start Bal";
+      headerLabels[column + 1] = "CRA Min %";     headerSubLabels[column + 1] = isRrsp ? `RRIF After Age ${rrspConversionAge}` : "Factor";
+      headerLabels[column + 2] = "CRA Min $";     headerSubLabels[column + 2] = "Mandatory";
+      headerLabels[column + 3] = "Extra Draw";    headerSubLabels[column + 3] = "Pre-Clawback";
+      headerLabels[column + 4] = "Overflow";      headerSubLabels[column + 4] = "Post-TFSA";
+      headerLabels[column + 5] = "End Bal";       headerSubLabels[column + 5] = rateLabel;
+    } else if (account.category === "LIF" || account.category === "LIRA") {
+      const isLira = (account.category === "LIRA");
+      headerLabels[column] = account.name;                         headerSubLabels[column] = isLira ? `Locked Until Age ${liraConversionAge}` : "Start Bal";
       headerLabels[column + 1] = "CRA Min %";                  headerSubLabels[column + 1] = "Floor";
       headerLabels[column + 2] = `${config.lifJurisdiction} Max %`; headerSubLabels[column + 2] = "LIF Cap";
       headerLabels[column + 3] = "Min Draw $";                 headerSubLabels[column + 3] = "Mandatory";
@@ -345,29 +390,33 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
     headerLabels[chartColumn + 2] = "DB Pension";                  headerSubLabels[chartColumn + 2] = "DB Pension";
     headerLabels[chartColumn + 3] = "LIF Draw";                    headerSubLabels[chartColumn + 3] = "LIF Draw";
     headerLabels[chartColumn + 4] = "RRIF Draw";                   headerSubLabels[chartColumn + 4] = "RRIF Draw";
-    headerLabels[chartColumn + 5] = "TFSA Draw";                   headerSubLabels[chartColumn + 5] = "TFSA Draw";
-    headerLabels[chartColumn + 6] = "Total Gross";                 headerSubLabels[chartColumn + 6] = "Total Gross";
-    headerLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;
-    headerLabels[chartColumn + 8] = "Net Income";                  headerSubLabels[chartColumn + 8] = "Net After-Tax";
-    headerLabels[chartColumn + 9] = "Target Net";                  headerSubLabels[chartColumn + 9] = "Indexed Target";
-    headerLabels[chartColumn + 10] = "Total End Bal";              headerSubLabels[chartColumn + 10] = "Remaining Portfolio";
-    headerLabels[chartColumn + 11] = "LIF End Bal";                headerSubLabels[chartColumn + 11] = "LIF Balance";
-    headerLabels[chartColumn + 12] = "RRIF End Bal";               headerSubLabels[chartColumn + 12] = "RRIF Balance";
-    headerLabels[chartColumn + 13] = "TFSA End Bal";               headerSubLabels[chartColumn + 13] = "TFSA Balance";
+    headerLabels[chartColumn + 5] = "RRSP Draw";                   headerSubLabels[chartColumn + 5] = "RRSP Draw";
+    headerLabels[chartColumn + 6] = "TFSA Draw";                   headerSubLabels[chartColumn + 6] = "TFSA Draw";
+    headerLabels[chartColumn + 7] = "Total Gross";                 headerSubLabels[chartColumn + 7] = "Total Gross";
+    headerLabels[chartColumn + 8] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 8] = `Est. ${config.provinceCode} Tax`;
+    headerLabels[chartColumn + 9] = "Net Income";                  headerSubLabels[chartColumn + 9] = "Net After-Tax";
+    headerLabels[chartColumn + 10] = "Target Net";                 headerSubLabels[chartColumn + 10] = "Indexed Target";
+    headerLabels[chartColumn + 11] = "Total End Bal";              headerSubLabels[chartColumn + 11] = "Remaining Portfolio";
+    headerLabels[chartColumn + 12] = "Locked-In End Bal";          headerSubLabels[chartColumn + 12] = "LIRA + LIF Balance";
+    headerLabels[chartColumn + 13] = "RRIF End Bal";               headerSubLabels[chartColumn + 13] = "RRIF Balance";
+    headerLabels[chartColumn + 14] = "RRSP End Bal";               headerSubLabels[chartColumn + 14] = "RRSP Balance";
+    headerLabels[chartColumn + 15] = "TFSA End Bal";               headerSubLabels[chartColumn + 15] = "TFSA Balance";
   } else {
     headerLabels[chartColumn] = "Chart Series";                   headerSubLabels[chartColumn] = "Age";
     headerLabels[chartColumn + 1] = `${cppLabel} + OAS`;          headerSubLabels[chartColumn + 1] = `${cppLabel} + OAS`;
     headerLabels[chartColumn + 2] = "LIF Draw";                   headerSubLabels[chartColumn + 2] = "LIF Draw";
     headerLabels[chartColumn + 3] = "RRIF Draw";                  headerSubLabels[chartColumn + 3] = "RRIF Draw";
-    headerLabels[chartColumn + 4] = "TFSA Draw";                  headerSubLabels[chartColumn + 4] = "TFSA Draw";
-    headerLabels[chartColumn + 5] = "Total Gross";                headerSubLabels[chartColumn + 5] = "Total Gross";
-    headerLabels[chartColumn + 6] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 6] = `Est. ${config.provinceCode} Tax`;
-    headerLabels[chartColumn + 7] = "Net Income";                 headerSubLabels[chartColumn + 7] = "Net After-Tax";
-    headerLabels[chartColumn + 8] = "Target Net";                 headerSubLabels[chartColumn + 8] = "Indexed Target";
-    headerLabels[chartColumn + 9] = "Total End Bal";              headerSubLabels[chartColumn + 9] = "Remaining Portfolio";
-    headerLabels[chartColumn + 10] = "LIF End Bal";               headerSubLabels[chartColumn + 10] = "LIF Balance";
-    headerLabels[chartColumn + 11] = "RRIF End Bal";              headerSubLabels[chartColumn + 11] = "RRIF Balance";
-    headerLabels[chartColumn + 12] = "TFSA End Bal";              headerSubLabels[chartColumn + 12] = "TFSA Balance";
+    headerLabels[chartColumn + 4] = "RRSP Draw";                  headerSubLabels[chartColumn + 4] = "RRSP Draw";
+    headerLabels[chartColumn + 5] = "TFSA Draw";                  headerSubLabels[chartColumn + 5] = "TFSA Draw";
+    headerLabels[chartColumn + 6] = "Total Gross";                headerSubLabels[chartColumn + 6] = "Total Gross";
+    headerLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;headerSubLabels[chartColumn + 7] = `Est. ${config.provinceCode} Tax`;
+    headerLabels[chartColumn + 8] = "Net Income";                 headerSubLabels[chartColumn + 8] = "Net After-Tax";
+    headerLabels[chartColumn + 9] = "Target Net";                 headerSubLabels[chartColumn + 9] = "Indexed Target";
+    headerLabels[chartColumn + 10] = "Total End Bal";             headerSubLabels[chartColumn + 10] = "Remaining Portfolio";
+    headerLabels[chartColumn + 11] = "Locked-In End Bal";         headerSubLabels[chartColumn + 11] = "LIRA + LIF Balance";
+    headerLabels[chartColumn + 12] = "RRIF End Bal";              headerSubLabels[chartColumn + 12] = "RRIF Balance";
+    headerLabels[chartColumn + 13] = "RRSP End Bal";              headerSubLabels[chartColumn + 13] = "RRSP Balance";
+    headerLabels[chartColumn + 14] = "TFSA End Bal";              headerSubLabels[chartColumn + 14] = "TFSA Balance";
   }
 
   const runningBalances = accounts.map((account) => account.initialBalance);
@@ -422,41 +471,72 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
       rowValues[dbColumn + 2] = totalDbPension;
     }
 
+    const turnedAge = turnedAgeForYear_(config, age);
     const accountStates = accounts.map((account, accountIndex) => {
       const startingBalance = runningBalances[accountIndex];
-      const craMinimumRate = (yearIndex === 0 && config.firstYearZeroMin === "Yes") ? 0 : getCraMinimumRate_(age);
-      if (account.category === "RRIF") {
-        const minimumDraw = Math.min(startingBalance, startingBalance * craMinimumRate);
-        return { startingBalance, minimumRate: craMinimumRate, minimumDraw, extraDraw: 0, overflowDraw: 0, endingBalance: 0 };
-      } else if (account.category === "LIF") {
-        const maximumRate = getLifMaxRateByJurisdiction_(age, config.lifJurisdiction);
-        const minimumDraw = Math.min(startingBalance, startingBalance * craMinimumRate);
-        let maximumDraw = Math.min(startingBalance, startingBalance * maximumRate);
-        if (yearIndex > 0 && maximumRate < 1.0) {
+      const available = (account.availableFromTurnAge === undefined) || turnedAge >= account.availableFromTurnAge;
+      const isLira = (account.category === "LIRA");
+      const isLif = (account.category === "LIF") || (isLira && available);
+      const isRrifAccount = (account.category === "RRIF");
+      const isRrspAccount = (account.category === "RRSP");
+      const isRrifIncome = isRrifAccount ||
+        (isRrspAccount && account.conversionTurnAge !== null && turnedAge > account.conversionTurnAge);
+      const rrifMinimumApplies = available && (
+        isRrifIncome ||
+        account.category === "LIF" ||
+        (isLira && turnedAge > account.conversionTurnAge)
+      );
+
+      const minimumRate = rrifMinimumApplies ? getCraMinimumRate_(age) : 0;
+      const minimumDraw = available ? Math.min(startingBalance, startingBalance * minimumRate) : 0;
+      let maximumRate = available ? 1 : 0;
+      let maximumDraw = available ? startingBalance : 0;
+
+      if (isLif) {
+        maximumRate = getLifMaxRateByJurisdiction_(age, config.lifJurisdiction);
+        maximumDraw = Math.min(startingBalance, startingBalance * maximumRate);
+        const isFirstLifYear = (account.category === "LIF" && yearIndex === 0) ||
+          (isLira && turnedAge === account.conversionTurnAge);
+        if (!isFirstLifYear && maximumRate < 1.0) {
           const priorYearEarnings = Math.max(0, previousLifStartingBalances[accountIndex] - previousLifTotalDraws[accountIndex]) * account.annualReturn;
           maximumDraw = Math.min(startingBalance, Math.max(startingBalance * maximumRate, priorYearEarnings));
         }
-        return { startingBalance, minimumRate: craMinimumRate, maximumRate, minimumDraw, maximumDraw, extraDraw: 0, overflowDraw: 0, endingBalance: 0 };
-      } else {
-        return { startingBalance, withdrawal: 0, endingBalance: 0 };
       }
+
+      const drawGroup = isLif ? "LIF" : (isRrifAccount ? "RRIF" : (isRrspAccount ? "RRSP" : null));
+      const availableRoom = available ? Math.max(0, maximumDraw - minimumDraw) : 0;
+
+      return {
+        startingBalance,
+        available,
+        isLif,
+        isRrifAccount,
+        isRrspAccount,
+        isRrifIncome,
+        drawGroup,
+        minimumRate,
+        minimumDraw,
+        maximumRate,
+        maximumDraw,
+        availableRoom,
+        withdrawal: 0,
+        extraDraw: 0,
+        overflowDraw: 0,
+        endingBalance: 0
+      };
     });
 
     let taxableIncome = totalGovernmentBenefits + totalDbPension;
     accounts.forEach((account, accountIndex) => {
-      if (account.category === "LIF" || account.category === "RRIF") {
-        taxableIncome += accountStates[accountIndex].minimumDraw;
-      }
+      taxableIncome += accountStates[accountIndex].minimumDraw;
     });
 
     if (indexedTargetIncome > 0) {
-      ["LIF", "RRIF"].forEach((targetCategory) => {
+      ["LIF", "RRIF", "RRSP"].forEach((targetGroup) => {
         accounts.forEach((account, accountIndex) => {
-          if (account.category !== targetCategory) return;
           const accountState = accountStates[accountIndex];
-          const availableRoom = (account.category === "LIF")
-            ? Math.max(0, accountState.maximumDraw - accountState.minimumDraw)
-            : Math.max(0, accountState.startingBalance - accountState.minimumDraw);
+          if (accountState.drawGroup !== targetGroup) return;
+          const availableRoom = Math.max(0, accountState.availableRoom - accountState.extraDraw);
           if (availableRoom <= 0) return;
 
           const clawbackRoom = (oasBenefit > 0)
@@ -494,13 +574,11 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
     }
 
     if (indexedTargetIncome > 0) {
-      ["LIF", "RRIF"].forEach((targetCategory) => {
+      ["LIF", "RRIF", "RRSP"].forEach((targetGroup) => {
         accounts.forEach((account, accountIndex) => {
-          if (account.category !== targetCategory) return;
           const accountState = accountStates[accountIndex];
-          const availableOverflow = (account.category === "LIF")
-            ? Math.max(0, accountState.maximumDraw - accountState.minimumDraw - accountState.extraDraw)
-            : Math.max(0, accountState.startingBalance - accountState.minimumDraw - accountState.extraDraw);
+          if (accountState.drawGroup !== targetGroup) return;
+          const availableOverflow = Math.max(0, accountState.availableRoom - accountState.extraDraw - accountState.overflowDraw);
           if (availableOverflow <= 0) return;
 
           const grossNeeded = solveGrossNeededForNet_(
@@ -520,8 +598,10 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
 
     let lifDrawTotal = 0;
     let rrifDrawTotal = 0;
+    let rrspDrawTotal = 0;
     let lifEndingBalanceTotal = 0;
     let rrifEndingBalanceTotal = 0;
+    let rrspEndingBalanceTotal = 0;
     let tfsaEndingBalanceTotal = 0;
     let totalEndingBalance = 0;
 
@@ -529,11 +609,16 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
       const accountState = accountStates[accountIndex];
       const column = account.startColumn - 1;
 
-      if (account.category === "RRIF") {
+      if (account.category === "RRIF" || account.category === "RRSP") {
         const totalWithdrawal = accountState.minimumDraw + accountState.extraDraw + accountState.overflowDraw;
         accountState.endingBalance = Math.max(0, (accountState.startingBalance - totalWithdrawal) * (1 + account.annualReturn));
-        rrifDrawTotal += totalWithdrawal;
-        rrifEndingBalanceTotal += accountState.endingBalance;
+        if (accountState.isRrifIncome) {
+          rrifDrawTotal += totalWithdrawal;
+          rrifEndingBalanceTotal += accountState.endingBalance;
+        } else {
+          rrspDrawTotal += totalWithdrawal;
+          rrspEndingBalanceTotal += accountState.endingBalance;
+        }
 
         rowValues[column] = accountState.startingBalance;
         rowValues[column + 1] = accountState.minimumRate;
@@ -541,7 +626,7 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
         rowValues[column + 3] = accountState.extraDraw;
         rowValues[column + 4] = accountState.overflowDraw;
         rowValues[column + 5] = accountState.endingBalance;
-      } else if (account.category === "LIF") {
+      } else if (account.category === "LIF" || account.category === "LIRA") {
         const totalWithdrawal = accountState.minimumDraw + accountState.extraDraw + accountState.overflowDraw;
         accountState.endingBalance = Math.max(0, (accountState.startingBalance - totalWithdrawal) * (1 + account.annualReturn));
         lifDrawTotal += totalWithdrawal;
@@ -569,7 +654,7 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
       totalEndingBalance += accountState.endingBalance;
     });
 
-    const portfolioWithdrawal = lifDrawTotal + rrifDrawTotal + tfsaTotalWithdrawal;
+    const portfolioWithdrawal = lifDrawTotal + rrifDrawTotal + rrspDrawTotal + tfsaTotalWithdrawal;
     const totalGross = portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
     const estimatedTax = computeCanadianTaxAndClawback_(taxableIncome, oasBenefit, inflationFactor, config.provinceCode);
     const netIncome = totalGross - estimatedTax;
@@ -586,6 +671,23 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
       rowValues[chartColumn + 2] = totalDbPension;
       rowValues[chartColumn + 3] = lifDrawTotal;
       rowValues[chartColumn + 4] = rrifDrawTotal;
+      rowValues[chartColumn + 5] = rrspDrawTotal;
+      rowValues[chartColumn + 6] = tfsaTotalWithdrawal;
+      rowValues[chartColumn + 7] = totalGross;
+      rowValues[chartColumn + 8] = estimatedTax;
+      rowValues[chartColumn + 9] = netIncome;
+      rowValues[chartColumn + 10] = indexedTargetIncome;
+      rowValues[chartColumn + 11] = totalEndingBalance;
+      rowValues[chartColumn + 12] = lifEndingBalanceTotal;
+      rowValues[chartColumn + 13] = rrifEndingBalanceTotal;
+      rowValues[chartColumn + 14] = rrspEndingBalanceTotal;
+      rowValues[chartColumn + 15] = tfsaEndingBalanceTotal;
+    } else {
+      rowValues[chartColumn] = age;
+      rowValues[chartColumn + 1] = totalGovernmentBenefits;
+      rowValues[chartColumn + 2] = lifDrawTotal;
+      rowValues[chartColumn + 3] = rrifDrawTotal;
+      rowValues[chartColumn + 4] = rrspDrawTotal;
       rowValues[chartColumn + 5] = tfsaTotalWithdrawal;
       rowValues[chartColumn + 6] = totalGross;
       rowValues[chartColumn + 7] = estimatedTax;
@@ -594,21 +696,8 @@ function buildDrawdownData(config, rawAccounts, lumpEvents, dbPensions, debtMode
       rowValues[chartColumn + 10] = totalEndingBalance;
       rowValues[chartColumn + 11] = lifEndingBalanceTotal;
       rowValues[chartColumn + 12] = rrifEndingBalanceTotal;
-      rowValues[chartColumn + 13] = tfsaEndingBalanceTotal;
-    } else {
-      rowValues[chartColumn] = age;
-      rowValues[chartColumn + 1] = totalGovernmentBenefits;
-      rowValues[chartColumn + 2] = lifDrawTotal;
-      rowValues[chartColumn + 3] = rrifDrawTotal;
-      rowValues[chartColumn + 4] = tfsaTotalWithdrawal;
-      rowValues[chartColumn + 5] = totalGross;
-      rowValues[chartColumn + 6] = estimatedTax;
-      rowValues[chartColumn + 7] = netIncome;
-      rowValues[chartColumn + 8] = indexedTargetIncome;
-      rowValues[chartColumn + 9] = totalEndingBalance;
-      rowValues[chartColumn + 10] = lifEndingBalanceTotal;
-      rowValues[chartColumn + 11] = rrifEndingBalanceTotal;
-      rowValues[chartColumn + 12] = tfsaEndingBalanceTotal;
+      rowValues[chartColumn + 13] = rrspEndingBalanceTotal;
+      rowValues[chartColumn + 14] = tfsaEndingBalanceTotal;
     }
 
     dataGrid[yearIndex] = rowValues;
@@ -701,11 +790,11 @@ function renderDrawdownSheet(spreadsheet, drawdown, options, viewport) {
   }
 
   accounts.forEach((account) => {
-    if (account.category === "RRIF") {
+    if (account.category === "RRIF" || account.category === "RRSP") {
       drawdownSheet.getRange(dataStartRow, account.startColumn, drawdownYearCount, 1).setNumberFormat("$#,##0.00");
       drawdownSheet.getRange(dataStartRow, account.startColumn + 1, drawdownYearCount, 1).setNumberFormat("0.00%");
       drawdownSheet.getRange(dataStartRow, account.startColumn + 2, drawdownYearCount, 4).setNumberFormat("$#,##0.00");
-    } else if (account.category === "LIF") {
+    } else if (account.category === "LIF" || account.category === "LIRA") {
       drawdownSheet.getRange(dataStartRow, account.startColumn, drawdownYearCount, 1).setNumberFormat("$#,##0.00");
       drawdownSheet.getRange(dataStartRow, account.startColumn + 1, drawdownYearCount, 2).setNumberFormat("0.00%");
       drawdownSheet.getRange(dataStartRow, account.startColumn + 3, drawdownYearCount, 5).setNumberFormat("$#,##0.00");
@@ -804,14 +893,15 @@ function buildDrawdownSheet(snapshot, options, debtModelOverride, projectionOver
 
 function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdownYearCount, chartDataStartColumn, hasDbPensions, config) {
   const ageColumn = chartDataStartColumn;
-  const grossIncomeColumn = chartDataStartColumn + (hasDbPensions ? 6 : 5);
-  const taxColumn = chartDataStartColumn + (hasDbPensions ? 7 : 6);
-  const netIncomeColumn = chartDataStartColumn + (hasDbPensions ? 8 : 7);
-  const targetNetColumn = chartDataStartColumn + (hasDbPensions ? 9 : 8);
-  const totalBalanceColumn = chartDataStartColumn + (hasDbPensions ? 10 : 9);
-  const lifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 11 : 10);
-  const rrifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 12 : 11);
-  const tfsaBalanceColumn = chartDataStartColumn + (hasDbPensions ? 13 : 12);
+  const grossIncomeColumn = chartDataStartColumn + (hasDbPensions ? 7 : 6);
+  const taxColumn = chartDataStartColumn + (hasDbPensions ? 8 : 7);
+  const netIncomeColumn = chartDataStartColumn + (hasDbPensions ? 9 : 8);
+  const targetNetColumn = chartDataStartColumn + (hasDbPensions ? 10 : 9);
+  const totalBalanceColumn = chartDataStartColumn + (hasDbPensions ? 11 : 10);
+  const lifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 12 : 11);
+  const rrifBalanceColumn = chartDataStartColumn + (hasDbPensions ? 13 : 12);
+  const rrspBalanceColumn = chartDataStartColumn + (hasDbPensions ? 14 : 13);
+  const tfsaBalanceColumn = chartDataStartColumn + (hasDbPensions ? 15 : 14);
 
   let chartSheet = spreadsheet.getSheetByName("Drawdown Charts");
   if (!chartSheet) {
@@ -825,6 +915,7 @@ function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdown
 
   const lifBalRange = drawdownSheet.getRange(headerSubRow, lifBalanceColumn, drawdownYearCount + 1, 1);
   const rrifBalRange = drawdownSheet.getRange(headerSubRow, rrifBalanceColumn, drawdownYearCount + 1, 1);
+  const rrspBalRange = drawdownSheet.getRange(headerSubRow, rrspBalanceColumn, drawdownYearCount + 1, 1);
   const tfsaBalRange = drawdownSheet.getRange(headerSubRow, tfsaBalanceColumn, drawdownYearCount + 1, 1);
   const totBalRange = drawdownSheet.getRange(headerSubRow, totalBalanceColumn, drawdownYearCount + 1, 1);
 
@@ -833,6 +924,7 @@ function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdown
     .addRange(ageRange)
     .addRange(lifBalRange)
     .addRange(rrifBalRange)
+    .addRange(rrspBalRange)
     .addRange(tfsaBalRange)
     .addRange(totBalRange)
     .setNumHeaders(1)
@@ -842,10 +934,11 @@ function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdown
     .setOption("legend", { position: "top", textStyle: { fontSize: 12 } })
     .setOption("isStacked", false)
     .setOption("series", {
-      0: { type: "area", color: "#1565C0", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "LIF Balance" },
+      0: { type: "area", color: "#1565C0", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "Locked-In Balance" },
       1: { type: "area", color: "#0288D1", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "RRIF Balance" },
-      2: { type: "area", color: "#F59E0B", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "TFSA Balance" },
-      3: { type: "line", color: "#1E293B", lineWidth: 3, pointSize: 4, labelInLegend: "Total Remaining Balance" }
+      2: { type: "area", color: "#7E57C2", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "RRSP Balance" },
+      3: { type: "area", color: "#F59E0B", areaOpacity: 0.16, lineWidth: 2, labelInLegend: "TFSA Balance" },
+      4: { type: "line", color: "#1E293B", lineWidth: 3, pointSize: 4, labelInLegend: "Total Remaining Balance" }
     })
     .setOption("hAxis", {
       title: "Age (Jan 1)",
@@ -863,22 +956,24 @@ function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdown
     .setPosition(2, 2, 0, 0)
     .build();
 
-  const incomeChartColumnCount = hasDbPensions ? 7 : 6;
+  const incomeChartColumnCount = hasDbPensions ? 8 : 7;
   const incomeChartSeries = hasDbPensions
     ? {
         0: { type: "bars", color: "#2E7D32" },
         1: { type: "bars", color: "#00897B" },
         2: { type: "bars", color: "#1565C0" },
         3: { type: "bars", color: "#0288D1" },
-        4: { type: "bars", color: "#F59E0B" },
-        5: { type: "line", color: "#334155", lineWidth: 2, lineDashStyle: [4, 4], pointSize: 3 }
+        4: { type: "bars", color: "#7E57C2" },
+        5: { type: "bars", color: "#F59E0B" },
+        6: { type: "line", color: "#334155", lineWidth: 2, lineDashStyle: [4, 4], pointSize: 3 }
       }
     : {
         0: { type: "bars", color: "#2E7D32" },
         1: { type: "bars", color: "#1565C0" },
         2: { type: "bars", color: "#0288D1" },
-        3: { type: "bars", color: "#F59E0B" },
-        4: { type: "line", color: "#334155", lineWidth: 2, lineDashStyle: [4, 4], pointSize: 3 }
+        3: { type: "bars", color: "#7E57C2" },
+        4: { type: "bars", color: "#F59E0B" },
+        5: { type: "line", color: "#334155", lineWidth: 2, lineDashStyle: [4, 4], pointSize: 3 }
       };
 
   const chart2Range = drawdownSheet.getRange(headerSubRow, ageColumn, drawdownYearCount + 1, incomeChartColumnCount);
@@ -958,9 +1053,14 @@ function buildDrawdownCharts_(spreadsheet, drawdownSheet, headerSubRow, drawdown
 /**
  * Shared drawdown time and inflation helpers.
  */
+function isBornJanuaryFirst_(config) {
+  return config.birthMonth === 1 && config.birthDay === 1;
+}
+function turnedAgeForYear_(config, age) {
+  return age + (isBornJanuaryFirst_(config) ? 0 : 1);
+}
 function firstDrawdownYear_(config) {
-  const isBornJanuaryFirst = (config.birthMonth === 1 && config.birthDay === 1);
-  return config.birthYear + config.startAge + (isBornJanuaryFirst ? 0 : 1);
+  return config.birthYear + config.startAge + (isBornJanuaryFirst_(config) ? 0 : 1);
 }
 function inflationFactorForYear_(config, calYear, baseCalendarYear) {
   const yearsFromBase = Math.max(0, calYear - baseCalendarYear);

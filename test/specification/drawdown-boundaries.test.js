@@ -9,7 +9,15 @@ const INNER = { skipEnsure: true, skipViewport: true, skipOrdering: true, skipFl
 function makeSnapshot(
   to,
   spreadsheet,
-  { accounts, startAge = 65, endAge = 70, desired = 0, firstYearZeroMin = "No" }
+  {
+    accounts,
+    startAge = 65,
+    endAge = 70,
+    desired = 0,
+    rrspConversionAge = 71,
+    liraConversionAge = 71,
+    liraUnlockPercent = 0
+  }
 ) {
   return {
     cfg: {
@@ -25,7 +33,9 @@ function makeSnapshot(
       birthDay: 15,
       startAge,
       endAge,
-      firstYearZeroMin,
+      rrspConversionAge,
+      liraConversionAge,
+      liraUnlockPercent,
       desiredAfterTaxIncome: desired,
       cppBase65: 0,
       cppStartAge: 65,
@@ -107,10 +117,12 @@ describe("drawdown boundary specification", () => {
     expect(Number(rows[0][totalEndColumn])).toBeGreaterThanOrEqual(-0.005);
   });
 
-  it("takes only mandatory minimums when the target after-tax income is zero", () => {
+  it("does not force registered minimums before conversion and applies them after", () => {
     const { header, rows } = runDrawdown((to, spreadsheet) =>
       makeSnapshot(to, spreadsheet, {
         accounts: [rrsp(500000), tfsa(200000)],
+        startAge: 70,
+        endAge: 75,
         desired: 0
       })
     );
@@ -122,7 +134,10 @@ describe("drawdown boundary specification", () => {
     const overflowColumn = column(header, "Overflow");
     const tfsaWithdrawalColumn = column(header, "Withdrawal");
 
-    expect(Number(rows[0][craMinColumn])).toBeGreaterThan(0);
+    // Age 70 is the year the person turns 71, so it is still an RRSP.
+    expect(Number(rows[0][craMinColumn])).toBeCloseTo(0, 6);
+    // Age 71 is the first RRIF minimum year.
+    expect(Number(rows[1][craMinColumn])).toBeGreaterThan(0);
     for (const row of rows) {
       expect(Number(row[extraDrawColumn])).toBeCloseTo(0, 6);
       expect(Number(row[overflowColumn])).toBeCloseTo(0, 6);

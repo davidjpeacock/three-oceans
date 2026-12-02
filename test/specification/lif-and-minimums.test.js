@@ -37,7 +37,19 @@ function expectedCraMinRate(age) {
   return capped <= 70 ? 1 / (90 - capped) : CRA_FIXED_MIN_BY_AGE[capped];
 }
 
-function makeMinimumSnapshot(to, spreadsheet, { firstYearZeroMin, endAge = 95 }) {
+function makeMinimumSnapshot(to, spreadsheet, options = {}) {
+  const {
+    accountName = "RRIF Test",
+    startAge = 50,
+    endAge = 95,
+    rrspConversionAge = 71,
+    liraConversionAge = 71,
+    liraUnlockPercent = 0,
+    balance = 1000000,
+    birth = [1976, 6, 15],
+    lifJurisdiction = "ON"
+  } = options;
+
   return {
     cfg: {
       projLength: 50,
@@ -45,14 +57,16 @@ function makeMinimumSnapshot(to, spreadsheet, { firstYearZeroMin, endAge = 95 })
       projMonths: 600,
       provinceCode: "ON",
       provinceName: "Ontario",
-      lifJurisdiction: "ON",
-      birthDate: to.makeSheetDate_(1976, 6, 15, spreadsheet),
-      birthYear: 1976,
-      birthMonth: 6,
-      birthDay: 15,
-      startAge: 50,
+      lifJurisdiction,
+      birthDate: to.makeSheetDate_(birth[0], birth[1], birth[2], spreadsheet),
+      birthYear: birth[0],
+      birthMonth: birth[1],
+      birthDay: birth[2],
+      startAge,
       endAge,
-      firstYearZeroMin,
+      rrspConversionAge,
+      liraConversionAge,
+      liraUnlockPercent,
       desiredAfterTaxIncome: 0,
       cppBase65: 0,
       cppStartAge: 65,
@@ -62,9 +76,9 @@ function makeMinimumSnapshot(to, spreadsheet, { firstYearZeroMin, endAge = 95 })
     },
     accounts: [
       {
-        name: "RRSP Test",
+        name: accountName,
         vehicle: "XEQT",
-        startBal: 1000000,
+        startBal: balance,
         monthlyContrib: 0,
         annualReturn: 0,
         sourceRow: 2
@@ -83,11 +97,11 @@ function makeMinimumSnapshot(to, spreadsheet, { firstYearZeroMin, endAge = 95 })
   };
 }
 
-function renderDrawdownForMinimums(firstYearZeroMin, endAge = 95) {
+function renderDrawdown(options = {}) {
   const spreadsheet = new FakeSpreadsheet("America/Toronto");
   const runtime = createRuntime({ spreadsheet });
   const { to } = runtime;
-  const snapshot = makeMinimumSnapshot(to, spreadsheet, { firstYearZeroMin, endAge });
+  const snapshot = makeMinimumSnapshot(to, spreadsheet, options);
 
   spreadsheet.insertSheet("Setup");
   const debtModel = to.computeDebtModel(snapshot, spreadsheet, runtime.now);
@@ -96,17 +110,21 @@ function renderDrawdownForMinimums(firstYearZeroMin, endAge = 95) {
   to.buildDrawdownSheet(snapshot, inner, debtModel, projection);
 
   const grid = sheetGrid(spreadsheet, "Drawdown");
-  const headerRow = grid[2];
-  const craColumn = headerRow.indexOf("CRA Min %");
-  expect(craColumn).toBeGreaterThan(-1);
+  return {
+    header: grid[2],
+    subHeader: grid[3],
+    rows: grid.slice(4).filter((row) => Number.isFinite(row[0]) && Number.isFinite(row[1]))
+  };
+}
 
-  return grid
-    .slice(4)
-    .filter((row) => Number.isFinite(row[0]) && Number.isFinite(row[1]))
-    .map((row) => ({
-      age: Number(row[1]),
-      craRate: Number(row[craColumn])
-    }));
+function column(header, name, startIndex = 0) {
+  const index = header.indexOf(name, startIndex);
+  expect(index).toBeGreaterThan(-1);
+  return index;
+}
+
+function numericRow(header, row, columnName, startIndex = 0) {
+  return Number(row[column(header, columnName, startIndex)]);
 }
 
 describe("LIF rate specification", () => {
@@ -166,34 +184,194 @@ describe("CRA minimum specification", () => {
     }
   });
 
-  it("uses the 1/(90 - age) formula through age 70", () => {
-    const rows = renderDrawdownForMinimums("No");
+  it("applies the CRA factor from the first year for a pre-existing RRIF", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "RRIF Test",
+      startAge: 50,
+      endAge: 95
+    });
 
-    expect(rows.map((row) => row.age)).toEqual(
+    expect(rows.map((row) => Number(row[1]))).toEqual(
       Array.from({ length: 46 }, (_, index) => 50 + index)
     );
 
     for (const row of rows) {
-      expect(row.craRate).toBeCloseTo(expectedCraMinRate(row.age), 10);
+      expect(numericRow(header, row, "CRA Min %")).toBeCloseTo(
+        expectedCraMinRate(Number(row[1])),
+        10
+      );
     }
   });
 
-  it("uses the fixed CRA table from age 71 and caps at age 95", () => {
-    const rows = renderDrawdownForMinimums("No", 100);
+  it("caps the CRA factor at age 95", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "RRIF Test",
+      startAge: 90,
+      endAge: 100
+    });
 
     for (const row of rows) {
-      expect(row.craRate).toBeCloseTo(expectedCraMinRate(row.age), 10);
+      expect(numericRow(header, row, "CRA Min %")).toBeCloseTo(
+        expectedCraMinRate(Number(row[1])),
+        10
+      );
     }
-    expect(rows.filter((row) => row.age >= 96).every((row) => row.craRate === 0.2)).toBe(true);
+    expect(rows.filter((row) => Number(row[1]) >= 96).every((row) => numericRow(header, row, "CRA Min %") === 0.2)).toBe(true);
   });
 
-  it("zeroes the first drawdown year when firstYearZeroMin is Yes", () => {
-    const rows = renderDrawdownForMinimums("Yes");
+  it("keeps an RRSP free of minimums until the conversion year, then applies them", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "RRSP Test",
+      startAge: 65,
+      endAge: 75,
+      rrspConversionAge: 71
+    });
 
-    expect(rows[0].age).toBe(50);
-    expect(rows[0].craRate).toBe(0);
-    for (const row of rows.slice(1)) {
-      expect(row.craRate).toBeCloseTo(expectedCraMinRate(row.age), 10);
+    const byAge = new Map(rows.map((row) => [Number(row[1]), numericRow(header, row, "CRA Min %")]));
+
+    // Jan 1 ages 65-70 are the years the person turns 66-71, so the RRSP is
+    // still an RRSP. Age 70 is the conversion year and has no minimum.
+    for (const age of [65, 66, 67, 68, 69, 70]) {
+      expect(byAge.get(age)).toBe(0);
     }
+
+    // Age 71 is the first RRIF year and uses the age-71 CRA factor.
+    expect(byAge.get(71)).toBeCloseTo(0.0528, 10);
+    expect(byAge.get(72)).toBeCloseTo(0.054, 10);
+  });
+
+  it("handles a January 1 birthday at the conversion boundary", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "RRSP Test",
+      startAge: 70,
+      endAge: 73,
+      rrspConversionAge: 71,
+      birth: [1976, 1, 1]
+    });
+
+    const byAge = new Map(rows.map((row) => [Number(row[1]), numericRow(header, row, "CRA Min %")]));
+
+    // Jan 1 birthday: age 71 is the year the person turns 71, so it is the
+    // conversion year. The first minimum year is age 72.
+    expect(byAge.get(70)).toBe(0);
+    expect(byAge.get(71)).toBe(0);
+    expect(byAge.get(72)).toBeCloseTo(0.054, 10);
+  });
+
+  it("locks a LIRA until conversion and applies LIF minimums and maximums afterward", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "LIRA Test",
+      startAge: 65,
+      endAge: 75,
+      liraConversionAge: 71
+    });
+
+    const maxRateColumn = header.findIndex((label) => String(label).endsWith("Max %"));
+    expect(maxRateColumn).toBeGreaterThan(-1);
+
+    const byAge = new Map(
+      rows.map((row) => [
+        Number(row[1]),
+        {
+          maxRate: Number(row[maxRateColumn]),
+          minDraw: numericRow(header, row, "Min Draw $"),
+          maxDraw: numericRow(header, row, "Max Draw $")
+        }
+      ])
+    );
+
+    // Age 69 is the last year the LIRA is fully locked.
+    expect(byAge.get(69).maxRate).toBe(0);
+    expect(byAge.get(69).minDraw).toBe(0);
+    expect(byAge.get(69).maxDraw).toBe(0);
+
+    // Age 70 is the year the person turns 71: the LIF is established, the
+    // maximum applies, and the first minimum is deferred to the next year.
+    expect(byAge.get(70).maxRate).toBeCloseTo(0.0822, 10);
+    expect(byAge.get(70).maxDraw).toBeGreaterThan(0);
+    expect(byAge.get(70).minDraw).toBe(0);
+
+    // Age 71 is the first LIF minimum year.
+    expect(byAge.get(71).minDraw).toBeGreaterThan(0);
+    expect(byAge.get(71).maxDraw).toBeGreaterThanOrEqual(byAge.get(71).minDraw);
+  });
+
+  it("splits a LIRA into locked and unlocked portions for the one-time unlock", () => {
+    const { header, rows } = renderDrawdown({
+      accountName: "LIRA Test",
+      startAge: 65,
+      endAge: 75,
+      liraConversionAge: 71,
+      liraUnlockPercent: 0.5
+    });
+
+    const lockedStart = column(header, "LIRA Test (Locked)");
+    const unlockedStart = column(header, "LIRA Test (Unlocked)");
+    expect(lockedStart).toBeGreaterThan(-1);
+    expect(unlockedStart).toBeGreaterThan(lockedStart);
+
+    const lockedMinColumn = column(header, "Min Draw $", lockedStart);
+    const unlockedMinColumn = column(header, "CRA Min $", unlockedStart);
+    const lockedMaxColumn = column(header, "Max Draw $", lockedStart);
+    const unlockedMaxColumn = header.indexOf("Max Draw $", unlockedStart);
+    const lockedExtraColumn = column(header, "Extra Draw", lockedStart);
+    const unlockedExtraColumn = column(header, "Extra Draw", unlockedStart);
+
+    const rowAtAge = (age) => rows.find((row) => Number(row[1]) === age);
+
+    // Both portions stay locked until the LIRA conversion year.
+    expect(Number(rowAtAge(69)[lockedExtraColumn])).toBe(0);
+    expect(Number(rowAtAge(69)[unlockedExtraColumn])).toBe(0);
+
+    // The original balance is split 50/50 at conversion.
+    expect(Number(rowAtAge(70)[lockedStart])).toBeCloseTo(500000, 6);
+    expect(Number(rowAtAge(70)[unlockedStart])).toBeCloseTo(500000, 6);
+
+    // The unlocked portion is an RRSP: available in the LIRA conversion year
+    // with no minimum, and no LIF maximum of its own.
+    expect(Number(rowAtAge(70)[unlockedMinColumn])).toBe(0);
+    expect(unlockedMaxColumn).toBe(-1);
+    expect(Number(rowAtAge(71)[unlockedMinColumn])).toBeGreaterThan(0);
+
+    // The locked portion becomes a LIF in the conversion year.
+    expect(Number(rowAtAge(70)[lockedMaxColumn])).toBeGreaterThan(0);
+    expect(Number(rowAtAge(70)[lockedMinColumn])).toBe(0);
+    expect(Number(rowAtAge(71)[lockedMinColumn])).toBeGreaterThan(0);
+  });
+
+  it("omits the locked LIRA column when a jurisdiction allows a 100% unlock", () => {
+    const { header } = renderDrawdown({
+      accountName: "LIRA Test",
+      startAge: 60,
+      endAge: 70,
+      lifJurisdiction: "MB",
+      liraConversionAge: 65,
+      liraUnlockPercent: 1
+    });
+
+    expect(header.indexOf("LIRA Test (Unlocked)")).toBeGreaterThan(-1);
+    expect(header.indexOf("LIRA Test (Locked)")).toBe(-1);
+  });
+});
+
+describe("LIRA unlocking caps", () => {
+  const { to } = createRuntime();
+
+  it("caps the one-time unlock by jurisdiction and conversion age", () => {
+    expect(to.getLiraUnlockCapByJurisdiction_("ON", 55)).toBe(0.5);
+    expect(to.getLiraUnlockCapByJurisdiction_("ON", 54)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("AB", 50)).toBe(0.5);
+    expect(to.getLiraUnlockCapByJurisdiction_("AB", 49)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("BC", 65)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("NL", 65)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("QC", 65)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("MB", 65)).toBe(1);
+    expect(to.getLiraUnlockCapByJurisdiction_("MB", 55)).toBe(0.5);
+    expect(to.getLiraUnlockCapByJurisdiction_("MB", 54)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("SK", 55)).toBe(1);
+    expect(to.getLiraUnlockCapByJurisdiction_("SK", 54)).toBe(0);
+    expect(to.getLiraUnlockCapByJurisdiction_("NB", 65)).toBe(0.25);
+    expect(to.getLiraUnlockCapByJurisdiction_("FED", 55)).toBe(0.5);
+    expect(to.getLiraUnlockCapByJurisdiction_("FED", 54)).toBe(0);
   });
 });

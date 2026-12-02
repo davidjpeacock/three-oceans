@@ -34,14 +34,16 @@ For each calendar year from **Start Age** through **End Age**, Three Oceans exec
 
 1. **Mandatory Floor & Fixed Income:**
    - Adds **CPP/QPP** (actuarially adjusted for start age and indexed by inflation), **OAS** (actuarially adjusted, indexed by inflation, and increased by 10% starting at age 75), and **Defined Benefit pensions** (lifetime + bridge-to-65, scaled by each pension's `% of CPI` indexing factor).
-   - Computes mandatory **CRA minimum withdrawals** on all `RRIF`/`RRSP` and `LIF`/`LIRA` accounts (`0%` in Year 1 if *First-Year Zero Min?* is `Yes`, `1 / (90 - age)` through age 70, and CRA's fixed age table from 71 to 95+).
-   - Caps `LIF`/`LIRA` withdrawals at the selected jurisdiction's annual LIF maximum percentage (and, after Year 1, the greater of the scheduled percentage or prior-year investment earnings where applicable).
-2. **Pre-Clawback Registered Draws (`LIF` first, then `RRIF`):**
-   - If after-tax income is still below target, draws additional funds from `LIF` accounts (up to their annual LIF ceiling) and then `RRIF` accounts—**stopping at the indexed OAS recovery tax threshold** (`$95,323` in 2026 CAD, indexed annually) whenever OAS is being received.
+   - Computes mandatory **CRA minimum withdrawals** on `RRIF` and `LIF` accounts using `1 / (90 - age)` through age 70 and CRA's fixed age table from 71 to 95+.
+   - Keeps `RRSP` and `LIRA` accounts unconverted until their global maturity age (default 71, the year you turn 71). There is no minimum in the conversion year; the first RRIF/LIF minimum is the following year. A `LIRA` is locked and cannot be drawn before conversion.
+   - Applies the configured one-time `LIRA` unlock at conversion. The unlocked percentage is capped by the selected LIF jurisdiction and is modelled as a tax-deferred transfer to an unlocked `RRSP`; the remaining balance becomes a `LIF`.
+   - Caps `LIF` withdrawals at the selected jurisdiction's annual LIF maximum percentage (and, after the first LIF year, the greater of the scheduled percentage or prior-year investment earnings where applicable).
+2. **Pre-Clawback Registered Draws (`LIF` first, then `RRIF`, then `RRSP`):**
+   - If after-tax income is still below target, draws additional funds from `LIF` accounts (up to their annual LIF ceiling), then `RRIF` accounts, then `RRSP` accounts—**stopping at the indexed OAS recovery tax threshold** (`$95,323` in 2026 CAD, indexed annually) whenever OAS is being received. Pre-conversion `RRSP` withdrawals are optional and fully taxable.
 3. **Tax-Free Shield (`TFSA`):**
    - Any remaining net after-tax shortfall is drawn tax-free from `TFSA` accounts so you avoid triggering OAS clawbacks or higher marginal tax brackets.
-4. **Registered Overflow (`LIF` first, then `RRIF`):**
-   - Once TFSA balances are exhausted (or if no TFSA exists), any remaining net shortfall is solved iteratively using binary search (`solveGrossNeededForNet_`) across remaining `LIF` room and `RRIF` balances, accounting for marginal tax and OAS clawback simultaneously.
+4. **Registered Overflow (`LIF` first, then `RRIF`, then `RRSP`):**
+   - Once TFSA balances are exhausted (or if no TFSA exists), any remaining net shortfall is solved iteratively using binary search (`solveGrossNeededForNet_`) across remaining `LIF` room, `RRIF` balances, and `RRSP` balances, accounting for marginal tax and OAS clawback simultaneously.
 
 ---
 
@@ -62,5 +64,8 @@ Tax brackets, basic personal amounts, surtax and phaseout thresholds, and the OA
 - Single-individual model (no spousal income splitting or survivor benefit modeling).
 - Drawdown covers retirement accounts only: `RRSP`/`RRIF`, `LIRA`/`LIF`, `TFSA`, and defined benefit pensions. Non-registered/general savings accounts remain projection-only; modeling their capital gains, eligible dividends, and interest income in drawdown is a future feature.
 - Ontario Health Premium thresholds are applied to nominal income and are not inflation-indexed.
+- The global conversion ages apply to every `RRSP` and `LIRA` in the workbook. Partial `RRSP`→`RRIF` conversions and per-account maturity dates are not modelled; split an account into separate rows if you need different dates. Accounts named `RRIF` or `LIF` are assumed to be in income mode before the drawdown window begins.
+- The one-time `LIRA` unlock is modelled as a tax-deferred transfer to an unlocked `RRSP`. Cash unlocking (which is taxable) and other unlocking routes (small balance, hardship, shortened life expectancy) are not modelled. The unlock percentage is capped by jurisdiction; verify the applicable cap and eligibility age with the regulator.
+- The conversion year is treated as a full calendar year, and first-year LIF maximums are not prorated for a mid-year conversion.
 - LIF maximum schedules and CRA minimum factors use fixed tables and simplified jurisdiction rules; verify figures against the applicable jurisdiction.
 - Age credit, pension income credit, and provincial low-income tax reductions are not modeled (making tax estimates slightly conservative).

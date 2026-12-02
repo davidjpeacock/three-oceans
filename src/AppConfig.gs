@@ -36,6 +36,30 @@ const LIF_JURISDICTION_OPTIONS = [
 ];
 
 /**
+ * Maximum one-time LIRA unlocking percentage available under each LIF
+ * jurisdiction when a LIRA is matured. The unlocked portion is treated as a
+ * tax-deferred transfer to an unlocked RRSP.
+ *
+ * Sources: OSFI, FSRA, BCFSA, and provincial pension regulators (2026).
+ * British Columbia, Newfoundland and Labrador, Quebec, and Prince Edward
+ * Island do not offer the 50% transfer modelled here.
+ */
+function getLiraUnlockCapByJurisdiction_(jurisdiction, conversionAge) {
+  const jur = String(jurisdiction || "").toUpperCase();
+  const age = Number(conversionAge);
+  const atLeast = (minimum) => (isNaN(age) ? true : age >= minimum);
+
+  if (jur === "ON") return atLeast(55) ? 0.50 : 0;
+  if (jur === "AB") return atLeast(50) ? 0.50 : 0;
+  if (jur === "NS") return atLeast(55) ? 0.50 : 0;
+  if (jur === "MB") return atLeast(65) ? 1.00 : (atLeast(55) ? 0.50 : 0);
+  if (jur === "SK") return atLeast(55) ? 1.00 : 0;
+  if (jur === "NB") return 0.25;
+  if (["FED", "YT", "NT", "NU"].includes(jur)) return atLeast(55) ? 0.50 : 0;
+  return 0;
+}
+
+/**
  * 2026 Federal & Provincial/Territorial Tax Configuration
  * Brackets represent [upperThreshold, marginalRate] in 2026 CAD.
  */

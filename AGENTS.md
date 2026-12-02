@@ -262,7 +262,7 @@ Generated tabs are data-driven, not permanent:
 | :--- | :--- | :--- |
 | `A:E` | Investment accounts (unlimited rows) | name, vehicle, starting balance, monthly contribution, annual return |
 | `F` | spacer | — |
-| `G:I` | Projection settings (`G1:H3`), account lump sums, drawdown settings | `H2` projection length, `H3` unit, lump-sum date/amount/account, 12 drawdown fields in `H` |
+| `G:I` | Projection settings (`G1:H3`), account lump sums, drawdown settings | `H2` projection length, `H3` unit, lump-sum date/amount/account, 14 drawdown fields in `H` |
 | `J` | spacer | — |
 | `K:N` | Debts (unlimited rows) + debt settings + debt lump sums | name/balance/minimum/APR; strategy, monthly top-up, rollover toggle/account/vehicle; lump date/amount/target |
 | `O` | spacer | — |
@@ -280,7 +280,8 @@ migrated in place; never assume a clean sheet.
 {
   cfg: { projLength, projUnit, projMonths, provinceCode, provinceName,
          lifJurisdiction, birthDate, birthYear, birthMonth, birthDay,
-         startAge, endAge, firstYearZeroMin, desiredAfterTaxIncome,
+         startAge, endAge, rrspConversionAge, liraConversionAge,
+         liraUnlockPercent, desiredAfterTaxIncome,
          cppBase65, cppStartAge, oasBase65, oasStartAge, inflationRate },
   accounts: [{ name, vehicle, startBal, monthlyContrib, annualReturn, sourceRow }],
   lumpEvents: [{ ymStr, amount, accountName }],

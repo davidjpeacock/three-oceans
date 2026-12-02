@@ -29,7 +29,9 @@ function baseSnapshot(overrides = {}) {
       birthDay: 15,
       startAge: 65,
       endAge: 95,
-      firstYearZeroMin: "Yes",
+      rrspConversionAge: 71,
+      liraConversionAge: 71,
+      liraUnlockPercent: 0,
       desiredAfterTaxIncome: 0,
       cppBase65: 0,
       cppStartAge: 65,
@@ -69,13 +71,13 @@ describe("account tax category specification", () => {
   const { to } = createRuntime();
 
   it("classifies retirement account types by name or vehicle", () => {
-    expect(to.accountTaxCategory_({ name: "Personal RRSP", vehicle: "VEQT" })).toBe("RRIF");
+    expect(to.accountTaxCategory_({ name: "Personal RRSP", vehicle: "VEQT" })).toBe("RRSP");
     expect(to.accountTaxCategory_({ name: "Spousal RRIF", vehicle: "XBAL" })).toBe("RRIF");
-    expect(to.accountTaxCategory_({ name: "Locked-In LIRA", vehicle: "VEQT" })).toBe("LIF");
+    expect(to.accountTaxCategory_({ name: "Locked-In LIRA", vehicle: "VEQT" })).toBe("LIRA");
     expect(to.accountTaxCategory_({ name: "LIF Account", vehicle: "XBAL" })).toBe("LIF");
     expect(to.accountTaxCategory_({ name: "Personal TFSA", vehicle: "VEQT" })).toBe("TFSA");
     expect(to.accountTaxCategory_({ name: "tfsa savings", vehicle: "" })).toBe("TFSA");
-    expect(to.accountTaxCategory_({ name: "Brokerage", vehicle: "RRSP" })).toBe("RRIF");
+    expect(to.accountTaxCategory_({ name: "Brokerage", vehicle: "RRSP" })).toBe("RRSP");
     expect(to.accountTaxCategory_({ name: "Non-Registered", vehicle: "VEQT" })).toBeNull();
     expect(to.accountTaxCategory_({ name: "", vehicle: "" })).toBeNull();
     expect(to.accountTaxCategory_(null)).toBeNull();

@@ -112,7 +112,7 @@ describe("parser specification", () => {
   it("parses projection and drawdown settings into one config", () => {
     const config = to.parseSetupConfig_(
       [30, "Months"],
-      ["BC", "FED", "1970-06-15", 60, 90, "No", 50000, 12000, 64, 8000, 68, 0.025],
+      ["BC", "FED", "1970-06-15", 60, 90, 70, 69, 0.5, 50000, 12000, 64, 8000, 68, 0.025],
       spreadsheet
     );
 
@@ -125,7 +125,9 @@ describe("parser specification", () => {
       lifJurisdiction: "FED",
       startAge: 60,
       endAge: 90,
-      firstYearZeroMin: "No",
+      rrspConversionAge: 70,
+      liraConversionAge: 69,
+      liraUnlockPercent: 0.5,
       desiredAfterTaxIncome: 50000,
       cppBase65: 12000,
       cppStartAge: 64,
@@ -149,7 +151,9 @@ describe("parser specification", () => {
       lifJurisdiction: "ON",
       startAge: 65,
       endAge: 95,
-      firstYearZeroMin: "Yes",
+      rrspConversionAge: 71,
+      liraConversionAge: 71,
+      liraUnlockPercent: 0,
       desiredAfterTaxIncome: 0,
       cppBase65: 0,
       cppStartAge: 65,
@@ -161,7 +165,7 @@ describe("parser specification", () => {
 
     const clamped = to.parseSetupConfig_(
       [1000, "Years"],
-      ["ZZ", "Same as Residence", "1970-06-15", 40, 40, "No", -1, -1, 55, -1, 60, 2],
+      ["ZZ", "Same as Residence", "1970-06-15", 40, 40, 100, 40, 150, -1, -1, 55, -1, 60, 2],
       spreadsheet
     );
 
@@ -172,6 +176,9 @@ describe("parser specification", () => {
       lifJurisdiction: "ON",
       startAge: 65,
       endAge: 95,
+      rrspConversionAge: 71,
+      liraConversionAge: 71,
+      liraUnlockPercent: 0,
       desiredAfterTaxIncome: 0,
       cppBase65: 0,
       cppStartAge: 65,
@@ -179,5 +186,21 @@ describe("parser specification", () => {
       oasStartAge: 65,
       inflationRate: 0.02
     });
+  });
+
+  it("caps the LIRA unlock percentage by jurisdiction and conversion age", () => {
+    const base = ["1970-06-15", 65, 95, 71, 71, 0.8, 50000, 12000, 65, 8000, 65, 0.02];
+    const on = to.parseSetupConfig_([25, "Years"], ["ON", "ON", ...base], spreadsheet);
+    expect(on.liraUnlockPercent).toBe(0.5);
+
+    const bc = to.parseSetupConfig_([25, "Years"], ["BC", "BC", ...base], spreadsheet);
+    expect(bc.liraUnlockPercent).toBe(0);
+
+    const young = to.parseSetupConfig_(
+      [25, "Years"],
+      ["ON", "ON", "1970-06-15", 65, 95, 71, 54, 0.5, 50000, 12000, 65, 8000, 65, 0.02],
+      spreadsheet
+    );
+    expect(young.liraUnlockPercent).toBe(0);
   });
 });

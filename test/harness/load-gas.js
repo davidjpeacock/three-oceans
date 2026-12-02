@@ -29,6 +29,7 @@ const EXPORTS = [
   "MODULE_TABS",
   "PROVINCE_CODES",
   "LIF_JURISDICTION_OPTIONS",
+  "getLiraUnlockCapByJurisdiction_",
   "TAX_CONFIG_2026",
   "makeSheetDate_",
   "captureViewport_",

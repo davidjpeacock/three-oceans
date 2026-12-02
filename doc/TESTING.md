@@ -100,7 +100,7 @@ regression goldens:
 - LIF jurisdiction resolution: `Same as Residence`, empty values, and unknown
   codes falling back to the standard table.
 - CRA minimum rates through the `1 / (90 - age)` formula, the fixed 71–95
-  table, the age-95 cap, and first-year-zero-min behavior.
+  table, the age-95 cap, and the conversion-year zero-minimum rule.
 - Parser fallbacks, invalid inputs, and date-overflow normalization.
 - Empty projection and empty drawdown early-return paths, plus DB-only
   drawdown with no investment accounts.
@@ -112,6 +112,10 @@ regression goldens:
 - Drawdown boundaries: `endAge === startAge`, zero target income with mandatory
   minimums only, and a very high target that depletes assets and leaves a
   shortfall.
+- Registered conversion timing: RRSP minimums begin after the conversion year,
+  LIRA accounts stay locked until conversion, LIF maximums apply in the
+  conversion year, and the one-time LIRA unlock is split and capped by
+  jurisdiction.
 - DB pension indexing at 0%, 50%, and 100% CPI, bridge benefits only before 65,
   and lifetime benefits starting at the configured DB start age.
 

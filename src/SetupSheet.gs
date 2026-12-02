@@ -24,6 +24,8 @@
  * ============================================================================
  */
 
+const DRAWDOWN_SETTING_COUNT = 14;
+
 function isAccountRowReady_(sheet, rowNum) {
   const vals = sheet.getRange(rowNum, 1, 1, 5).getValues()[0];
   if (vals.every(v => v === "" || v === null)) return true;
@@ -468,7 +470,9 @@ function renderCenterSettingsAndLumps_(setupSheet, centerState) {
   const parsedBirth = parseLocalBirthDate_(savedByLabel["birth date:"], ss) || makeSheetDate_(1978, 5, 15, ss);
   const startAgeVal = Number(savedByLabel["start age (jan 1):"]);
   const endAgeVal = Number(savedByLabel["end age (jan 1):"]);
-  const firstYrRuleVal = (String(savedByLabel["first-year zero min?"] || "").trim() === "No") ? "No" : "Yes";
+  const rrspConvAgeVal = Number(savedByLabel["rrsp to rrif age:"]);
+  const liraConvAgeVal = Number(savedByLabel["lira to lif age:"]);
+  const rawLiraUnlockVal = parsePercentInput_(savedByLabel["lira one-time unlock %:"], 0, 1.0);
   const desiredNetVal = Number(savedByLabel["desired after-tax:"]);
   const cpp65Val = Number(savedByLabel["cpp @ 65 ($):"]);
   const cppAgeVal = Number(savedByLabel["cpp start age:"]);
@@ -476,19 +480,33 @@ function renderCenterSettingsAndLumps_(setupSheet, centerState) {
   const oasAgeVal = Number(savedByLabel["oas start age:"]);
   const parsedInf = parsePercentInput_(savedByLabel["inflation %:"], 0.02, 0.25);
 
+  const rrspConvAge = (!isNaN(rrspConvAgeVal) && rrspConvAgeVal >= 50 && rrspConvAgeVal <= 71)
+    ? Math.round(rrspConvAgeVal)
+    : 71;
+  const liraConvAge = (!isNaN(liraConvAgeVal) && liraConvAgeVal >= 50 && liraConvAgeVal <= 71)
+    ? Math.round(liraConvAgeVal)
+    : 71;
+  const resolvedLifJur = (matchedLifJur.toLowerCase() === "same as residence")
+    ? provVal
+    : matchedLifJur.toUpperCase();
+  const liraUnlockCap = getLiraUnlockCapByJurisdiction_(resolvedLifJur, liraConvAge);
+  const liraUnlockVal = rawLiraUnlockVal;
+
   const drawdownRows = [
-    { label: "Province / Territory:", val: provVal,                                                                   fmt: "@" },
-    { label: "LIF Jurisdiction:",     val: matchedLifJur,                                                             fmt: "@" },
-    { label: "Birth Date:",           val: parsedBirth,                                                               fmt: "yyyy-mm-dd" },
-    { label: "Start Age (Jan 1):",    val: (!isNaN(startAgeVal) && startAgeVal >= 50) ? Math.round(startAgeVal) : 65, fmt: "0" },
-    { label: "End Age (Jan 1):",      val: (!isNaN(endAgeVal) && endAgeVal >= 55) ? Math.round(endAgeVal) : 95,       fmt: "0" },
-    { label: "First-Year Zero Min?",  val: firstYrRuleVal,                                                            fmt: "@" },
-    { label: "Desired After-Tax:",    val: (!isNaN(desiredNetVal) && desiredNetVal >= 0) ? desiredNetVal : 80000,     fmt: "$#,##0.00" },
-    { label: "CPP @ 65 ($):",         val: (!isNaN(cpp65Val) && cpp65Val >= 0) ? cpp65Val : 14000,                    fmt: "$#,##0.00" },
-    { label: "CPP Start Age:",        val: (!isNaN(cppAgeVal) && cppAgeVal >= 60) ? Math.round(cppAgeVal) : 65,       fmt: "0" },
-    { label: "OAS @ 65 ($):",         val: (!isNaN(oas65Val) && oas65Val >= 0) ? oas65Val : 8732,                     fmt: "$#,##0.00" },
-    { label: "OAS Start Age:",        val: (!isNaN(oasAgeVal) && oasAgeVal >= 65) ? Math.round(oasAgeVal) : 65,       fmt: "0" },
-    { label: "Inflation %:",          val: parsedInf,                                                                 fmt: "0.00%" }
+    { label: "Province / Territory:",     val: provVal,                                                                   fmt: "@" },
+    { label: "LIF Jurisdiction:",         val: matchedLifJur,                                                             fmt: "@" },
+    { label: "Birth Date:",               val: parsedBirth,                                                               fmt: "yyyy-mm-dd" },
+    { label: "Start Age (Jan 1):",        val: (!isNaN(startAgeVal) && startAgeVal >= 50) ? Math.round(startAgeVal) : 65, fmt: "0" },
+    { label: "End Age (Jan 1):",          val: (!isNaN(endAgeVal) && endAgeVal >= 55) ? Math.round(endAgeVal) : 95,       fmt: "0" },
+    { label: "RRSP to RRIF Age:",         val: rrspConvAge,                                                               fmt: "0" },
+    { label: "LIRA to LIF Age:",           val: liraConvAge,                                                               fmt: "0" },
+    { label: "LIRA One-Time Unlock %:",   val: liraUnlockVal,                                                              fmt: "0.00%" },
+    { label: "Desired After-Tax:",        val: (!isNaN(desiredNetVal) && desiredNetVal >= 0) ? desiredNetVal : 80000,     fmt: "$#,##0.00" },
+    { label: "CPP @ 65 ($):",             val: (!isNaN(cpp65Val) && cpp65Val >= 0) ? cpp65Val : 14000,                    fmt: "$#,##0.00" },
+    { label: "CPP Start Age:",            val: (!isNaN(cppAgeVal) && cppAgeVal >= 60) ? Math.round(cppAgeVal) : 65,       fmt: "0" },
+    { label: "OAS @ 65 ($):",             val: (!isNaN(oas65Val) && oas65Val >= 0) ? oas65Val : 8732,                     fmt: "$#,##0.00" },
+    { label: "OAS Start Age:",            val: (!isNaN(oasAgeVal) && oasAgeVal >= 65) ? Math.round(oasAgeVal) : 65,       fmt: "0" },
+    { label: "Inflation %:",              val: parsedInf,                                                                 fmt: "0.00%" }
   ];
 
   const drawdownEndRow = drawdownStartRow + drawdownRows.length - 1;
@@ -530,19 +548,23 @@ function renderCenterSettingsAndLumps_(setupSheet, centerState) {
     .requireNumberBetween(50, 110)
     .setAllowInvalid(false)
     .build();
-  setupSheet.getRange(drawdownStartRow + 3, 8, 2, 1).setDataValidation(ageRule);
+  setupSheet.getRange(drawdownStartRow + 3, 8, 4, 1).setDataValidation(ageRule);
 
-  const yesNoRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(["Yes", "No"], true)
+  const unlockRule = SpreadsheetApp.newDataValidation()
+    .requireNumberBetween(0, 1)
     .setAllowInvalid(false)
     .build();
-  setupSheet.getRange(drawdownStartRow + 5, 8).setDataValidation(yesNoRule);
+  setupSheet.getRange(drawdownStartRow + 7, 8).setDataValidation(unlockRule);
 
   const infRule = SpreadsheetApp.newDataValidation()
     .requireNumberBetween(0, 0.25)
     .setAllowInvalid(false)
     .build();
-  setupSheet.getRange(drawdownStartRow + 11, 8).setDataValidation(infRule);
+  setupSheet.getRange(drawdownStartRow + 13, 8).setDataValidation(infRule);
+
+  if (rawLiraUnlockVal > liraUnlockCap + 1e-9) {
+    setupSheet.getRange(drawdownStartRow + 7, 8).setBackground("#FADBD8");
+  }
 
   applySettingsBoxBorders_(setupSheet, drawdownHeaderRow, drawdownEndRow, 7);
 
@@ -1036,29 +1058,39 @@ function parseSetupConfig_(projectionSettings, drawdownSettings, spreadsheet) {
     ? Math.round(rawEndAge)
     : 95;
 
-  const rawFirstYearRule = String(drawdownSettings[5] || "").trim();
-  const firstYearZeroMin = (rawFirstYearRule === "No") ? "No" : "Yes";
+  const rawRrspAge = Number(drawdownSettings[5]);
+  const rrspConversionAge = (!isNaN(rawRrspAge) && rawRrspAge >= 50 && rawRrspAge <= 71)
+    ? Math.round(rawRrspAge)
+    : 71;
 
-  const rawDesiredNet = Number(drawdownSettings[6]);
+  const rawLiraAge = Number(drawdownSettings[6]);
+  const liraConversionAge = (!isNaN(rawLiraAge) && rawLiraAge >= 50 && rawLiraAge <= 71)
+    ? Math.round(rawLiraAge)
+    : 71;
+
+  const rawLiraUnlock = parsePercentInput_(drawdownSettings[7], 0, 1.0);
+  const liraUnlockPercent = Math.min(rawLiraUnlock, getLiraUnlockCapByJurisdiction_(lifJurisdiction, liraConversionAge));
+
+  const rawDesiredNet = Number(drawdownSettings[8]);
   const desiredAfterTaxIncome = (!isNaN(rawDesiredNet) && rawDesiredNet > 0) ? rawDesiredNet : 0;
 
-  const rawCppBase65 = Number(drawdownSettings[7]);
+  const rawCppBase65 = Number(drawdownSettings[9]);
   const cppBase65 = (!isNaN(rawCppBase65) && rawCppBase65 > 0) ? rawCppBase65 : 0;
 
-  const rawCppAge = Number(drawdownSettings[8]);
+  const rawCppAge = Number(drawdownSettings[10]);
   const cppStartAge = (!isNaN(rawCppAge) && rawCppAge >= 60 && rawCppAge <= 70)
     ? Math.round(rawCppAge)
     : 65;
 
-  const rawOasBase65 = Number(drawdownSettings[9]);
+  const rawOasBase65 = Number(drawdownSettings[11]);
   const oasBase65 = (!isNaN(rawOasBase65) && rawOasBase65 > 0) ? rawOasBase65 : 0;
 
-  const rawOasAge = Number(drawdownSettings[10]);
+  const rawOasAge = Number(drawdownSettings[12]);
   const oasStartAge = (!isNaN(rawOasAge) && rawOasAge >= 65 && rawOasAge <= 70)
     ? Math.round(rawOasAge)
     : 65;
 
-  const inflationRate = parsePercentInput_(drawdownSettings[11], 0.02, 0.25);
+  const inflationRate = parsePercentInput_(drawdownSettings[13], 0.02, 0.25);
 
   return {
     projLength,
@@ -1073,7 +1105,9 @@ function parseSetupConfig_(projectionSettings, drawdownSettings, spreadsheet) {
     birthDay,
     startAge,
     endAge,
-    firstYearZeroMin,
+    rrspConversionAge,
+    liraConversionAge,
+    liraUnlockPercent,
     desiredAfterTaxIncome,
     cppBase65,
     cppStartAge,
@@ -1119,7 +1153,7 @@ function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
 
   const ddStartIdx = Math.max(0, centerLayout.drawdownStartRow - 1);
   const ddCol = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < DRAWDOWN_SETTING_COUNT; i++) {
     ddCol.push(grid[ddStartIdx + i] ? grid[ddStartIdx + i][7] : "");
   }
 
@@ -1233,6 +1267,14 @@ function readSetupSnapshot_(setupSheet, knownCenterLayout, knownDebtLayout) {
         targetVal: grid[r][12]
       });
     }
+    while (lumpSumSchedule.length > 0) {
+      const last = lumpSumSchedule[lumpSumSchedule.length - 1];
+      const isBlank = (last.dateVal === "" || last.dateVal === null) &&
+        (last.amountVal === "" || last.amountVal === null) &&
+        (last.targetVal === "" || last.targetVal === null);
+      if (!isBlank) break;
+      lumpSumSchedule.pop();
+    }
   }
 
   return {
@@ -1257,7 +1299,7 @@ function readSetupConfig_(setupSheet, snapshot) {
   const centerLayout = formatCenterSettingsAndLumps_(setupSheet);
 
   const projSettingsCol = setupSheet.getRange("H2:H3").getValues().map(r => r[0]);
-  const drawdownSettingsCol = setupSheet.getRange(centerLayout.drawdownStartRow, 8, 12, 1).getValues().map(r => r[0]);
+  const drawdownSettingsCol = setupSheet.getRange(centerLayout.drawdownStartRow, 8, DRAWDOWN_SETTING_COUNT, 1).getValues().map(r => r[0]);
 
   return parseSetupConfig_(projSettingsCol, drawdownSettingsCol, ss);
 }

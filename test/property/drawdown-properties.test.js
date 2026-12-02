@@ -38,7 +38,9 @@ describe("drawdown property invariants", () => {
       birthDay: 15,
       startAge: 65,
       endAge: 75,
-      firstYearZeroMin: "No",
+      rrspConversionAge: 71,
+      liraConversionAge: 71,
+      liraUnlockPercent: 0,
       desiredAfterTaxIncome: desiredIncome,
       cppBase65: 0,
       cppStartAge: 65,
@@ -120,9 +122,10 @@ describe("drawdown property invariants", () => {
           const netColumn = column(header, "Net Income");
           const totalEndColumn = column(header, "Total End Bal");
           const rrifEndColumn = column(header, "RRIF End Bal");
+          const rrspEndColumn = column(header, "RRSP End Bal");
           const tfsaEndColumn = column(header, "TFSA End Bal");
-          const rrifStartColumn = column(header, "Personal RRSP");
-          const rrifBalanceColumn = column(header, "End Bal", rrifStartColumn);
+          const rrspStartColumn = column(header, "Personal RRSP");
+          const rrspBalanceColumn = column(header, "End Bal", rrspStartColumn);
           const tfsaStartColumn = column(header, "Personal TFSA");
           const tfsaWithdrawalColumn = column(header, "Withdrawal");
           const tfsaBalanceColumn = column(header, "End Bal", tfsaStartColumn);
@@ -135,24 +138,25 @@ describe("drawdown property invariants", () => {
             const net = Number(row[netColumn]);
             const totalEnd = Number(row[totalEndColumn]);
             const rrifEnd = Number(row[rrifEndColumn]);
+            const rrspEnd = Number(row[rrspEndColumn]);
             const tfsaEnd = Number(row[tfsaEndColumn]);
-            const rrifStart = Number(row[rrifStartColumn]);
+            const rrspStart = Number(row[rrspStartColumn]);
             const tfsaStart = Number(row[tfsaStartColumn]);
             const tfsaWithdrawal = Number(row[tfsaWithdrawalColumn]);
 
-            [gross, tax, net, totalEnd, rrifEnd, tfsaEnd, tfsaWithdrawal].forEach((value) => {
+            [gross, tax, net, totalEnd, rrifEnd, rrspEnd, tfsaEnd, tfsaWithdrawal].forEach((value) => {
               if (!Number.isFinite(value)) throw new Error("non-finite drawdown value");
             });
 
             assertClose(net, gross - tax, "net = gross - tax");
-            assertClose(totalEnd, rrifEnd + tfsaEnd, "total ending balance");
-            assertClose(rrifEnd, Number(row[rrifBalanceColumn]), "RRIF ending balance");
+            assertClose(totalEnd, rrifEnd + rrspEnd + tfsaEnd, "total ending balance");
+            assertClose(rrifEnd + rrspEnd, Number(row[rrspBalanceColumn]), "registered ending balance");
             assertClose(tfsaEnd, Number(row[tfsaBalanceColumn]), "TFSA ending balance");
 
             if (gross < -1e-9 || tax < -1e-9 || net < -1e-9) {
               throw new Error("negative gross, tax, or net income");
             }
-            if (rrifEnd < -1e-9 || tfsaEnd < -1e-9 || totalEnd < -1e-9) {
+            if (rrspEnd < -1e-9 || tfsaEnd < -1e-9 || totalEnd < -1e-9) {
               throw new Error("negative ending balance");
             }
             if (Number(row[extraDrawColumn]) < -1e-9 || Number(row[overflowColumn]) < -1e-9) {
@@ -161,7 +165,7 @@ describe("drawdown property invariants", () => {
             if (tfsaWithdrawal < -1e-9 || tfsaWithdrawal > tfsaStart + 1e-6) {
               throw new Error("TFSA withdrawal exceeds starting balance");
             }
-            if (rrifStart < -1e-9) throw new Error("negative RRIF starting balance");
+            if (rrspStart < -1e-9) throw new Error("negative RRSP starting balance");
           }
 
           return true;
