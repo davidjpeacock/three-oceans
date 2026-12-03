@@ -1,0 +1,160 @@
+import { columnsForSection, columnsForSurface } from "../../model/columns";
+import type { Column } from "../../model/columns";
+import { buildDebtModel } from "../../model/debt";
+import { buildDrawdown, type DrawdownAccount } from "../../model/drawdown";
+import { buildProjection } from "../../model/projection";
+import {
+  buildTimeline,
+  type TimelineResult,
+  type TimelineRow,
+} from "../../model/timeline";
+import type { ColumnSurface } from "../../model/columns";
+import type { Scenario } from "../../schema/scenario";
+
+export type Section = "accumulation" | "drawdown";
+
+export type MobilePeriod = {
+  readonly key: string;
+  readonly section: Section;
+  readonly period: string;
+  readonly year: number;
+  readonly age: number;
+  readonly values: Readonly<Record<string, string | number | boolean>>;
+};
+
+export type ScenarioView = {
+  readonly scenario: Scenario;
+  readonly today: string;
+  readonly timeline: TimelineResult;
+  readonly monthlyRows: readonly TimelineRow[];
+  readonly accumulationYearRows: readonly TimelineRow[];
+  readonly annualRows: readonly TimelineRow[];
+  readonly drawdownAccounts: readonly DrawdownAccount[];
+  readonly hasAccumulation: boolean;
+  readonly hasDrawdown: boolean;
+  readonly hasDebt: boolean;
+  readonly hasDbPensions: boolean;
+  readonly hasGovernmentBenefits: boolean;
+  readonly lastBalance: number;
+};
+
+function numeric(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function yearEndRows(
+  rows: readonly TimelineRow[],
+): readonly TimelineRow[] {
+  const byYear = new Map<number, TimelineRow>();
+  rows.forEach((row) => {
+    byYear.set(numeric(row.values["timeline.year"]), row);
+  });
+  return [...byYear.values()];
+}
+
+/**
+ * Build every model output the results view needs. This is UI orchestration
+ * only: the financial rules stay in `src/model/`.
+ */
+export function buildScenarioView(
+  scenario: Scenario,
+  today: string,
+): ScenarioView {
+  const debt = buildDebtModel(scenario, today);
+  const projection = buildProjection(
+    scenario,
+    today,
+    debt.rollover.projection,
+  );
+  const drawdown = buildDrawdown(scenario, today, projection);
+  const timeline = buildTimeline({ scenario, projection, drawdown, debt });
+
+  const monthlyRows = timeline.rows.filter(
+    (row) => row.resolution === "monthly",
+  );
+  const annualRows = timeline.rows.filter(
+    (row) => row.resolution === "annual",
+  );
+  const lastRow = timeline.rows[timeline.rows.length - 1];
+
+  return {
+    scenario,
+    today,
+    timeline,
+    monthlyRows,
+    accumulationYearRows: yearEndRows(monthlyRows),
+    annualRows,
+    drawdownAccounts: drawdown.accounts,
+    hasAccumulation: monthlyRows.length > 0,
+    hasDrawdown: annualRows.length > 0,
+    hasDebt: timeline.debtSeries.length > 0,
+    hasDbPensions: drawdown.hasDbPensions,
+    hasGovernmentBenefits:
+      scenario.assumptions.cpp.baseAt65 > 0 ||
+      scenario.assumptions.oas.baseAt65 > 0,
+    lastBalance: numeric(lastRow?.values["portfolio.balance"]),
+  };
+}
+
+/**
+ * Registry columns that apply to a section and actually contain values. Columns
+ * for absent modules (no debt, no government benefits, no drawdown) never
+ * reach the rendered surfaces.
+ */
+export function columnsForView(
+  view: ScenarioView,
+  section: Section,
+  surface: ColumnSurface,
+): Column[] {
+  const sectionColumns = columnsForSurface(
+    columnsForSection(view.timeline.columns, section),
+    surface,
+  );
+
+  return sectionColumns.filter((column) => {
+    if (column.group === "Government" && !view.hasGovernmentBenefits) {
+      return false;
+    }
+
+    const optionalGroup =
+      column.group === "Government" || column.group === "DB Pension";
+    if (optionalGroup) {
+      return view.timeline.rows.some((row) => {
+        const value = row.values[column.id];
+        return typeof value === "number" && Math.abs(value) > 0.005;
+      });
+    }
+
+    return view.timeline.rows.some((row) => {
+      const value = row.values[column.id];
+      return value !== undefined && value !== "";
+    });
+  });
+}
+
+/**
+ * Mobile cards show one period per year: the December row during accumulation
+ * and the annual row during drawdown. This keeps the phone surface short enough
+ * to read without turning it into a horizontal grid.
+ */
+export function mobilePeriods(view: ScenarioView): MobilePeriod[] {
+  const accumulation = view.accumulationYearRows.map((row) => ({
+    key: `m-${row.key}`,
+    section: "accumulation" as const,
+    period: String(numeric(row.values["timeline.year"])),
+    year: numeric(row.values["timeline.year"]),
+    age: numeric(row.values["timeline.age"]),
+    values: row.values,
+  }));
+
+  const drawdown = view.annualRows.map((row) => ({
+    key: `a-${row.key}`,
+    section: "drawdown" as const,
+    period: String(numeric(row.values["timeline.year"])),
+    year: numeric(row.values["timeline.year"]),
+    age: numeric(row.values["timeline.age"]),
+    values: row.values,
+  }));
+
+  return [...accumulation, ...drawdown];
+}
