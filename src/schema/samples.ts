@@ -98,6 +98,6 @@ export const SAMPLE_SCENARIO: Scenario = scenarioSchema.parse({
   ],
 });
 
-export const SAMPLE_SCENARIO_NAME = "The pension plan";
+export const SAMPLE_SCENARIO_NAME = "Canadian Retirement & Debt Wayfinder";
 export const SAMPLE_SCENARIO_DESCRIPTION =
   "A public-sector retirement with a defined-benefit pension, registered savings, and two debts.";

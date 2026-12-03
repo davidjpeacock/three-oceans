@@ -10,7 +10,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "The pension plan",
+        name: "Canadian Retirement & Debt Wayfinder",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/nothing is uploaded/i)).toBeInTheDocument();

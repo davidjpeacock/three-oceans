@@ -4,7 +4,10 @@ test("renders the unified results view", async ({ page }) => {
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "The pension plan" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Canadian Retirement & Debt Wayfinder",
+    }),
   ).toBeVisible();
   await expect(page.getByText(/nothing is uploaded/i)).toBeVisible();
   await expect(

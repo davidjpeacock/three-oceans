@@ -113,7 +113,7 @@
 }
 
 .hero {
-  max-width: 70rem;
+  max-width: 82rem;
   padding-bottom: clamp(2rem, 4vw, 3rem);
   border-bottom: 1px solid var(--line-strong);
 }
@@ -128,14 +128,15 @@
 }
 
 .title {
-  max-width: 18ch;
+  max-width: 100%;
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7vw, 5.8rem);
+  font-size: clamp(2.2rem, 5vw, 4.8rem);
   font-weight: 600;
-  letter-spacing: -0.055em;
-  line-height: 0.94;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 .lede {
