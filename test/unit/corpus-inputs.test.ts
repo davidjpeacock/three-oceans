@@ -53,4 +53,21 @@ describe("frozen corpus inputs", () => {
     );
     expect(new Set(ids).size).toBe(ids.length);
   });
+
+  it("keeps parity exclusions tied to real cases and recorded deviations", () => {
+    const known = readJson(join(CORPUS, "known-deviations.json")) as {
+      parityExclusions?: Array<{ caseId: string; deviationId: string }>;
+      deviations: Array<{ id: string }>;
+    };
+    const caseIds = new Set([
+      ...fullFiles.map((entry) => entry.id),
+      ...Object.keys(digests.cases),
+    ]);
+    const deviationIds = new Set(known.deviations.map((entry) => entry.id));
+
+    (known.parityExclusions ?? []).forEach((exclusion) => {
+      expect(caseIds.has(exclusion.caseId)).toBe(true);
+      expect(deviationIds.has(exclusion.deviationId)).toBe(true);
+    });
+  });
 });

@@ -4,28 +4,16 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const legacyPaths = [
+const ignoredPaths = [
   "coverage",
   "dist",
   "node_modules",
   "playwright-report",
   "test-results",
-  "corpus/**/*.mjs",
-  "scripts",
-  "src/**/*.gs",
-  "test/characterization",
-  "test/contract",
-  "test/fixtures",
-  "test/gas",
-  "test/golden",
-  "test/harness",
-  "test/property/**/*.js",
-  "test/repo",
-  "test/specification/**/*.js",
 ];
 
 export default tseslint.config(
-  { ignores: legacyPaths },
+  { ignores: ignoredPaths },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

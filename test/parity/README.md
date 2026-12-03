@@ -31,14 +31,15 @@ type ModelOutput = {
 A row is `{ ym: "2027-01", values: { "account.a_1.balance": 123.45 } }` or
 `{ year: 2035, values: { … } }`. Nothing is positional.
 
-Once the engine exists, a test wires it in:
+Once the engine exists, a test wires it in. The projection, debt, and drawdown
+parity tests do this directly:
 
 ```ts
 const report = runParity((scenario, today) => buildModelOutput(scenario, today));
 expect(report.failed, formatParityReport(report)).toBe(0);
 ```
 
-While the engine is being built, `runParity` accepts a third argument to compare
+While a slice is being built, `runParity` accepts a third argument to compare
 only part of the frozen output:
 
 ```ts
@@ -55,10 +56,11 @@ explicitly, not re-blessed.
 
 ## Canonicalisation
 
-The harness uses the same rule as `corpus/extraction/extract.mjs`: sort keys,
-skip empty values, and round numbers to **six fixed decimal places**. This is
-deliberately absolute rather than relative so near-zero cancellation noise does
-not produce different hashes across V8 versions.
+The harness uses the canonicalisation rule established by the Phase 0 extractor
+(now deleted): sort keys, skip empty values, and round numbers to **six fixed
+decimal places**. This is deliberately absolute rather than relative so
+near-zero cancellation noise does not produce different hashes across V8
+versions.
 
 `fixtures/digest-row.json` is a real row from `random-0193`; it proves the
 harness hashes a known value set exactly as the extractor did.

@@ -1,7 +1,7 @@
 /**
  * The parity output contract shared by the TypeScript engine and the frozen
  * corpus harness. The engine returns rows keyed by stable column ids; nothing
- * here knows about spreadsheet positions.
+ * here knows about rendered grid positions.
  */
 export type OutputValue = number | string | boolean;
 

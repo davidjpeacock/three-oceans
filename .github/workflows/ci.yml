@@ -51,6 +51,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Verify frozen corpus
-        run: npm run corpus:check

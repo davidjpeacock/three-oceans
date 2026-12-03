@@ -16,10 +16,11 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:unit": "vitest run test/unit",
+    "test:specification": "vitest run test/specification",
+    "test:property": "vitest run test/property",
     "test:parity": "vitest run test/parity",
-    "test:e2e": "playwright test",
-    "corpus:extract": "node corpus/extraction/extract.mjs",
-    "corpus:check": "node corpus/extraction/extract.mjs --check"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "^19.3.1",
