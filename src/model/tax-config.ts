@@ -225,6 +225,7 @@ export const TAX_CONFIG_2026 = {
  * function and the drawdown model; it now has exactly one home.
  */
 export const OAS_CLAWBACK_2026 = {
+  year: 2026,
   threshold: 95323,
   rate: 0.15,
 } as const;

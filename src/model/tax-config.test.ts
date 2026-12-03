@@ -16,7 +16,11 @@ describe("tax configuration", () => {
   });
 
   it("has one home for the 2026 OAS clawback threshold", () => {
-    expect(OAS_CLAWBACK_2026).toEqual({ threshold: 95323, rate: 0.15 });
+    expect(OAS_CLAWBACK_2026).toEqual({
+      year: 2026,
+      threshold: 95323,
+      rate: 0.15,
+    });
   });
 });
 

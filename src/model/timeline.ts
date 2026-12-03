@@ -1,0 +1,346 @@
+import type { Scenario } from "../schema/scenario";
+import type { OutputValue } from "./output";
+import type { Column } from "./columns";
+import { buildColumnRegistry } from "./columns";
+import type { DebtModel } from "./debt";
+import type { DrawdownResult } from "./drawdown";
+import type { ProjectionResult } from "./projection";
+import { parseLocalDate } from "./parse";
+import {
+  CRA_MINIMUM_TABLE_VERSION,
+  OAS_CLAWBACK_2026,
+  TAX_CONFIG_2026,
+} from "./tax-config";
+import { ENGINE_VERSION } from "./version";
+
+export type TimelineResolution = "monthly" | "annual";
+
+export type TimelineRow = {
+  readonly key: string;
+  readonly resolution: TimelineResolution;
+  readonly values: Readonly<Record<string, OutputValue>>;
+};
+
+export type TimelineMarker = {
+  readonly year: number;
+  readonly age: number;
+  readonly period: string;
+  readonly ym?: string;
+};
+
+export type TimelineChartPoint = {
+  readonly year: number;
+  readonly age: number;
+  readonly netWorth: number;
+};
+
+export type DebtChartPoint = {
+  readonly ym: string;
+  readonly year: number;
+  readonly age: number;
+  readonly remainingDebt: number;
+  readonly baselineRemainingDebt: number;
+  readonly cumulativeInterest: number;
+};
+
+export type TimelineAssumptions = {
+  readonly province: string;
+  readonly taxYear: number;
+  readonly craMinimumTableVersion: string;
+  readonly oasClawbackThresholdYear: number;
+  readonly oasClawbackThreshold: number;
+  readonly engineVersion: string;
+  readonly schemaVersion: number;
+};
+
+export type TimelineSummary = {
+  readonly debtFree: TimelineMarker | null;
+  readonly retirementBalance: number;
+  readonly firstDrawdownTargetIncome: number | null;
+  readonly firstDrawdownProjectedIncome: number | null;
+};
+
+export type TimelineResult = {
+  readonly rows: readonly TimelineRow[];
+  readonly columns: readonly Column[];
+  readonly overviewSeries: readonly TimelineChartPoint[];
+  readonly debtSeries: readonly DebtChartPoint[];
+  readonly markers: {
+    readonly retirement: TimelineMarker;
+    readonly debtFree: TimelineMarker | null;
+    readonly planEnd: TimelineMarker;
+  };
+  readonly summary: TimelineSummary;
+  readonly assumptions: TimelineAssumptions;
+};
+
+type TimelineInput = {
+  readonly scenario: Scenario;
+  readonly projection: ProjectionResult;
+  readonly drawdown: DrawdownResult;
+  readonly debt: DebtModel;
+};
+
+function integerValue(value: OutputValue | undefined): number {
+  return typeof value === "number" ? value : 0;
+}
+
+function ageAtMonth(
+  birthYear: number,
+  birthMonth: number,
+  birthDay: number,
+  year: number,
+  month: number,
+): number {
+  const beforeBirthday =
+    month < birthMonth || (month === birthMonth && 1 < birthDay);
+  return year - birthYear - (beforeBirthday ? 1 : 0);
+}
+
+function yearMonthParts(ym: string): { year: number; month: number } {
+  return {
+    year: Number(ym.slice(0, 4)),
+    month: Number(ym.slice(5, 7)),
+  };
+}
+
+function debtRowAtOrBefore(
+  debt: DebtModel,
+  ym: string,
+): { values: Readonly<Record<string, OutputValue>>; ym: string } | null {
+  let result: { values: Readonly<Record<string, OutputValue>>; ym: string } | null =
+    null;
+  for (const row of debt.rows) {
+    if (row.ym <= ym) {
+      result = { values: row.values, ym: row.ym };
+    } else {
+      break;
+    }
+  }
+  return result;
+}
+
+function baselineRowAtOrBefore(
+  debt: DebtModel,
+  ym: string,
+): { values: Readonly<Record<string, OutputValue>>; ym: string } | null {
+  let result: { values: Readonly<Record<string, OutputValue>>; ym: string } | null =
+    null;
+  for (const row of debt.baselineRows) {
+    if (row.ym <= ym) {
+      result = { values: row.values, ym: row.ym };
+    } else {
+      break;
+    }
+  }
+  return result;
+}
+
+function baselineRemainingAt(debt: DebtModel, ym: string): number {
+  const row = baselineRowAtOrBefore(debt, ym);
+  return row
+    ? integerValue(row.values["debtBaseline.total.remainingDebt"])
+    : 0;
+}
+
+function addDebtValues(
+  values: Record<string, OutputValue>,
+  debt: DebtModel,
+  ym: string,
+  hasDebt: boolean,
+): void {
+  if (!hasDebt) return;
+  const row = debtRowAtOrBefore(debt, ym);
+  if (row) {
+    Object.assign(values, row.values);
+  }
+  const baselineRow = baselineRowAtOrBefore(debt, ym);
+  if (baselineRow) {
+    Object.assign(values, baselineRow.values);
+  }
+  values["debt.total.remainingDebt"] = row
+    ? integerValue(row.values["debt.total.remainingDebt"])
+    : 0;
+  values["debt.total.cumulativeInterest"] = row
+    ? integerValue(row.values["debt.total.cumulativeInterest"])
+    : 0;
+  values["debtBaseline.total.remainingDebt"] = baselineRow
+    ? integerValue(baselineRow.values["debtBaseline.total.remainingDebt"])
+    : 0;
+}
+
+/**
+ * Merge projection, drawdown, and debt into one story:
+ *
+ * - monthly projection rows through the month before retirement;
+ * - annual drawdown rows from retirement to plan end;
+ * - debt values aligned to the same periods but kept out of the net-worth
+ *   series, where they belong to a separate panel.
+ */
+export function buildTimeline(input: TimelineInput): TimelineResult {
+  const { scenario, projection, drawdown, debt } = input;
+  const birthDate = parseLocalDate(scenario.you.birthDate);
+  if (!birthDate) {
+    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
+  }
+
+  const drawdownStartYm = `${drawdown.firstDrawdownCalendarYear}-01`;
+  const hasDebt = debt.sim.loans.length > 0;
+  const rows: TimelineRow[] = [];
+  const overviewSeries: TimelineChartPoint[] = [];
+
+  projection.months
+    .filter((month) => drawdown.empty || month.ym < drawdownStartYm)
+    .forEach((month) => {
+      const { year, month: monthNumber } = yearMonthParts(month.ym);
+      const age = ageAtMonth(
+        birthDate.year,
+        birthDate.month,
+        birthDate.day,
+        year,
+        monthNumber,
+      );
+      const values: Record<string, OutputValue> = {
+        ...month.row.values,
+        "timeline.period": month.label,
+        "timeline.year": year,
+        "timeline.month": monthNumber,
+        "timeline.age": age,
+      };
+      addDebtValues(values, debt, month.ym, hasDebt);
+      rows.push({
+        key: month.ym,
+        resolution: "monthly",
+        values,
+      });
+      overviewSeries.push({
+        year,
+        age,
+        netWorth: integerValue(values["portfolio.balance"]),
+      });
+    });
+
+  if (!drawdown.empty) {
+    const retirementBalance = Object.values(projection.openingBalances).reduce(
+      (sum, value) => sum + value,
+      0,
+    );
+    overviewSeries.push({
+      year: drawdown.firstDrawdownCalendarYear,
+      age: scenario.you.planStartAge,
+      netWorth: retirementBalance,
+    });
+
+    drawdown.rows.forEach((row) => {
+      const year = integerValue(row.values["timeline.year"]);
+      const age = integerValue(row.values["timeline.age"]);
+      const values: Record<string, OutputValue> = {
+        ...row.values,
+        "portfolio.balance": row.values["summary.totalEndBalance"] ?? 0,
+        "timeline.period": String(year),
+        "timeline.year": year,
+        "timeline.age": age,
+      };
+      addDebtValues(values, debt, `${year}-12`, hasDebt);
+      rows.push({
+        key: String(year),
+        resolution: "annual",
+        values,
+      });
+      overviewSeries.push({
+        year,
+        age,
+        netWorth: integerValue(row.values["summary.totalEndBalance"]),
+      });
+    });
+  }
+
+  const debtFreeRow =
+    debt.paidOffMonthIdx >= 0 ? debt.rows[debt.paidOffMonthIdx] : undefined;
+  const debtFree = debtFreeRow
+    ? {
+        year: yearMonthParts(debtFreeRow.ym).year,
+        age: ageAtMonth(
+          birthDate.year,
+          birthDate.month,
+          birthDate.day,
+          yearMonthParts(debtFreeRow.ym).year,
+          yearMonthParts(debtFreeRow.ym).month,
+        ),
+        period: debtFreeRow.ym,
+        ym: debtFreeRow.ym,
+      }
+    : null;
+
+  const firstDrawdown = drawdown.rows[0]?.values;
+  const retirement: TimelineMarker = {
+    year: drawdown.firstDrawdownCalendarYear,
+    age: scenario.you.planStartAge,
+    period: String(drawdown.firstDrawdownCalendarYear),
+  };
+  const planEndYear =
+    drawdown.firstDrawdownCalendarYear +
+    (scenario.you.planEndAge - scenario.you.planStartAge);
+  const planEnd: TimelineMarker = {
+    year: planEndYear,
+    age: scenario.you.planEndAge,
+    period: String(planEndYear),
+  };
+
+  const debtSeries: DebtChartPoint[] = debt.rows.map((row) => {
+    const { year, month } = yearMonthParts(row.ym);
+    return {
+      ym: row.ym,
+      year,
+      age: ageAtMonth(
+        birthDate.year,
+        birthDate.month,
+        birthDate.day,
+        year,
+        month,
+      ),
+      remainingDebt: integerValue(row.values["debt.total.remainingDebt"]),
+      baselineRemainingDebt: baselineRemainingAt(debt, row.ym),
+      cumulativeInterest: integerValue(
+        row.values["debt.total.cumulativeInterest"],
+      ),
+    };
+  });
+
+  const columns = buildColumnRegistry({
+    accounts: scenario.accounts,
+    drawdownAccounts: drawdown.accounts,
+    loans: debt.sim.loans,
+    hasDbPensions: drawdown.hasDbPensions,
+  });
+
+  return {
+    rows,
+    columns,
+    overviewSeries,
+    debtSeries,
+    markers: { retirement, debtFree, planEnd },
+    summary: {
+      debtFree,
+      retirementBalance: Object.values(projection.openingBalances).reduce(
+        (sum, value) => sum + value,
+        0,
+      ),
+      firstDrawdownTargetIncome: firstDrawdown
+        ? integerValue(firstDrawdown["series.targetNet"])
+        : null,
+      firstDrawdownProjectedIncome: firstDrawdown
+        ? integerValue(firstDrawdown["summary.netIncome"])
+        : null,
+    },
+    assumptions: {
+      province: scenario.you.province,
+      taxYear: TAX_CONFIG_2026.year,
+      craMinimumTableVersion: CRA_MINIMUM_TABLE_VERSION,
+      oasClawbackThresholdYear: OAS_CLAWBACK_2026.year,
+      oasClawbackThreshold: OAS_CLAWBACK_2026.threshold,
+      engineVersion: ENGINE_VERSION,
+      schemaVersion: scenario.schemaVersion,
+    },
+  };
+}
