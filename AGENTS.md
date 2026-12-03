@@ -220,12 +220,10 @@ changes, record it with a regression test and update the relevant doc.
 - The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
   resurrect it.
 
-## Execution order after Phase 1
+## Execution order after Phase 2
 
 Phase numbers follow the execution order:
 
-1. **Phase 2 — Unified timeline UI (complete):** charts, desktop/mobile/print
-   registry renderers, debt panel, table fallbacks.
 2. **Phase 3 — Form and persistence:** validation UX, sample gallery,
    localStorage autosave, JSON import/export.
 3. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
