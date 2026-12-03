@@ -5,6 +5,12 @@
     "version": "0.8.2",
     "commit": "bad52e820aaf608fcc9d46b23da1e28ceee654bc"
   },
+  "parityExclusions": [
+    {
+      "caseId": "boundary-debt-targeted-missing",
+      "deviationId": "debt-targeted-missing-account-adapter"
+    }
+  ],
   "deviations": [
     {
       "id": "zero-balance-debt-row-infinite-loop",
@@ -23,6 +29,15 @@
       "expectedNewBehaviour": "A TFSA enters drawdown only when retirement is true (the default). A TFSA with retirement: false contributes projection columns and has no drawdown columns.",
       "corpusHandling": "No parity case is generated with retirement: false, because the old engine cannot express that input. The rule is covered by the schema and drawdown-inclusion tests.",
       "regressionTest": "src/schema/scenario.test.ts and test/specification/drawdown-inclusion.test.ts (Phase 1)"
+    },
+    {
+      "id": "debt-targeted-missing-account-adapter",
+      "kind": "corpus-artifact",
+      "summary": "An unknown rollover account id became Proportional in the extractor adapter.",
+      "oldBehaviour": "The extractor mapped a rollover account id to an old account name with `oldNameById.get(id)`. For the intentionally missing id `a_404` that produced `undefined`, and `getDebtRolloverByYm_` then applied `snapshot.rolloverAccount || \"Proportional\"`, so the old engine silently used Proportional rollover.",
+      "expectedNewBehaviour": "An explicit rollover target that matches no account is invalid: no rollover is allocated. This is the strict-match rule in the old allocateDebtRollover_ path and the intended behaviour for a missing account id.",
+      "corpusHandling": "The frozen case boundary-debt-targeted-missing is excluded from parity by parityExclusions rather than re-blessed. Its inputs and old outputs remain untouched.",
+      "regressionTest": "test/unit/debt.test.ts (missing rollover target allocates nothing)"
     },
     {
       "id": "keyword-account-inference",

@@ -76,7 +76,9 @@ inline and ignore extra engine columns for the same reason.
 2. **Never re-bless an existing value.** New cases may be added explicitly; old
    values stay fixed.
 3. **Record genuine old bugs.** Put them in `known-deviations.json` with the
-   corrected behaviour and a regression test.
+   corrected behaviour and a regression test. If a case cannot be matched
+   because of a recorded extractor artifact, add it to `parityExclusions`
+   there and keep its inputs and old outputs unchanged.
 4. **Keep the corpus label space stable.** Column ids are the contract between
    output-shape changes.
 5. **The corpus stays in CI permanently.** It costs seconds to run and is the

@@ -7,6 +7,18 @@ import type { OutputValue } from "../../src/model/output";
 
 export const CORPUS_ROOT = fileURLToPath(new URL("../../corpus", import.meta.url));
 
+export type KnownDeviationFile = {
+  parityExclusions?: Array<{
+    caseId: string;
+    deviationId: string;
+  }>;
+};
+
+export function loadParityExclusions(): string[] {
+  const known = readJson(join(CORPUS_ROOT, "known-deviations.json")) as KnownDeviationFile;
+  return (known.parityExclusions ?? []).map((entry) => entry.caseId);
+}
+
 export type CorpusManifest = {
   formatVersion: number;
   generatedFrom: {

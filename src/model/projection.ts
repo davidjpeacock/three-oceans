@@ -3,9 +3,9 @@ import type { MonthlyOutputRow, OutputValue } from "./output";
 import {
   addMonths,
   firstDrawdownYear,
+  monthLabel,
   monthsBetween,
   yearMonth,
-  type YearMonth,
 } from "./dates";
 import { parseLocalDate, projectionStartMonth } from "./parse";
 
@@ -69,29 +69,10 @@ export function projectionBalanceAt(
   return projection.accountBalances.get(accountId)?.[index];
 }
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
 function projectionMonthCount(scenario: Scenario): number {
   return scenario.assumptions.horizon.unit === "Years"
     ? scenario.assumptions.horizon.length * 12
     : scenario.assumptions.horizon.length;
-}
-
-function monthLabel(value: YearMonth): string {
-  return `${MONTH_NAMES[value.month - 1] ?? ""} ${value.year}`;
 }
 
 /**

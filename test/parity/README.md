@@ -48,9 +48,10 @@ runParity(projectionOnly, corpus, {
 });
 ```
 
-The projection slice currently matches all 259 corpus cases whose projection is
-independent of debt rollover. The remaining 66 cases await the debt/rollover
-port and are expected to join the same run in step 4.
+The projection and debt slices match every corpus case except
+`boundary-debt-targeted-missing`, which is a recorded extractor artifact; see
+`corpus/known-deviations.json` and `parityExclusions`. That case is skipped
+explicitly, not re-blessed. The drawdown slice is the remaining engine gate.
 
 ## Canonicalisation
 

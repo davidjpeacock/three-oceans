@@ -2,16 +2,22 @@
 
 import { describe, expect, it } from "vitest";
 
+import { buildDebtModel } from "../../src/model/debt";
 import type { ModelOutput } from "../../src/model/output";
 import { buildProjection } from "../../src/model/projection";
 import { compareCase, formatParityReport, runParity } from "./compare";
-import { loadCorpus, type LoadedCorpus } from "./corpus";
+import { loadCorpus, loadParityExclusions } from "./corpus";
 
 function projectionOutput(
   scenario: Parameters<typeof buildProjection>[0],
   today: string,
 ): ModelOutput {
-  const projection = buildProjection(scenario, today);
+  const debt = buildDebtModel(scenario, today);
+  const projection = buildProjection(
+    scenario,
+    today,
+    debt.rollover.projection,
+  );
   return {
     projection: { rows: projection.rows },
     drawdown: { rows: [] },
@@ -20,38 +26,19 @@ function projectionOutput(
   };
 }
 
-function projectionOnlyCorpus(corpus: LoadedCorpus): LoadedCorpus {
-  const cases = corpus.allCases.filter(
-    (entry) => entry.scalars["debt.hasAnyRollover"] !== true,
-  );
-  return {
-    ...corpus,
-    allCases: cases,
-    fullCases: cases.filter((entry) => entry.mode === "full"),
-    digestCases: cases.filter((entry) => entry.mode === "digest"),
-  };
-}
-
 describe("projection parity", () => {
-  const allCorpus = loadCorpus();
-  const corpus = projectionOnlyCorpus(allCorpus);
+  const corpus = loadCorpus();
+  const exclusions = loadParityExclusions();
 
-  it("defers rollover-dependent projection cases to the debt step", () => {
-    expect(allCorpus.allCases.length - corpus.allCases.length).toBe(66);
-  });
-
-  it("matches every case whose projection is independent of debt rollover", () => {
-    const report = runParity(
-      projectionOutput,
-      corpus,
-      {
-        sections: ["projection", "scalars"],
-        scalarPrefixes: ["projection."],
-      },
-    );
+  it("matches every corpus case including debt rollovers", () => {
+    const report = runParity(projectionOutput, corpus, {
+      sections: ["projection", "scalars"],
+      scalarPrefixes: ["projection."],
+      excludeCaseIds: exclusions,
+    });
 
     expect(report.failed, formatParityReport(report)).toBe(0);
-    expect(report.total).toBe(259);
+    expect(report.total).toBe(corpus.allCases.length - exclusions.length);
   });
 
   it("reports a changed projection row with its path", () => {

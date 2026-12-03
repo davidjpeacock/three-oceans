@@ -64,6 +64,8 @@ export type CompareOptions = {
   sections?: readonly ParitySection[];
   /** Compare only scalars with these prefixes. Omit to compare every scalar. */
   scalarPrefixes?: readonly string[];
+  /** Cases recorded in known-deviations.json that parity intentionally skips. */
+  excludeCaseIds?: readonly string[];
 };
 
 type RowKeyed = {
@@ -425,7 +427,9 @@ export function runParity(
   corpus: LoadedCorpus = loadCorpus(),
   options?: CompareOptions,
 ): ParityReport {
-  const results = corpus.allCases.map((corpusCase) => {
+  const excluded = new Set(options?.excludeCaseIds ?? []);
+  const cases = corpus.allCases.filter((entry) => !excluded.has(entry.id));
+  const results = cases.map((corpusCase) => {
     try {
       const output = evaluator(corpusCase.input, corpusCase.today);
       return compareCase(corpusCase, output, options);
