@@ -21,7 +21,7 @@ const legacyPaths = [
   "test/harness",
   "test/property",
   "test/repo",
-  "test/specification",
+  "test/specification/**/*.js",
 ];
 
 export default tseslint.config(

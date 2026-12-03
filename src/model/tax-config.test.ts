@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { liraUnlockCapFor } from "./tax-config";
+import {
+  OAS_CLAWBACK_2026,
+  TAX_CONFIG_2026,
+  getProvinceTaxConfig,
+  liraUnlockCapFor,
+} from "./tax-config";
+
+describe("tax configuration", () => {
+  it("covers every province and territory", () => {
+    expect(Object.keys(TAX_CONFIG_2026.PROVINCES)).toHaveLength(13);
+    expect(getProvinceTaxConfig("ON")).toBe(
+      TAX_CONFIG_2026.PROVINCES.ON,
+    );
+  });
+
+  it("has one home for the 2026 OAS clawback threshold", () => {
+    expect(OAS_CLAWBACK_2026).toEqual({ threshold: 95323, rate: 0.15 });
+  });
+});
 
 describe("LIRA unlock caps", () => {
   it("mirrors the jurisdiction age gates", () => {
