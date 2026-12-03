@@ -2,7 +2,7 @@
  * ============================================================================
  * Three Oceans — Canadian Retirement & Debt Wayfinder
  * File:    AppConfig.gs
- * Version: 0.8.1
+ * Version: 0.8.2
  * License: GNU General Public License v3.0 (GPL-3.0)
  * ============================================================================
  * Copyright (C) 2026 David Peacock <david.j.peacock@gmail.com>,

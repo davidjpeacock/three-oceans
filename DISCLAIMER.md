@@ -1,6 +1,6 @@
 # Financial & Tax Modeling Disclaimer
 
-**Three Oceans — Canadian Retirement & Debt Wayfinder** (`v0.8.1`, including its
+**Three Oceans — Canadian Retirement & Debt Wayfinder** (`v0.8.2`, including its
 Google Apps Script source code, spreadsheet templates, and accompanying
 documentation) is provided strictly for **educational, informational, and
 personal scenario-modeling purposes**.
