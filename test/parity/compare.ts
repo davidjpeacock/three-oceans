@@ -59,10 +59,31 @@ export type ParityEvaluator = (
   today: string,
 ) => ModelOutput;
 
+export type CompareOptions = {
+  /** Compare only these sections. Omit to compare every section. */
+  sections?: readonly ParitySection[];
+  /** Compare only scalars with these prefixes. Omit to compare every scalar. */
+  scalarPrefixes?: readonly string[];
+};
+
 type RowKeyed = {
   ym?: string;
   year?: number;
 };
+
+function includesSection(
+  options: CompareOptions | undefined,
+  section: ParitySection,
+): boolean {
+  return !options?.sections || options.sections.includes(section);
+}
+
+function includesScalar(
+  key: string,
+  prefixes: readonly string[] | undefined,
+): boolean {
+  return !prefixes || prefixes.some((prefix) => key.startsWith(prefix));
+}
 
 function rowKey(row: RowKeyed): string {
   return row.ym ?? String(row.year);
@@ -222,9 +243,11 @@ function compareScalars(
   caseId: string,
   expected: Readonly<Record<string, unknown>>,
   actual: Readonly<Record<string, unknown>>,
+  prefixes?: readonly string[],
 ): ParityMismatch[] {
   const mismatches: ParityMismatch[] = [];
   Object.keys(expected)
+    .filter((columnId) => includesScalar(columnId, prefixes))
     .sort()
     .forEach((columnId) => {
       if (!(columnId in actual)) {
@@ -256,33 +279,49 @@ function compareScalars(
 function compareFullCase(
   corpusCase: Extract<CorpusCase, { mode: "full" }>,
   output: ModelOutput,
+  options?: CompareOptions,
 ): ParityMismatch[] {
   return [
-    ...compareFullRows(
-      corpusCase.id,
-      "projection",
-      corpusCase.outputs.projection.rows,
-      output.projection.rows,
-    ),
-    ...compareFullRows(
-      corpusCase.id,
-      "drawdown",
-      corpusCase.outputs.drawdown.rows,
-      output.drawdown.rows,
-    ),
-    ...compareFullRows(
-      corpusCase.id,
-      "debt",
-      corpusCase.outputs.debt.rows,
-      output.debt.rows,
-    ),
-    ...compareFullRows(
-      corpusCase.id,
-      "debtBaseline",
-      corpusCase.outputs.debt.baselineRows,
-      output.debt.baselineRows,
-    ),
-    ...compareScalars(corpusCase.id, corpusCase.scalars, output.scalars),
+    ...(includesSection(options, "projection")
+      ? compareFullRows(
+          corpusCase.id,
+          "projection",
+          corpusCase.outputs.projection.rows,
+          output.projection.rows,
+        )
+      : []),
+    ...(includesSection(options, "drawdown")
+      ? compareFullRows(
+          corpusCase.id,
+          "drawdown",
+          corpusCase.outputs.drawdown.rows,
+          output.drawdown.rows,
+        )
+      : []),
+    ...(includesSection(options, "debt")
+      ? compareFullRows(
+          corpusCase.id,
+          "debt",
+          corpusCase.outputs.debt.rows,
+          output.debt.rows,
+        )
+      : []),
+    ...(includesSection(options, "debtBaseline")
+      ? compareFullRows(
+          corpusCase.id,
+          "debtBaseline",
+          corpusCase.outputs.debt.baselineRows,
+          output.debt.baselineRows,
+        )
+      : []),
+    ...(includesSection(options, "scalars")
+      ? compareScalars(
+          corpusCase.id,
+          corpusCase.scalars,
+          output.scalars,
+          options?.scalarPrefixes,
+        )
+      : []),
   ];
 }
 
@@ -299,49 +338,66 @@ function columnsFor(
 function compareDigestCase(
   corpusCase: Extract<CorpusCase, { mode: "digest" }>,
   output: ModelOutput,
+  options?: CompareOptions,
 ): ParityMismatch[] {
   return [
-    ...compareDigestRows(
-      corpusCase.id,
-      "projection",
-      corpusCase.digests.projection,
-      output.projection.rows,
-      columnsFor(corpusCase.columns, "projection"),
-    ),
-    ...compareDigestRows(
-      corpusCase.id,
-      "drawdown",
-      corpusCase.digests.drawdown,
-      output.drawdown.rows,
-      columnsFor(corpusCase.columns, "drawdown"),
-    ),
-    ...compareDigestRows(
-      corpusCase.id,
-      "debt",
-      corpusCase.digests.debt.rows,
-      output.debt.rows,
-      columnsFor(corpusCase.columns, "debt"),
-    ),
-    ...compareDigestRows(
-      corpusCase.id,
-      "debtBaseline",
-      corpusCase.digests.debt.baselineRows,
-      output.debt.baselineRows,
-      columnsFor(corpusCase.columns, "debtBaseline"),
-    ),
-    ...compareScalars(corpusCase.id, corpusCase.scalars, output.scalars),
+    ...(includesSection(options, "projection")
+      ? compareDigestRows(
+          corpusCase.id,
+          "projection",
+          corpusCase.digests.projection,
+          output.projection.rows,
+          columnsFor(corpusCase.columns, "projection"),
+        )
+      : []),
+    ...(includesSection(options, "drawdown")
+      ? compareDigestRows(
+          corpusCase.id,
+          "drawdown",
+          corpusCase.digests.drawdown,
+          output.drawdown.rows,
+          columnsFor(corpusCase.columns, "drawdown"),
+        )
+      : []),
+    ...(includesSection(options, "debt")
+      ? compareDigestRows(
+          corpusCase.id,
+          "debt",
+          corpusCase.digests.debt.rows,
+          output.debt.rows,
+          columnsFor(corpusCase.columns, "debt"),
+        )
+      : []),
+    ...(includesSection(options, "debtBaseline")
+      ? compareDigestRows(
+          corpusCase.id,
+          "debtBaseline",
+          corpusCase.digests.debt.baselineRows,
+          output.debt.baselineRows,
+          columnsFor(corpusCase.columns, "debtBaseline"),
+        )
+      : []),
+    ...(includesSection(options, "scalars")
+      ? compareScalars(
+          corpusCase.id,
+          corpusCase.scalars,
+          output.scalars,
+          options?.scalarPrefixes,
+        )
+      : []),
   ];
 }
 
 export function compareCase(
   corpusCase: CorpusCase,
   output: ModelOutput,
+  options?: CompareOptions,
 ): ParityCaseResult {
   try {
     const mismatches =
       corpusCase.mode === "full"
-        ? compareFullCase(corpusCase, output)
-        : compareDigestCase(corpusCase, output);
+        ? compareFullCase(corpusCase, output, options)
+        : compareDigestCase(corpusCase, output, options);
     return {
       caseId: corpusCase.id,
       ok: mismatches.length === 0,
@@ -367,11 +423,12 @@ export function compareCase(
 export function runParity(
   evaluator: ParityEvaluator,
   corpus: LoadedCorpus = loadCorpus(),
+  options?: CompareOptions,
 ): ParityReport {
   const results = corpus.allCases.map((corpusCase) => {
     try {
       const output = evaluator(corpusCase.input, corpusCase.today);
-      return compareCase(corpusCase, output);
+      return compareCase(corpusCase, output, options);
     } catch (error) {
       return {
         caseId: corpusCase.id,

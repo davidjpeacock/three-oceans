@@ -38,6 +38,20 @@ const report = runParity((scenario, today) => buildModelOutput(scenario, today))
 expect(report.failed, formatParityReport(report)).toBe(0);
 ```
 
+While the engine is being built, `runParity` accepts a third argument to compare
+only part of the frozen output:
+
+```ts
+runParity(projectionOnly, corpus, {
+  sections: ["projection", "scalars"],
+  scalarPrefixes: ["projection."],
+});
+```
+
+The projection slice currently matches all 259 corpus cases whose projection is
+independent of debt rollover. The remaining 66 cases await the debt/rollover
+port and are expected to join the same run in step 4.
+
 ## Canonicalisation
 
 The harness uses the same rule as `corpus/extraction/extract.mjs`: sort keys,

@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+
+import { buildProjection, projectionBalanceAt } from "../../src/model/projection";
+import { createEmptyScenario } from "../../src/schema/defaults";
+import type { Account, Scenario } from "../../src/schema/scenario";
+
+function account(id: string, overrides: Partial<Account> = {}): Account {
+  return {
+    id,
+    name: `Account ${id}`,
+    vehicle: "VEQT",
+    startBalance: 1000,
+    monthlyContribution: 100,
+    annualReturn: 0.12,
+    type: "RRSP",
+    ...overrides,
+  } as Account;
+}
+
+function scenario(overrides: Partial<Scenario> = {}): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: "2026-12-03T15:04:05-05:00",
+    birthDate: "1970-06-15",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+  return {
+    ...base,
+    assumptions: {
+      ...base.assumptions,
+      horizon: { length: 2, unit: "Months" },
+    },
+    accounts: [account("a_1")],
+    ...overrides,
+  };
+}
+
+describe("projection engine", () => {
+  it("returns an empty projection when there are no accounts", () => {
+    const result = buildProjection(scenario({ accounts: [] }), "2026-01-15");
+    expect(result.empty).toBe(true);
+    expect(result.rows).toEqual([]);
+    expect(result.scalars).toEqual({ "projection.empty": true });
+    expect(result.accountBalances.size).toBe(0);
+  });
+
+  it("keys balances and cash flows by account id", () => {
+    const result = buildProjection(
+      scenario({
+        you: { ...scenario().you, planStartAge: 50 },
+      }),
+      "2026-01-15",
+    );
+    const first = result.rows[0];
+    expect(first?.ym).toBe("2026-02");
+    expect(first?.values).toMatchObject({
+      "account.a_1.balance": expect.any(Number),
+      "account.a_1.netFlow": 100,
+      "account.a_1.growth": expect.any(Number),
+      "portfolio.balance": expect.any(Number),
+      "portfolio.netFlow": 100,
+      "portfolio.growth": expect.any(Number),
+    });
+    expect(result.accountBalances.get("a_1")).toHaveLength(2);
+    expect(projectionBalanceAt(result, "a_1", "2026-02")).toBe(
+      first?.values["account.a_1.balance"],
+    );
+  });
+
+  it("omits a net-flow column when an account has no cash flow", () => {
+    const result = buildProjection(
+      scenario({
+        accounts: [
+          account("a_1", { monthlyContribution: 0 }),
+          account("a_2", { monthlyContribution: 500 }),
+        ],
+      }),
+      "2026-01-15",
+    );
+    const values = result.rows[0]?.values ?? {};
+    expect(values).not.toHaveProperty("account.a_1.netFlow");
+    expect(values).toHaveProperty("account.a_2.netFlow", 500);
+  });
+
+  it("applies lump sums in their month and floors a negative flow at zero", () => {
+    const result = buildProjection(
+      scenario({
+        accounts: [account("a_1", { monthlyContribution: 0 })],
+        events: [
+          { id: "e_1", date: "2026-02", amount: -5000, account: "a_1" },
+        ],
+      }),
+      "2026-01-15",
+    );
+    const first = result.rows[0];
+    expect(first?.values).toMatchObject({
+      "account.a_1.balance": 0,
+      "account.a_1.netFlow": -1000,
+      "account.a_1.growth": 0,
+    });
+  });
+
+  it("ignores a lump sum dated in the month before the projection starts", () => {
+    const result = buildProjection(
+      scenario({
+        accounts: [account("a_1", { monthlyContribution: 0, annualReturn: 0 })],
+        events: [{ id: "e_1", date: "2026-01", amount: 5000, account: "a_1" }],
+      }),
+      "2026-01-15",
+    );
+    expect(result.rows[0]?.values["account.a_1.balance"]).toBe(1000);
+    expect(result.rows[0]?.values["account.a_1.netFlow"]).toBe(0);
+  });
+
+  it("extends the projection to the drawdown opening month", () => {
+    const result = buildProjection(
+      scenario({
+        you: {
+          ...scenario().you,
+          birthDate: "1970-06-15",
+          planStartAge: 65,
+        },
+        assumptions: {
+          ...scenario().assumptions,
+          horizon: { length: 1, unit: "Months" },
+        },
+      }),
+      "2026-01-15",
+    );
+    expect(result.firstDrawdownYear).toBe(2036);
+    expect(result.monthsToDrawdown).toBe(119);
+    expect(result.totalMonths).toBe(120);
+    expect(result.matchingJanIndex).toBe(119);
+    expect(result.openingBalances.a_1).toBe(
+      result.months[119]?.balances.a_1,
+    );
+  });
+
+  it("falls back to the last month when drawdown has already started", () => {
+    const result = buildProjection(
+      scenario({
+        you: { ...scenario().you, birthDate: "1970-06-15", planStartAge: 50 },
+        assumptions: {
+          ...scenario().assumptions,
+          horizon: { length: 3, unit: "Months" },
+        },
+      }),
+      "2026-01-15",
+    );
+    expect(result.monthsToDrawdown).toBe(0);
+    expect(result.matchingJanIndex).toBe(
+      result.months.findIndex((month) => month.ym.endsWith("-01")),
+    );
+    if (result.matchingJanIndex < 0) {
+      expect(result.openingBalances.a_1).toBe(
+        result.months[result.months.length - 1]?.balances.a_1,
+      );
+    }
+  });
+
+  it("requires a valid today value", () => {
+    expect(() => buildProjection(scenario(), "not-a-date")).toThrow();
+  });
+});
