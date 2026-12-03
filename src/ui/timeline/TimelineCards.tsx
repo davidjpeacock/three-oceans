@@ -85,6 +85,19 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
         </section>
       ) : null}
 
+      {accumulation.length > 0 && drawdown.length > 0 ? (
+        <div className={styles.boundary}>
+          <span className={styles.boundaryRule} aria-hidden="true" />
+          <p>
+            <strong>Retirement begins</strong>
+            <span>
+              {view.timeline.markers.retirement.year} · age{" "}
+              {view.timeline.markers.retirement.age}
+            </span>
+          </p>
+        </div>
+      ) : null}
+
       {drawdown.length > 0 ? (
         <section className={styles.group} aria-labelledby="mobile-drawdown">
           <header className={styles.groupHeader}>

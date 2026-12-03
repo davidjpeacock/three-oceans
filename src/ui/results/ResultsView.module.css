@@ -362,4 +362,9 @@
   .sectionHeader h2 {
     max-width: 18ch;
   }
+
+  .monthlyDetail,
+  .boundary {
+    display: none;
+  }
 }

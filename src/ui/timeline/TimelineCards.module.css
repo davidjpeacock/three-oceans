@@ -6,6 +6,38 @@
   margin-top: 2rem;
 }
 
+.boundary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.boundaryRule {
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.boundary p {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  text-align: right;
+}
+
+.boundary strong {
+  color: var(--accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boundary span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
 .groupHeader {
   margin-bottom: 1rem;
 }
