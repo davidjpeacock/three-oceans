@@ -72,7 +72,7 @@ npm run test:parity   # only this suite
 npm test              # the full suite
 ```
 
-The parity suite is a bridge through Phase 5. A mismatch is a stop condition:
+The parity suite is a bridge through Phase 4. A mismatch is a stop condition:
 investigate the engine, not the corpus. Never regenerate or "re-bless" an
 existing case. Phase 6 removes the corpus and this harness once the mathematical
 proof suite is independent.

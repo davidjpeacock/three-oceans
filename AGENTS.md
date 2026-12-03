@@ -14,6 +14,13 @@ The Google Sheets / Apps Script implementation ended at tag `sheets-final`
 reintroduce `.gs` files, a `legacy/` directory, clasp configuration, or a
 Sheets compatibility path.
 
+> **PIVOT ONLY.** This repository is a carry-forward of the existing
+> Sheets-era financial functionality, not a redesign and not a
+> feature-development project. Do not add, remove, or alter financial
+> behaviour. The frozen corpus is the single point of truth until Phase 4; the
+> only permitted deltas are those recorded in `corpus/known-deviations.json`
+> and the modelling decisions in the agreed pivot plan.
+
 - License: **GPL-3.0**; copyright headers must be preserved.
 - Current version: **1.0.0**.
 - Hosting target: GitHub Pages.
@@ -22,17 +29,20 @@ Sheets compatibility path.
 
 ## Current phase
 
-Phase 1 (engine rebuild and destruction) is complete. The repository now
-contains:
+Phase 1 (engine rebuild and destruction) is complete. The financial model is
+frozen and parity-green. The repository now contains:
 
 - a pure TypeScript model;
 - the frozen v0.8.2 parity corpus;
 - specification, property, parity, and unit tests;
 - the static app shell.
 
-The unified timeline UI, form, persistence, print layout, accessibility pass,
-and Pages release pipeline are later phases. Do not assume a component or IO
-module exists just because the architecture below names its future location.
+The remaining pivot phases execute in this order: **2 → 3 → 4 → 5 → 6**.
+Phase 4 is the mathematical proof suite; Phase 5 is print, accessibility,
+release, and launch. The unified timeline UI, form, persistence, print layout,
+accessibility pass, and Pages release pipeline are still later phases. Do not
+assume a component or IO module exists just because the architecture below names
+its future location.
 
 ## Architecture and dependency rule
 
@@ -48,7 +58,7 @@ test/
   parity        # frozen corpus comparison
   unit          # engine and component units
   e2e           # Playwright against the built site
-corpus/         # parity bridge through Phase 5
+corpus/         # parity bridge through Phase 4
 ```
 
 **Hard rule:** `src/model/` must not import from `ui/`, `io/`, or `schema/`
@@ -85,10 +95,10 @@ This is enforced by ESLint and by the time-determinism test.
 ## The frozen parity corpus
 
 `corpus/` is the numeric contract captured from v0.8.2. It is retained through
-Phase 5 and removed in Phase 6 once the mathematical proof suite stands on its
+Phase 4 and removed in Phase 6 once the mathematical proof suite stands on its
 own.
 
-- Run it with `npm test` or `npm run test:parity` through Phase 5.
+- Run it with `npm test` or `npm run test:parity` through Phase 4.
 - A mismatch is a stop condition. Fix the engine, not the corpus.
 - Never regenerate or re-bless existing values.
 - Genuine old bugs and deliberate changes go in `corpus/known-deviations.json`.
@@ -96,7 +106,7 @@ own.
   `parityExclusions`; their inputs and outputs stay untouched.
 - The extractor and old `.gs` sources are gone. Provenance is git tag
   `sheets-final` and the committed corpus.
-- Phase 5 replaces corpus-as-oracle with mathematical tests. Phase 6 deletes the
+- Phase 4 replaces corpus-as-oracle with mathematical tests. Phase 6 deletes the
   corpus, the parity harness, and every corpus reference; do not remove them
   before the proof suite is independent.
 
@@ -151,6 +161,14 @@ changes, record it with a regression test and update the relevant doc.
   Do not introduce a second money representation without a corpus plan.
 - Preserve `LICENSE`, `DISCLAIMER.md`, and the GPL headers.
 
+## Git workflow
+
+- Start every change on a short-lived branch from `main`.
+- Stack focused commits as the work progresses; do not wait until the end to
+  commit.
+- Open a pull request when the branch is ready, and let CI pass before merging.
+- Never push directly to `main`, including for documentation or one-line fixes.
+
 ## Commit conventions
 
 - Use the subject form `type: imperative summary`.
@@ -184,6 +202,7 @@ changes, record it with a regression test and update the relevant doc.
 7. Keep `src/model/version.ts` and `package.json` versions in step.
 8. Follow the commit conventions above: imperative subject, meaningful type,
    no `chore` prefix, structured body.
+9. Open a pull request; never push directly to `main`.
 
 ## Gotchas
 
@@ -197,20 +216,27 @@ changes, record it with a regression test and update the relevant doc.
 - The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
   resurrect it.
 
-## Roadmap after Phase 1
+## Execution order after Phase 1
+
+Phase numbers follow the execution order:
 
 1. **Phase 2 — Unified timeline UI:** charts, desktop/mobile/print registry
    renderers, debt panel, table fallbacks.
 2. **Phase 3 — Form and persistence:** validation UX, sample gallery,
    localStorage autosave, JSON import/export.
-3. **Phase 4 — Print, accessibility, release, launch:** Pages pipeline and
-   tagged release.
-4. **Phase 5 — Mathematical proof suite:** replace corpus-as-oracle with
+3. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
    closed-form identities, exhaustive finite-domain tests, independent
    reference calculations, and mutation/negative controls.
+4. **Phase 5 — Print, accessibility, release, launch:** print stylesheet,
+   accessibility pass, Pages pipeline, and tagged release.
 5. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,
    `test/parity/`, known deviations, and all references after the proof suite
    is green on its own.
+
+The proof suite precedes launch because the corpus is a temporary oracle; do not
+launch while correctness still rests on it. The corpus is removed last, after
+the release has been verified with the bridge present. Do not reorder these
+phases without an explicit decision.
 
 When adding a UI or IO layer, keep the model purity rule intact and update this
 file if the architecture changes.
