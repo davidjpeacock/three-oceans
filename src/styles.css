@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  font-family:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #f7f4ec;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
