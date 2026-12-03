@@ -34,17 +34,19 @@ legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Project status
 
-The engine and verification layers are complete:
+The engine, verification layers, and unified timeline view are in place:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
 - frozen 325-case parity corpus from v0.8.2 (bridge through Phase 4);
 - specification, property, parity, and timezone tests;
-- column registry for desktop, mobile, and print.
+- column registry for desktop, mobile, and print;
+- results view with summary cards, an overview chart, desktop tables, mobile
+  cards, detail charts, a debt panel, and an assumptions stamp.
 
-The unified timeline UI, input form, persistence, print layout, accessibility
+The input form, persistence, sample gallery, full print stylesheet, accessibility
 pass, and GitHub Pages deployment are the remaining product phases. The current
-app shell is intentionally minimal.
+build renders one synthetic sample scenario.
 
 Phase 4 adds the mathematical proof suite for every financial rule; Phase 5
 covers print, accessibility, release, and launch; Phase 6 removes the parity
@@ -110,7 +112,8 @@ three-oceans/
 ├── doc/
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
-│   ├── schema/             # Zod scenario, defaults, migration
+│   ├── schema/             # Zod scenario, defaults, migration, samples
+│   ├── ui/                 # results view, timeline surfaces, charts
 │   ├── App.tsx
 │   └── main.tsx
 └── test/
@@ -121,8 +124,8 @@ three-oceans/
     └── e2e/
 ```
 
-`src/ui/` and `src/io/` will hold the React surfaces and persistence/print code
-as those phases land.
+`src/ui/` now holds the results view and its timeline surfaces; `src/io/` will
+hold persistence and print code as those phases land.
 
 ---
 

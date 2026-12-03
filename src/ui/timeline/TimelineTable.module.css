@@ -1,0 +1,119 @@
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding: 1rem 1rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table th,
+.table td {
+  padding: 0.52rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 1rem;
+  text-align: left;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table thead tr:first-child th {
+  top: 0;
+  z-index: 3;
+  padding-top: 0.85rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 0;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+}
+
+.table thead tr:last-child th {
+  top: 1.9rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.table tbody tr:nth-child(even) td {
+  background: var(--surface-raised);
+}
+
+.table tbody tr:hover td {
+  background: var(--accent-wash);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td[data-format="money"],
+.table td[data-format="percent"],
+.table td[data-format="age"] {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.stickyColumn {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--surface);
+  border-right: 1px solid var(--line-strong);
+}
+
+.table thead .stickyColumn {
+  z-index: 5;
+}
+
+.table tbody tr:nth-child(even) .stickyColumn {
+  background: var(--surface-raised);
+}
+
+.table tbody tr:hover .stickyColumn {
+  background: var(--accent-wash);
+}
+
+@media (max-width: 780px) {
+  .scroll {
+    display: none;
+  }
+}

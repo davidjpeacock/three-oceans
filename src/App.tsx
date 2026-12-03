@@ -1,22 +1,31 @@
-import styles from "./App.module.css";
+import { formatLocalDate } from "./model/dates";
+import {
+  SAMPLE_SCENARIO,
+  SAMPLE_SCENARIO_DESCRIPTION,
+  SAMPLE_SCENARIO_NAME,
+} from "./schema/samples";
+import { ResultsView } from "./ui/results/ResultsView";
 
-export function App() {
+function localToday(): string {
+  const now = new Date();
+  return formatLocalDate(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    now.getDate(),
+  );
+}
+
+type AppProps = {
+  readonly today?: string;
+};
+
+export function App({ today }: AppProps = {}) {
   return (
-    <main className={styles.shell}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Canadian retirement &amp; debt modelling</p>
-        <h1 className={styles.title}>Three Oceans</h1>
-        <p className={styles.lede}>
-          One plan, from accumulation through drawdown to debt-free. Everything
-          is calculated in your browser; nothing is uploaded.
-        </p>
-      </header>
-      <section className={styles.notice} aria-label="Project status">
-        <p>
-          Phase 0 skeleton. The financial engine, unified timeline, and form
-          arrive in the next phase.
-        </p>
-      </section>
-    </main>
+    <ResultsView
+      scenario={SAMPLE_SCENARIO}
+      today={today ?? localToday()}
+      title={SAMPLE_SCENARIO_NAME}
+      description={SAMPLE_SCENARIO_DESCRIPTION}
+    />
   );
 }
