@@ -48,10 +48,10 @@ runParity(projectionOnly, corpus, {
 });
 ```
 
-The projection and debt slices match every corpus case except
+The projection, debt, and drawdown slices match every corpus case except
 `boundary-debt-targeted-missing`, which is a recorded extractor artifact; see
 `corpus/known-deviations.json` and `parityExclusions`. That case is skipped
-explicitly, not re-blessed. The drawdown slice is the remaining engine gate.
+explicitly, not re-blessed.
 
 ## Canonicalisation
 
