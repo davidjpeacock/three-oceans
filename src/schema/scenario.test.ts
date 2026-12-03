@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+
+import { entersDrawdown } from "../model/inclusion";
+import { createEmptyScenario } from "./defaults";
+import { migrate, ScenarioMigrationError } from "./migrate";
+import {
+  accountSchema,
+  scenarioSchema,
+  validateScenario,
+  type Account,
+  type Scenario,
+} from "./scenario";
+
+function baseScenario(): Scenario {
+  return createEmptyScenario({
+    updatedAt: "2026-12-03T15:04:05-05:00",
+    birthDate: "1978-05-15",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+}
+
+function account(overrides: Record<string, unknown>): Account {
+  return accountSchema.parse({
+    id: "a_1",
+    name: "Portfolio",
+    vehicle: "VEQT",
+    startBalance: 250000,
+    monthlyContribution: 500,
+    annualReturn: 0.07,
+    type: "RRSP",
+    ...overrides,
+  });
+}
+
+describe("scenario schema", () => {
+  it("parses a canonical empty scenario", () => {
+    const scenario = scenarioSchema.parse(baseScenario());
+    expect(scenario.schemaVersion).toBe(1);
+    expect(scenario.accounts).toEqual([]);
+    expect(scenario.debts.rollover).toEqual({
+      enabled: false,
+      account: "Proportional",
+      vehicle: "Any",
+    });
+  });
+
+  it("defaults a TFSA to retirement intent true", () => {
+    const parsed = account({ type: "TFSA" });
+    expect(parsed.type).toBe("TFSA");
+    expect(parsed).toHaveProperty("retirement", true);
+  });
+
+  it("rejects a retirement flag on a registered account", () => {
+    const result = accountSchema.safeParse({
+      id: "a_1",
+      name: "Personal RRSP",
+      type: "RRSP",
+      startBalance: 1000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+      retirement: true,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("requires the legal account type", () => {
+    const result = accountSchema.safeParse({
+      id: "a_1",
+      name: "My retirement money",
+      startBalance: 1000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("drawdown inclusion", () => {
+  it("always includes registered retirement accounts", () => {
+    for (const type of ["RRSP", "RRIF", "LIRA", "LIF"] as const) {
+      expect(entersDrawdown(account({ type }))).toBe(true);
+    }
+  });
+
+  it("follows the TFSA retirement intent flag", () => {
+    expect(entersDrawdown(account({ type: "TFSA" }))).toBe(true);
+    expect(entersDrawdown(account({ type: "TFSA", retirement: false }))).toBe(
+      false,
+    );
+  });
+
+  it("keeps non-registered accounts projection-only in v1", () => {
+    expect(entersDrawdown(account({ type: "Non-Registered" }))).toBe(false);
+  });
+});
+
+describe("validation", () => {
+  it("returns structured field errors instead of a boolean", () => {
+    const result = validateScenario({ schemaVersion: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.data).toBeNull();
+    expect(result.errors.length).toBeGreaterThan(0);
+    expect(result.errors[0]).toHaveProperty("path");
+    expect(result.errors[0]).toHaveProperty("message");
+  });
+
+  it("warns about duplicate ids and dangling references", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ id: "a_1", type: "RRSP" }),
+      account({ id: "a_1", type: "TFSA" }),
+    ];
+    scenario.events = [
+      { id: "e_1", date: "2027-03", amount: 1000, account: "missing" },
+    ];
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.path)).toEqual(
+      expect.arrayContaining(["accounts.1.id", "events.0.account"]),
+    );
+  });
+});
+
+describe("migration chain", () => {
+  it("accepts the current version", () => {
+    const scenario = migrate(baseScenario());
+    expect(scenario.schemaVersion).toBe(1);
+  });
+
+  it("rejects a version from the future", () => {
+    expect(() =>
+      migrate({ ...baseScenario(), schemaVersion: 2 }),
+    ).toThrow(ScenarioMigrationError);
+  });
+
+  it("rejects a non-object document", () => {
+    expect(() => migrate("not a scenario")).toThrow(ScenarioMigrationError);
+  });
+});

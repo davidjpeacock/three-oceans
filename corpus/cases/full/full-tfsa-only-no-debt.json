@@ -1,0 +1,5226 @@
+{
+  "formatVersion": 1,
+  "tag": "sheets-final",
+  "version": "0.8.2",
+  "commit": "bad52e820aaf608fcc9d46b23da1e28ceee654bc",
+  "timezone": "America/Toronto",
+  "extractor": "corpus/extraction/extract.mjs",
+  "id": "full-tfsa-only-no-debt",
+  "description": "No debts and a TFSA-only portfolio, exercising the empty debt path and tax-free drawdown shield.",
+  "mode": "full",
+  "today": "2026-01-15",
+  "updatedAt": "2026-12-03T15:04:05-05:00",
+  "input": {
+    "schemaVersion": 1,
+    "updatedAt": "2026-12-03T15:04:05-05:00",
+    "settings": {
+      "currency": "CAD",
+      "locale": "en-CA"
+    },
+    "you": {
+      "birthDate": "1980-01-01",
+      "province": "AB",
+      "lifJurisdiction": "AB",
+      "planStartAge": 55,
+      "planEndAge": 90,
+      "rrspConversionAge": 71,
+      "liraConversionAge": 71,
+      "liraUnlockPercent": 0
+    },
+    "assumptions": {
+      "inflationRate": 0.02,
+      "horizon": {
+        "length": 30,
+        "unit": "Years"
+      },
+      "desiredAfterTaxIncome": 45000,
+      "cpp": {
+        "baseAt65": 10000,
+        "startAge": 60
+      },
+      "oas": {
+        "baseAt65": 7000,
+        "startAge": 65
+      }
+    },
+    "accounts": [
+      {
+        "id": "a_1",
+        "name": "TFSA Only",
+        "vehicle": "VGRO",
+        "startBalance": 500000,
+        "monthlyContribution": 1000,
+        "annualReturn": 0.06,
+        "type": "TFSA",
+        "retirement": true
+      }
+    ],
+    "debts": {
+      "loans": [],
+      "strategy": "Avalanche",
+      "monthlyTopUp": 0,
+      "rollover": {
+        "enabled": false,
+        "account": "Proportional",
+        "vehicle": "Any"
+      },
+      "lumpSums": []
+    },
+    "pensions": [],
+    "events": []
+  },
+  "outputs": {
+    "projection": {
+      "rows": [
+        {
+          "ym": "2026-02",
+          "values": {
+            "account.a_1.balance": 503438.642833,
+            "account.a_1.growth": 2438.642833,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 503438.642833,
+            "portfolio.growth": 2438.642833,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-03",
+          "values": {
+            "account.a_1.balance": 506894.023434,
+            "account.a_1.growth": 2455.380601,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 506894.023434,
+            "portfolio.growth": 2455.380601,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-04",
+          "values": {
+            "account.a_1.balance": 510366.223275,
+            "account.a_1.growth": 2472.199841,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 510366.223275,
+            "portfolio.growth": 2472.199841,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-05",
+          "values": {
+            "account.a_1.balance": 513855.324224,
+            "account.a_1.growth": 2489.100949,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 513855.324224,
+            "portfolio.growth": 2489.100949,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-06",
+          "values": {
+            "account.a_1.balance": 517361.408549,
+            "account.a_1.growth": 2506.084324,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 517361.408549,
+            "portfolio.growth": 2506.084324,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-07",
+          "values": {
+            "account.a_1.balance": 520884.558916,
+            "account.a_1.growth": 2523.150367,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 520884.558916,
+            "portfolio.growth": 2523.150367,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-08",
+          "values": {
+            "account.a_1.balance": 524424.858396,
+            "account.a_1.growth": 2540.29948,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 524424.858396,
+            "portfolio.growth": 2540.29948,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-09",
+          "values": {
+            "account.a_1.balance": 527982.390463,
+            "account.a_1.growth": 2557.532067,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 527982.390463,
+            "portfolio.growth": 2557.532067,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-10",
+          "values": {
+            "account.a_1.balance": 531557.238996,
+            "account.a_1.growth": 2574.848534,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 531557.238996,
+            "portfolio.growth": 2574.848534,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-11",
+          "values": {
+            "account.a_1.balance": 535149.488286,
+            "account.a_1.growth": 2592.24929,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 535149.488286,
+            "portfolio.growth": 2592.24929,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2026-12",
+          "values": {
+            "account.a_1.balance": 538759.223031,
+            "account.a_1.growth": 2609.734745,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 538759.223031,
+            "portfolio.growth": 2609.734745,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-01",
+          "values": {
+            "account.a_1.balance": 542386.528342,
+            "account.a_1.growth": 2627.305311,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 542386.528342,
+            "portfolio.growth": 2627.305311,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-02",
+          "values": {
+            "account.a_1.balance": 546031.489745,
+            "account.a_1.growth": 2644.961403,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 546031.489745,
+            "portfolio.growth": 2644.961403,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-03",
+          "values": {
+            "account.a_1.balance": 549694.193182,
+            "account.a_1.growth": 2662.703437,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 549694.193182,
+            "portfolio.growth": 2662.703437,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-04",
+          "values": {
+            "account.a_1.balance": 553374.725014,
+            "account.a_1.growth": 2680.531831,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 553374.725014,
+            "portfolio.growth": 2680.531831,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-05",
+          "values": {
+            "account.a_1.balance": 557073.17202,
+            "account.a_1.growth": 2698.447006,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 557073.17202,
+            "portfolio.growth": 2698.447006,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-06",
+          "values": {
+            "account.a_1.balance": 560789.621404,
+            "account.a_1.growth": 2716.449384,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 560789.621404,
+            "portfolio.growth": 2716.449384,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-07",
+          "values": {
+            "account.a_1.balance": 564524.160793,
+            "account.a_1.growth": 2734.539389,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 564524.160793,
+            "portfolio.growth": 2734.539389,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-08",
+          "values": {
+            "account.a_1.balance": 568276.878242,
+            "account.a_1.growth": 2752.717449,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 568276.878242,
+            "portfolio.growth": 2752.717449,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-09",
+          "values": {
+            "account.a_1.balance": 572047.862232,
+            "account.a_1.growth": 2770.983991,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 572047.862232,
+            "portfolio.growth": 2770.983991,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-10",
+          "values": {
+            "account.a_1.balance": 575837.201678,
+            "account.a_1.growth": 2789.339446,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 575837.201678,
+            "portfolio.growth": 2789.339446,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-11",
+          "values": {
+            "account.a_1.balance": 579644.985925,
+            "account.a_1.growth": 2807.784247,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 579644.985925,
+            "portfolio.growth": 2807.784247,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2027-12",
+          "values": {
+            "account.a_1.balance": 583471.304755,
+            "account.a_1.growth": 2826.31883,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 583471.304755,
+            "portfolio.growth": 2826.31883,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-01",
+          "values": {
+            "account.a_1.balance": 587316.248385,
+            "account.a_1.growth": 2844.94363,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 587316.248385,
+            "portfolio.growth": 2844.94363,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-02",
+          "values": {
+            "account.a_1.balance": 591179.907472,
+            "account.a_1.growth": 2863.659087,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 591179.907472,
+            "portfolio.growth": 2863.659087,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-03",
+          "values": {
+            "account.a_1.balance": 595062.373115,
+            "account.a_1.growth": 2882.465643,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 595062.373115,
+            "portfolio.growth": 2882.465643,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-04",
+          "values": {
+            "account.a_1.balance": 598963.736857,
+            "account.a_1.growth": 2901.363741,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 598963.736857,
+            "portfolio.growth": 2901.363741,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-05",
+          "values": {
+            "account.a_1.balance": 602884.090683,
+            "account.a_1.growth": 2920.353827,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 602884.090683,
+            "portfolio.growth": 2920.353827,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-06",
+          "values": {
+            "account.a_1.balance": 606823.52703,
+            "account.a_1.growth": 2939.436347,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 606823.52703,
+            "portfolio.growth": 2939.436347,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-07",
+          "values": {
+            "account.a_1.balance": 610782.138783,
+            "account.a_1.growth": 2958.611753,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 610782.138783,
+            "portfolio.growth": 2958.611753,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-08",
+          "values": {
+            "account.a_1.balance": 614760.019278,
+            "account.a_1.growth": 2977.880495,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 614760.019278,
+            "portfolio.growth": 2977.880495,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-09",
+          "values": {
+            "account.a_1.balance": 618757.262308,
+            "account.a_1.growth": 2997.24303,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 618757.262308,
+            "portfolio.growth": 2997.24303,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-10",
+          "values": {
+            "account.a_1.balance": 622773.962121,
+            "account.a_1.growth": 3016.699813,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 622773.962121,
+            "portfolio.growth": 3016.699813,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-11",
+          "values": {
+            "account.a_1.balance": 626810.213423,
+            "account.a_1.growth": 3036.251302,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 626810.213423,
+            "portfolio.growth": 3036.251302,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2028-12",
+          "values": {
+            "account.a_1.balance": 630866.111382,
+            "account.a_1.growth": 3055.897959,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 630866.111382,
+            "portfolio.growth": 3055.897959,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-01",
+          "values": {
+            "account.a_1.balance": 634941.75163,
+            "account.a_1.growth": 3075.640248,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 634941.75163,
+            "portfolio.growth": 3075.640248,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-02",
+          "values": {
+            "account.a_1.balance": 639037.230262,
+            "account.a_1.growth": 3095.478633,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 639037.230262,
+            "portfolio.growth": 3095.478633,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-03",
+          "values": {
+            "account.a_1.balance": 643152.643844,
+            "account.a_1.growth": 3115.413582,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 643152.643844,
+            "portfolio.growth": 3115.413582,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-04",
+          "values": {
+            "account.a_1.balance": 647288.08941,
+            "account.a_1.growth": 3135.445566,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 647288.08941,
+            "portfolio.growth": 3135.445566,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-05",
+          "values": {
+            "account.a_1.balance": 651443.664466,
+            "account.a_1.growth": 3155.575056,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 651443.664466,
+            "portfolio.growth": 3155.575056,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-06",
+          "values": {
+            "account.a_1.balance": 655619.466994,
+            "account.a_1.growth": 3175.802528,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 655619.466994,
+            "portfolio.growth": 3175.802528,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-07",
+          "values": {
+            "account.a_1.balance": 659815.595452,
+            "account.a_1.growth": 3196.128458,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 659815.595452,
+            "portfolio.growth": 3196.128458,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-08",
+          "values": {
+            "account.a_1.balance": 664032.148777,
+            "account.a_1.growth": 3216.553325,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 664032.148777,
+            "portfolio.growth": 3216.553325,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-09",
+          "values": {
+            "account.a_1.balance": 668269.226389,
+            "account.a_1.growth": 3237.077612,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 668269.226389,
+            "portfolio.growth": 3237.077612,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-10",
+          "values": {
+            "account.a_1.balance": 672526.92819,
+            "account.a_1.growth": 3257.701801,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 672526.92819,
+            "portfolio.growth": 3257.701801,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-11",
+          "values": {
+            "account.a_1.balance": 676805.35457,
+            "account.a_1.growth": 3278.42638,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 676805.35457,
+            "portfolio.growth": 3278.42638,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2029-12",
+          "values": {
+            "account.a_1.balance": 681104.606407,
+            "account.a_1.growth": 3299.251837,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 681104.606407,
+            "portfolio.growth": 3299.251837,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-01",
+          "values": {
+            "account.a_1.balance": 685424.78507,
+            "account.a_1.growth": 3320.178663,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 685424.78507,
+            "portfolio.growth": 3320.178663,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-02",
+          "values": {
+            "account.a_1.balance": 689765.99242,
+            "account.a_1.growth": 3341.207351,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 689765.99242,
+            "portfolio.growth": 3341.207351,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-03",
+          "values": {
+            "account.a_1.balance": 694128.330817,
+            "account.a_1.growth": 3362.338397,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 694128.330817,
+            "portfolio.growth": 3362.338397,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-04",
+          "values": {
+            "account.a_1.balance": 698511.903117,
+            "account.a_1.growth": 3383.5723,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 698511.903117,
+            "portfolio.growth": 3383.5723,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-05",
+          "values": {
+            "account.a_1.balance": 702916.812676,
+            "account.a_1.growth": 3404.909559,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 702916.812676,
+            "portfolio.growth": 3404.909559,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-06",
+          "values": {
+            "account.a_1.balance": 707343.163356,
+            "account.a_1.growth": 3426.350679,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 707343.163356,
+            "portfolio.growth": 3426.350679,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-07",
+          "values": {
+            "account.a_1.balance": 711791.059521,
+            "account.a_1.growth": 3447.896165,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 711791.059521,
+            "portfolio.growth": 3447.896165,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-08",
+          "values": {
+            "account.a_1.balance": 716260.606046,
+            "account.a_1.growth": 3469.546525,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 716260.606046,
+            "portfolio.growth": 3469.546525,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-09",
+          "values": {
+            "account.a_1.balance": 720751.908314,
+            "account.a_1.growth": 3491.302268,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 720751.908314,
+            "portfolio.growth": 3491.302268,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-10",
+          "values": {
+            "account.a_1.balance": 725265.072224,
+            "account.a_1.growth": 3513.163909,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 725265.072224,
+            "portfolio.growth": 3513.163909,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-11",
+          "values": {
+            "account.a_1.balance": 729800.204186,
+            "account.a_1.growth": 3535.131963,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 729800.204186,
+            "portfolio.growth": 3535.131963,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2030-12",
+          "values": {
+            "account.a_1.balance": 734357.411133,
+            "account.a_1.growth": 3557.206947,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 734357.411133,
+            "portfolio.growth": 3557.206947,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-01",
+          "values": {
+            "account.a_1.balance": 738936.800516,
+            "account.a_1.growth": 3579.389382,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 738936.800516,
+            "portfolio.growth": 3579.389382,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-02",
+          "values": {
+            "account.a_1.balance": 743538.480307,
+            "account.a_1.growth": 3601.679792,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 743538.480307,
+            "portfolio.growth": 3601.679792,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-03",
+          "values": {
+            "account.a_1.balance": 748162.559008,
+            "account.a_1.growth": 3624.078701,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 748162.559008,
+            "portfolio.growth": 3624.078701,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-04",
+          "values": {
+            "account.a_1.balance": 752809.145646,
+            "account.a_1.growth": 3646.586638,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 752809.145646,
+            "portfolio.growth": 3646.586638,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-05",
+          "values": {
+            "account.a_1.balance": 757478.349779,
+            "account.a_1.growth": 3669.204133,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 757478.349779,
+            "portfolio.growth": 3669.204133,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-06",
+          "values": {
+            "account.a_1.balance": 762170.281499,
+            "account.a_1.growth": 3691.93172,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 762170.281499,
+            "portfolio.growth": 3691.93172,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-07",
+          "values": {
+            "account.a_1.balance": 766885.051434,
+            "account.a_1.growth": 3714.769935,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 766885.051434,
+            "portfolio.growth": 3714.769935,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-08",
+          "values": {
+            "account.a_1.balance": 771622.77075,
+            "account.a_1.growth": 3737.719316,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 771622.77075,
+            "portfolio.growth": 3737.719316,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-09",
+          "values": {
+            "account.a_1.balance": 776383.551155,
+            "account.a_1.growth": 3760.780405,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 776383.551155,
+            "portfolio.growth": 3760.780405,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-10",
+          "values": {
+            "account.a_1.balance": 781167.504899,
+            "account.a_1.growth": 3783.953744,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 781167.504899,
+            "portfolio.growth": 3783.953744,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-11",
+          "values": {
+            "account.a_1.balance": 785974.74478,
+            "account.a_1.growth": 3807.239881,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 785974.74478,
+            "portfolio.growth": 3807.239881,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2031-12",
+          "values": {
+            "account.a_1.balance": 790805.384143,
+            "account.a_1.growth": 3830.639364,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 790805.384143,
+            "portfolio.growth": 3830.639364,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-01",
+          "values": {
+            "account.a_1.balance": 795659.536889,
+            "account.a_1.growth": 3854.152745,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 795659.536889,
+            "portfolio.growth": 3854.152745,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-02",
+          "values": {
+            "account.a_1.balance": 800537.317468,
+            "account.a_1.growth": 3877.780579,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 800537.317468,
+            "portfolio.growth": 3877.780579,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-03",
+          "values": {
+            "account.a_1.balance": 805438.840891,
+            "account.a_1.growth": 3901.523423,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 805438.840891,
+            "portfolio.growth": 3901.523423,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-04",
+          "values": {
+            "account.a_1.balance": 810364.222727,
+            "account.a_1.growth": 3925.381836,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 810364.222727,
+            "portfolio.growth": 3925.381836,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-05",
+          "values": {
+            "account.a_1.balance": 815313.579108,
+            "account.a_1.growth": 3949.356381,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 815313.579108,
+            "portfolio.growth": 3949.356381,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-06",
+          "values": {
+            "account.a_1.balance": 820287.026731,
+            "account.a_1.growth": 3973.447623,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 820287.026731,
+            "portfolio.growth": 3973.447623,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-07",
+          "values": {
+            "account.a_1.balance": 825284.682862,
+            "account.a_1.growth": 3997.656131,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 825284.682862,
+            "portfolio.growth": 3997.656131,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-08",
+          "values": {
+            "account.a_1.balance": 830306.665338,
+            "account.a_1.growth": 4021.982475,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 830306.665338,
+            "portfolio.growth": 4021.982475,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-09",
+          "values": {
+            "account.a_1.balance": 835353.092566,
+            "account.a_1.growth": 4046.427229,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 835353.092566,
+            "portfolio.growth": 4046.427229,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-10",
+          "values": {
+            "account.a_1.balance": 840424.083535,
+            "account.a_1.growth": 4070.990969,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 840424.083535,
+            "portfolio.growth": 4070.990969,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-11",
+          "values": {
+            "account.a_1.balance": 845519.757808,
+            "account.a_1.growth": 4095.674274,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 845519.757808,
+            "portfolio.growth": 4095.674274,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2032-12",
+          "values": {
+            "account.a_1.balance": 850640.235534,
+            "account.a_1.growth": 4120.477726,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 850640.235534,
+            "portfolio.growth": 4120.477726,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-01",
+          "values": {
+            "account.a_1.balance": 855785.637444,
+            "account.a_1.growth": 4145.40191,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 855785.637444,
+            "portfolio.growth": 4145.40191,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-02",
+          "values": {
+            "account.a_1.balance": 860956.084858,
+            "account.a_1.growth": 4170.447414,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 860956.084858,
+            "portfolio.growth": 4170.447414,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-03",
+          "values": {
+            "account.a_1.balance": 866151.699686,
+            "account.a_1.growth": 4195.614828,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 866151.699686,
+            "portfolio.growth": 4195.614828,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-04",
+          "values": {
+            "account.a_1.balance": 871372.604432,
+            "account.a_1.growth": 4220.904746,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 871372.604432,
+            "portfolio.growth": 4220.904746,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-05",
+          "values": {
+            "account.a_1.balance": 876618.922196,
+            "account.a_1.growth": 4246.317764,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 876618.922196,
+            "portfolio.growth": 4246.317764,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-06",
+          "values": {
+            "account.a_1.balance": 881890.776677,
+            "account.a_1.growth": 4271.854481,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 881890.776677,
+            "portfolio.growth": 4271.854481,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-07",
+          "values": {
+            "account.a_1.balance": 887188.292176,
+            "account.a_1.growth": 4297.515499,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 887188.292176,
+            "portfolio.growth": 4297.515499,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-08",
+          "values": {
+            "account.a_1.balance": 892511.5936,
+            "account.a_1.growth": 4323.301424,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 892511.5936,
+            "portfolio.growth": 4323.301424,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-09",
+          "values": {
+            "account.a_1.balance": 897860.806462,
+            "account.a_1.growth": 4349.212863,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 897860.806462,
+            "portfolio.growth": 4349.212863,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-10",
+          "values": {
+            "account.a_1.balance": 903236.056889,
+            "account.a_1.growth": 4375.250427,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 903236.056889,
+            "portfolio.growth": 4375.250427,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-11",
+          "values": {
+            "account.a_1.balance": 908637.471619,
+            "account.a_1.growth": 4401.41473,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 908637.471619,
+            "portfolio.growth": 4401.41473,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2033-12",
+          "values": {
+            "account.a_1.balance": 914065.178008,
+            "account.a_1.growth": 4427.706389,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 914065.178008,
+            "portfolio.growth": 4427.706389,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-01",
+          "values": {
+            "account.a_1.balance": 919519.304033,
+            "account.a_1.growth": 4454.126025,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 919519.304033,
+            "portfolio.growth": 4454.126025,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-02",
+          "values": {
+            "account.a_1.balance": 924999.978292,
+            "account.a_1.growth": 4480.674259,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 924999.978292,
+            "portfolio.growth": 4480.674259,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-03",
+          "values": {
+            "account.a_1.balance": 930507.330009,
+            "account.a_1.growth": 4507.351718,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 930507.330009,
+            "portfolio.growth": 4507.351718,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-04",
+          "values": {
+            "account.a_1.balance": 936041.48904,
+            "account.a_1.growth": 4534.159031,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 936041.48904,
+            "portfolio.growth": 4534.159031,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-05",
+          "values": {
+            "account.a_1.balance": 941602.58587,
+            "account.a_1.growth": 4561.09683,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 941602.58587,
+            "portfolio.growth": 4561.09683,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-06",
+          "values": {
+            "account.a_1.balance": 947190.75162,
+            "account.a_1.growth": 4588.16575,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 947190.75162,
+            "portfolio.growth": 4588.16575,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-07",
+          "values": {
+            "account.a_1.balance": 952806.118049,
+            "account.a_1.growth": 4615.366429,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 952806.118049,
+            "portfolio.growth": 4615.366429,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-08",
+          "values": {
+            "account.a_1.balance": 958448.817558,
+            "account.a_1.growth": 4642.699509,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 958448.817558,
+            "portfolio.growth": 4642.699509,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-09",
+          "values": {
+            "account.a_1.balance": 964118.983192,
+            "account.a_1.growth": 4670.165634,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 964118.983192,
+            "portfolio.growth": 4670.165634,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-10",
+          "values": {
+            "account.a_1.balance": 969816.748644,
+            "account.a_1.growth": 4697.765452,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 969816.748644,
+            "portfolio.growth": 4697.765452,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-11",
+          "values": {
+            "account.a_1.balance": 975542.248258,
+            "account.a_1.growth": 4725.499614,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 975542.248258,
+            "portfolio.growth": 4725.499614,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2034-12",
+          "values": {
+            "account.a_1.balance": 981295.617031,
+            "account.a_1.growth": 4753.368773,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 981295.617031,
+            "portfolio.growth": 4753.368773,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-01",
+          "values": {
+            "account.a_1.balance": 987076.990617,
+            "account.a_1.growth": 4781.373586,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 987076.990617,
+            "portfolio.growth": 4781.373586,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-02",
+          "values": {
+            "account.a_1.balance": 992886.505331,
+            "account.a_1.growth": 4809.514714,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 992886.505331,
+            "portfolio.growth": 4809.514714,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-03",
+          "values": {
+            "account.a_1.balance": 998724.298152,
+            "account.a_1.growth": 4837.792821,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 998724.298152,
+            "portfolio.growth": 4837.792821,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-04",
+          "values": {
+            "account.a_1.balance": 1004590.506725,
+            "account.a_1.growth": 4866.208573,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1004590.506725,
+            "portfolio.growth": 4866.208573,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-05",
+          "values": {
+            "account.a_1.balance": 1010485.269364,
+            "account.a_1.growth": 4894.76264,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1010485.269364,
+            "portfolio.growth": 4894.76264,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-06",
+          "values": {
+            "account.a_1.balance": 1016408.725059,
+            "account.a_1.growth": 4923.455695,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1016408.725059,
+            "portfolio.growth": 4923.455695,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-07",
+          "values": {
+            "account.a_1.balance": 1022361.013474,
+            "account.a_1.growth": 4952.288415,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1022361.013474,
+            "portfolio.growth": 4952.288415,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-08",
+          "values": {
+            "account.a_1.balance": 1028342.274953,
+            "account.a_1.growth": 4981.26148,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1028342.274953,
+            "portfolio.growth": 4981.26148,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-09",
+          "values": {
+            "account.a_1.balance": 1034352.650526,
+            "account.a_1.growth": 5010.375572,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1034352.650526,
+            "portfolio.growth": 5010.375572,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-10",
+          "values": {
+            "account.a_1.balance": 1040392.281905,
+            "account.a_1.growth": 5039.631379,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1040392.281905,
+            "portfolio.growth": 5039.631379,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-11",
+          "values": {
+            "account.a_1.balance": 1046461.311496,
+            "account.a_1.growth": 5069.029591,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1046461.311496,
+            "portfolio.growth": 5069.029591,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2035-12",
+          "values": {
+            "account.a_1.balance": 1052559.882395,
+            "account.a_1.growth": 5098.570899,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1052559.882395,
+            "portfolio.growth": 5098.570899,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-01",
+          "values": {
+            "account.a_1.balance": 1058688.138396,
+            "account.a_1.growth": 5128.256001,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1058688.138396,
+            "portfolio.growth": 5128.256001,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-02",
+          "values": {
+            "account.a_1.balance": 1064846.223993,
+            "account.a_1.growth": 5158.085597,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1064846.223993,
+            "portfolio.growth": 5158.085597,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-03",
+          "values": {
+            "account.a_1.balance": 1071034.284383,
+            "account.a_1.growth": 5188.06039,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1071034.284383,
+            "portfolio.growth": 5188.06039,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-04",
+          "values": {
+            "account.a_1.balance": 1077252.46547,
+            "account.a_1.growth": 5218.181087,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1077252.46547,
+            "portfolio.growth": 5218.181087,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-05",
+          "values": {
+            "account.a_1.balance": 1083500.913868,
+            "account.a_1.growth": 5248.448398,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1083500.913868,
+            "portfolio.growth": 5248.448398,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-06",
+          "values": {
+            "account.a_1.balance": 1089779.776904,
+            "account.a_1.growth": 5278.863036,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1089779.776904,
+            "portfolio.growth": 5278.863036,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-07",
+          "values": {
+            "account.a_1.balance": 1096089.202624,
+            "account.a_1.growth": 5309.42572,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1096089.202624,
+            "portfolio.growth": 5309.42572,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-08",
+          "values": {
+            "account.a_1.balance": 1102429.339793,
+            "account.a_1.growth": 5340.137168,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1102429.339793,
+            "portfolio.growth": 5340.137168,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-09",
+          "values": {
+            "account.a_1.balance": 1108800.337899,
+            "account.a_1.growth": 5370.998107,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1108800.337899,
+            "portfolio.growth": 5370.998107,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-10",
+          "values": {
+            "account.a_1.balance": 1115202.347162,
+            "account.a_1.growth": 5402.009262,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1115202.347162,
+            "portfolio.growth": 5402.009262,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-11",
+          "values": {
+            "account.a_1.balance": 1121635.518527,
+            "account.a_1.growth": 5433.171366,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1121635.518527,
+            "portfolio.growth": 5433.171366,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2036-12",
+          "values": {
+            "account.a_1.balance": 1128100.00368,
+            "account.a_1.growth": 5464.485153,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1128100.00368,
+            "portfolio.growth": 5464.485153,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-01",
+          "values": {
+            "account.a_1.balance": 1134595.955042,
+            "account.a_1.growth": 5495.951361,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1134595.955042,
+            "portfolio.growth": 5495.951361,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-02",
+          "values": {
+            "account.a_1.balance": 1141123.525775,
+            "account.a_1.growth": 5527.570733,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1141123.525775,
+            "portfolio.growth": 5527.570733,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-03",
+          "values": {
+            "account.a_1.balance": 1147682.869788,
+            "account.a_1.growth": 5559.344014,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1147682.869788,
+            "portfolio.growth": 5559.344014,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-04",
+          "values": {
+            "account.a_1.balance": 1154274.14174,
+            "account.a_1.growth": 5591.271952,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1154274.14174,
+            "portfolio.growth": 5591.271952,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-05",
+          "values": {
+            "account.a_1.balance": 1160897.497042,
+            "account.a_1.growth": 5623.355302,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1160897.497042,
+            "portfolio.growth": 5623.355302,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-06",
+          "values": {
+            "account.a_1.balance": 1167553.091861,
+            "account.a_1.growth": 5655.594819,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1167553.091861,
+            "portfolio.growth": 5655.594819,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-07",
+          "values": {
+            "account.a_1.balance": 1174241.083124,
+            "account.a_1.growth": 5687.991263,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1174241.083124,
+            "portfolio.growth": 5687.991263,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-08",
+          "values": {
+            "account.a_1.balance": 1180961.628522,
+            "account.a_1.growth": 5720.545399,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1180961.628522,
+            "portfolio.growth": 5720.545399,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-09",
+          "values": {
+            "account.a_1.balance": 1187714.886515,
+            "account.a_1.growth": 5753.257993,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1187714.886515,
+            "portfolio.growth": 5753.257993,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-10",
+          "values": {
+            "account.a_1.balance": 1194501.016333,
+            "account.a_1.growth": 5786.129818,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1194501.016333,
+            "portfolio.growth": 5786.129818,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-11",
+          "values": {
+            "account.a_1.balance": 1201320.177981,
+            "account.a_1.growth": 5819.161648,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1201320.177981,
+            "portfolio.growth": 5819.161648,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2037-12",
+          "values": {
+            "account.a_1.balance": 1208172.532243,
+            "account.a_1.growth": 5852.354262,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1208172.532243,
+            "portfolio.growth": 5852.354262,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-01",
+          "values": {
+            "account.a_1.balance": 1215058.240686,
+            "account.a_1.growth": 5885.708443,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1215058.240686,
+            "portfolio.growth": 5885.708443,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-02",
+          "values": {
+            "account.a_1.balance": 1221977.465663,
+            "account.a_1.growth": 5919.224977,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1221977.465663,
+            "portfolio.growth": 5919.224977,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-03",
+          "values": {
+            "account.a_1.balance": 1228930.370317,
+            "account.a_1.growth": 5952.904654,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1228930.370317,
+            "portfolio.growth": 5952.904654,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-04",
+          "values": {
+            "account.a_1.balance": 1235917.118587,
+            "account.a_1.growth": 5986.748269,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1235917.118587,
+            "portfolio.growth": 5986.748269,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-05",
+          "values": {
+            "account.a_1.balance": 1242937.875207,
+            "account.a_1.growth": 6020.75662,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1242937.875207,
+            "portfolio.growth": 6020.75662,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-06",
+          "values": {
+            "account.a_1.balance": 1249992.805714,
+            "account.a_1.growth": 6054.930508,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1249992.805714,
+            "portfolio.growth": 6054.930508,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-07",
+          "values": {
+            "account.a_1.balance": 1257082.076453,
+            "account.a_1.growth": 6089.270739,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1257082.076453,
+            "portfolio.growth": 6089.270739,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-08",
+          "values": {
+            "account.a_1.balance": 1264205.854576,
+            "account.a_1.growth": 6123.778122,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1264205.854576,
+            "portfolio.growth": 6123.778122,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-09",
+          "values": {
+            "account.a_1.balance": 1271364.308048,
+            "account.a_1.growth": 6158.453473,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1271364.308048,
+            "portfolio.growth": 6158.453473,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-10",
+          "values": {
+            "account.a_1.balance": 1278557.605655,
+            "account.a_1.growth": 6193.297607,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1278557.605655,
+            "portfolio.growth": 6193.297607,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-11",
+          "values": {
+            "account.a_1.balance": 1285785.917002,
+            "account.a_1.growth": 6228.311347,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1285785.917002,
+            "portfolio.growth": 6228.311347,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2038-12",
+          "values": {
+            "account.a_1.balance": 1293049.41252,
+            "account.a_1.growth": 6263.495518,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1293049.41252,
+            "portfolio.growth": 6263.495518,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-01",
+          "values": {
+            "account.a_1.balance": 1300348.263469,
+            "account.a_1.growth": 6298.850949,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1300348.263469,
+            "portfolio.growth": 6298.850949,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-02",
+          "values": {
+            "account.a_1.balance": 1307682.641945,
+            "account.a_1.growth": 6334.378476,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1307682.641945,
+            "portfolio.growth": 6334.378476,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-03",
+          "values": {
+            "account.a_1.balance": 1315052.720879,
+            "account.a_1.growth": 6370.078934,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1315052.720879,
+            "portfolio.growth": 6370.078934,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-04",
+          "values": {
+            "account.a_1.balance": 1322458.674044,
+            "account.a_1.growth": 6405.953166,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1322458.674044,
+            "portfolio.growth": 6405.953166,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-05",
+          "values": {
+            "account.a_1.balance": 1329900.676061,
+            "account.a_1.growth": 6442.002017,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1329900.676061,
+            "portfolio.growth": 6442.002017,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-06",
+          "values": {
+            "account.a_1.balance": 1337378.902399,
+            "account.a_1.growth": 6478.226338,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1337378.902399,
+            "portfolio.growth": 6478.226338,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-07",
+          "values": {
+            "account.a_1.balance": 1344893.529382,
+            "account.a_1.growth": 6514.626983,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1344893.529382,
+            "portfolio.growth": 6514.626983,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-08",
+          "values": {
+            "account.a_1.balance": 1352444.734192,
+            "account.a_1.growth": 6551.20481,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1352444.734192,
+            "portfolio.growth": 6551.20481,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-09",
+          "values": {
+            "account.a_1.balance": 1360032.694873,
+            "account.a_1.growth": 6587.960681,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1360032.694873,
+            "portfolio.growth": 6587.960681,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-10",
+          "values": {
+            "account.a_1.balance": 1367657.590337,
+            "account.a_1.growth": 6624.895463,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1367657.590337,
+            "portfolio.growth": 6624.895463,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-11",
+          "values": {
+            "account.a_1.balance": 1375319.600364,
+            "account.a_1.growth": 6662.010028,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1375319.600364,
+            "portfolio.growth": 6662.010028,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2039-12",
+          "values": {
+            "account.a_1.balance": 1383018.905613,
+            "account.a_1.growth": 6699.305249,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1383018.905613,
+            "portfolio.growth": 6699.305249,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-01",
+          "values": {
+            "account.a_1.balance": 1390755.68762,
+            "account.a_1.growth": 6736.782006,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1390755.68762,
+            "portfolio.growth": 6736.782006,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-02",
+          "values": {
+            "account.a_1.balance": 1398530.128804,
+            "account.a_1.growth": 6774.441184,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1398530.128804,
+            "portfolio.growth": 6774.441184,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-03",
+          "values": {
+            "account.a_1.balance": 1406342.412473,
+            "account.a_1.growth": 6812.28367,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1406342.412473,
+            "portfolio.growth": 6812.28367,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-04",
+          "values": {
+            "account.a_1.balance": 1414192.722829,
+            "account.a_1.growth": 6850.310355,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1414192.722829,
+            "portfolio.growth": 6850.310355,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-05",
+          "values": {
+            "account.a_1.balance": 1422081.244967,
+            "account.a_1.growth": 6888.522138,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1422081.244967,
+            "portfolio.growth": 6888.522138,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-06",
+          "values": {
+            "account.a_1.balance": 1430008.164885,
+            "account.a_1.growth": 6926.919918,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1430008.164885,
+            "portfolio.growth": 6926.919918,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-07",
+          "values": {
+            "account.a_1.balance": 1437973.669487,
+            "account.a_1.growth": 6965.504602,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1437973.669487,
+            "portfolio.growth": 6965.504602,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-08",
+          "values": {
+            "account.a_1.balance": 1445977.946586,
+            "account.a_1.growth": 7004.277098,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1445977.946586,
+            "portfolio.growth": 7004.277098,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-09",
+          "values": {
+            "account.a_1.balance": 1454021.184908,
+            "account.a_1.growth": 7043.238322,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1454021.184908,
+            "portfolio.growth": 7043.238322,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-10",
+          "values": {
+            "account.a_1.balance": 1462103.574099,
+            "account.a_1.growth": 7082.389191,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1462103.574099,
+            "portfolio.growth": 7082.389191,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-11",
+          "values": {
+            "account.a_1.balance": 1470225.304728,
+            "account.a_1.growth": 7121.730629,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1470225.304728,
+            "portfolio.growth": 7121.730629,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2040-12",
+          "values": {
+            "account.a_1.balance": 1478386.568292,
+            "account.a_1.growth": 7161.263564,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1478386.568292,
+            "portfolio.growth": 7161.263564,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-01",
+          "values": {
+            "account.a_1.balance": 1486587.557219,
+            "account.a_1.growth": 7200.988927,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1486587.557219,
+            "portfolio.growth": 7200.988927,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-02",
+          "values": {
+            "account.a_1.balance": 1494828.464874,
+            "account.a_1.growth": 7240.907655,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1494828.464874,
+            "portfolio.growth": 7240.907655,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-03",
+          "values": {
+            "account.a_1.balance": 1503109.485564,
+            "account.a_1.growth": 7281.02069,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1503109.485564,
+            "portfolio.growth": 7281.02069,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-04",
+          "values": {
+            "account.a_1.balance": 1511430.814541,
+            "account.a_1.growth": 7321.328977,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1511430.814541,
+            "portfolio.growth": 7321.328977,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-05",
+          "values": {
+            "account.a_1.balance": 1519792.648007,
+            "account.a_1.growth": 7361.833466,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1519792.648007,
+            "portfolio.growth": 7361.833466,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-06",
+          "values": {
+            "account.a_1.balance": 1528195.18312,
+            "account.a_1.growth": 7402.535114,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1528195.18312,
+            "portfolio.growth": 7402.535114,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-07",
+          "values": {
+            "account.a_1.balance": 1536638.617999,
+            "account.a_1.growth": 7443.434878,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1536638.617999,
+            "portfolio.growth": 7443.434878,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-08",
+          "values": {
+            "account.a_1.balance": 1545123.151723,
+            "account.a_1.growth": 7484.533724,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1545123.151723,
+            "portfolio.growth": 7484.533724,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-09",
+          "values": {
+            "account.a_1.balance": 1553648.984344,
+            "account.a_1.growth": 7525.832621,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1553648.984344,
+            "portfolio.growth": 7525.832621,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-10",
+          "values": {
+            "account.a_1.balance": 1562216.316887,
+            "account.a_1.growth": 7567.332543,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1562216.316887,
+            "portfolio.growth": 7567.332543,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-11",
+          "values": {
+            "account.a_1.balance": 1570825.351354,
+            "account.a_1.growth": 7609.034467,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1570825.351354,
+            "portfolio.growth": 7609.034467,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2041-12",
+          "values": {
+            "account.a_1.balance": 1579476.290731,
+            "account.a_1.growth": 7650.939378,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1579476.290731,
+            "portfolio.growth": 7650.939378,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-01",
+          "values": {
+            "account.a_1.balance": 1588169.338994,
+            "account.a_1.growth": 7693.048262,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1588169.338994,
+            "portfolio.growth": 7693.048262,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-02",
+          "values": {
+            "account.a_1.balance": 1596904.701108,
+            "account.a_1.growth": 7735.362114,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1596904.701108,
+            "portfolio.growth": 7735.362114,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-03",
+          "values": {
+            "account.a_1.balance": 1605682.58304,
+            "account.a_1.growth": 7777.881931,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1605682.58304,
+            "portfolio.growth": 7777.881931,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-04",
+          "values": {
+            "account.a_1.balance": 1614503.191755,
+            "account.a_1.growth": 7820.608715,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1614503.191755,
+            "portfolio.growth": 7820.608715,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-05",
+          "values": {
+            "account.a_1.balance": 1623366.735229,
+            "account.a_1.growth": 7863.543474,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1623366.735229,
+            "portfolio.growth": 7863.543474,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-06",
+          "values": {
+            "account.a_1.balance": 1632273.42245,
+            "account.a_1.growth": 7906.68722,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1632273.42245,
+            "portfolio.growth": 7906.68722,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-07",
+          "values": {
+            "account.a_1.balance": 1641223.463421,
+            "account.a_1.growth": 7950.040971,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1641223.463421,
+            "portfolio.growth": 7950.040971,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-08",
+          "values": {
+            "account.a_1.balance": 1650217.069168,
+            "account.a_1.growth": 7993.605748,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1650217.069168,
+            "portfolio.growth": 7993.605748,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-09",
+          "values": {
+            "account.a_1.balance": 1659254.451747,
+            "account.a_1.growth": 8037.382579,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1659254.451747,
+            "portfolio.growth": 8037.382579,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-10",
+          "values": {
+            "account.a_1.balance": 1668335.824242,
+            "account.a_1.growth": 8081.372495,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1668335.824242,
+            "portfolio.growth": 8081.372495,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-11",
+          "values": {
+            "account.a_1.balance": 1677461.400777,
+            "account.a_1.growth": 8125.576535,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1677461.400777,
+            "portfolio.growth": 8125.576535,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2042-12",
+          "values": {
+            "account.a_1.balance": 1686631.396517,
+            "account.a_1.growth": 8169.99574,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1686631.396517,
+            "portfolio.growth": 8169.99574,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-01",
+          "values": {
+            "account.a_1.balance": 1695846.027676,
+            "account.a_1.growth": 8214.631158,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1695846.027676,
+            "portfolio.growth": 8214.631158,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-02",
+          "values": {
+            "account.a_1.balance": 1705105.511517,
+            "account.a_1.growth": 8259.483841,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1705105.511517,
+            "portfolio.growth": 8259.483841,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-03",
+          "values": {
+            "account.a_1.balance": 1714410.066364,
+            "account.a_1.growth": 8304.554847,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1714410.066364,
+            "portfolio.growth": 8304.554847,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-04",
+          "values": {
+            "account.a_1.balance": 1723759.911602,
+            "account.a_1.growth": 8349.845238,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1723759.911602,
+            "portfolio.growth": 8349.845238,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-05",
+          "values": {
+            "account.a_1.balance": 1733155.267685,
+            "account.a_1.growth": 8395.356083,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1733155.267685,
+            "portfolio.growth": 8395.356083,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-06",
+          "values": {
+            "account.a_1.balance": 1742596.356139,
+            "account.a_1.growth": 8441.088454,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1742596.356139,
+            "portfolio.growth": 8441.088454,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-07",
+          "values": {
+            "account.a_1.balance": 1752083.399568,
+            "account.a_1.growth": 8487.043429,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1752083.399568,
+            "portfolio.growth": 8487.043429,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-08",
+          "values": {
+            "account.a_1.balance": 1761616.62166,
+            "account.a_1.growth": 8533.222093,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1761616.62166,
+            "portfolio.growth": 8533.222093,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-09",
+          "values": {
+            "account.a_1.balance": 1771196.247194,
+            "account.a_1.growth": 8579.625533,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1771196.247194,
+            "portfolio.growth": 8579.625533,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-10",
+          "values": {
+            "account.a_1.balance": 1780822.502039,
+            "account.a_1.growth": 8626.254845,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1780822.502039,
+            "portfolio.growth": 8626.254845,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-11",
+          "values": {
+            "account.a_1.balance": 1790495.613166,
+            "account.a_1.growth": 8673.111127,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1790495.613166,
+            "portfolio.growth": 8673.111127,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2043-12",
+          "values": {
+            "account.a_1.balance": 1800215.80865,
+            "account.a_1.growth": 8720.195485,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1800215.80865,
+            "portfolio.growth": 8720.195485,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-01",
+          "values": {
+            "account.a_1.balance": 1809983.317678,
+            "account.a_1.growth": 8767.509028,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1809983.317678,
+            "portfolio.growth": 8767.509028,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-02",
+          "values": {
+            "account.a_1.balance": 1819798.37055,
+            "account.a_1.growth": 8815.052872,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1819798.37055,
+            "portfolio.growth": 8815.052872,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-03",
+          "values": {
+            "account.a_1.balance": 1829661.198688,
+            "account.a_1.growth": 8862.828138,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1829661.198688,
+            "portfolio.growth": 8862.828138,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-04",
+          "values": {
+            "account.a_1.balance": 1839572.034641,
+            "account.a_1.growth": 8910.835953,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1839572.034641,
+            "portfolio.growth": 8910.835953,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-05",
+          "values": {
+            "account.a_1.balance": 1849531.112088,
+            "account.a_1.growth": 8959.077448,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1849531.112088,
+            "portfolio.growth": 8959.077448,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-06",
+          "values": {
+            "account.a_1.balance": 1859538.665849,
+            "account.a_1.growth": 9007.553761,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1859538.665849,
+            "portfolio.growth": 9007.553761,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-07",
+          "values": {
+            "account.a_1.balance": 1869594.931884,
+            "account.a_1.growth": 9056.266035,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1869594.931884,
+            "portfolio.growth": 9056.266035,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-08",
+          "values": {
+            "account.a_1.balance": 1879700.147302,
+            "account.a_1.growth": 9105.215418,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1879700.147302,
+            "portfolio.growth": 9105.215418,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-09",
+          "values": {
+            "account.a_1.balance": 1889854.550367,
+            "account.a_1.growth": 9154.403065,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1889854.550367,
+            "portfolio.growth": 9154.403065,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-10",
+          "values": {
+            "account.a_1.balance": 1900058.380503,
+            "account.a_1.growth": 9203.830136,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1900058.380503,
+            "portfolio.growth": 9203.830136,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-11",
+          "values": {
+            "account.a_1.balance": 1910311.878298,
+            "account.a_1.growth": 9253.497795,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1910311.878298,
+            "portfolio.growth": 9253.497795,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2044-12",
+          "values": {
+            "account.a_1.balance": 1920615.285512,
+            "account.a_1.growth": 9303.407214,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1920615.285512,
+            "portfolio.growth": 9303.407214,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-01",
+          "values": {
+            "account.a_1.balance": 1930968.845081,
+            "account.a_1.growth": 9353.559569,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1930968.845081,
+            "portfolio.growth": 9353.559569,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-02",
+          "values": {
+            "account.a_1.balance": 1941372.801125,
+            "account.a_1.growth": 9403.956044,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1941372.801125,
+            "portfolio.growth": 9403.956044,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-03",
+          "values": {
+            "account.a_1.balance": 1951827.398951,
+            "account.a_1.growth": 9454.597826,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1951827.398951,
+            "portfolio.growth": 9454.597826,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-04",
+          "values": {
+            "account.a_1.balance": 1962332.885061,
+            "account.a_1.growth": 9505.48611,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1962332.885061,
+            "portfolio.growth": 9505.48611,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-05",
+          "values": {
+            "account.a_1.balance": 1972889.507156,
+            "account.a_1.growth": 9556.622095,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1972889.507156,
+            "portfolio.growth": 9556.622095,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-06",
+          "values": {
+            "account.a_1.balance": 1983497.514142,
+            "account.a_1.growth": 9608.006986,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1983497.514142,
+            "portfolio.growth": 9608.006986,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-07",
+          "values": {
+            "account.a_1.balance": 1994157.156139,
+            "account.a_1.growth": 9659.641997,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 1994157.156139,
+            "portfolio.growth": 9659.641997,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-08",
+          "values": {
+            "account.a_1.balance": 2004868.684482,
+            "account.a_1.growth": 9711.528343,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2004868.684482,
+            "portfolio.growth": 9711.528343,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-09",
+          "values": {
+            "account.a_1.balance": 2015632.351731,
+            "account.a_1.growth": 9763.667249,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2015632.351731,
+            "portfolio.growth": 9763.667249,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-10",
+          "values": {
+            "account.a_1.balance": 2026448.411675,
+            "account.a_1.growth": 9816.059944,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2026448.411675,
+            "portfolio.growth": 9816.059944,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-11",
+          "values": {
+            "account.a_1.balance": 2037317.119338,
+            "account.a_1.growth": 9868.707662,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2037317.119338,
+            "portfolio.growth": 9868.707662,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2045-12",
+          "values": {
+            "account.a_1.balance": 2048238.730984,
+            "account.a_1.growth": 9921.611647,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2048238.730984,
+            "portfolio.growth": 9921.611647,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-01",
+          "values": {
+            "account.a_1.balance": 2059213.504128,
+            "account.a_1.growth": 9974.773144,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2059213.504128,
+            "portfolio.growth": 9974.773144,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-02",
+          "values": {
+            "account.a_1.balance": 2070241.697535,
+            "account.a_1.growth": 10028.193407,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2070241.697535,
+            "portfolio.growth": 10028.193407,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-03",
+          "values": {
+            "account.a_1.balance": 2081323.57123,
+            "account.a_1.growth": 10081.873696,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2081323.57123,
+            "portfolio.growth": 10081.873696,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-04",
+          "values": {
+            "account.a_1.balance": 2092459.386507,
+            "account.a_1.growth": 10135.815276,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2092459.386507,
+            "portfolio.growth": 10135.815276,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-05",
+          "values": {
+            "account.a_1.balance": 2103649.405927,
+            "account.a_1.growth": 10190.01942,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2103649.405927,
+            "portfolio.growth": 10190.01942,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-06",
+          "values": {
+            "account.a_1.balance": 2114893.893333,
+            "account.a_1.growth": 10244.487406,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2114893.893333,
+            "portfolio.growth": 10244.487406,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-07",
+          "values": {
+            "account.a_1.balance": 2126193.113849,
+            "account.a_1.growth": 10299.220517,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2126193.113849,
+            "portfolio.growth": 10299.220517,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-08",
+          "values": {
+            "account.a_1.balance": 2137547.333893,
+            "account.a_1.growth": 10354.220044,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2137547.333893,
+            "portfolio.growth": 10354.220044,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-09",
+          "values": {
+            "account.a_1.balance": 2148956.821177,
+            "account.a_1.growth": 10409.487284,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2148956.821177,
+            "portfolio.growth": 10409.487284,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-10",
+          "values": {
+            "account.a_1.balance": 2160421.844718,
+            "account.a_1.growth": 10465.02354,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2160421.844718,
+            "portfolio.growth": 10465.02354,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-11",
+          "values": {
+            "account.a_1.balance": 2171942.67484,
+            "account.a_1.growth": 10520.830122,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2171942.67484,
+            "portfolio.growth": 10520.830122,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2046-12",
+          "values": {
+            "account.a_1.balance": 2183519.583185,
+            "account.a_1.growth": 10576.908345,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2183519.583185,
+            "portfolio.growth": 10576.908345,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-01",
+          "values": {
+            "account.a_1.balance": 2195152.842717,
+            "account.a_1.growth": 10633.259532,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2195152.842717,
+            "portfolio.growth": 10633.259532,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-02",
+          "values": {
+            "account.a_1.balance": 2206842.727729,
+            "account.a_1.growth": 10689.885011,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2206842.727729,
+            "portfolio.growth": 10689.885011,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-03",
+          "values": {
+            "account.a_1.balance": 2218589.513846,
+            "account.a_1.growth": 10746.786118,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2218589.513846,
+            "portfolio.growth": 10746.786118,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-04",
+          "values": {
+            "account.a_1.balance": 2230393.478039,
+            "account.a_1.growth": 10803.964193,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2230393.478039,
+            "portfolio.growth": 10803.964193,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-05",
+          "values": {
+            "account.a_1.balance": 2242254.898625,
+            "account.a_1.growth": 10861.420586,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2242254.898625,
+            "portfolio.growth": 10861.420586,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-06",
+          "values": {
+            "account.a_1.balance": 2254174.055275,
+            "account.a_1.growth": 10919.15665,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2254174.055275,
+            "portfolio.growth": 10919.15665,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-07",
+          "values": {
+            "account.a_1.balance": 2266151.229022,
+            "account.a_1.growth": 10977.173748,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2266151.229022,
+            "portfolio.growth": 10977.173748,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-08",
+          "values": {
+            "account.a_1.balance": 2278186.702269,
+            "account.a_1.growth": 11035.473247,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2278186.702269,
+            "portfolio.growth": 11035.473247,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-09",
+          "values": {
+            "account.a_1.balance": 2290280.75879,
+            "account.a_1.growth": 11094.056521,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2290280.75879,
+            "portfolio.growth": 11094.056521,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-10",
+          "values": {
+            "account.a_1.balance": 2302433.683743,
+            "account.a_1.growth": 11152.924953,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2302433.683743,
+            "portfolio.growth": 11152.924953,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-11",
+          "values": {
+            "account.a_1.balance": 2314645.763672,
+            "account.a_1.growth": 11212.07993,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2314645.763672,
+            "portfolio.growth": 11212.07993,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2047-12",
+          "values": {
+            "account.a_1.balance": 2326917.286518,
+            "account.a_1.growth": 11271.522846,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2326917.286518,
+            "portfolio.growth": 11271.522846,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-01",
+          "values": {
+            "account.a_1.balance": 2339248.541623,
+            "account.a_1.growth": 11331.255104,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2339248.541623,
+            "portfolio.growth": 11331.255104,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-02",
+          "values": {
+            "account.a_1.balance": 2351639.819734,
+            "account.a_1.growth": 11391.278112,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2351639.819734,
+            "portfolio.growth": 11391.278112,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-03",
+          "values": {
+            "account.a_1.balance": 2364091.413019,
+            "account.a_1.growth": 11451.593285,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2364091.413019,
+            "portfolio.growth": 11451.593285,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-04",
+          "values": {
+            "account.a_1.balance": 2376603.615063,
+            "account.a_1.growth": 11512.202045,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2376603.615063,
+            "portfolio.growth": 11512.202045,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-05",
+          "values": {
+            "account.a_1.balance": 2389176.720884,
+            "account.a_1.growth": 11573.105821,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2389176.720884,
+            "portfolio.growth": 11573.105821,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-06",
+          "values": {
+            "account.a_1.balance": 2401811.026933,
+            "account.a_1.growth": 11634.306049,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2401811.026933,
+            "portfolio.growth": 11634.306049,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-07",
+          "values": {
+            "account.a_1.balance": 2414506.831106,
+            "account.a_1.growth": 11695.804173,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2414506.831106,
+            "portfolio.growth": 11695.804173,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-08",
+          "values": {
+            "account.a_1.balance": 2427264.432747,
+            "account.a_1.growth": 11757.601641,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2427264.432747,
+            "portfolio.growth": 11757.601641,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-09",
+          "values": {
+            "account.a_1.balance": 2440084.132659,
+            "account.a_1.growth": 11819.699912,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2440084.132659,
+            "portfolio.growth": 11819.699912,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-10",
+          "values": {
+            "account.a_1.balance": 2452966.233109,
+            "account.a_1.growth": 11882.10045,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2452966.233109,
+            "portfolio.growth": 11882.10045,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-11",
+          "values": {
+            "account.a_1.balance": 2465911.037835,
+            "account.a_1.growth": 11944.804725,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2465911.037835,
+            "portfolio.growth": 11944.804725,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2048-12",
+          "values": {
+            "account.a_1.balance": 2478918.852052,
+            "account.a_1.growth": 12007.814217,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2478918.852052,
+            "portfolio.growth": 12007.814217,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-01",
+          "values": {
+            "account.a_1.balance": 2491989.982462,
+            "account.a_1.growth": 12071.13041,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2491989.982462,
+            "portfolio.growth": 12071.13041,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-02",
+          "values": {
+            "account.a_1.balance": 2505124.73726,
+            "account.a_1.growth": 12134.754799,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2505124.73726,
+            "portfolio.growth": 12134.754799,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-03",
+          "values": {
+            "account.a_1.balance": 2518323.426142,
+            "account.a_1.growth": 12198.688882,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2518323.426142,
+            "portfolio.growth": 12198.688882,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-04",
+          "values": {
+            "account.a_1.balance": 2531586.360309,
+            "account.a_1.growth": 12262.934167,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2531586.360309,
+            "portfolio.growth": 12262.934167,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-05",
+          "values": {
+            "account.a_1.balance": 2544913.852479,
+            "account.a_1.growth": 12327.49217,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2544913.852479,
+            "portfolio.growth": 12327.49217,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-06",
+          "values": {
+            "account.a_1.balance": 2558306.216891,
+            "account.a_1.growth": 12392.364412,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2558306.216891,
+            "portfolio.growth": 12392.364412,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-07",
+          "values": {
+            "account.a_1.balance": 2571763.769314,
+            "account.a_1.growth": 12457.552423,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2571763.769314,
+            "portfolio.growth": 12457.552423,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-08",
+          "values": {
+            "account.a_1.balance": 2585286.827054,
+            "account.a_1.growth": 12523.05774,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2585286.827054,
+            "portfolio.growth": 12523.05774,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-09",
+          "values": {
+            "account.a_1.balance": 2598875.708961,
+            "account.a_1.growth": 12588.881907,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2598875.708961,
+            "portfolio.growth": 12588.881907,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-10",
+          "values": {
+            "account.a_1.balance": 2612530.735438,
+            "account.a_1.growth": 12655.026477,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2612530.735438,
+            "portfolio.growth": 12655.026477,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-11",
+          "values": {
+            "account.a_1.balance": 2626252.228447,
+            "account.a_1.growth": 12721.493009,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2626252.228447,
+            "portfolio.growth": 12721.493009,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2049-12",
+          "values": {
+            "account.a_1.balance": 2640040.511517,
+            "account.a_1.growth": 12788.28307,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2640040.511517,
+            "portfolio.growth": 12788.28307,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-01",
+          "values": {
+            "account.a_1.balance": 2653895.909752,
+            "account.a_1.growth": 12855.398235,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2653895.909752,
+            "portfolio.growth": 12855.398235,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-02",
+          "values": {
+            "account.a_1.balance": 2667818.749838,
+            "account.a_1.growth": 12922.840086,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2667818.749838,
+            "portfolio.growth": 12922.840086,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-03",
+          "values": {
+            "account.a_1.balance": 2681809.360053,
+            "account.a_1.growth": 12990.610215,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2681809.360053,
+            "portfolio.growth": 12990.610215,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-04",
+          "values": {
+            "account.a_1.balance": 2695868.07027,
+            "account.a_1.growth": 13058.710217,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2695868.07027,
+            "portfolio.growth": 13058.710217,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-05",
+          "values": {
+            "account.a_1.balance": 2709995.21197,
+            "account.a_1.growth": 13127.1417,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2709995.21197,
+            "portfolio.growth": 13127.1417,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-06",
+          "values": {
+            "account.a_1.balance": 2724191.118247,
+            "account.a_1.growth": 13195.906277,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2724191.118247,
+            "portfolio.growth": 13195.906277,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-07",
+          "values": {
+            "account.a_1.balance": 2738456.123815,
+            "account.a_1.growth": 13265.005568,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2738456.123815,
+            "portfolio.growth": 13265.005568,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-08",
+          "values": {
+            "account.a_1.balance": 2752790.565019,
+            "account.a_1.growth": 13334.441204,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2752790.565019,
+            "portfolio.growth": 13334.441204,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-09",
+          "values": {
+            "account.a_1.balance": 2767194.779841,
+            "account.a_1.growth": 13404.214822,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2767194.779841,
+            "portfolio.growth": 13404.214822,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-10",
+          "values": {
+            "account.a_1.balance": 2781669.107906,
+            "account.a_1.growth": 13474.328066,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2781669.107906,
+            "portfolio.growth": 13474.328066,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-11",
+          "values": {
+            "account.a_1.balance": 2796213.890496,
+            "account.a_1.growth": 13544.782589,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2796213.890496,
+            "portfolio.growth": 13544.782589,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2050-12",
+          "values": {
+            "account.a_1.balance": 2810829.47055,
+            "account.a_1.growth": 13615.580054,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2810829.47055,
+            "portfolio.growth": 13615.580054,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-01",
+          "values": {
+            "account.a_1.balance": 2825516.192679,
+            "account.a_1.growth": 13686.722129,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2825516.192679,
+            "portfolio.growth": 13686.722129,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-02",
+          "values": {
+            "account.a_1.balance": 2840274.40317,
+            "account.a_1.growth": 13758.210492,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2840274.40317,
+            "portfolio.growth": 13758.210492,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-03",
+          "values": {
+            "account.a_1.balance": 2855104.449998,
+            "account.a_1.growth": 13830.046827,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2855104.449998,
+            "portfolio.growth": 13830.046827,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-04",
+          "values": {
+            "account.a_1.balance": 2870006.682828,
+            "account.a_1.growth": 13902.23283,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2870006.682828,
+            "portfolio.growth": 13902.23283,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-05",
+          "values": {
+            "account.a_1.balance": 2884981.45303,
+            "account.a_1.growth": 13974.770202,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2884981.45303,
+            "portfolio.growth": 13974.770202,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-06",
+          "values": {
+            "account.a_1.balance": 2900029.113684,
+            "account.a_1.growth": 14047.660653,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2900029.113684,
+            "portfolio.growth": 14047.660653,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-07",
+          "values": {
+            "account.a_1.balance": 2915150.019586,
+            "account.a_1.growth": 14120.905902,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2915150.019586,
+            "portfolio.growth": 14120.905902,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-08",
+          "values": {
+            "account.a_1.balance": 2930344.527262,
+            "account.a_1.growth": 14194.507676,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2930344.527262,
+            "portfolio.growth": 14194.507676,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-09",
+          "values": {
+            "account.a_1.balance": 2945612.994973,
+            "account.a_1.growth": 14268.467711,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2945612.994973,
+            "portfolio.growth": 14268.467711,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-10",
+          "values": {
+            "account.a_1.balance": 2960955.782723,
+            "account.a_1.growth": 14342.78775,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2960955.782723,
+            "portfolio.growth": 14342.78775,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-11",
+          "values": {
+            "account.a_1.balance": 2976373.252268,
+            "account.a_1.growth": 14417.469545,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2976373.252268,
+            "portfolio.growth": 14417.469545,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2051-12",
+          "values": {
+            "account.a_1.balance": 2991865.767125,
+            "account.a_1.growth": 14492.514857,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 2991865.767125,
+            "portfolio.growth": 14492.514857,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-01",
+          "values": {
+            "account.a_1.balance": 3007433.692582,
+            "account.a_1.growth": 14567.925457,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3007433.692582,
+            "portfolio.growth": 14567.925457,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-02",
+          "values": {
+            "account.a_1.balance": 3023077.395703,
+            "account.a_1.growth": 14643.703121,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3023077.395703,
+            "portfolio.growth": 14643.703121,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-03",
+          "values": {
+            "account.a_1.balance": 3038797.24534,
+            "account.a_1.growth": 14719.849637,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3038797.24534,
+            "portfolio.growth": 14719.849637,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-04",
+          "values": {
+            "account.a_1.balance": 3054593.61214,
+            "account.a_1.growth": 14796.3668,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3054593.61214,
+            "portfolio.growth": 14796.3668,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-05",
+          "values": {
+            "account.a_1.balance": 3070466.868554,
+            "account.a_1.growth": 14873.256414,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3070466.868554,
+            "portfolio.growth": 14873.256414,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-06",
+          "values": {
+            "account.a_1.balance": 3086417.388847,
+            "account.a_1.growth": 14950.520292,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3086417.388847,
+            "portfolio.growth": 14950.520292,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-07",
+          "values": {
+            "account.a_1.balance": 3102445.549103,
+            "account.a_1.growth": 15028.160257,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3102445.549103,
+            "portfolio.growth": 15028.160257,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-08",
+          "values": {
+            "account.a_1.balance": 3118551.72724,
+            "account.a_1.growth": 15106.178137,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3118551.72724,
+            "portfolio.growth": 15106.178137,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-09",
+          "values": {
+            "account.a_1.balance": 3134736.303014,
+            "account.a_1.growth": 15184.575774,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3134736.303014,
+            "portfolio.growth": 15184.575774,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-10",
+          "values": {
+            "account.a_1.balance": 3150999.658028,
+            "account.a_1.growth": 15263.355015,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3150999.658028,
+            "portfolio.growth": 15263.355015,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-11",
+          "values": {
+            "account.a_1.balance": 3167342.175746,
+            "account.a_1.growth": 15342.517717,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3167342.175746,
+            "portfolio.growth": 15342.517717,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2052-12",
+          "values": {
+            "account.a_1.balance": 3183764.241494,
+            "account.a_1.growth": 15422.065749,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3183764.241494,
+            "portfolio.growth": 15422.065749,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-01",
+          "values": {
+            "account.a_1.balance": 3200266.242479,
+            "account.a_1.growth": 15502.000984,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3200266.242479,
+            "portfolio.growth": 15502.000984,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-02",
+          "values": {
+            "account.a_1.balance": 3216848.567787,
+            "account.a_1.growth": 15582.325308,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3216848.567787,
+            "portfolio.growth": 15582.325308,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-03",
+          "values": {
+            "account.a_1.balance": 3233511.608402,
+            "account.a_1.growth": 15663.040615,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3233511.608402,
+            "portfolio.growth": 15663.040615,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-04",
+          "values": {
+            "account.a_1.balance": 3250255.75721,
+            "account.a_1.growth": 15744.148808,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3250255.75721,
+            "portfolio.growth": 15744.148808,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-05",
+          "values": {
+            "account.a_1.balance": 3267081.409009,
+            "account.a_1.growth": 15825.651799,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3267081.409009,
+            "portfolio.growth": 15825.651799,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-06",
+          "values": {
+            "account.a_1.balance": 3283988.960519,
+            "account.a_1.growth": 15907.55151,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3283988.960519,
+            "portfolio.growth": 15907.55151,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-07",
+          "values": {
+            "account.a_1.balance": 3300978.810391,
+            "account.a_1.growth": 15989.849872,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3300978.810391,
+            "portfolio.growth": 15989.849872,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-08",
+          "values": {
+            "account.a_1.balance": 3318051.359217,
+            "account.a_1.growth": 16072.548825,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3318051.359217,
+            "portfolio.growth": 16072.548825,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-09",
+          "values": {
+            "account.a_1.balance": 3335207.009537,
+            "account.a_1.growth": 16155.65032,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3335207.009537,
+            "portfolio.growth": 16155.65032,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-10",
+          "values": {
+            "account.a_1.balance": 3352446.165852,
+            "account.a_1.growth": 16239.156315,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3352446.165852,
+            "portfolio.growth": 16239.156315,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-11",
+          "values": {
+            "account.a_1.balance": 3369769.234632,
+            "account.a_1.growth": 16323.06878,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3369769.234632,
+            "portfolio.growth": 16323.06878,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2053-12",
+          "values": {
+            "account.a_1.balance": 3387176.624326,
+            "account.a_1.growth": 16407.389694,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3387176.624326,
+            "portfolio.growth": 16407.389694,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-01",
+          "values": {
+            "account.a_1.balance": 3404668.745369,
+            "account.a_1.growth": 16492.121043,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3404668.745369,
+            "portfolio.growth": 16492.121043,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-02",
+          "values": {
+            "account.a_1.balance": 3422246.010196,
+            "account.a_1.growth": 16577.264827,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3422246.010196,
+            "portfolio.growth": 16577.264827,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-03",
+          "values": {
+            "account.a_1.balance": 3439908.833248,
+            "account.a_1.growth": 16662.823052,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3439908.833248,
+            "portfolio.growth": 16662.823052,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-04",
+          "values": {
+            "account.a_1.balance": 3457657.630985,
+            "account.a_1.growth": 16748.797737,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3457657.630985,
+            "portfolio.growth": 16748.797737,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-05",
+          "values": {
+            "account.a_1.balance": 3475492.821892,
+            "account.a_1.growth": 16835.190907,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3475492.821892,
+            "portfolio.growth": 16835.190907,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-06",
+          "values": {
+            "account.a_1.balance": 3493414.826493,
+            "account.a_1.growth": 16922.004601,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3493414.826493,
+            "portfolio.growth": 16922.004601,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-07",
+          "values": {
+            "account.a_1.balance": 3511424.067357,
+            "account.a_1.growth": 17009.240864,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3511424.067357,
+            "portfolio.growth": 17009.240864,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-08",
+          "values": {
+            "account.a_1.balance": 3529520.969112,
+            "account.a_1.growth": 17096.901755,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3529520.969112,
+            "portfolio.growth": 17096.901755,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-09",
+          "values": {
+            "account.a_1.balance": 3547705.958451,
+            "account.a_1.growth": 17184.989339,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3547705.958451,
+            "portfolio.growth": 17184.989339,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-10",
+          "values": {
+            "account.a_1.balance": 3565979.464145,
+            "account.a_1.growth": 17273.505694,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3565979.464145,
+            "portfolio.growth": 17273.505694,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-11",
+          "values": {
+            "account.a_1.balance": 3584341.917052,
+            "account.a_1.growth": 17362.452907,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3584341.917052,
+            "portfolio.growth": 17362.452907,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2054-12",
+          "values": {
+            "account.a_1.balance": 3602793.750128,
+            "account.a_1.growth": 17451.833075,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3602793.750128,
+            "portfolio.growth": 17451.833075,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-01",
+          "values": {
+            "account.a_1.balance": 3621335.398433,
+            "account.a_1.growth": 17541.648306,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3621335.398433,
+            "portfolio.growth": 17541.648306,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-02",
+          "values": {
+            "account.a_1.balance": 3639967.29915,
+            "account.a_1.growth": 17631.900717,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3639967.29915,
+            "portfolio.growth": 17631.900717,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-03",
+          "values": {
+            "account.a_1.balance": 3658689.891585,
+            "account.a_1.growth": 17722.592435,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3658689.891585,
+            "portfolio.growth": 17722.592435,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-04",
+          "values": {
+            "account.a_1.balance": 3677503.617186,
+            "account.a_1.growth": 17813.725601,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3677503.617186,
+            "portfolio.growth": 17813.725601,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-05",
+          "values": {
+            "account.a_1.balance": 3696408.919548,
+            "account.a_1.growth": 17905.302361,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3696408.919548,
+            "portfolio.growth": 17905.302361,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-06",
+          "values": {
+            "account.a_1.balance": 3715406.244424,
+            "account.a_1.growth": 17997.324877,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3715406.244424,
+            "portfolio.growth": 17997.324877,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-07",
+          "values": {
+            "account.a_1.balance": 3734496.03974,
+            "account.a_1.growth": 18089.795316,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3734496.03974,
+            "portfolio.growth": 18089.795316,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-08",
+          "values": {
+            "account.a_1.balance": 3753678.7556,
+            "account.a_1.growth": 18182.71586,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3753678.7556,
+            "portfolio.growth": 18182.71586,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-09",
+          "values": {
+            "account.a_1.balance": 3772954.8443,
+            "account.a_1.growth": 18276.0887,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3772954.8443,
+            "portfolio.growth": 18276.0887,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-10",
+          "values": {
+            "account.a_1.balance": 3792324.760336,
+            "account.a_1.growth": 18369.916036,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3792324.760336,
+            "portfolio.growth": 18369.916036,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-11",
+          "values": {
+            "account.a_1.balance": 3811788.960418,
+            "account.a_1.growth": 18464.200082,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3811788.960418,
+            "portfolio.growth": 18464.200082,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2055-12",
+          "values": {
+            "account.a_1.balance": 3831347.903477,
+            "account.a_1.growth": 18558.94306,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3831347.903477,
+            "portfolio.growth": 18558.94306,
+            "portfolio.netFlow": 1000
+          }
+        },
+        {
+          "ym": "2056-01",
+          "values": {
+            "account.a_1.balance": 3851002.050682,
+            "account.a_1.growth": 18654.147204,
+            "account.a_1.netFlow": 1000,
+            "portfolio.balance": 3851002.050682,
+            "portfolio.growth": 18654.147204,
+            "portfolio.netFlow": 1000
+          }
+        }
+      ]
+    },
+    "drawdown": {
+      "rows": [
+        {
+          "year": 2035,
+          "values": {
+            "account.a_1.endBalance": 989295.69453,
+            "account.a_1.startBalance": 987076.990617,
+            "account.a_1.withdrawal": 53779.165588,
+            "gov.cpp": 0,
+            "gov.oas": 0,
+            "gov.total": 0,
+            "series.government": 0,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 53779.165588,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 53779.165588,
+            "series.tax": 0,
+            "series.tfsaDraw": 53779.165588,
+            "series.tfsaEndBalance": 989295.69453,
+            "series.totalEndBalance": 989295.69453,
+            "series.totalGross": 53779.165588,
+            "summary.netIncome": 53779.165588,
+            "summary.portfolioWithdrawal": 53779.165588,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 989295.69453,
+            "summary.totalGross": 53779.165588,
+            "timeline.age": 55,
+            "timeline.year": 2035
+          }
+        },
+        {
+          "year": 2036,
+          "values": {
+            "account.a_1.endBalance": 990507.402369,
+            "account.a_1.startBalance": 989295.69453,
+            "account.a_1.withdrawal": 54854.7489,
+            "gov.cpp": 0,
+            "gov.oas": 0,
+            "gov.total": 0,
+            "series.government": 0,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 54854.7489,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 54854.7489,
+            "series.tax": 0,
+            "series.tfsaDraw": 54854.7489,
+            "series.tfsaEndBalance": 990507.402369,
+            "series.totalEndBalance": 990507.402369,
+            "series.totalGross": 54854.7489,
+            "summary.netIncome": 54854.7489,
+            "summary.portfolioWithdrawal": 54854.7489,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 990507.402369,
+            "summary.totalGross": 54854.7489,
+            "timeline.age": 56,
+            "timeline.year": 2036
+          }
+        },
+        {
+          "year": 2037,
+          "values": {
+            "account.a_1.endBalance": 990628.892,
+            "account.a_1.startBalance": 990507.402369,
+            "account.a_1.withdrawal": 55951.843878,
+            "gov.cpp": 0,
+            "gov.oas": 0,
+            "gov.total": 0,
+            "series.government": 0,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 55951.843878,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 55951.843878,
+            "series.tax": 0,
+            "series.tfsaDraw": 55951.843878,
+            "series.tfsaEndBalance": 990628.892,
+            "series.totalEndBalance": 990628.892,
+            "series.totalGross": 55951.843878,
+            "summary.netIncome": 55951.843878,
+            "summary.portfolioWithdrawal": 55951.843878,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 990628.892,
+            "summary.totalGross": 55951.843878,
+            "timeline.age": 57,
+            "timeline.year": 2037
+          }
+        },
+        {
+          "year": 2038,
+          "values": {
+            "account.a_1.endBalance": 989571.49192,
+            "account.a_1.startBalance": 990628.892,
+            "account.a_1.withdrawal": 57070.880755,
+            "gov.cpp": 0,
+            "gov.oas": 0,
+            "gov.total": 0,
+            "series.government": 0,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 57070.880755,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 57070.880755,
+            "series.tax": 0,
+            "series.tfsaDraw": 57070.880755,
+            "series.tfsaEndBalance": 989571.49192,
+            "series.totalEndBalance": 989571.49192,
+            "series.totalGross": 57070.880755,
+            "summary.netIncome": 57070.880755,
+            "summary.portfolioWithdrawal": 57070.880755,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 989571.49192,
+            "summary.totalGross": 57070.880755,
+            "timeline.age": 58,
+            "timeline.year": 2038
+          }
+        },
+        {
+          "year": 2039,
+          "values": {
+            "account.a_1.endBalance": 987240.745162,
+            "account.a_1.startBalance": 989571.49192,
+            "account.a_1.withdrawal": 58212.29837,
+            "gov.cpp": 0,
+            "gov.oas": 0,
+            "gov.total": 0,
+            "series.government": 0,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 58212.29837,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 58212.29837,
+            "series.tax": 0,
+            "series.tfsaDraw": 58212.29837,
+            "series.tfsaEndBalance": 987240.745162,
+            "series.totalEndBalance": 987240.745162,
+            "series.totalGross": 58212.29837,
+            "summary.netIncome": 58212.29837,
+            "summary.portfolioWithdrawal": 58212.29837,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 987240.745162,
+            "summary.totalGross": 58212.29837,
+            "timeline.age": 59,
+            "timeline.year": 2039
+          }
+        },
+        {
+          "year": 2040,
+          "values": {
+            "account.a_1.endBalance": 992487.396802,
+            "account.a_1.startBalance": 987240.745162,
+            "account.a_1.withdrawal": 50931.880254,
+            "gov.cpp": 8444.664084,
+            "gov.oas": 0,
+            "gov.total": 8444.664084,
+            "series.government": 8444.664084,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 59376.544338,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 59376.544338,
+            "series.tax": 0,
+            "series.tfsaDraw": 50931.880254,
+            "series.tfsaEndBalance": 992487.396802,
+            "series.totalEndBalance": 992487.396802,
+            "series.totalGross": 59376.544338,
+            "summary.netIncome": 59376.544338,
+            "summary.portfolioWithdrawal": 50931.880254,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 992487.396802,
+            "summary.totalGross": 59376.544338,
+            "timeline.age": 60,
+            "timeline.year": 2040
+          }
+        },
+        {
+          "year": 2041,
+          "values": {
+            "account.a_1.endBalance": 996969.09168,
+            "account.a_1.startBalance": 992487.396802,
+            "account.a_1.withdrawal": 51950.517859,
+            "gov.cpp": 8613.557365,
+            "gov.oas": 0,
+            "gov.total": 8613.557365,
+            "series.government": 8613.557365,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 60564.075225,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 60564.075225,
+            "series.tax": 0,
+            "series.tfsaDraw": 51950.517859,
+            "series.tfsaEndBalance": 996969.09168,
+            "series.totalEndBalance": 996969.09168,
+            "series.totalGross": 60564.075225,
+            "summary.netIncome": 60564.075225,
+            "summary.portfolioWithdrawal": 51950.517859,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 996969.09168,
+            "summary.totalGross": 60564.075225,
+            "timeline.age": 61,
+            "timeline.year": 2041
+          }
+        },
+        {
+          "year": 2042,
+          "values": {
+            "account.a_1.endBalance": 1000618.337271,
+            "account.a_1.startBalance": 996969.09168,
+            "account.a_1.withdrawal": 52989.528216,
+            "gov.cpp": 8785.828513,
+            "gov.oas": 0,
+            "gov.total": 8785.828513,
+            "series.government": 8785.828513,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 61775.356729,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 61775.356729,
+            "series.tax": 0,
+            "series.tfsaDraw": 52989.528216,
+            "series.tfsaEndBalance": 1000618.337271,
+            "series.totalEndBalance": 1000618.337271,
+            "series.totalGross": 61775.356729,
+            "summary.netIncome": 61775.356729,
+            "summary.portfolioWithdrawal": 52989.528216,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1000618.337271,
+            "summary.totalGross": 61775.356729,
+            "timeline.age": 62,
+            "timeline.year": 2042
+          }
+        },
+        {
+          "year": 2043,
+          "values": {
+            "account.a_1.endBalance": 1003363.1596,
+            "account.a_1.startBalance": 1000618.337271,
+            "account.a_1.withdrawal": 54049.318781,
+            "gov.cpp": 8961.545083,
+            "gov.oas": 0,
+            "gov.total": 8961.545083,
+            "series.government": 8961.545083,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 63010.863864,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 63010.863864,
+            "series.tax": 0,
+            "series.tfsaDraw": 54049.318781,
+            "series.tfsaEndBalance": 1003363.1596,
+            "series.totalEndBalance": 1003363.1596,
+            "series.totalGross": 63010.863864,
+            "summary.netIncome": 63010.863864,
+            "summary.portfolioWithdrawal": 54049.318781,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1003363.1596,
+            "summary.totalGross": 63010.863864,
+            "timeline.age": 63,
+            "timeline.year": 2043
+          }
+        },
+        {
+          "year": 2044,
+          "values": {
+            "account.a_1.endBalance": 1005126.82571,
+            "account.a_1.startBalance": 1003363.1596,
+            "account.a_1.withdrawal": 55130.305156,
+            "gov.cpp": 9140.775984,
+            "gov.oas": 0,
+            "gov.total": 9140.775984,
+            "series.government": 9140.775984,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 64271.081141,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 64271.081141,
+            "series.tax": 0,
+            "series.tfsaDraw": 55130.305156,
+            "series.tfsaEndBalance": 1005126.82571,
+            "series.totalEndBalance": 1005126.82571,
+            "series.totalGross": 64271.081141,
+            "summary.netIncome": 64271.081141,
+            "summary.portfolioWithdrawal": 55130.305156,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1005126.82571,
+            "summary.totalGross": 64271.081141,
+            "timeline.age": 64,
+            "timeline.year": 2044
+          }
+        },
+        {
+          "year": 2045,
+          "values": {
+            "account.a_1.endBalance": 1016637.088217,
+            "account.a_1.startBalance": 1005126.82571,
+            "account.a_1.withdrawal": 46035.233052,
+            "gov.cpp": 9323.591504,
+            "gov.oas": 10197.678208,
+            "gov.total": 19521.269712,
+            "series.government": 19521.269712,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 65556.502764,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 65556.502764,
+            "series.tax": 0,
+            "series.tfsaDraw": 46035.233052,
+            "series.tfsaEndBalance": 1016637.088217,
+            "series.totalEndBalance": 1016637.088217,
+            "series.totalGross": 65556.502764,
+            "summary.netIncome": 65556.502764,
+            "summary.portfolioWithdrawal": 46035.233052,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1016637.088217,
+            "summary.totalGross": 65556.502764,
+            "timeline.age": 65,
+            "timeline.year": 2045
+          }
+        },
+        {
+          "year": 2046,
+          "values": {
+            "account.a_1.endBalance": 1027862.019535,
+            "account.a_1.startBalance": 1016637.088217,
+            "account.a_1.withdrawal": 46955.937713,
+            "gov.cpp": 9510.063334,
+            "gov.oas": 10401.631772,
+            "gov.total": 19911.695106,
+            "series.government": 19911.695106,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 66867.632819,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 66867.632819,
+            "series.tax": 0,
+            "series.tfsaDraw": 46955.937713,
+            "series.tfsaEndBalance": 1027862.019535,
+            "series.totalEndBalance": 1027862.019535,
+            "series.totalGross": 66867.632819,
+            "summary.netIncome": 66867.632819,
+            "summary.portfolioWithdrawal": 46955.937713,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1027862.019535,
+            "summary.totalGross": 66867.632819,
+            "timeline.age": 66,
+            "timeline.year": 2046
+          }
+        },
+        {
+          "year": 2047,
+          "values": {
+            "account.a_1.endBalance": 1038764.980852,
+            "account.a_1.startBalance": 1027862.019535,
+            "account.a_1.withdrawal": 47895.056467,
+            "gov.cpp": 9700.264601,
+            "gov.oas": 10609.664407,
+            "gov.total": 20309.929008,
+            "series.government": 20309.929008,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 68204.985475,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 68204.985475,
+            "series.tax": 0,
+            "series.tfsaDraw": 47895.056467,
+            "series.tfsaEndBalance": 1038764.980852,
+            "series.totalEndBalance": 1038764.980852,
+            "series.totalGross": 68204.985475,
+            "summary.netIncome": 68204.985475,
+            "summary.portfolioWithdrawal": 47895.056467,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1038764.980852,
+            "summary.totalGross": 68204.985475,
+            "timeline.age": 67,
+            "timeline.year": 2047
+          }
+        },
+        {
+          "year": 2048,
+          "values": {
+            "account.a_1.endBalance": 1049306.74465,
+            "account.a_1.startBalance": 1038764.980852,
+            "account.a_1.withdrawal": 48852.957597,
+            "gov.cpp": 9894.269893,
+            "gov.oas": 10821.857695,
+            "gov.total": 20716.127588,
+            "series.government": 20716.127588,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 69569.085185,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 69569.085185,
+            "series.tax": 0,
+            "series.tfsaDraw": 48852.957597,
+            "series.tfsaEndBalance": 1049306.74465,
+            "series.totalEndBalance": 1049306.74465,
+            "series.totalGross": 69569.085185,
+            "summary.netIncome": 69569.085185,
+            "summary.portfolioWithdrawal": 48852.957597,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1049306.74465,
+            "summary.totalGross": 69569.085185,
+            "timeline.age": 68,
+            "timeline.year": 2048
+          }
+        },
+        {
+          "year": 2049,
+          "values": {
+            "account.a_1.endBalance": 1059445.331576,
+            "account.a_1.startBalance": 1049306.74465,
+            "account.a_1.withdrawal": 49830.016748,
+            "gov.cpp": 10092.155291,
+            "gov.oas": 11038.294849,
+            "gov.total": 21130.45014,
+            "series.government": 21130.45014,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 70960.466889,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 70960.466889,
+            "series.tax": 0,
+            "series.tfsaDraw": 49830.016748,
+            "series.tfsaEndBalance": 1059445.331576,
+            "series.totalEndBalance": 1059445.331576,
+            "series.totalGross": 70960.466889,
+            "summary.netIncome": 70960.466889,
+            "summary.portfolioWithdrawal": 49830.016748,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1059445.331576,
+            "summary.totalGross": 70960.466889,
+            "timeline.age": 69,
+            "timeline.year": 2049
+          }
+        },
+        {
+          "year": 2050,
+          "values": {
+            "account.a_1.endBalance": 1069135.837362,
+            "account.a_1.startBalance": 1059445.331576,
+            "account.a_1.withdrawal": 50826.617083,
+            "gov.cpp": 10293.998397,
+            "gov.oas": 11259.060746,
+            "gov.total": 21553.059143,
+            "series.government": 21553.059143,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 72379.676226,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 72379.676226,
+            "series.tax": 0,
+            "series.tfsaDraw": 50826.617083,
+            "series.tfsaEndBalance": 1069135.837362,
+            "series.totalEndBalance": 1069135.837362,
+            "series.totalGross": 72379.676226,
+            "summary.netIncome": 72379.676226,
+            "summary.portfolioWithdrawal": 50826.617083,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1069135.837362,
+            "summary.totalGross": 72379.676226,
+            "timeline.age": 70,
+            "timeline.year": 2050
+          }
+        },
+        {
+          "year": 2051,
+          "values": {
+            "account.a_1.endBalance": 1078330.249213,
+            "account.a_1.startBalance": 1069135.837362,
+            "account.a_1.withdrawal": 51843.149425,
+            "gov.cpp": 10499.878365,
+            "gov.oas": 11484.241961,
+            "gov.total": 21984.120326,
+            "series.government": 21984.120326,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 73827.269751,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 73827.269751,
+            "series.tax": 0,
+            "series.tfsaDraw": 51843.149425,
+            "series.tfsaEndBalance": 1078330.249213,
+            "series.totalEndBalance": 1078330.249213,
+            "series.totalGross": 73827.269751,
+            "summary.netIncome": 73827.269751,
+            "summary.portfolioWithdrawal": 51843.149425,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1078330.249213,
+            "summary.totalGross": 73827.269751,
+            "timeline.age": 71,
+            "timeline.year": 2051
+          }
+        },
+        {
+          "year": 2052,
+          "values": {
+            "account.a_1.endBalance": 1086977.251008,
+            "account.a_1.startBalance": 1078330.249213,
+            "account.a_1.withdrawal": 52880.012414,
+            "gov.cpp": 10709.875932,
+            "gov.oas": 11713.9268,
+            "gov.total": 22423.802732,
+            "series.government": 22423.802732,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 75303.815146,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 75303.815146,
+            "series.tax": 0,
+            "series.tfsaDraw": 52880.012414,
+            "series.tfsaEndBalance": 1086977.251008,
+            "series.totalEndBalance": 1086977.251008,
+            "series.totalGross": 75303.815146,
+            "summary.netIncome": 75303.815146,
+            "summary.portfolioWithdrawal": 52880.012414,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1086977.251008,
+            "summary.totalGross": 75303.815146,
+            "timeline.age": 72,
+            "timeline.year": 2052
+          }
+        },
+        {
+          "year": 2053,
+          "values": {
+            "account.a_1.endBalance": 1095022.016647,
+            "account.a_1.startBalance": 1086977.251008,
+            "account.a_1.withdrawal": 53937.612662,
+            "gov.cpp": 10924.073451,
+            "gov.oas": 11948.205336,
+            "gov.total": 22872.278787,
+            "series.government": 22872.278787,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 76809.891449,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 76809.891449,
+            "series.tax": 0,
+            "series.tfsaDraw": 53937.612662,
+            "series.tfsaEndBalance": 1095022.016647,
+            "series.totalEndBalance": 1095022.016647,
+            "series.totalGross": 76809.891449,
+            "summary.netIncome": 76809.891449,
+            "summary.portfolioWithdrawal": 53937.612662,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1095022.016647,
+            "summary.totalGross": 76809.891449,
+            "timeline.age": 73,
+            "timeline.year": 2053
+          }
+        },
+        {
+          "year": 2054,
+          "values": {
+            "account.a_1.endBalance": 1102405.990835,
+            "account.a_1.startBalance": 1095022.016647,
+            "account.a_1.withdrawal": 55016.364915,
+            "gov.cpp": 11142.55492,
+            "gov.oas": 12187.169443,
+            "gov.total": 23329.724363,
+            "series.government": 23329.724363,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 78346.089278,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 78346.089278,
+            "series.tax": 0,
+            "series.tfsaDraw": 55016.364915,
+            "series.tfsaEndBalance": 1102405.990835,
+            "series.totalEndBalance": 1102405.990835,
+            "series.totalGross": 78346.089278,
+            "summary.netIncome": 78346.089278,
+            "summary.portfolioWithdrawal": 55016.364915,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1102405.990835,
+            "summary.totalGross": 78346.089278,
+            "timeline.age": 74,
+            "timeline.year": 2054
+          }
+        },
+        {
+          "year": 2055,
+          "values": {
+            "account.a_1.endBalance": 1110384.333299,
+            "account.a_1.startBalance": 1102405.990835,
+            "account.a_1.withdrawal": 54873.60093,
+            "gov.cpp": 11365.406018,
+            "gov.oas": 13674.004115,
+            "gov.total": 25039.410133,
+            "series.government": 25039.410133,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 79913.011063,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 79913.011063,
+            "series.tax": 0,
+            "series.tfsaDraw": 54873.60093,
+            "series.tfsaEndBalance": 1110384.333299,
+            "series.totalEndBalance": 1110384.333299,
+            "series.totalGross": 79913.011063,
+            "summary.netIncome": 79913.011063,
+            "summary.portfolioWithdrawal": 54873.60093,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1110384.333299,
+            "summary.totalGross": 79913.011063,
+            "timeline.age": 75,
+            "timeline.year": 2055
+          }
+        },
+        {
+          "year": 2056,
+          "values": {
+            "account.a_1.endBalance": 1117678.055972,
+            "account.a_1.startBalance": 1110384.333299,
+            "account.a_1.withdrawal": 55971.072949,
+            "gov.cpp": 11592.714138,
+            "gov.oas": 13947.484198,
+            "gov.total": 25540.198336,
+            "series.government": 25540.198336,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 81511.271285,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 81511.271285,
+            "series.tax": 0,
+            "series.tfsaDraw": 55971.072949,
+            "series.tfsaEndBalance": 1117678.055972,
+            "series.totalEndBalance": 1117678.055972,
+            "series.totalGross": 81511.271285,
+            "summary.netIncome": 81511.271285,
+            "summary.portfolioWithdrawal": 55971.072949,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1117678.055972,
+            "summary.totalGross": 81511.271285,
+            "timeline.age": 76,
+            "timeline.year": 2056
+          }
+        },
+        {
+          "year": 2057,
+          "values": {
+            "account.a_1.endBalance": 1124222.815258,
+            "account.a_1.startBalance": 1117678.055972,
+            "account.a_1.withdrawal": 57090.494408,
+            "gov.cpp": 11824.568421,
+            "gov.oas": 14226.433882,
+            "gov.total": 26051.002303,
+            "series.government": 26051.002303,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 83141.49671,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 83141.49671,
+            "series.tax": 0,
+            "series.tfsaDraw": 57090.494408,
+            "series.tfsaEndBalance": 1124222.815258,
+            "series.totalEndBalance": 1124222.815258,
+            "series.totalGross": 83141.49671,
+            "summary.netIncome": 83141.49671,
+            "summary.portfolioWithdrawal": 57090.494408,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1124222.815258,
+            "summary.totalGross": 83141.49671,
+            "timeline.age": 77,
+            "timeline.year": 2057
+          }
+        },
+        {
+          "year": 2058,
+          "values": {
+            "account.a_1.endBalance": 1129949.94162,
+            "account.a_1.startBalance": 1124222.815258,
+            "account.a_1.withdrawal": 58232.304296,
+            "gov.cpp": 12061.059789,
+            "gov.oas": 14510.962559,
+            "gov.total": 26572.022349,
+            "series.government": 26572.022349,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 84804.326645,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 84804.326645,
+            "series.tax": 0,
+            "series.tfsaDraw": 58232.304296,
+            "series.tfsaEndBalance": 1129949.94162,
+            "series.totalEndBalance": 1129949.94162,
+            "series.totalGross": 84804.326645,
+            "summary.netIncome": 84804.326645,
+            "summary.portfolioWithdrawal": 58232.304296,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1129949.94162,
+            "summary.totalGross": 84804.326645,
+            "timeline.age": 78,
+            "timeline.year": 2058
+          }
+        },
+        {
+          "year": 2059,
+          "values": {
+            "account.a_1.endBalance": 1134786.170712,
+            "account.a_1.startBalance": 1129949.94162,
+            "account.a_1.withdrawal": 59396.950382,
+            "gov.cpp": 12302.280985,
+            "gov.oas": 14801.18181,
+            "gov.total": 27103.462796,
+            "series.government": 27103.462796,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 86500.413177,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 86500.413177,
+            "series.tax": 0,
+            "series.tfsaDraw": 59396.950382,
+            "series.tfsaEndBalance": 1134786.170712,
+            "series.totalEndBalance": 1134786.170712,
+            "series.totalGross": 86500.413177,
+            "summary.netIncome": 86500.413177,
+            "summary.portfolioWithdrawal": 59396.950382,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1134786.170712,
+            "summary.totalGross": 86500.413177,
+            "timeline.age": 79,
+            "timeline.year": 2059
+          }
+        },
+        {
+          "year": 2060,
+          "values": {
+            "account.a_1.endBalance": 1138653.358202,
+            "account.a_1.startBalance": 1134786.170712,
+            "account.a_1.withdrawal": 60584.889389,
+            "gov.cpp": 12548.326605,
+            "gov.oas": 15097.205447,
+            "gov.total": 27645.532052,
+            "series.government": 27645.532052,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 88230.421441,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 88230.421441,
+            "series.tax": 0,
+            "series.tfsaDraw": 60584.889389,
+            "series.tfsaEndBalance": 1138653.358202,
+            "series.totalEndBalance": 1138653.358202,
+            "series.totalGross": 88230.421441,
+            "summary.netIncome": 88230.421441,
+            "summary.portfolioWithdrawal": 60584.889389,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1138653.358202,
+            "summary.totalGross": 88230.421441,
+            "timeline.age": 80,
+            "timeline.year": 2060
+          }
+        },
+        {
+          "year": 2061,
+          "values": {
+            "account.a_1.endBalance": 1141468.177286,
+            "account.a_1.startBalance": 1138653.358202,
+            "account.a_1.withdrawal": 61796.587177,
+            "gov.cpp": 12799.293137,
+            "gov.oas": 15399.149556,
+            "gov.total": 28198.442693,
+            "series.government": 28198.442693,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 89995.02987,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 89995.02987,
+            "series.tax": 0,
+            "series.tfsaDraw": 61796.587177,
+            "series.tfsaEndBalance": 1141468.177286,
+            "series.totalEndBalance": 1141468.177286,
+            "series.totalGross": 89995.02987,
+            "summary.netIncome": 89995.02987,
+            "summary.portfolioWithdrawal": 61796.587177,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1141468.177286,
+            "summary.totalGross": 89995.02987,
+            "timeline.age": 81,
+            "timeline.year": 2061
+          }
+        },
+        {
+          "year": 2062,
+          "values": {
+            "account.a_1.endBalance": 1143141.797867,
+            "account.a_1.startBalance": 1141468.177286,
+            "account.a_1.withdrawal": 63032.518921,
+            "gov.cpp": 13055.279,
+            "gov.oas": 15707.132547,
+            "gov.total": 28762.411546,
+            "series.government": 28762.411546,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 91794.930467,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 91794.930467,
+            "series.tax": 0,
+            "series.tfsaDraw": 63032.518921,
+            "series.tfsaEndBalance": 1143141.797867,
+            "series.totalEndBalance": 1143141.797867,
+            "series.totalGross": 91794.930467,
+            "summary.netIncome": 91794.930467,
+            "summary.portfolioWithdrawal": 63032.518921,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1143141.797867,
+            "summary.totalGross": 91794.930467,
+            "timeline.age": 82,
+            "timeline.year": 2062
+          }
+        },
+        {
+          "year": 2063,
+          "values": {
+            "account.a_1.endBalance": 1143579.546282,
+            "account.a_1.startBalance": 1143141.797867,
+            "account.a_1.withdrawal": 64293.169299,
+            "gov.cpp": 13316.38458,
+            "gov.oas": 16021.275198,
+            "gov.total": 29337.659777,
+            "series.government": 29337.659777,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 93630.829077,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 93630.829077,
+            "series.tax": 0,
+            "series.tfsaDraw": 64293.169299,
+            "series.tfsaEndBalance": 1143579.546282,
+            "series.totalEndBalance": 1143579.546282,
+            "series.totalGross": 93630.829077,
+            "summary.netIncome": 93630.829077,
+            "summary.portfolioWithdrawal": 64293.169299,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1143579.546282,
+            "summary.totalGross": 93630.829077,
+            "timeline.age": 83,
+            "timeline.year": 2063
+          }
+        },
+        {
+          "year": 2064,
+          "values": {
+            "account.a_1.endBalance": 1142680.544413,
+            "account.a_1.startBalance": 1143579.546282,
+            "account.a_1.withdrawal": 65579.032685,
+            "gov.cpp": 13582.712271,
+            "gov.oas": 16341.700701,
+            "gov.total": 29924.412973,
+            "series.government": 29924.412973,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 95503.445658,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 95503.445658,
+            "series.tax": 0,
+            "series.tfsaDraw": 65579.032685,
+            "series.tfsaEndBalance": 1142680.544413,
+            "series.totalEndBalance": 1142680.544413,
+            "series.totalGross": 95503.445658,
+            "summary.netIncome": 95503.445658,
+            "summary.portfolioWithdrawal": 65579.032685,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1142680.544413,
+            "summary.totalGross": 95503.445658,
+            "timeline.age": 84,
+            "timeline.year": 2064
+          }
+        },
+        {
+          "year": 2065,
+          "values": {
+            "account.a_1.endBalance": 1140337.326938,
+            "account.a_1.startBalance": 1142680.544413,
+            "account.a_1.withdrawal": 66890.613339,
+            "gov.cpp": 13854.366517,
+            "gov.oas": 16668.534716,
+            "gov.total": 30522.901232,
+            "series.government": 30522.901232,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 97413.514571,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 97413.514571,
+            "series.tax": 0,
+            "series.tfsaDraw": 66890.613339,
+            "series.tfsaEndBalance": 1140337.326938,
+            "series.totalEndBalance": 1140337.326938,
+            "series.totalGross": 97413.514571,
+            "summary.netIncome": 97413.514571,
+            "summary.portfolioWithdrawal": 66890.613339,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1140337.326938,
+            "summary.totalGross": 97413.514571,
+            "timeline.age": 85,
+            "timeline.year": 2065
+          }
+        },
+        {
+          "year": 2066,
+          "values": {
+            "account.a_1.endBalance": 1136435.435412,
+            "account.a_1.startBalance": 1140337.326938,
+            "account.a_1.withdrawal": 68228.425606,
+            "gov.cpp": 14131.453847,
+            "gov.oas": 17001.90541,
+            "gov.total": 31133.359257,
+            "series.government": 31133.359257,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 99361.784863,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 99361.784863,
+            "series.tax": 0,
+            "series.tfsaDraw": 68228.425606,
+            "series.tfsaEndBalance": 1136435.435412,
+            "series.totalEndBalance": 1136435.435412,
+            "series.totalGross": 99361.784863,
+            "summary.netIncome": 99361.784863,
+            "summary.portfolioWithdrawal": 68228.425606,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1136435.435412,
+            "summary.totalGross": 99361.784863,
+            "timeline.age": 86,
+            "timeline.year": 2066
+          }
+        },
+        {
+          "year": 2067,
+          "values": {
+            "account.a_1.endBalance": 1130852.987772,
+            "account.a_1.startBalance": 1136435.435412,
+            "account.a_1.withdrawal": 69592.994118,
+            "gov.cpp": 14414.082924,
+            "gov.oas": 17341.943518,
+            "gov.total": 31756.026442,
+            "series.government": 31756.026442,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 101349.02056,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 101349.02056,
+            "series.tax": 0,
+            "series.tfsaDraw": 69592.994118,
+            "series.tfsaEndBalance": 1130852.987772,
+            "series.totalEndBalance": 1130852.987772,
+            "series.totalGross": 101349.02056,
+            "summary.netIncome": 101349.02056,
+            "summary.portfolioWithdrawal": 69592.994118,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1130852.987772,
+            "summary.totalGross": 101349.02056,
+            "timeline.age": 87,
+            "timeline.year": 2067
+          }
+        },
+        {
+          "year": 2068,
+          "values": {
+            "account.a_1.endBalance": 1123460.221798,
+            "account.a_1.startBalance": 1130852.987772,
+            "account.a_1.withdrawal": 70984.854,
+            "gov.cpp": 14702.364583,
+            "gov.oas": 17688.782388,
+            "gov.total": 32391.146971,
+            "series.government": 32391.146971,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 103376.000971,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 103376.000971,
+            "series.tax": 0,
+            "series.tfsaDraw": 70984.854,
+            "series.tfsaEndBalance": 1123460.221798,
+            "series.totalEndBalance": 1123460.221798,
+            "series.totalGross": 103376.000971,
+            "summary.netIncome": 103376.000971,
+            "summary.portfolioWithdrawal": 70984.854,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1123460.221798,
+            "summary.totalGross": 103376.000971,
+            "timeline.age": 88,
+            "timeline.year": 2068
+          }
+        },
+        {
+          "year": 2069,
+          "values": {
+            "account.a_1.endBalance": 1114119.010961,
+            "account.a_1.startBalance": 1123460.221798,
+            "account.a_1.withdrawal": 72404.55108,
+            "gov.cpp": 14996.411874,
+            "gov.oas": 18042.558036,
+            "gov.total": 33038.96991,
+            "series.government": 33038.96991,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 105443.520991,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 105443.520991,
+            "series.tax": 0,
+            "series.tfsaDraw": 72404.55108,
+            "series.tfsaEndBalance": 1114119.010961,
+            "series.totalEndBalance": 1114119.010961,
+            "series.totalGross": 105443.520991,
+            "summary.netIncome": 105443.520991,
+            "summary.portfolioWithdrawal": 72404.55108,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1114119.010961,
+            "summary.totalGross": 105443.520991,
+            "timeline.age": 89,
+            "timeline.year": 2069
+          }
+        },
+        {
+          "year": 2070,
+          "values": {
+            "account.a_1.endBalance": 1102682.350991,
+            "account.a_1.startBalance": 1114119.010961,
+            "account.a_1.withdrawal": 73852.642102,
+            "gov.cpp": 15296.340112,
+            "gov.oas": 18403.409197,
+            "gov.total": 33699.749309,
+            "series.government": 33699.749309,
+            "series.lifDraw": 0,
+            "series.lifEndBalance": 0,
+            "series.netIncome": 107552.39141,
+            "series.rrifDraw": 0,
+            "series.rrifEndBalance": 0,
+            "series.rrspDraw": 0,
+            "series.rrspEndBalance": 0,
+            "series.targetNet": 107552.39141,
+            "series.tax": 0,
+            "series.tfsaDraw": 73852.642102,
+            "series.tfsaEndBalance": 1102682.350991,
+            "series.totalEndBalance": 1102682.350991,
+            "series.totalGross": 107552.39141,
+            "summary.netIncome": 107552.39141,
+            "summary.portfolioWithdrawal": 73852.642102,
+            "summary.tax": 0,
+            "summary.totalEndBalance": 1102682.350991,
+            "summary.totalGross": 107552.39141,
+            "timeline.age": 90,
+            "timeline.year": 2070
+          }
+        }
+      ]
+    },
+    "debt": {
+      "rows": [],
+      "baselineRows": []
+    }
+  },
+  "scalars": {
+    "debt.effectiveBudget": 0,
+    "debt.empty": true,
+    "debt.hasAnyRollover": false,
+    "debt.interestSaved": 0,
+    "debt.monthsSaved": 0,
+    "debt.monthsToPayoff": 0,
+    "debt.paidOffMonthIdx": -1,
+    "debt.payoffDateLabel": "N/A",
+    "debt.rolloverMonths": 0,
+    "debt.topUp": 0,
+    "debt.totalInterestPaid": 0,
+    "debt.totalMin": 0,
+    "debt.totalWindfallScheduled": 0,
+    "debtBaseline.monthsToPayoff": 0,
+    "debtBaseline.totalInterestPaid": 0,
+    "drawdown.accountCount": 1,
+    "drawdown.baseCalendarYear": 2026,
+    "drawdown.drawdownYearCount": 36,
+    "drawdown.empty": false,
+    "drawdown.firstDrawdownCalendarYear": 2035,
+    "drawdown.hasDbPensions": false,
+    "projection.empty": false,
+    "projection.firstDrawdownYear": 2035,
+    "projection.matchingJanIndex": 107,
+    "projection.monthsToDrawdown": 107,
+    "projection.totalMonths": 360
+  }
+}
