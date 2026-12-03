@@ -101,19 +101,22 @@ independent and green.
 
 `test/unit/` covers small engine contracts and registry behaviour:
 projection identities, debt rollover, timeline merging, column ids and filters,
-and corpus structure. `src/App.test.tsx` covers the current app shell.
+and corpus structure. Component tests live beside the UI:
+`src/App.test.tsx` covers the sample results shell, and
+`src/ui/results/ResultsView.test.tsx` covers section presence, chart table
+fallbacks, mobile periods, and the “only filled modules” rule.
 
 As the form and results UI arrive, component tests belong here or beside the
 components, using React Testing Library.
 
 ## 5. End-to-end
 
-`test/e2e/` is configured with Playwright. The target scenarios are:
+`test/e2e/` is configured with Playwright. It currently covers the sample
+results view, the chart table fallbacks, and the mobile card layout without
+horizontal scrolling. As the form lands, add:
 
 - build the site and complete a scenario;
-- assert the timeline and overview chart;
 - export JSON, re-import, and assert round-trip equality;
-- verify the mobile viewport renders cards without horizontal scrolling;
 - check print layout at Letter and A4;
 - run axe accessibility checks on form, results, and chart table fallbacks.
 

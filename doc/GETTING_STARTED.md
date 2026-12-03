@@ -27,7 +27,16 @@ npm run lint
 
 ## Using the app
 
-When the form and results view land, the flow is:
+The current build renders a synthetic sample scenario so the results surfaces can
+be reviewed before the input form lands:
+
+1. Open the app and review the summary cards and overview chart.
+2. Use the section nav to move between the timeline, retirement charts, debt
+   panel, and assumptions stamp.
+3. Resize to a phone viewport to see the annual cards instead of the desktop
+   grid.
+
+In Phase 3 the flow becomes:
 
 1. Start from a sample scenario or an empty scenario.
 2. Enter your birthdate, province, plan ages, accounts, debts, and pensions.
@@ -35,8 +44,8 @@ When the form and results view land, the flow is:
 4. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
-The current Phase 1 build contains the engine, schema, corpus, and a minimal app
-shell. The form and results surfaces are the next product phases.
+The current build contains the engine, schema, corpus, and the Phase 2 results
+view. The form and persistence surfaces are the next product phase.
 
 ## Privacy and storage
 

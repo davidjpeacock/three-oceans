@@ -29,20 +29,24 @@ Sheets compatibility path.
 
 ## Current phase
 
-Phase 1 (engine rebuild and destruction) is complete. The financial model is
-frozen and parity-green. The repository now contains:
+Phase 2 (unified timeline view) is implemented for a single synthetic sample
+scenario. The results view lives in `src/ui/results/` and `src/ui/timeline/`; the
+sample lives in `src/schema/samples.ts`. The financial model remains frozen and
+parity-green.
+
+The repository now contains:
 
 - a pure TypeScript model;
 - the frozen v0.8.2 parity corpus;
 - specification, property, parity, and unit tests;
-- the static app shell.
+- the unified results view: summary cards, overview chart, desktop tables,
+  mobile cards, detail charts, debt panel, assumptions stamp, and print grid.
 
-The remaining pivot phases execute in this order: **2 → 3 → 4 → 5 → 6**.
-Phase 4 is the mathematical proof suite; Phase 5 is print, accessibility,
-release, and launch. The unified timeline UI, form, persistence, print layout,
-accessibility pass, and Pages release pipeline are still later phases. Do not
-assume a component or IO module exists just because the architecture below names
-its future location.
+The remaining pivot phases execute in this order: **3 → 4 → 5 → 6**. Phase 3 is
+the form, persistence, and sample gallery; Phase 4 is the mathematical proof
+suite; Phase 5 is print, accessibility, release, and launch. Do not assume a
+form or IO module exists just because the architecture below names its future
+location.
 
 ## Architecture and dependency rule
 
@@ -50,7 +54,7 @@ its future location.
 src/
   model/        # pure engine: no DOM, IO, storage, or clock
   schema/       # Zod scenario, defaults, migrate(), tax-config re-export
-  ui/           # React components and registry renderers (later phases)
+  ui/           # results view, timeline surfaces, charts, registry renderers
   io/           # JSON, storage, print, CSV (later phases)
 test/
   specification # hand-calculated financial correctness
@@ -220,8 +224,8 @@ changes, record it with a regression test and update the relevant doc.
 
 Phase numbers follow the execution order:
 
-1. **Phase 2 — Unified timeline UI:** charts, desktop/mobile/print registry
-   renderers, debt panel, table fallbacks.
+1. **Phase 2 — Unified timeline UI (complete):** charts, desktop/mobile/print
+   registry renderers, debt panel, table fallbacks.
 2. **Phase 3 — Form and persistence:** validation UX, sample gallery,
    localStorage autosave, JSON import/export.
 3. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
