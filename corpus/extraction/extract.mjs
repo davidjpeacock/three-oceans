@@ -1369,12 +1369,18 @@ function assertInferredTypes(engine, input, snapshot) {
 // Labelled output
 // ---------------------------------------------------------------------------
 
+const CANONICAL_DECIMALS = 6;
+
 function canonicalNumber(value) {
   if (!Number.isFinite(value)) {
     throw new Error(`Cannot serialise non-finite number: ${value}`);
   }
-  if (value === 0) return 0;
-  return Number(value.toPrecision(12));
+  // Fixed absolute precision, not significant digits. Tiny cancellation noise
+  // near zero can be a large *relative* difference (e.g. 6.608e-8 vs
+  // 6.609e-8) and still be financially irrelevant. Six decimal places keeps
+  // money to sub-cent precision and rates to 0.0001%, and makes the corpus
+  // reproducible across V8 versions.
+  return Number(value.toFixed(CANONICAL_DECIMALS));
 }
 
 function canonicalValue(value) {
@@ -1870,9 +1876,30 @@ function checkCorpus(corpus) {
   }
 }
 
+function dumpCase(engine, id) {
+  const allCases = [
+    ...fullCases(),
+    ...namedDigestCases(),
+    ...randomCases(),
+  ];
+  const scenarioCase = allCases.find((entry) => entry.id === id);
+  if (!scenarioCase) {
+    throw new Error(`Unknown corpus case: ${id}`);
+  }
+  const outputs = evaluateCase(engine, scenarioCase);
+  console.log(JSON.stringify(outputs, null, 2));
+}
+
 function main() {
   const check = process.argv.includes("--check");
+  const dumpIndex = process.argv.indexOf("--dump");
   const engine = loadEngine();
+  if (dumpIndex !== -1) {
+    const id = process.argv[dumpIndex + 1];
+    if (!id) throw new Error("--dump requires a case id");
+    dumpCase(engine, id);
+    return;
+  }
   const corpus = buildCorpus(engine);
   if (check) {
     checkCorpus(corpus);

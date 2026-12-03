@@ -59,10 +59,10 @@ Outputs are keyed by stable column ids, never by row or column position:
 
 Full cases store each row's values. Digest cases store
 `{ rowKey, hash }`, where the hash is SHA-256 of the canonical JSON of the
-labelled value object. Canonical JSON sorts keys and rounds numbers to 12
-significant digits, which removes floating-point last-bit noise without hiding
-a behavioural change. Row keys are `YYYY-MM` for monthly rows and a calendar
-year for drawdown rows.
+labelled value object. Canonical JSON sorts keys and rounds numbers to six
+decimal places, which removes floating-point last-bit and cancellation noise
+without hiding a behavioural change. Row keys are `YYYY-MM` for monthly rows and
+a calendar year for drawdown rows.
 
 ## Rules
 
