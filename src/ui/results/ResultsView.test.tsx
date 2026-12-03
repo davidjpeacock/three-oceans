@@ -1,0 +1,178 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { createEmptyScenario } from "../../schema/defaults";
+import { SAMPLE_SCENARIO } from "../../schema/samples";
+import type { Scenario } from "../../schema/scenario";
+import { ResultsView } from "./ResultsView";
+
+const TODAY = "2026-12-03";
+
+function renderSample() {
+  render(
+    <ResultsView
+      scenario={SAMPLE_SCENARIO}
+      today={TODAY}
+      title="The pension plan"
+      description="A synthetic plan."
+    />,
+  );
+}
+
+describe("ResultsView", () => {
+  it("renders the overview, timeline, retirement, debt, and assumptions surfaces", () => {
+    renderSample();
+
+    expect(
+      screen.getByRole("heading", { name: "The pension plan" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /the whole plan, in one line/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /every period, end to end/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /inside the drawdown/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /the payoff path/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /what this projection is built on/i,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("gives every chart a table fallback", () => {
+    renderSample();
+
+    expect(screen.getAllByText("View data table").length).toBeGreaterThan(0);
+  });
+
+  it("does not render a debt section when the plan has no debts", () => {
+    const scenario: Scenario = {
+      ...SAMPLE_SCENARIO,
+      debts: {
+        ...SAMPLE_SCENARIO.debts,
+        loans: [],
+      },
+    };
+
+    render(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        title="No debt"
+        description="A plan without debt."
+      />,
+    );
+
+    expect(
+      screen.queryByRole("heading", { name: /the payoff path/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Debt" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not render pension columns when the plan has no DB pension", () => {
+    const scenario: Scenario = {
+      ...SAMPLE_SCENARIO,
+      pensions: [],
+    };
+
+    render(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        title="No pension"
+        description="A plan without a DB pension."
+      />,
+    );
+
+    expect(
+      screen.queryByRole("columnheader", { name: "DB lifetime" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not render retirement surfaces for a projection-only plan", () => {
+    const base = createEmptyScenario({
+      updatedAt: "2026-12-03T15:04:05-05:00",
+      birthDate: "1976-06-15",
+      province: "ON",
+      lifJurisdiction: "ON",
+    });
+    const scenario: Scenario = {
+      ...base,
+      accounts: [
+        {
+          id: "a_1",
+          name: "Taxable account",
+          type: "Non-Registered",
+          vehicle: "XEQT",
+          startBalance: 100000,
+          monthlyContribution: 0,
+          annualReturn: 0.05,
+        },
+      ],
+    };
+
+    render(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        title="Projection only"
+        description="No retirement accounts."
+      />,
+    );
+
+    expect(
+      screen.queryByRole("heading", { name: /inside the drawdown/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Retirement" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Projected balance")).toBeInTheDocument();
+    expect(
+      screen.getByText("Annual accumulation — December position"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Monthly detail")).toBeInTheDocument();
+  });
+
+  it("omits government columns when no CPP or OAS benefit is configured", () => {    const scenario: Scenario = {
+      ...SAMPLE_SCENARIO,
+      assumptions: {
+        ...SAMPLE_SCENARIO.assumptions,
+        cpp: { baseAt65: 0, startAge: 65 },
+        oas: { baseAt65: 0, startAge: 65 },
+      },
+    };
+
+    render(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        title="No government benefits"
+        description="Registered savings only."
+      />,
+    );
+
+    expect(
+      screen.queryByRole("columnheader", { name: "CPP/QPP" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: "OAS" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders the print grid outside the screen surfaces", () => {
+    renderSample();
+
+    expect(
+      screen.getByText("Accumulation — December position"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Retirement drawdown")).toBeInTheDocument();
+  });
+});

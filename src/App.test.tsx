@@ -4,11 +4,18 @@ import { describe, expect, it } from "vitest";
 import { App } from "./App";
 
 describe("App", () => {
-  it("introduces the product and its privacy promise", () => {
-    render(<App />);
+  it("renders the sample results view and its privacy promise", () => {
+    render(<App today="2026-12-03" />);
+
     expect(
-      screen.getByRole("heading", { name: "Three Oceans" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "The pension plan",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText(/nothing is uploaded/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /the whole plan, in one line/i }),
+    ).toBeInTheDocument();
   });
 });
