@@ -64,6 +64,11 @@ decimal places, which removes floating-point last-bit and cancellation noise
 without hiding a behavioural change. Row keys are `YYYY-MM` for monthly rows and
 a calendar year for drawdown rows.
 
+Digest cases also store the column-id set for each section (`columns`). The
+parity harness hashes only those keys, so a future engine may add columns
+without invalidating the frozen digests. Full cases already carry their labels
+inline and ignore extra engine columns for the same reason.
+
 ## Rules
 
 1. **A mismatch is a stop condition.** Do not adjust the corpus to make a test

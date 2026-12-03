@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:parity": "vitest run test/parity",
     "test:e2e": "playwright test",
     "corpus:extract": "node corpus/extraction/extract.mjs",
     "corpus:check": "node corpus/extraction/extract.mjs --check"

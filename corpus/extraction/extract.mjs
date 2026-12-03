@@ -1733,8 +1733,27 @@ function digestCaseFile(scenarioCase, outputs) {
         })),
       },
     },
+    // The digest is a hash, so it does not carry column names itself. Store the
+    // column set per section so a future engine can add columns without
+    // invalidating existing hashes. The harness hashes only these keys.
+    columns: {
+      projection: rowColumns(outputs.projection.rows),
+      drawdown: rowColumns(outputs.drawdown.rows),
+      debt: {
+        rows: rowColumns(outputs.debt.rows),
+        baselineRows: rowColumns(outputs.debt.baselineRows),
+      },
+    },
     scalars: canonicalValues(outputs.scalars),
   };
+}
+
+function rowColumns(rows) {
+  const columns = new Set();
+  rows.forEach((row) => {
+    Object.keys(row.values).forEach((column) => columns.add(column));
+  });
+  return [...columns].sort();
 }
 
 // ---------------------------------------------------------------------------

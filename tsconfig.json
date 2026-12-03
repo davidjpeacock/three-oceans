@@ -25,6 +25,7 @@
     "src",
     "test/setup.ts",
     "test/e2e",
+    "test/parity",
     "test/unit",
     "vite.config.ts",
     "playwright.config.ts"
