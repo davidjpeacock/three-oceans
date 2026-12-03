@@ -32,6 +32,7 @@
   gap: 1.25rem;
   padding: 0.9rem clamp(1rem, 4vw, 3rem);
   border-bottom: 1px solid var(--line);
+  background: rgba(243, 240, 233, 0.94);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(14px);
 }
