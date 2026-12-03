@@ -148,34 +148,55 @@ describe("drawdown boundary specification", () => {
 
 describe("DB pension specification", () => {
   it("indexes lifetime and bridge benefits and stops the bridge at 65", () => {
-    const result = drawdown(
-      scenario({
-        pensions: [
-          pension("p_1", {
-            startAge: 60,
-            annualBenefit: 10000,
-            bridgeTo65: 5000,
-            indexingShare: 0.5,
-          }),
-        ],
-        you: { birthDate: "1966-06-15", planStartAge: 60, planEndAge: 70 },
-        assumptions: { desiredAfterTaxIncome: 0, inflationRate: 0.02 },
-      }),
-    );
-    expect(result.rows).toHaveLength(11);
+    const cases = [
+      { indexingShare: 0, startAge: 60 },
+      { indexingShare: 0.5, startAge: 60 },
+      { indexingShare: 1, startAge: 60 },
+      { indexingShare: 1, startAge: 62 },
+      { indexingShare: 1, startAge: 65 },
+    ];
 
-    const byAge = new Map(
-      result.rows.map((row) => [
-        Number(row.values["timeline.age"]),
-        row.values,
-      ]),
-    );
-    expect(byAge.get(59)?.["pension.lifetime"]).toBeUndefined();
-    expect(byAge.get(60)?.["pension.lifetime"]).toBeCloseTo(10100, 6);
-    expect(byAge.get(60)?.["pension.bridge"]).toBeCloseTo(5050, 6);
-    expect(byAge.get(64)?.["pension.bridge"]).toBeGreaterThan(0);
-    expect(byAge.get(65)?.["pension.bridge"]).toBe(0);
-    expect(byAge.get(65)?.["pension.lifetime"]).toBeGreaterThan(10000);
+    for (const testCase of cases) {
+      const result = drawdown(
+        scenario({
+          pensions: [
+            pension("p_1", {
+              startAge: testCase.startAge,
+              annualBenefit: 10000,
+              bridgeTo65: 5000,
+              indexingShare: testCase.indexingShare,
+            }),
+          ],
+          you: { birthDate: "1966-06-15", planStartAge: 60, planEndAge: 70 },
+          assumptions: { desiredAfterTaxIncome: 0, inflationRate: 0.02 },
+        }),
+      );
+      expect(result.rows).toHaveLength(11);
+
+      for (const row of result.rows) {
+        const year = Number(row.values["timeline.year"]);
+        const age = Number(row.values["timeline.age"]);
+        const factor = Math.pow(
+          1 + 0.02 * testCase.indexingShare,
+          year - 2026,
+        );
+        const started = age >= testCase.startAge;
+        const expectedLifetime = started ? 10000 * factor : 0;
+        const expectedBridge = started && age < 65 ? 5000 * factor : 0;
+        expect(Number(row.values["pension.lifetime"])).toBeCloseTo(
+          expectedLifetime,
+          6,
+        );
+        expect(Number(row.values["pension.bridge"])).toBeCloseTo(
+          expectedBridge,
+          6,
+        );
+        expect(Number(row.values["pension.total"])).toBeCloseTo(
+          expectedLifetime + expectedBridge,
+          6,
+        );
+      }
+    }
   });
 
   it("renders a DB-only drawdown without investment accounts", () => {

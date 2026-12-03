@@ -15,7 +15,6 @@ export default defineConfig({
       "test/characterization/**",
       "test/contract/**",
       "test/gas/**",
-      "test/property/**",
       "test/repo/**",
     ],
     css: true,

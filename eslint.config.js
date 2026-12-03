@@ -19,7 +19,7 @@ const legacyPaths = [
   "test/gas",
   "test/golden",
   "test/harness",
-  "test/property",
+  "test/property/**/*.js",
   "test/repo",
   "test/specification/**/*.js",
 ];
