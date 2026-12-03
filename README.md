@@ -38,13 +38,17 @@ The engine and verification layers are complete:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
-- frozen 325-case parity corpus from v0.8.2;
+- frozen 325-case parity corpus from v0.8.2 (bridge through Phase 5);
 - specification, property, parity, and timezone tests;
 - column registry for desktop, mobile, and print.
 
 The unified timeline UI, input form, persistence, print layout, accessibility
 pass, and GitHub Pages deployment are the remaining product phases. The current
 app shell is intentionally minimal.
+
+After launch, Phase 5 adds a mathematical proof suite for every financial rule;
+Phase 6 removes the parity corpus and its harness once that proof suite is
+independent.
 
 ---
 
@@ -102,7 +106,7 @@ three-oceans/
 ├── package.json
 ├── vite.config.ts
 ├── playwright.config.ts
-├── corpus/                 # permanent frozen parity data
+├── corpus/                 # parity bridge through Phase 5
 ├── doc/
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
