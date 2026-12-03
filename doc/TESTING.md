@@ -65,10 +65,11 @@ PROPERTY_SEED=424242 PROPERTY_RUNS=200 npm run test:property
 A failing run prints the seed, path, and shrunk counterexample. Record it before
 changing an invariant.
 
-## 3. Parity corpus
+## 3. Parity corpus bridge
 
-`corpus/` is the permanent numeric contract from the final Sheets engine (tag
-`sheets-final`, v0.8.2).
+`corpus/` is the numeric bridge from the final Sheets engine (tag
+`sheets-final`, v0.8.2). It is retained through Phase 5 and removed in Phase 6
+once the mathematical proof suite stands on its own.
 
 - Seven full cases with labelled rows.
 - 318 digest cases with full inputs and one 16-hex SHA-256 per row.
@@ -89,6 +90,12 @@ that cannot be compared because of a recorded extractor artifact are listed in
 There is no regeneration command. The extractor was deleted with the `.gs`
 engine. New cases may only be added by a reviewed commit; existing values are
 never re-blessed.
+
+Phase 5 replaces the corpus as the primary oracle with mathematical tests:
+closed-form identities, exhaustive finite-domain enumeration, independent
+reference calculations, and mutation/negative controls. Phase 6 deletes the
+corpus, the parity harness, and all corpus references once that suite is
+independent and green.
 
 ## 4. Unit and component tests
 
@@ -112,6 +119,16 @@ components, using React Testing Library.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
+
+## 6. Later verification phases
+
+- **Phase 5 — Mathematical proof suite.** Replace corpus-as-oracle with
+  closed-form identity checks, exhaustive finite-domain tests, independent
+  reference calculations, metamorphic tests, and mutation/negative controls.
+  Every financial rule must have a test derived from the rule itself.
+- **Phase 6 — Remove corpus and parity legacy.** Delete `corpus/`, `test/parity/`,
+  corpus fixtures, known deviations, and all references once the proof suite is
+  green without them. Keep `sheets-final` as historical provenance.
 
 ## Model purity and time
 

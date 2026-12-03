@@ -48,7 +48,7 @@ test/
   parity        # frozen corpus comparison
   unit          # engine and component units
   e2e           # Playwright against the built site
-corpus/         # permanent frozen parity data
+corpus/         # parity bridge through Phase 5
 ```
 
 **Hard rule:** `src/model/` must not import from `ui/`, `io/`, or `schema/`
@@ -84,9 +84,11 @@ This is enforced by ESLint and by the time-determinism test.
 
 ## The frozen parity corpus
 
-`corpus/` is the numeric contract captured from v0.8.2. It is permanent.
+`corpus/` is the numeric contract captured from v0.8.2. It is retained through
+Phase 5 and removed in Phase 6 once the mathematical proof suite stands on its
+own.
 
-- Run it with `npm test` or `npm run test:parity`.
+- Run it with `npm test` or `npm run test:parity` through Phase 5.
 - A mismatch is a stop condition. Fix the engine, not the corpus.
 - Never regenerate or re-bless existing values.
 - Genuine old bugs and deliberate changes go in `corpus/known-deviations.json`.
@@ -94,8 +96,9 @@ This is enforced by ESLint and by the time-determinism test.
   `parityExclusions`; their inputs and outputs stay untouched.
 - The extractor and old `.gs` sources are gone. Provenance is git tag
   `sheets-final` and the committed corpus.
-
-The parity harness is one test suite; it is not a separate runtime dependency.
+- Phase 5 replaces corpus-as-oracle with mathematical tests. Phase 6 deletes the
+  corpus, the parity harness, and every corpus reference; do not remove them
+  before the proof suite is independent.
 
 ## Testing
 
@@ -194,11 +197,20 @@ changes, record it with a regression test and update the relevant doc.
 - The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
   resurrect it.
 
-## Phases after the engine
+## Roadmap after Phase 1
 
-1. Unified timeline UI, charts, desktop/mobile/print registry renderers.
-2. Form, validation UX, sample gallery, localStorage autosave, JSON import/export.
-3. Print layout, accessibility, e2e against `dist/`, Pages deployment and release.
+1. **Phase 2 — Unified timeline UI:** charts, desktop/mobile/print registry
+   renderers, debt panel, table fallbacks.
+2. **Phase 3 — Form and persistence:** validation UX, sample gallery,
+   localStorage autosave, JSON import/export.
+3. **Phase 4 — Print, accessibility, release, launch:** Pages pipeline and
+   tagged release.
+4. **Phase 5 — Mathematical proof suite:** replace corpus-as-oracle with
+   closed-form identities, exhaustive finite-domain tests, independent
+   reference calculations, and mutation/negative controls.
+5. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,
+   `test/parity/`, known deviations, and all references after the proof suite
+   is green on its own.
 
 When adding a UI or IO layer, keep the model purity rule intact and update this
 file if the architecture changes.
