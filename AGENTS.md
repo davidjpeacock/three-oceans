@@ -148,6 +148,26 @@ changes, record it with a regression test and update the relevant doc.
   Do not introduce a second money representation without a corpus plan.
 - Preserve `LICENSE`, `DISCLAIMER.md`, and the GPL headers.
 
+## Commit conventions
+
+- Use the subject form `type: imperative summary`.
+- Write the subject in the **imperative mood**, not future tense and not past
+  tense:
+  - `feat: add the unified timeline view`
+  - `fix: preserve the selected account on import`
+  - `refactor: remove the legacy parity extractor`
+  - `test: cover the mobile card layout`
+  - **Not** `feat: will add ...` and **not** `feat: added ...`.
+- Do **not** use `chore` as a prefix. Choose the meaningful type: `feat`,
+  `fix`, `refactor`, `test`, `docs`, `ci`, `perf`, or `build`.
+- Keep the subject around 72 characters, omit the trailing period, and describe
+  the outcome rather than listing files.
+- Leave a blank line after the subject. Use short plain-text headings such as
+  `Motivation`, `Changes`, `Tests`, `Verification`, and `Follow-ups`.
+- Keep each commit focused on one coherent behaviour change. Put a regression
+  test in the same commit as the fix it covers.
+- Do not add co-author trailers unless explicitly requested.
+
 ## Change checklist
 
 1. Identify whether the change affects the scenario schema. If so, update
@@ -159,7 +179,8 @@ changes, record it with a regression test and update the relevant doc.
 6. Update `README.md`, `doc/USER_GUIDE.md`, and `doc/METHODOLOGY.md` when a
    field, rule, or output changes.
 7. Keep `src/model/version.ts` and `package.json` versions in step.
-8. Use a Conventional Commit-style subject and a structured body.
+8. Follow the commit conventions above: imperative subject, meaningful type,
+   no `chore` prefix, structured body.
 
 ## Gotchas
 
