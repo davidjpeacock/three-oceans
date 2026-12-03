@@ -39,8 +39,15 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Timezone gate (UTC)
+        run: npm test
+        env:
+          TZ: UTC
+
+      - name: Timezone gate (Asia/Tokyo)
+        run: npm test
+        env:
+          TZ: Asia/Tokyo
+
       - name: Build
         run: npm run build
-
-      - name: Verify frozen corpus
-        run: npm run corpus:check

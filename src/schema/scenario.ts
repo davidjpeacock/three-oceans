@@ -1,4 +1,5 @@
-import { liraUnlockCapFor } from "./tax-config";
+import { liraUnlockCapFor } from "../model/tax-config";
+import { isValidLocalDate } from "../model/dates";
 import { z } from "zod";
 
 export const ACCOUNT_TYPES = [
@@ -43,7 +44,18 @@ const idSchema = z
 
 const dateSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date.");
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date.")
+  .refine((value) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return (
+      year !== undefined &&
+      month !== undefined &&
+      day !== undefined &&
+      year >= 1920 &&
+      year <= 2150 &&
+      isValidLocalDate(year, month, day)
+    );
+  }, "Use a real calendar date.");
 
 const monthSchema = z
   .string()

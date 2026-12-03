@@ -16,9 +16,11 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "corpus:extract": "node corpus/extraction/extract.mjs",
-    "corpus:check": "node corpus/extraction/extract.mjs --check"
+    "test:unit": "vitest run test/unit",
+    "test:specification": "vitest run test/specification",
+    "test:property": "vitest run test/property",
+    "test:parity": "vitest run test/parity",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -39,6 +41,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fast-check": "^4.11.0",
     "globals": "^17.15.0",
     "jsdom": "^26.1.0",
     "react-is": "^19.3.1",

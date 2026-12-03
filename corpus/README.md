@@ -1,78 +1,85 @@
 # Frozen parity corpus
 
-This directory is the replacement for the live Google Sheets oracle. It was
-generated once, in Phase 0, from the final Sheets implementation (tag
-`sheets-final`, version `0.8.2`). It is permanent: later phases may add cases by
-an explicit reviewed commit, but they must never regenerate or "re-bless" the
-existing values from new code.
+This directory is the numeric contract for the TypeScript engine. It was
+captured once, in Phase 0, from the final Google Sheets implementation at tag
+`sheets-final` (version `0.8.2`). It is permanent.
+
+The extractor and the `.gs` engine that produced it were deleted in Phase 1.
+They remain recoverable from git tag `sheets-final`; this directory is the
+runtime evidence that survives.
 
 ## Why it exists
 
-The pivot deletes the `.gs` engine in Phase 1. Before that happens, the old
-engine emits this corpus so the TypeScript rebuild can be proved numerically
-equivalent. A mismatch is a stop condition: investigate it before proceeding.
-A genuinely wrong old value belongs in `known-deviations.json`, with a
-regression test for the corrected behaviour.
-
-## Generation
-
-```bash
-npm run corpus:extract   # regenerate from the frozen v0.8.2 engine
-npm run corpus:check     # verify the committed corpus is reproducible
-```
-
-The extractor is `corpus/extraction/extract.mjs`. It loads the old `.gs` files in
-a Node `vm` context with a fixed `America/Toronto` clock and a deterministic
-seed (`20261203`). It is committed with the corpus as provenance and is deleted
-together with the `.gs` sources in Phase 1.
+The pivot replaced the Google Sheets engine with a pure TypeScript engine. The
+corpus proves that the replacement produces the same numbers across 325
+scenarios. A mismatch is a stop condition: fix the engine, not the corpus.
 
 ## Layout
 
 | Path | Contents |
 | :--- | :--- |
 | `manifest.json` | Provenance, counts, and the case index. |
-| `cases/full/<id>.json` | Seven representative cases with full labelled rows. Intended for human-readable diffs. |
-| `digests.json` | The remaining cases: full inputs plus one 16-hex-character SHA-256 digest per row. |
-| `known-deviations.json` | Old behaviour that is deliberately not matched, and why. |
-| `extraction/extract.mjs` | The temporary extractor. Delete in Phase 1. |
+| `cases/full/<id>.json` | Seven representative cases with full labelled rows, intended for human-readable diffs. |
+| `digests.json` | The remaining cases: full inputs plus one 16-hex-character SHA-256 digest per row and the column-id set used to hash it. |
+| `known-deviations.json` | Old behaviour that is deliberately not matched, plus the parity exclusion list. |
 
 ## Inputs
 
-Each case stores a complete scenario in the v1 scenario shape, plus a `today`
-value. `today` is a parameter of the model, not persisted scenario state.
+Each case stores a complete scenario in the v1 schema plus a `today` value.
+`today` is a model parameter, not persisted scenario state.
 
-The extractor records the wrapper it inferred for every account and writes the
-explicit `type` into the stored input. Corpus inputs therefore carry no
-free-text account-type inference. The old engine is fed a name that contains the
-recorded type, so its inferred wrapper and the stored `type` are verified to
-agree before any output is written.
+Every account input carries an explicit `type`. The Phase 0 extractor verified
+that the old engine inferred the same wrapper before writing the case, so the
+frozen inputs carry no free-text keyword inference.
 
 ## Outputs
 
 Outputs are keyed by stable column ids, never by row or column position:
 
-- `account.<accountId>.…` for account values;
+- `account.<accountId>.…` for account values, with `.locked` / `.unlocked`
+  qualifiers on split LIRAs;
 - `pension.…`, `gov.…`, and `summary.…` for drawdown aggregates;
 - `portfolio.…` for projection totals;
 - `debt.<loanId>.…` and `debtBaseline.<loanId>.…` for debt simulation rows;
 - `timeline.year` and `timeline.age` as row keys.
 
-Full cases store each row's values. Digest cases store
-`{ rowKey, hash }`, where the hash is SHA-256 of the canonical JSON of the
-labelled value object. Canonical JSON sorts keys and rounds numbers to six
-decimal places, which removes floating-point last-bit and cancellation noise
-without hiding a behavioural change. Row keys are `YYYY-MM` for monthly rows and
-a calendar year for drawdown rows.
+Full cases store each row's values. Digest cases store `{ rowKey, hash }`,
+where the hash is SHA-256 of the canonical JSON of the labelled value object.
+Canonical JSON sorts keys and rounds numbers to six decimal places. Six fixed
+decimal places removes floating-point last-bit and cancellation noise without
+hiding a behavioural change.
+
+Digest cases also store the column-id set for each section. The parity harness
+hashes only those keys, so the engine may add columns without invalidating the
+frozen digests. Full cases ignore extra engine columns for the same reason.
+
+## Running the corpus
+
+The corpus is exercised by the normal test suite:
+
+```bash
+npm test
+npm run test:parity
+```
+
+There is deliberately no regeneration command. New cases may only be added by a
+reviewed commit; existing values must never be re-blessed.
+
+## Known deviations
+
+`known-deviations.json` records old behaviour that is intentionally not
+reproduced. `parityExclusions` names frozen cases that cannot be compared
+without preserving an extractor artifact; those cases keep their original
+inputs and outputs unchanged and are skipped explicitly by the parity harness.
 
 ## Rules
 
 1. **A mismatch is a stop condition.** Do not adjust the corpus to make a test
    pass.
-2. **Never re-bless an existing value.** New cases may be added explicitly; old
-   values stay fixed.
-3. **Record genuine old bugs.** Put them in `known-deviations.json` with the
-   corrected behaviour and a regression test.
-4. **Keep the corpus label space stable.** Column ids are the contract between
-   output-shape changes.
-5. **The corpus stays in CI permanently.** It costs seconds to run and is the
-   numeric definition of "the rebuild is correct".
+2. **Never re-bless an existing value.**
+3. **Record genuine old bugs** in `known-deviations.json` with the corrected
+   behaviour and a regression test.
+4. **Keep the label space stable.** Column ids are the contract between output
+   shape changes.
+5. **The corpus stays in CI permanently.** It is the numeric definition of
+   "the rebuild is correct".

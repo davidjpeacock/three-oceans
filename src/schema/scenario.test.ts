@@ -74,6 +74,12 @@ describe("scenario schema", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("rejects an impossible birthdate", () => {
+    const scenario = baseScenario();
+    scenario.you.birthDate = "2025-02-29";
+    expect(scenarioSchema.safeParse(scenario).success).toBe(false);
+  });
 });
 
 describe("drawdown inclusion", () => {
