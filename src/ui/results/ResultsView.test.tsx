@@ -141,6 +141,47 @@ describe("ResultsView", () => {
     expect(screen.getByText("Monthly detail")).toBeInTheDocument();
   });
 
+  it("renders the debt panel for a debt-only plan", () => {
+    const base = createEmptyScenario({
+      updatedAt: "2026-12-03T15:04:05-05:00",
+      birthDate: "1976-06-15",
+      province: "ON",
+      lifJurisdiction: "ON",
+    });
+    const scenario: Scenario = {
+      ...base,
+      debts: {
+        ...base.debts,
+        loans: [
+          {
+            id: "l_1",
+            name: "Visa",
+            balance: 12000,
+            minPayment: 250,
+            rate: 0.1999,
+          },
+        ],
+      },
+    };
+
+    render(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        title="Debt only"
+        description="A plan with debt and no investments."
+      />,
+    );
+
+    expect(
+      screen.queryByRole("heading", { name: /nothing to project yet/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /the payoff path/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Debt" })).toBeInTheDocument();
+  });
+
   it("omits government columns when no CPP or OAS benefit is configured", () => {    const scenario: Scenario = {
       ...SAMPLE_SCENARIO,
       assumptions: {

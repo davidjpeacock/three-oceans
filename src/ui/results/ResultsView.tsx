@@ -21,6 +21,7 @@ type ResultsViewProps = {
   readonly description: string;
   readonly badge?: ReactNode;
   readonly actions?: ReactNode;
+  readonly notice?: ReactNode;
   readonly onHome?: () => void;
 };
 
@@ -51,6 +52,7 @@ export function ResultsView({
   description,
   badge,
   actions,
+  notice,
   onHome,
 }: ResultsViewProps) {
   const view = useMemo(
@@ -104,11 +106,13 @@ export function ResultsView({
           </div>
         </section>
 
+        {notice}
+
         <div id="summary">
           <SummaryCards view={view} />
         </div>
 
-        {!hasTimeline ? (
+        {!hasTimeline && !view.hasDebt ? (
           <section className={styles.empty} aria-labelledby="empty-heading">
             <h2 id="empty-heading">Nothing to project yet</h2>
             <p>
@@ -116,7 +120,9 @@ export function ResultsView({
               Return to the plan editor to fill in the empty modules.
             </p>
           </section>
-        ) : (
+        ) : null}
+
+        {hasTimeline ? (
           <>
             <section
               className={`${styles.section} screen-only`}
@@ -213,14 +219,14 @@ export function ResultsView({
                 <DetailCharts view={view} />
               </section>
             ) : null}
-
-            {view.hasDebt ? (
-              <div className={`${styles.section} screen-only`} id="debt">
-                <DebtPanel view={view} />
-              </div>
-            ) : null}
           </>
-        )}
+        ) : null}
+
+        {view.hasDebt ? (
+          <div className={`${styles.section} screen-only`} id="debt">
+            <DebtPanel view={view} />
+          </div>
+        ) : null}
 
         <div id="assumptions">
           <AssumptionsStamp view={view} />

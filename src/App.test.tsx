@@ -139,6 +139,36 @@ describe("App", () => {
     expect(screen.getByText(/Loaded from file/)).toBeInTheDocument();
   });
 
+  it("surfaces an import failure on the results view without leaving it", async () => {
+    renderApp();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Use this sample" })[0]!,
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "View results" })[0]!,
+    );
+
+    const input = screen.getByLabelText(
+      "Import a Three Oceans JSON file",
+    ) as HTMLInputElement;
+    const file = new File(["{oops"], "broken.json", {
+      type: "application/json",
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("This file is not valid JSON"),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Your retirement plan",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("updates the file indicator after a download", async () => {
     const createObjectURL = vi.fn(() => "blob:test");
     const revokeObjectURL = vi.fn();

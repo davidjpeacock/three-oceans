@@ -490,6 +490,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
         today={currentToday}
         title="Your retirement plan"
         description={planDescription(scenario)}
+        notice={notices}
         actions={
           <>
             <FileActions
