@@ -107,6 +107,16 @@ test("keeps the table header and first column in view while scrolling", async ({
   expect(geometry.groupHeaderTop).toBeGreaterThanOrEqual(-1);
   expect(geometry.groupHeaderTop).toBeLessThan(4);
   expect(geometry.columnHeaderTop).toBeGreaterThan(20);
+
+  const headerHit = await region.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.left + 20, rect.top + 10);
+    return {
+      inHeader: Boolean(top?.closest("thead")),
+      tag: top?.tagName ?? null,
+    };
+  });
+  expect(headerHit.inHeader).toBe(true);
 });
 
 test("expands a chart into a dialog and restores focus", async ({ page }) => {
