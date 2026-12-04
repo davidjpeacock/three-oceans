@@ -1,4 +1,7 @@
-import type { ScenarioView } from "./buildView";
+import {
+  isDebtOnlyScenario,
+  type ScenarioView,
+} from "./buildView";
 import { formatMoney, formatYearMonth } from "../format";
 import styles from "./SummaryCards.module.css";
 
@@ -46,6 +49,33 @@ function buildCards(view: ScenarioView): Card[] {
         tone: "accent",
       });
     }
+  } else if (isDebtOnlyScenario(view.scenario)) {
+    const loans = view.scenario.debts.loans;
+    const totalDebt = loans.reduce((sum, loan) => sum + loan.balance, 0);
+    const monthlyPayment =
+      loans.reduce((sum, loan) => sum + loan.minPayment, 0) +
+      view.scenario.debts.monthlyTopUp;
+
+    cards.push({
+      label: "Starting debt",
+      value: formatMoney(totalDebt),
+      sub: `${loans.length} ${loans.length === 1 ? "loan" : "loans"}`,
+      tone: "debt",
+    });
+    cards.push({
+      label: "Monthly payment",
+      value: formatMoney(monthlyPayment),
+      sub: "Minimums plus top-up",
+    });
+    cards.push({
+      label: "Strategy",
+      value: view.scenario.debts.strategy,
+      sub: view.scenario.debts.rollover.enabled
+        ? "Rollover enabled"
+        : "Rollover off",
+    });
+
+    return cards;
   } else {
     const lastRow = view.timeline.rows[view.timeline.rows.length - 1];
     const lastYear = Number(
@@ -62,8 +92,8 @@ function buildCards(view: ScenarioView): Card[] {
     label: "Plan horizon",
     value: `Age ${view.scenario.you.planStartAge} → ${view.scenario.you.planEndAge}`,
     sub: view.hasDrawdown
-      ? "Monthly while accumulating, annual in retirement"
-      : "Accumulation projection",
+      ? "Monthly before retirement, annual during drawdown"
+      : "Pre-retirement projection",
   });
 
   return cards;

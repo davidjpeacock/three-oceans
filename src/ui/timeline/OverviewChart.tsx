@@ -3,7 +3,6 @@ import {
   AreaChart,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -12,6 +11,7 @@ import {
 
 import type { ScenarioView } from "../results/buildView";
 import { formatCompactMoney, formatMoney, formatYear } from "../format";
+import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
   chartAxis,
@@ -132,12 +132,13 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
       title="Net worth over time"
       description={
         view.hasDrawdown
-          ? "Accumulation, retirement drawdown, and debt freedom in one continuous line."
-          : "The accumulation projection, before any retirement drawdown begins."
+          ? "Pre-retirement, retirement drawdown, and debt freedom in one continuous line."
+          : "The pre-retirement projection, before any retirement drawdown begins."
       }
       legend={legend}
       table={{
-        caption: "Net worth by period. Monthly during accumulation, annual in retirement.",
+        caption:
+          "Net worth by period. Monthly before retirement, annual in retirement.",
         columns: [
           { key: "year", label: "Year" },
           { key: "age", label: "Age", format: "age" },
@@ -146,7 +147,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ResponsiveContainer width="100%" height={340}>
+      <ChartCanvas defaultHeight={340}>
         <AreaChart
           data={points}
           margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
@@ -224,7 +225,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             />
           ) : null}
         </AreaChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }

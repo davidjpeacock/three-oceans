@@ -1,103 +1,386 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-/**
- * The Phase 2 sample. It is deliberately synthetic and exercises every surface:
- * registered savings, a LIRA split, a DB pension, two debts, and a lump sum.
- * Phase 3 replaces this single sample with the scenario gallery.
- */
-export const SAMPLE_SCENARIO: Scenario = scenarioSchema.parse({
-  schemaVersion: 1,
-  updatedAt: "2026-12-03T15:04:05-05:00",
-  settings: { currency: "CAD", locale: "en-CA" },
-  you: {
-    birthDate: "1976-06-15",
-    province: "ON",
-    lifJurisdiction: "ON",
-    planStartAge: 64,
-    planEndAge: 92,
-    rrspConversionAge: 71,
-    liraConversionAge: 71,
-    liraUnlockPercent: 0.5,
-  },
-  assumptions: {
-    inflationRate: 0.021,
-    horizon: { length: 25, unit: "Years" },
-    desiredAfterTaxIncome: 78000,
-    cpp: { baseAt65: 14800, startAge: 65 },
-    oas: { baseAt65: 8900, startAge: 65 },
-  },
-  accounts: [
-    {
-      id: "a_rrsp",
-      name: "Personal RRSP",
-      type: "RRSP",
-      vehicle: "VEQT",
-      startBalance: 420000,
-      monthlyContribution: 900,
-      annualReturn: 0.065,
-    },
-    {
-      id: "a_tfsa",
-      name: "Family TFSA",
-      type: "TFSA",
-      retirement: true,
-      vehicle: "VGRO",
-      startBalance: 135000,
-      monthlyContribution: 500,
-      annualReturn: 0.06,
-    },
-    {
-      id: "a_lira",
-      name: "Former employer LIRA",
-      type: "LIRA",
-      vehicle: "Balanced",
-      startBalance: 180000,
-      monthlyContribution: 0,
-      annualReturn: 0.05,
-    },
-  ],
-  debts: {
-    loans: [
-      {
-        id: "l_visa",
-        name: "Visa",
-        balance: 12000,
-        minPayment: 250,
-        rate: 0.1999,
-      },
-      {
-        id: "l_car",
-        name: "Car loan",
-        balance: 28000,
-        minPayment: 550,
-        rate: 0.0699,
-      },
-    ],
-    strategy: "Avalanche",
-    monthlyTopUp: 600,
-    rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
-    lumpSums: [],
-  },
-  pensions: [
-    {
-      id: "p_teachers",
-      name: "Teachers' Pension",
-      startAge: 60,
-      annualBenefit: 42000,
-      bridgeTo65: 8000,
-      indexingShare: 1,
-    },
-  ],
-  events: [
-    {
-      id: "e_inheritance",
-      date: "2029-06",
-      amount: 25000,
-      account: "a_rrsp",
-    },
-  ],
-});
+export type SampleScenario = {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly scenario: Scenario;
+};
 
-export const SAMPLE_SCENARIO_NAME = "Canadian Retirement & Debt Wayfinder";
-export const SAMPLE_SCENARIO_DESCRIPTION =
-  "A public-sector retirement with a defined-benefit pension, registered savings, and two debts.";
+const UPDATED_AT = "2026-12-03T15:04:05-05:00";
+
+/**
+ * Gallery samples are synthetic starting points, not parity fixtures. Every
+ * entry is parsed through the canonical schema at module load so a bad sample
+ * fails immediately. The model is single-person in v1: there are no couples,
+ * joint accounts, or second birthdates to model.
+ */
+export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
+  {
+    id: "public-sector-pension",
+    name: "Public-sector pension",
+    description:
+      "A defined-benefit pension, registered savings, a locked-in plan, and two debts.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1976-06-15",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 64,
+        planEndAge: 92,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0.5,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 78000,
+        cpp: { baseAt65: 14800, startAge: 65 },
+        oas: { baseAt65: 8900, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_rrsp",
+          name: "Personal RRSP",
+          type: "RRSP",
+          vehicle: "VEQT",
+          startBalance: 420000,
+          monthlyContribution: 900,
+          annualReturn: 0.065,
+        },
+        {
+          id: "a_tfsa",
+          name: "Family TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "VGRO",
+          startBalance: 135000,
+          monthlyContribution: 500,
+          annualReturn: 0.06,
+        },
+        {
+          id: "a_lira",
+          name: "Former employer LIRA",
+          type: "LIRA",
+          vehicle: "Balanced",
+          startBalance: 180000,
+          monthlyContribution: 0,
+          annualReturn: 0.05,
+        },
+      ],
+      debts: {
+        loans: [
+          {
+            id: "l_visa",
+            name: "Visa",
+            balance: 12000,
+            minPayment: 250,
+            rate: 0.1999,
+          },
+          {
+            id: "l_car",
+            name: "Car loan",
+            balance: 28000,
+            minPayment: 550,
+            rate: 0.0699,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: 600,
+        rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [
+        {
+          id: "p_teachers",
+          name: "Teachers' Pension",
+          startAge: 60,
+          annualBenefit: 42000,
+          bridgeTo65: 8000,
+          indexingShare: 1,
+        },
+      ],
+      events: [
+        {
+          id: "e_inheritance",
+          date: "2029-06",
+          amount: 25000,
+          account: "a_rrsp",
+        },
+      ],
+    }),
+  },
+  {
+    id: "renter-car-loan",
+    name: "Single renter with a car loan",
+    description:
+      "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1982-04-12",
+        province: "BC",
+        lifJurisdiction: "BC",
+        planStartAge: 65,
+        planEndAge: 90,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 54000,
+        cpp: { baseAt65: 13200, startAge: 67 },
+        oas: { baseAt65: 8200, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_rrsp",
+          name: "Workplace RRSP",
+          type: "RRSP",
+          vehicle: "VGRO",
+          startBalance: 95000,
+          monthlyContribution: 700,
+          annualReturn: 0.06,
+        },
+        {
+          id: "a_tfsa",
+          name: "Retirement TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "XGRO",
+          startBalance: 42000,
+          monthlyContribution: 350,
+          annualReturn: 0.055,
+        },
+        {
+          id: "a_nonreg",
+          name: "Taxable index fund",
+          type: "Non-Registered",
+          vehicle: "XEQT",
+          startBalance: 18000,
+          monthlyContribution: 0,
+          annualReturn: 0.045,
+        },
+      ],
+      debts: {
+        loans: [
+          {
+            id: "l_car",
+            name: "Car loan",
+            balance: 19000,
+            minPayment: 480,
+            rate: 0.0699,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: 150,
+        rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+  {
+    id: "debt-payoff-only",
+    name: "Debt payoff only",
+    description:
+      "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1988-11-02",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 65,
+        planEndAge: 90,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 10, unit: "Years" },
+        desiredAfterTaxIncome: 0,
+        cpp: { baseAt65: 0, startAge: 65 },
+        oas: { baseAt65: 0, startAge: 65 },
+      },
+      accounts: [],
+      debts: {
+        loans: [
+          {
+            id: "l_credit",
+            name: "Credit card",
+            balance: 8500,
+            minPayment: 200,
+            rate: 0.1999,
+          },
+          {
+            id: "l_car",
+            name: "Car loan",
+            balance: 14000,
+            minPayment: 420,
+            rate: 0.0699,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: 300,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+  {
+    id: "late-starter",
+    name: "Late starter, catch-up saver",
+    description:
+      "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1974-09-03",
+        province: "AB",
+        lifJurisdiction: "AB",
+        planStartAge: 66,
+        planEndAge: 92,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 20, unit: "Years" },
+        desiredAfterTaxIncome: 52000,
+        cpp: { baseAt65: 12400, startAge: 70 },
+        oas: { baseAt65: 7600, startAge: 70 },
+      },
+      accounts: [
+        {
+          id: "a_rrsp",
+          name: "Catch-up RRSP",
+          type: "RRSP",
+          vehicle: "VEQT",
+          startBalance: 65000,
+          monthlyContribution: 1800,
+          annualReturn: 0.065,
+        },
+        {
+          id: "a_tfsa",
+          name: "Catch-up TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "VGRO",
+          startBalance: 12000,
+          monthlyContribution: 700,
+          annualReturn: 0.055,
+        },
+      ],
+      debts: {
+        loans: [],
+        strategy: "Avalanche",
+        monthlyTopUp: 0,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+  {
+    id: "lira-job-change",
+    name: "LIRA across a job change",
+    description:
+      "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1970-02-20",
+        province: "ON",
+        lifJurisdiction: "FED",
+        planStartAge: 62,
+        planEndAge: 94,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0.25,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 70000,
+        cpp: { baseAt65: 14800, startAge: 65 },
+        oas: { baseAt65: 8900, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_lira",
+          name: "Former employer LIRA",
+          type: "LIRA",
+          vehicle: "Balanced",
+          startBalance: 210000,
+          monthlyContribution: 0,
+          annualReturn: 0.052,
+        },
+        {
+          id: "a_rrsp",
+          name: "Current RRSP",
+          type: "RRSP",
+          vehicle: "VGRO",
+          startBalance: 140000,
+          monthlyContribution: 900,
+          annualReturn: 0.062,
+        },
+        {
+          id: "a_tfsa",
+          name: "Family TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "VGRO",
+          startBalance: 60000,
+          monthlyContribution: 400,
+          annualReturn: 0.055,
+        },
+      ],
+      debts: {
+        loans: [],
+        strategy: "Avalanche",
+        monthlyTopUp: 0,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+];
+
+/**
+ * The first gallery entry is also the long-standing Phase 2 sample. Keep these
+ * exports while the form and results tests still use a single scenario.
+ */
+export const DEFAULT_SAMPLE_ID = "public-sector-pension";
+
+export function sampleById(
+  id: string | null | undefined,
+): SampleScenario | null {
+  return SAMPLE_SCENARIOS.find((sample) => sample.id === id) ?? null;
+}
+
+export const SAMPLE_SCENARIO = SAMPLE_SCENARIOS[0]!.scenario;
+export const SAMPLE_SCENARIO_NAME = SAMPLE_SCENARIOS[0]!.name;
+export const SAMPLE_SCENARIO_DESCRIPTION = SAMPLE_SCENARIOS[0]!.description;

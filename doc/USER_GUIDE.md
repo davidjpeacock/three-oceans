@@ -1,8 +1,36 @@
 # User Guide
 
-This is the reference for the scenario fields and the results view. The form
-lands in a later phase; the field meanings below are already fixed by the v1
-schema and the engine.
+This is the reference for the scenario fields, the plan builder, and the results
+view. The form uses the same schema and engine as JSON import, so a field means
+the same thing whichever way it enters the app.
+
+The v1 model is single-person: one birthdate, one province, and one set of
+accounts, debts, and pensions. It does not model couples, joint accounts, or a
+second income.
+
+## Starting a plan
+
+The app opens on the **Public-sector pension** sample results, so the summary
+cards, timeline, and charts are visible immediately. The header is the main
+navigation:
+
+- **Samples** opens the sample menu: switch between samples, return to your
+  saved plan, or browse all samples.
+- **Back to results** appears on the sample chooser when there is a current
+  sample or saved plan to return to.
+- **View results** appears in the editor; it is not a permanent header tab.
+- **Edit plan** appears on saved-plan results. A sample preview offers
+  **Customize this sample** instead.
+- **New plan** starts a blank plan.
+- **Customize this sample** turns the sample you are viewing into an editable
+  draft.
+
+If a valid saved draft exists, the app opens on that plan’s results instead. If
+the saved draft has validation errors, it opens in the editor. Browser
+back/forward moves between these views; it does not undo individual field edits.
+
+Starting a sample or a blank plan replaces the current draft after a
+confirmation. Download the JSON first if the current plan matters.
 
 ## Scenario identity
 
@@ -25,7 +53,7 @@ errors, not silent defaults.
 | Field | Meaning |
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
-| **Horizon** | Length and unit (`Years` or `Months`) for the accumulation projection. The projection auto-extends to the drawdown opening month. |
+| **Horizon** | Length and unit (`Years` or `Months`) for the pre-retirement projection. The projection auto-extends to the drawdown opening month. |
 | **Desired after-tax income** | Annual after-tax target in today’s dollars. The drawdown engine indexes it over time. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
@@ -49,14 +77,16 @@ balance, a monthly contribution, and an annual return.
 | `Non-Registered` | Not asked in v1 | Never; projection-only |
 
 The type is never inferred from the account name or vehicle. A TFSA marked
-“not retirement” contributes to net worth during accumulation but has no
-drawdown columns. Non-Registered drawdown is a future modelling feature.
+“not retirement” contributes to net worth during the pre-retirement projection
+but has no drawdown columns. Non-Registered drawdown is a future modelling
+feature.
 
-### Account events
+### Dated contributions and withdrawals
 
-Events are dated `YYYY-MM` with an amount and an account id. Positive amounts
-are contributions; negative amounts are withdrawals. Events dated in the month
-before projection starts do not appear in the first projection row.
+The form labels these as **dated amounts**. They are stored as `YYYY-MM` with an
+amount and an account id. Positive amounts are contributions; negative amounts
+are withdrawals. Amounts dated in the month before projection starts do not
+appear in the first projection row.
 
 ## Debts
 
@@ -80,8 +110,11 @@ in the drawdown summary.
 
 ## Results
 
-The unified timeline switches from monthly accumulation to annual drawdown at
-retirement.
+The unified timeline switches from monthly pre-retirement detail to annual
+drawdown at retirement. Monthly contributions are modelled before retirement
+begins; remaining balances continue to earn their configured annual returns
+during drawdown. A plan with only debts and no investment or pension timeline
+shows the debt panel, a debt-free summary, and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement, and target
   vs projected first-year after-tax income.
@@ -93,6 +126,14 @@ retirement.
 - **Debt panel:** separate axis and baseline comparison.
 - **Assumptions stamp:** province, tax year, CRA table version, OAS threshold
   year, engine version, and schema version.
+
+Tables scroll inside their own pane: the header and first column stay visible so
+the period and columns remain in context. Each chart has an **Expand** control
+(and a desktop chart click) that opens a larger chart dialog. Close it with the
+close button, Escape, or by clicking outside; desktop users can click the chart
+again. On mobile the dialog fills the screen and shows a rotate hint in portrait;
+where supported, the Fullscreen button also tries to lock landscape. The chart
+data table remains in the original card.
 
 ### Mobile and print
 
@@ -106,15 +147,26 @@ disclaimer, and page-break rules.
 - **JSON is canonical.** Inputs only; results are recomputed. The file is
   re-importable and version-stamped.
 - **Print** is a report, not a portable save format.
-- **Local autosave** is a convenience cache, not a backup.
+- **Local autosave** is a convenience cache, not a backup. The status strip
+  shows when the draft was last autosaved and when it was last saved to a file.
+- **Import errors** distinguish malformed JSON, an unsupported schema version,
+  and field validation problems. A failed import does not change the current
+  plan.
 - URL-encoded scenarios are not part of v1; financial data does not belong in
   browser history or an email thread by accident.
+
+A JSON download is the durable save. Clearing site data, private browsing, or a
+profile reset can remove the autosave without warning. The browser may offer a
+best-effort warning when leaving with an unsaved draft, but mobile browsers
+often suppress that prompt.
 
 ## Validation
 
 Errors appear beside the field. Warnings appear in a summary panel; examples
 include an unmatched rollover target, a LIRA unlock above the jurisdiction cap,
-or inconsistent plan ages. Fix errors before relying on the results.
+or inconsistent plan ages. Fix errors before relying on the results. Every
+editable field can be reached from the error or warning summary, including on a
+phone.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 [TESTING.md](TESTING.md) for how the engine is verified.

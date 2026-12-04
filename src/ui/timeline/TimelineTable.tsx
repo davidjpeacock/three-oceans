@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import type { Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
 import { formatValue } from "../format";
@@ -38,56 +40,62 @@ export function TimelineTable({
   ariaLabel,
 }: TimelineTableProps) {
   const groups = groupColumns(columns);
+  const captionId = useId();
 
   return (
-    <div
-      className={styles.scroll}
-      role="region"
-      aria-label={ariaLabel}
-      tabIndex={0}
-    >
-      <table className={styles.table}>
-        <caption>{caption}</caption>
-        <thead>
-          <tr className={styles.groupRow}>
-            {groups.map((group) => (
-              <th
-                key={group.name}
-                scope="colgroup"
-                colSpan={group.columns.length}
-              >
-                {group.name}
-              </th>
-            ))}
-          </tr>
-          <tr>
-            {columns.map((column, index) => (
-              <th
-                key={column.id}
-                scope="col"
-                className={index === 0 ? styles.stickyColumn : undefined}
-              >
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              {columns.map((column, index) => (
-                <td
-                  key={column.id}
-                  className={index === 0 ? styles.stickyColumn : undefined}
-                  data-format={column.format}
+    <div className={styles.frame}>
+      <p id={captionId} className={styles.caption}>
+        {caption}
+      </p>
+      <div
+        className={styles.scroll}
+        role="region"
+        aria-label={ariaLabel}
+        tabIndex={0}
+      >
+        <table className={styles.table} aria-labelledby={captionId}>
+          <thead>
+            <tr className={styles.groupRow}>
+              {groups.map((group, index) => (
+                <th
+                  key={group.name}
+                  scope="colgroup"
+                  colSpan={group.columns.length}
+                  className={index === 0 ? styles.stickyGroup : undefined}
                 >
-                  {formatValue(row.values[column.id], column.format)}
-                </td>
+                  {group.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+            <tr>
+              {columns.map((column, index) => (
+                <th
+                  key={column.id}
+                  scope="col"
+                  className={index === 0 ? styles.stickyColumn : undefined}
+                >
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                {columns.map((column, index) => (
+                  <td
+                    key={column.id}
+                    className={index === 0 ? styles.stickyColumn : undefined}
+                    data-format={column.format}
+                  >
+                    {formatValue(row.values[column.id], column.format)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 # Three Oceans
 
-### Canadian retirement and debt-payoff modelling, in your browser
+### Canadian Retirement & Debt Wayfinder
+
+Canadian retirement and debt-payoff modelling, in your browser.
 
 **Three Oceans** is an open-source, client-side modelling tool for Canadian
 retirement income, portfolio accumulation, and debt payoff. It runs entirely in
@@ -24,8 +26,13 @@ corpus; the product is now a static web app.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.
-- **One timeline:** monthly accumulation, annual drawdown, and a separate debt
-  panel, with a net-worth overview and an assumptions stamp.
+- **One timeline:** monthly pre-retirement, annual drawdown, and a separate debt
+  panel, with a net-worth overview and an assumptions stamp. Balances keep
+  growing during drawdown; monthly contributions are modelled before retirement.
+- **Plan builder:** a collapsible form with inline validation, conditional
+  account fields, and a warnings panel.
+- **Samples and files:** a sample gallery, browser autosave, and canonical JSON
+  import/export.
 
 The model is educational and informational only. It is not financial, tax, or
 legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
@@ -34,7 +41,8 @@ legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Project status
 
-The engine, verification layers, and unified timeline view are in place:
+The engine, verification layers, unified timeline view, and Phase 3 form and
+persistence workflow are in place:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
@@ -42,15 +50,19 @@ The engine, verification layers, and unified timeline view are in place:
 - specification, property, parity, and timezone tests;
 - column registry for desktop, mobile, and print;
 - results view with summary cards, an overview chart, desktop tables, mobile
-  cards, detail charts, a debt panel, and an assumptions stamp.
+  cards, detail charts, a debt panel, and an assumptions stamp;
+- frozen table headers and first columns, plus expandable chart dialogs;
+- sample gallery, collapsible plan form, inline validation, warnings, local
+  autosave, and JSON import/export;
+- default sample results on first load, with header sample switching, saved-plan
+  restore, and browser-history view navigation;
+- a debt-only sample with debt-focused summary and payoff surfaces;
+- the self-hosted Mulish typeface under the SIL Open Font License.
 
-The input form, persistence, sample gallery, full print stylesheet, accessibility
-pass, and GitHub Pages deployment are the remaining product phases. The current
-build renders one synthetic sample scenario.
-
-Phase 4 adds the mathematical proof suite for every financial rule; Phase 5
-covers print, accessibility, release, and launch; Phase 6 removes the parity
-corpus and its harness once that proof suite is independent.
+The full print stylesheet, accessibility pass, and GitHub Pages deployment
+remain. Phase 4 adds the mathematical proof suite for every financial rule;
+Phase 5 covers print, accessibility, release, and launch; Phase 6 removes the
+parity corpus and its harness once that proof suite is independent.
 
 ---
 
@@ -77,7 +89,8 @@ is adopted.
 
 - All calculations happen in the browser.
 - Nothing is uploaded.
-- No accounts, analytics, tracking, CDN fonts, or third-party requests.
+- No accounts, analytics, tracking, external font requests, or third-party
+  requests. Mulish is self-hosted with its OFL license.
 - Scenarios are persisted as JSON files; `localStorage` is only an autosave
   cache. The file is the durable save.
 
@@ -90,6 +103,7 @@ is adopted.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — financial rules and
   sequencing.
 - **[Testing](doc/TESTING.md)** — specification, property, parity, timezone, and e2e layers.
+- **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL license.
 - **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
 - **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check policy.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
@@ -113,7 +127,10 @@ three-oceans/
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
-│   ├── ui/                 # results view, timeline surfaces, charts
+│   ├── io/                 # local storage, JSON import/export
+│   ├── ui/                 # shell, form, gallery, results, charts
+│   ├── assets/fonts/       # self-hosted Mulish WOFF2 + OFL license
+│   ├── fonts.css           # @font-face declaration
 │   ├── App.tsx
 │   └── main.tsx
 └── test/
@@ -124,8 +141,9 @@ three-oceans/
     └── e2e/
 ```
 
-`src/ui/` now holds the results view and its timeline surfaces; `src/io/` will
-hold persistence and print code as those phases land.
+`src/ui/` holds the gallery, form, results view, and timeline surfaces.
+`src/io/` holds the versioned autosave envelope and canonical JSON handling.
+`src/assets/fonts/` holds the self-hosted Mulish WOFF2 and its OFL license.
 
 ---
 

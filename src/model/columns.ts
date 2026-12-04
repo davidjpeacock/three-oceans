@@ -102,7 +102,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   {
     id: "portfolio.netFlow",
     label: "Portfolio cash flow",
-    group: "Accumulation",
+    group: "Pre-retirement",
     section: "accumulation",
     format: "money",
     mobile: 3,
@@ -111,7 +111,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   {
     id: "portfolio.growth",
     label: "Portfolio growth",
-    group: "Accumulation",
+    group: "Pre-retirement",
     section: "accumulation",
     format: "money",
     mobile: 3,
@@ -323,7 +323,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     add({
       id: accountColumnId(account.id, "balance"),
       label: `${account.name} balance`,
-      group: "Accumulation",
+      group: "Pre-retirement",
       section: "accumulation",
       format: "money",
       chart: "line",
@@ -333,7 +333,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     add({
       id: accountColumnId(account.id, "netFlow"),
       label: `${account.name} cash flow`,
-      group: "Accumulation",
+      group: "Pre-retirement",
       section: "accumulation",
       format: "money",
       mobile: 3,
@@ -342,7 +342,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     add({
       id: accountColumnId(account.id, "growth"),
       label: `${account.name} growth`,
-      group: "Accumulation",
+      group: "Pre-retirement",
       section: "accumulation",
       format: "money",
       mobile: 3,

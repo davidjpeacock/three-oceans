@@ -2,7 +2,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -18,6 +17,7 @@ import {
   formatYear,
   formatYearMonth,
 } from "../format";
+import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
   chartAxis,
@@ -108,7 +108,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
         })),
       }}
     >
-      <ResponsiveContainer width="100%" height={280}>
+      <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -157,7 +157,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
             isAnimationActive={false}
           />
         </LineChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
@@ -184,7 +184,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
         })),
       }}
     >
-      <ResponsiveContainer width="100%" height={280}>
+      <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -223,7 +223,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
             isAnimationActive={false}
           />
         </LineChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
@@ -246,8 +246,9 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
           <p className={styles.eyebrow}>Debt</p>
           <h2 id="debt-heading">The payoff path</h2>
           <p className={styles.description}>
-            {view.scenario.debts.strategy} ordering, with freed payments rolled
-            back into the plan once the balances are gone.
+            {view.scenario.debts.rollover.enabled
+              ? `${view.scenario.debts.strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`
+              : `${view.scenario.debts.strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`}
           </p>
         </div>
       </header>

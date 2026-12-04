@@ -1,0 +1,12 @@
+/*
+ * Three Oceans uses Mulish, a self-hosted Latin-subset WOFF2 under the SIL
+ * Open Font License. See src/assets/fonts/licenses/mulish-OFL.txt.
+ */
+
+@font-face {
+  font-family: "Mulish";
+  src: url("./assets/fonts/mulish-latin-var.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}

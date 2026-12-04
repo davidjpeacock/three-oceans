@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import type { Scenario } from "../../schema/scenario";
+import { AppShell } from "../app/AppShell";
+import { SectionNav } from "../app/SectionNav";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { SummaryCards } from "./SummaryCards";
-import { buildScenarioView, columnsForView } from "./buildView";
+import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
 import { OverviewChart } from "../timeline/OverviewChart";
 import { DetailCharts } from "../timeline/DetailCharts";
 import { DebtPanel } from "../timeline/DebtPanel";
@@ -18,42 +20,12 @@ type ResultsViewProps = {
   readonly today: string;
   readonly title: string;
   readonly description: string;
+  readonly badge?: ReactNode;
+  readonly actions?: ReactNode;
+  readonly notice?: ReactNode;
+  readonly primaryNav?: ReactNode;
+  readonly onHome?: () => void;
 };
-
-function Wordmark() {
-  return (
-    <svg
-      className={styles.mark}
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M4 22c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M4 15c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.62"
-      />
-      <path
-        d="M4 8c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.3"
-      />
-    </svg>
-  );
-}
 
 function SectionHeader({
   eyebrow,
@@ -80,6 +52,11 @@ export function ResultsView({
   today,
   title,
   description,
+  badge,
+  actions,
+  notice,
+  primaryNav,
+  onHome,
 }: ResultsViewProps) {
   const view = useMemo(
     () => buildScenarioView(scenario, today),
@@ -103,41 +80,34 @@ export function ResultsView({
   const drawdownColumns = columnsForView(view, "drawdown", "desktop");
 
   return (
-    <div className={styles.app} id="top">
-      <a className={styles.skip} href="#summary">
-        Skip to plan summary
-      </a>
-
-      <header className={styles.topbar}>
-        <a className={styles.brand} href="#top">
-          <Wordmark />
-          <span>Three Oceans</span>
-        </a>
-        <nav className={`${styles.nav} screen-only`} aria-label="Result sections">
-          <ul>
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <a href={item.href}>{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <span className={`${styles.badge} screen-only`}>Sample scenario</span>
-      </header>
-
-      <main className={styles.main}>
-        <section className={styles.hero} aria-labelledby="page-title">
-          <p className={styles.eyebrow}>
-            {view.scenario.you.province} · Plan to age{" "}
-            {view.scenario.you.planEndAge}
-          </p>
+    <AppShell
+      skipHref="#summary"
+      skipLabel="Skip to plan summary"
+      actions={actions}
+      primaryNav={primaryNav}
+      onHome={onHome}
+    >
+      <section className={styles.hero} aria-labelledby="page-title">
+          <div className={styles.heroTop}>
+            <p className={styles.eyebrow}>
+              {view.scenario.you.province} ·{" "}
+              {isDebtOnlyScenario(view.scenario)
+                ? "Debt payoff"
+                : `Plan to age ${view.scenario.you.planEndAge}`}
+            </p>
+            {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
+          </div>
           <h1 id="page-title" className={styles.title}>
             {title}
           </h1>
           <p className={styles.lede}>{description}</p>
           <div className={styles.heroFooter}>
             <ul className={styles.meta}>
-              <li>Retirement at {view.scenario.you.planStartAge}</li>
+              {isDebtOnlyScenario(view.scenario) ? (
+                <li>Debt payoff only</li>
+              ) : (
+                <li>Retirement at {view.scenario.you.planStartAge}</li>
+              )}
               <li>{formatYearMonth(`${view.today.slice(0, 7)}`)} today</li>
               <li>{view.scenario.settings.currency}</li>
             </ul>
@@ -147,19 +117,29 @@ export function ResultsView({
           </div>
         </section>
 
+        <SectionNav
+          items={navItems.map(({ href, label }) => ({ href, label }))}
+          label="Result sections"
+          screenOnly
+        />
+
+        {notice}
+
         <div id="summary">
           <SummaryCards view={view} />
         </div>
 
-        {!hasTimeline ? (
+        {!hasTimeline && !view.hasDebt ? (
           <section className={styles.empty} aria-labelledby="empty-heading">
             <h2 id="empty-heading">Nothing to project yet</h2>
             <p>
               Add an account or a defined-benefit pension to see a timeline.
-              The input form arrives in the next phase.
+              Return to the plan editor to add the missing parts.
             </p>
           </section>
-        ) : (
+        ) : null}
+
+        {hasTimeline ? (
           <>
             <section
               className={`${styles.section} screen-only`}
@@ -184,17 +164,16 @@ export function ResultsView({
                 id="timeline-heading"
                 eyebrow="Timeline"
                 title="Every period, end to end"
-                description="Monthly while contributions and growth are building; annual once the drawdown begins. Only the modules that exist in this plan are shown."
+                description="Monthly before retirement, annual during drawdown. Remaining balances keep growing during drawdown. Only the parts of the plan that apply are shown."
               />
-
               <div className="screen-only">
                 {view.hasAccumulation ? (
                   <>
                     <TimelineTable
                       rows={view.accumulationYearRows}
                       columns={accumulationColumns}
-                      caption="Annual accumulation — December position"
-                      ariaLabel="Annual accumulation timeline"
+                      caption="Annual pre-retirement — December position"
+                      ariaLabel="Annual pre-retirement timeline"
                     />
                     <details className={styles.monthlyDetail}>
                       <summary>
@@ -205,8 +184,8 @@ export function ResultsView({
                         <TimelineTable
                           rows={view.monthlyRows}
                           columns={accumulationColumns}
-                          caption="Monthly accumulation detail"
-                          ariaLabel="Monthly accumulation detail timeline"
+                          caption="Monthly pre-retirement detail"
+                          ariaLabel="Monthly pre-retirement detail timeline"
                         />
                       </div>
                     </details>
@@ -256,14 +235,14 @@ export function ResultsView({
                 <DetailCharts view={view} />
               </section>
             ) : null}
-
-            {view.hasDebt ? (
-              <div className={`${styles.section} screen-only`} id="debt">
-                <DebtPanel view={view} />
-              </div>
-            ) : null}
           </>
-        )}
+        ) : null}
+
+        {view.hasDebt ? (
+          <div className={`${styles.section} screen-only`} id="debt">
+            <DebtPanel view={view} />
+          </div>
+        ) : null}
 
         <div id="assumptions">
           <AssumptionsStamp view={view} />
@@ -278,7 +257,6 @@ export function ResultsView({
             schema v{view.timeline.assumptions.schemaVersion}
           </p>
         </footer>
-      </main>
-    </div>
+    </AppShell>
   );
 }

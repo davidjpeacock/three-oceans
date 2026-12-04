@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+
+import { SAMPLE_SCENARIOS } from "../../schema/samples";
+import { scenarioSchema } from "../../schema/scenario";
+import {
+  createBlankDraft,
+  draftFromScenario,
+  evaluateDraft,
+  newAccountDraft,
+  newEventDraft,
+  newLoanDraft,
+  parsePlanDraft,
+  removeAccountFromDraft,
+  removeLoanFromDraft,
+} from "./draft";
+
+const NOW = "2026-12-03T15:04:05-05:00";
+
+describe("gallery samples", () => {
+  it("uses stable, unique ids and valid scenarios", () => {
+    const ids = SAMPLE_SCENARIOS.map((sample) => sample.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const sample of SAMPLE_SCENARIOS) {
+      expect(sample.name.length).toBeGreaterThan(0);
+      expect(sample.description.length).toBeGreaterThan(0);
+      expect(scenarioSchema.safeParse(sample.scenario).success).toBe(true);
+    }
+  });
+
+  it("round-trips every sample through the form draft", () => {
+    for (const sample of SAMPLE_SCENARIOS) {
+      const draft = draftFromScenario(sample.scenario);
+      const evaluation = evaluateDraft(draft);
+      expect(evaluation.errors).toEqual([]);
+      expect(evaluation.scenario).toEqual(sample.scenario);
+    }
+  });
+});
+
+describe("form draft evaluation", () => {
+  it("reports the missing identity fields on a blank draft", () => {
+    const evaluation = evaluateDraft(createBlankDraft(NOW));
+    const paths = evaluation.errors.map((error) => error.path);
+
+    expect(paths).toContain("you.birthDate");
+    expect(paths).toContain("you.province");
+    expect(paths).toContain("you.lifJurisdiction");
+    expect(evaluation.scenario).toBeNull();
+  });
+
+  it("requires an explicit account type", () => {
+    const draft = createBlankDraft(NOW);
+    draft.identity.birthDate = "1978-05-15";
+    draft.identity.province = "ON";
+    draft.identity.lifJurisdiction = "ON";
+    draft.accounts = [newAccountDraft("a_1")];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual(
+      expect.arrayContaining([
+        { path: "accounts.0.type", message: "Choose an account type." },
+      ]),
+    );
+  });
+
+  it("treats blank contributions as zero but requires a balance", () => {
+    const draft = createBlankDraft(NOW);
+    draft.identity.birthDate = "1978-05-15";
+    draft.identity.province = "ON";
+    draft.identity.lifJurisdiction = "ON";
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "100000",
+        annualReturn: "6.5",
+        monthlyContribution: "",
+      },
+    ];
+
+    const valid = evaluateDraft(draft);
+    expect(valid.errors).toEqual([]);
+    expect(valid.scenario?.accounts[0]?.monthlyContribution).toBe(0);
+    expect(valid.scenario?.accounts[0]?.annualReturn).toBe(0.065);
+
+    draft.accounts[0]!.startBalance = "";
+    const invalid = evaluateDraft(draft);
+    expect(invalid.errors.map((error) => error.path)).toContain(
+      "accounts.0.startBalance",
+    );
+  });
+
+  it("keeps a TFSA retirement flag and drops it from registered types", () => {
+    const draft = createBlankDraft(NOW);
+    draft.identity.birthDate = "1978-05-15";
+    draft.identity.province = "ON";
+    draft.identity.lifJurisdiction = "ON";
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "TFSA",
+        name: "TFSA",
+        startBalance: "1000",
+        annualReturn: "5",
+        retirement: false,
+      },
+    ];
+
+    const tfsa = evaluateDraft(draft);
+    expect(tfsa.scenario?.accounts[0]).toMatchObject({
+      type: "TFSA",
+      retirement: false,
+    });
+
+    draft.accounts[0]!.type = "RRSP";
+    const rrsp = evaluateDraft(draft);
+    expect(rrsp.scenario?.accounts[0]).not.toHaveProperty("retirement");
+  });
+
+  it("parses a stored draft and rejects a malformed one", () => {
+    const draft = createBlankDraft(NOW);
+    expect(parsePlanDraft(draft)).toEqual({ ok: true, draft });
+    expect(parsePlanDraft({ draftVersion: 1 }).ok).toBe(false);
+  });
+});
+
+describe("draft referential cleanup", () => {
+  it("removes events and resets rollover when an account is deleted", () => {
+    const draft = createBlankDraft(NOW);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "1000",
+        annualReturn: "5",
+      },
+    ];
+    draft.events = [newEventDraft("e_1", "a_1")];
+    draft.debts.rollover.account = "a_1";
+
+    const result = removeAccountFromDraft(draft, "a_1");
+    expect(result.removedEvents).toBe(1);
+    expect(result.rolloverReset).toBe(true);
+    expect(result.draft.events).toEqual([]);
+    expect(result.draft.debts.rollover.account).toBe("Proportional");
+  });
+
+  it("clears lump-sum targets when a loan is deleted", () => {
+    const draft = createBlankDraft(NOW);
+    draft.debts.loans = [newLoanDraft("l_1")];
+    draft.debts.lumpSums = [
+      { id: "dl_1", date: "2027-03", amount: "5000", target: "l_1" },
+    ];
+
+    const next = removeLoanFromDraft(draft, "l_1");
+    expect(next.debts.loans).toEqual([]);
+    expect(next.debts.lumpSums[0]?.target).toBeNull();
+  });
+});

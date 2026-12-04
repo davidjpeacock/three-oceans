@@ -19,6 +19,16 @@ const percent = new Intl.NumberFormat("en-CA", {
   maximumFractionDigits: 2,
 });
 
+const dateTime = new Intl.DateTimeFormat("en-CA", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+export function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : dateTime.format(date);
+}
+
 export function formatMoney(value: number): string {
   return money.format(Number.isFinite(value) ? value : 0);
 }

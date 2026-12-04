@@ -1,7 +1,14 @@
-import { useId, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { ColumnFormat } from "../../model/columns";
 import { formatValue } from "../format";
+import { ChartHeightContext } from "./chartHeight";
 import styles from "./ChartFrame.module.css";
 
 export type ChartTableColumn = {
@@ -18,6 +25,36 @@ export type ChartLegendItem = {
   readonly dashed?: boolean;
 };
 
+function Legend({
+  title,
+  items,
+}: {
+  readonly title: string;
+  readonly items: readonly ChartLegendItem[];
+}) {
+  return (
+    <ul className={styles.legend} aria-label={`${title} legend`}>
+      {items.map((item) => (
+        <li key={item.label}>
+          <span
+            className={item.dashed ? styles.dashed : styles.swatch}
+            style={{
+              backgroundColor: item.dashed ? "transparent" : item.color,
+              borderTopColor: item.color,
+            }}
+            aria-hidden="true"
+          />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function prefersPointerExpansion(): boolean {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
 type ChartFrameProps = {
   readonly eyebrow?: string;
   readonly title: string;
@@ -33,8 +70,8 @@ type ChartFrameProps = {
 };
 
 /**
- * A chart, its legend, and an accessible table fallback. Every visual chart in
- * Phase 2 goes through this frame so the table alternative cannot be forgotten.
+ * A chart, its legend, its accessible table fallback, and an expanded dialog.
+ * The visual chart is aria-hidden; the table remains the accessible data view.
  */
 export function ChartFrame({
   eyebrow,
@@ -46,76 +83,238 @@ export function ChartFrame({
   className,
 }: ChartFrameProps) {
   const titleId = useId();
+  const dialogTitleId = useId();
+  const dialogNoteId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [canFullscreen] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      document.fullscreenEnabled &&
+      typeof HTMLElement !== "undefined" &&
+      "requestFullscreen" in HTMLElement.prototype,
+  );
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open && !dialog.open) {
+      dialog.showModal();
+      window.setTimeout(() => closeButtonRef.current?.focus(), 0);
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (open) return;
+    const dialog = dialogRef.current;
+    if (dialog && document.fullscreenElement === dialog) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const handleChange = () => {
+      setIsFullscreen(
+        Boolean(dialogRef.current && document.fullscreenElement === dialogRef.current),
+      );
+    };
+    document.addEventListener("fullscreenchange", handleChange);
+    return () => document.removeEventListener("fullscreenchange", handleChange);
+  }, []);
+
+  function handleClose(): void {
+    setOpen(false);
+    expandButtonRef.current?.focus();
+  }
+
+  function handleCardChartClick(): void {
+    if (prefersPointerExpansion()) setOpen(true);
+  }
+
+  function handleDialogChartClick(): void {
+    if (prefersPointerExpansion()) setOpen(false);
+  }
+
+  async function handleFullscreen(): Promise<void> {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    try {
+      if (document.fullscreenElement === dialog) {
+        await document.exitFullscreen();
+        return;
+      }
+
+      await dialog.requestFullscreen();
+      const orientation =
+        typeof screen === "undefined"
+          ? undefined
+          : (screen.orientation as ScreenOrientation & {
+              lock?: (orientation: string) => Promise<void>;
+            });
+      await orientation?.lock?.("landscape");
+    } catch {
+      // Fullscreen or orientation lock can be denied by the browser.
+    }
+  }
+
+  const legendNode =
+    legend && legend.length > 0 ? (
+      <Legend title={title} items={legend} />
+    ) : null;
+  const describedBy = [description ? `${dialogTitleId}-description` : "", dialogNoteId]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <figure
-      className={[styles.frame, className].filter(Boolean).join(" ")}
-      aria-labelledby={titleId}
-    >
-      <header className={styles.header}>
-        <div className={styles.headingGroup}>
-          {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-          <h3 id={titleId} className={styles.title}>
-            {title}
-          </h3>
-          {description ? (
-            <p className={styles.description}>{description}</p>
-          ) : null}
+    <>
+      <figure
+        className={[styles.frame, className].filter(Boolean).join(" ")}
+        aria-labelledby={titleId}
+      >
+        <header className={styles.header}>
+          <div className={styles.headingGroup}>
+            {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+            <h3 id={titleId} className={styles.title}>
+              {title}
+            </h3>
+            {description ? (
+              <p className={styles.description}>{description}</p>
+            ) : null}
+          </div>
+          <div className={styles.aside}>
+            {legendNode}
+            <button
+              ref={expandButtonRef}
+              type="button"
+              className={`${styles.expand} screen-only`}
+              aria-haspopup="dialog"
+              aria-label={`Expand chart: ${title}`}
+              onClick={() => setOpen(true)}
+            >
+              <span aria-hidden="true">⤢</span>
+              Expand
+            </button>
+          </div>
+        </header>
+
+        <div
+          className={styles.canvas}
+          aria-hidden="true"
+          onClick={handleCardChartClick}
+        >
+          {children}
         </div>
-        {legend && legend.length > 0 ? (
-          <ul className={styles.legend} aria-label={`${title} legend`}>
-            {legend.map((item) => (
-              <li key={item.label}>
-                <span
-                  className={item.dashed ? styles.dashed : styles.swatch}
-                  style={{
-                    backgroundColor: item.dashed ? "transparent" : item.color,
-                    borderTopColor: item.color,
-                  }}
-                  aria-hidden="true"
-                />
-                {item.label}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </header>
 
-      <div className={styles.canvas} aria-hidden="true">
-        {children}
-      </div>
-
-      <details className={styles.data}>
-        <summary>View data table</summary>
-        <div className={styles.tableScroll}>
-          <table>
-            <caption>{table.caption}</caption>
-            <thead>
-              <tr>
-                {table.columns.map((column) => (
-                  <th key={column.key} scope="col">
-                    {column.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((row, index) => (
-                <tr key={String(row["key"] ?? index)}>
+        <details className={styles.data}>
+          <summary>View data table</summary>
+          <div className={styles.tableScroll}>
+            <table>
+              <caption>{table.caption}</caption>
+              <thead>
+                <tr>
                   {table.columns.map((column) => (
-                    <td key={column.key}>
-                      {formatValue(
-                        row[column.key],
-                        column.format ?? "text",
-                      )}
-                    </td>
+                    <th key={column.key} scope="col">
+                      {column.label}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </figure>
+              </thead>
+              <tbody>
+                {table.rows.map((row, index) => (
+                  <tr key={String(row["key"] ?? index)}>
+                    {table.columns.map((column) => (
+                      <td key={column.key}>
+                        {formatValue(
+                          row[column.key],
+                          column.format ?? "text",
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+
+      <dialog
+        ref={dialogRef}
+        className={`${styles.dialog} screen-only`}
+        aria-labelledby={dialogTitleId}
+        aria-describedby={describedBy}
+        onClose={handleClose}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setOpen(false);
+        }}
+      >
+        {open ? (
+          <div className={styles.dialogInner}>
+            <header className={styles.dialogHeader}>
+              <div className={styles.headingGroup}>
+                {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+                <h2 id={dialogTitleId} className={styles.title}>
+                  {title}
+                </h2>
+                {description ? (
+                  <p
+                    id={`${dialogTitleId}-description`}
+                    className={styles.description}
+                  >
+                    {description}
+                  </p>
+                ) : null}
+              </div>
+              <div className={styles.dialogActions}>
+                {canFullscreen ? (
+                  <button
+                    type="button"
+                    className={styles.fullscreen}
+                    onClick={handleFullscreen}
+                  >
+                    {isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  </button>
+                ) : null}
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  className={styles.close}
+                  aria-label="Close expanded chart"
+                  onClick={() => setOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
+            </header>
+
+            {legendNode}
+
+            <p className={styles.rotateHint}>Rotate for a wider view.</p>
+
+            <div
+              className={styles.dialogCanvas}
+              aria-hidden="true"
+              onClick={handleDialogChartClick}
+            >
+              <ChartHeightContext.Provider value="100%">
+                {children}
+              </ChartHeightContext.Provider>
+            </div>
+
+            <p id={dialogNoteId} className="visually-hidden">
+              Visual enlargement of the chart. The chart data table remains in
+              the card.
+            </p>
+          </div>
+        ) : null}
+      </dialog>
+    </>
   );
 }

@@ -1,14 +1,30 @@
-.scroll {
-  overflow-x: auto;
+.frame {
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
 }
 
+.caption {
+  margin: 0;
+  padding: 1rem 1rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scroll {
+  max-height: min(70vh, 40rem);
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  scrollbar-gutter: stable;
+}
+
 .scroll:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .table {
@@ -19,15 +35,6 @@
   color: var(--ink-soft);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
-}
-
-.table caption {
-  padding: 1rem 1rem 0.8rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-align: left;
-  text-transform: uppercase;
 }
 
 .table th,
@@ -44,10 +51,15 @@
   text-align: left;
 }
 
-.table thead th {
+.table thead {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 20;
+  background: var(--surface);
+}
+
+.table thead th {
+  position: static;
   background: var(--surface);
   color: var(--muted);
   font-size: 0.68rem;
@@ -57,8 +69,6 @@
 }
 
 .table thead tr:first-child th {
-  top: 0;
-  z-index: 3;
   padding-top: 0.85rem;
   padding-bottom: 0.35rem;
   border-bottom: 0;
@@ -69,7 +79,6 @@
 }
 
 .table thead tr:last-child th {
-  top: 1.9rem;
   border-bottom: 1px solid var(--line-strong);
 }
 
@@ -101,7 +110,16 @@
 }
 
 .table thead .stickyColumn {
-  z-index: 5;
+  position: sticky;
+  left: 0;
+  z-index: 22;
+}
+
+.table thead .stickyGroup {
+  position: sticky;
+  left: 0;
+  z-index: 21;
+  background: var(--surface);
 }
 
 .table tbody tr:nth-child(even) .stickyColumn {
@@ -113,7 +131,7 @@
 }
 
 @media (max-width: 780px) {
-  .scroll {
+  .frame {
     display: none;
   }
 }

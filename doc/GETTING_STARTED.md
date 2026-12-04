@@ -27,31 +27,34 @@ npm run lint
 
 ## Using the app
 
-The current build renders a synthetic sample scenario so the results surfaces can
-be reviewed before the input form lands:
-
-1. Open the app and review the summary cards and overview chart.
-2. Use the section nav to move between the timeline, retirement charts, debt
-   panel, and assumptions stamp.
-3. Resize to a phone viewport to see the annual cards instead of the desktop
-   grid.
-
-In Phase 3 the flow becomes:
-
-1. Start from a sample scenario or an empty scenario.
-2. Enter your birthdate, province, plan ages, accounts, debts, and pensions.
-3. Review the unified timeline, summary cards, charts, and assumptions stamp.
-4. Download the scenario as JSON. The file is the durable save; browser storage
+1. The app opens on the default sample results so the unified timeline and
+   charts are visible immediately.
+2. Use the header **Samples** menu to switch sample, return to a saved plan, or
+   browse all samples. **Customize this sample** turns the preview into an
+   editable plan; **New plan** starts blank.
+3. Enter your birthdate, province, plan ages, assumptions, accounts, debts,
+   pensions, and dated amounts. Empty parts stay out of the plan.
+4. Fields validate as you leave them. Errors appear beside the field; warnings
+   appear in a summary panel.
+5. Review the unified timeline, summary cards, charts, and assumptions stamp.
+   Scroll tables inside their pane to keep the header and first column in view,
+   and use **Expand** on a chart for the larger dialog.
+6. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
-The current build contains the engine, schema, corpus, and the Phase 2 results
-view. The form and persistence surfaces are the next product phase.
+Browser back/forward moves between the gallery, editor, and results views. It
+does not undo individual field edits.
+
+The form, autosave, sample gallery, JSON import/export, view navigation, frozen
+tables, and chart expansion are implemented. The full print stylesheet,
+accessibility pass, and deployment pipeline are the remaining product phases.
 
 ## Privacy and storage
 
 - Calculations run in the browser.
 - Nothing is uploaded.
-- No account, analytics, tracking, or third-party requests.
+- No accounts, analytics, tracking, external font requests, or third-party
+  requests. Mulish is self-hosted with its OFL license.
 - Scenario files are JSON. Local autosave uses `localStorage`; clearing site data
   can remove it, so download the file when the plan matters.
 

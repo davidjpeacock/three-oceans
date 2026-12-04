@@ -42,6 +42,19 @@ function numeric(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+/**
+ * A debt-only plan has no investment or pension timeline. The results surface
+ * still shows the debt panel, but the retirement-oriented summary cards and
+ * hero copy do not apply.
+ */
+export function isDebtOnlyScenario(scenario: Scenario): boolean {
+  return (
+    scenario.accounts.length === 0 &&
+    scenario.pensions.length === 0 &&
+    scenario.debts.loans.length > 0
+  );
+}
+
 function yearEndRows(
   rows: readonly TimelineRow[],
 ): readonly TimelineRow[] {
@@ -98,7 +111,7 @@ export function buildScenarioView(
 
 /**
  * Registry columns that apply to a section and actually contain values. Columns
- * for absent modules (no debt, no government benefits, no drawdown) never
+ * for absent plan parts (no debt, no government benefits, no drawdown) never
  * reach the rendered surfaces.
  */
 export function columnsForView(
