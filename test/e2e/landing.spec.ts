@@ -1,30 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the sample gallery and opens the unified results view", async ({
+test("lands on the default sample results and switches samples", async ({
   page,
 }) => {
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: /start with a plan/i,
-    }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
-  await expect(page.getByText(/nothing is uploaded/i)).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Public-sector pension" }),
-  ).toBeVisible();
-
-  await page.getByRole("button", { name: "Use this sample" }).first().click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Build your plan" }),
-  ).toBeVisible();
-
-  await page.getByRole("button", { name: "View results" }).first().click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
-  ).toBeVisible();
+  await expect(page.getByText("Sample plan")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the whole plan, in one line/i }),
   ).toBeVisible();
@@ -38,6 +22,17 @@ test("renders the sample gallery and opens the unified results view", async ({
     page.getByRole("heading", { name: /the payoff path/i }),
   ).toBeVisible();
   await expect(page.getByText("View data table").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Single renter with a car loan/ })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Single renter with a car loan",
+    }),
+  ).toBeVisible();
 });
 
 test.describe("mobile", () => {
@@ -45,8 +40,6 @@ test.describe("mobile", () => {
 
   test("renders cards without horizontal scrolling", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Use this sample" }).first().click();
-    await page.getByRole("button", { name: "View results" }).first().click();
 
     await expect(
       page.getByRole("heading", { name: "One card per year" }),

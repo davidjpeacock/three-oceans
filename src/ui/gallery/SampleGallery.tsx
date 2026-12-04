@@ -18,6 +18,7 @@ type SampleGalleryProps = {
   readonly samples: readonly SampleScenario[];
   readonly saved: SavedPlanSummary | null;
   readonly notice?: ReactNode;
+  readonly primaryNav?: ReactNode;
   readonly onContinue: () => void;
   readonly onDiscardSaved: () => void;
   readonly onOpenSample: (sample: SampleScenario) => void;
@@ -133,7 +134,7 @@ function SampleCard({
         </ul>
       </div>
       <Button variant="secondary" onClick={() => onOpen(sample)}>
-        Use this sample
+        Preview this sample
       </Button>
     </article>
   );
@@ -143,6 +144,7 @@ export function SampleGallery({
   samples,
   saved,
   notice,
+  primaryNav,
   onContinue,
   onDiscardSaved,
   onOpenSample,
@@ -155,6 +157,7 @@ export function SampleGallery({
     <AppShell
       skipHref="#start"
       skipLabel="Skip to the start options"
+      primaryNav={primaryNav}
       actions={
         <FileActions
           onExport={onExport}

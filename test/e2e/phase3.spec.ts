@@ -6,7 +6,7 @@ test("builds a scenario from empty and reaches the results view", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start from scratch" }).click();
+  await page.getByRole("button", { name: "New plan" }).click();
 
   await page.getByLabel("Birth date").fill("1978-05-15");
   await page.getByLabel("Province of residence").selectOption("ON");
@@ -31,29 +31,32 @@ test("builds a scenario from empty and reaches the results view", async ({
   await expect(page.getByText("Portfolio at retirement")).toBeVisible();
 });
 
-test("autosaves a draft and restores it after reload", async ({ page }) => {
+test("autosaves a draft and restores it on the saved plan results", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Use this sample" }).first().click();
+  await page.getByRole("button", { name: "Customize this sample" }).click();
 
   await expect(page.getByText(/Autosaved in this browser/i)).toBeVisible();
 
   await page.reload();
   await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
+  await expect(page.getByText("Saved plan")).toBeVisible();
+
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Browse all samples/ }).click();
+  await expect(
     page.getByRole("heading", { name: "Continue your saved plan" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Continue planning" }).click();
-
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Build your plan" }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Birth date")).toHaveValue("1976-06-15");
 });
 
 test("round-trips an edited plan through a downloaded JSON file", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Use this sample" }).first().click();
+  await page.getByRole("button", { name: "Customize this sample" }).click();
   await page.getByLabel("Account name").first().fill("Edited RRSP");
 
   const downloadPromise = page.waitForEvent("download");
@@ -67,7 +70,8 @@ test("round-trips an edited plan through a downloaded JSON file", async ({
   expect(text).not.toContain('"results"');
   expect(text).not.toContain('"timeline"');
 
-  await page.getByRole("button", { name: "Back to samples" }).first().click();
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Browse all samples/ }).click();
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .getByLabel("Import a Three Oceans JSON file")
@@ -79,7 +83,7 @@ test("round-trips an edited plan through a downloaded JSON file", async ({
   );
 });
 
-test("reports an unreadable import without replacing the plan", async ({
+test("reports an unreadable import without replacing the sample", async ({
   page,
 }) => {
   await page.goto("/");
@@ -93,7 +97,40 @@ test("reports an unreadable import without replacing the plan", async ({
 
   await expect(page.getByText("This file is not valid JSON")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: /start with a plan/i }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+  ).toBeVisible();
+});
+
+test("moves between results and the editor from the header", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Results", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit my plan" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
 });
 
@@ -104,7 +141,7 @@ test.describe("mobile validation", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Start from scratch" }).click();
+    await page.getByRole("button", { name: "New plan" }).click();
     await page.getByRole("button", { name: "View results" }).first().click();
 
     await expect(

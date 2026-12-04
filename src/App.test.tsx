@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -16,64 +17,75 @@ function renderApp() {
   return render(<App today="2026-12-03" now={() => NOW} />);
 }
 
+function openSamplesMenu() {
+  fireEvent.click(screen.getByRole("button", { name: /^Samples$/ }));
+}
+
 describe("App", () => {
   beforeEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, "", "/");
   });
 
-  it("lands on the sample gallery", () => {
+  it("lands on the default sample results", () => {
     renderApp();
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /start with a plan/i,
+        name: "Public-sector pension",
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Sample plan")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Public-sector pension" }),
+      screen.getByRole("heading", { name: /the whole plan, in one line/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Single renter with a car loan" }),
+      screen.getByRole("button", { name: "Customize this sample" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/nothing is uploaded/i)).toBeInTheDocument();
   });
 
-  it("opens a sample in the editor and then the results view", () => {
+  it("switches samples from the header menu", () => {
     renderApp();
-
+    openSamplesMenu();
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Use this sample" })[0]!,
+      screen.getByRole("button", { name: /Single renter with a car loan/ }),
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Single renter with a car loan",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("customizes a sample into the editor and returns to plan results", () => {
+    renderApp();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Customize this sample" }),
     );
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Build your plan" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "You", level: 2 }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Sample loaded into the editor")).toBeInTheDocument();
 
     fireEvent.click(
       screen.getAllByRole("button", { name: "View results" })[0]!,
     );
-
     expect(
       screen.getByRole("heading", {
         level: 1,
         name: "Your retirement plan",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /the whole plan, in one line/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Saved plan")).toBeInTheDocument();
   });
 
   it("blocks results and explains the missing identity fields", () => {
     renderApp();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Start from scratch" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "New plan" }));
     fireEvent.click(
       screen.getAllByRole("button", { name: "View results" })[0]!,
     );
@@ -89,13 +101,12 @@ describe("App", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("restores an autosaved draft after a reload", async () => {
+  it("restores an autosaved draft after a reload and lands on its results", async () => {
     const first = renderApp();
 
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Use this sample" })[0]!,
+      screen.getByRole("button", { name: "Customize this sample" }),
     );
-
     await waitFor(() => {
       expect(screen.getByText(/Autosaved in this browser/i)).toBeInTheDocument();
     });
@@ -104,15 +115,48 @@ describe("App", () => {
 
     renderApp();
     expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Your retirement plan",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Saved plan")).toBeInTheDocument();
+
+    openSamplesMenu();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Browse all samples/ }),
+    );
+    expect(
       screen.getByRole("heading", { name: "Continue your saved plan" }),
     ).toBeInTheDocument();
+  });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Continue planning" }),
-    );
+  it("moves between views with popstate history state", () => {
+    renderApp();
 
+    act(() => {
+      window.dispatchEvent(
+        new PopStateEvent("popstate", {
+          state: { view: "gallery", sampleId: null },
+        }),
+      );
+    });
     expect(
-      screen.getByRole("heading", { level: 1, name: "Build your plan" }),
+      screen.getByRole("heading", { level: 1, name: /start with a plan/i }),
+    ).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(
+        new PopStateEvent("popstate", {
+          state: { view: "results", sampleId: "renter-car-loan" },
+        }),
+      );
+    });
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Single renter with a car loan",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -141,12 +185,6 @@ describe("App", () => {
 
   it("surfaces an import failure on the results view without leaving it", async () => {
     renderApp();
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Use this sample" })[0]!,
-    );
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "View results" })[0]!,
-    );
 
     const input = screen.getByLabelText(
       "Import a Three Oceans JSON file",
@@ -164,7 +202,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your retirement plan",
+        name: "Public-sector pension",
       }),
     ).toBeInTheDocument();
   });
@@ -186,7 +224,7 @@ describe("App", () => {
 
     renderApp();
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Use this sample" })[0]!,
+      screen.getByRole("button", { name: "Customize this sample" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Download JSON" }));
 

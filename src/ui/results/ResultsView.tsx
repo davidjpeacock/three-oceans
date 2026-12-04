@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 
 import type { Scenario } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
+import { SectionNav } from "../app/SectionNav";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView } from "./buildView";
@@ -22,6 +23,7 @@ type ResultsViewProps = {
   readonly badge?: ReactNode;
   readonly actions?: ReactNode;
   readonly notice?: ReactNode;
+  readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
 };
 
@@ -53,6 +55,7 @@ export function ResultsView({
   badge,
   actions,
   notice,
+  primaryNav,
   onHome,
 }: ResultsViewProps) {
   const view = useMemo(
@@ -80,16 +83,18 @@ export function ResultsView({
     <AppShell
       skipHref="#summary"
       skipLabel="Skip to plan summary"
-      navItems={navItems.map(({ href, label }) => ({ href, label }))}
-      badge={badge}
       actions={actions}
+      primaryNav={primaryNav}
       onHome={onHome}
     >
       <section className={styles.hero} aria-labelledby="page-title">
-          <p className={styles.eyebrow}>
-            {view.scenario.you.province} · Plan to age{" "}
-            {view.scenario.you.planEndAge}
-          </p>
+          <div className={styles.heroTop}>
+            <p className={styles.eyebrow}>
+              {view.scenario.you.province} · Plan to age{" "}
+              {view.scenario.you.planEndAge}
+            </p>
+            {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
+          </div>
           <h1 id="page-title" className={styles.title}>
             {title}
           </h1>
@@ -105,6 +110,12 @@ export function ResultsView({
             </p>
           </div>
         </section>
+
+        <SectionNav
+          items={navItems.map(({ href, label }) => ({ href, label }))}
+          label="Result sections"
+          screenOnly
+        />
 
         {notice}
 

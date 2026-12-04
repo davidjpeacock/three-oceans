@@ -8,10 +8,13 @@ import {
 } from "./io/storage";
 import { formatLocalDate } from "./model/dates";
 import {
+  DEFAULT_SAMPLE_ID,
   SAMPLE_SCENARIOS,
+  sampleById,
   type SampleScenario,
 } from "./schema/samples";
 import type { Scenario, ValidationProblem } from "./schema/scenario";
+import { Badge } from "./ui/app/Badge";
 import { Button } from "./ui/app/Button";
 import { FileActions } from "./ui/app/FileActions";
 import { Notice } from "./ui/app/Notice";
@@ -19,6 +22,8 @@ import type {
   AutosaveState,
   LastFileState,
 } from "./ui/app/planStatus";
+import { ViewNav } from "./ui/app/ViewNav";
+import type { AppView, ViewHistoryState } from "./ui/app/view";
 import { SampleGallery } from "./ui/gallery/SampleGallery";
 import { ResultsView } from "./ui/results/ResultsView";
 import {
@@ -31,8 +36,6 @@ import {
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
 import { formatTimestamp } from "./ui/format";
-
-type View = "gallery" | "editor" | "results";
 
 type StorageIssue =
   | { readonly kind: "corrupt"; readonly message: string }
@@ -50,6 +53,8 @@ type InitialWorkspace = {
   readonly lastFile: LastFileState;
   readonly autosave: AutosaveState;
   readonly storageIssue: StorageIssue | null;
+  readonly view: AppView;
+  readonly activeSampleId: string | null;
 };
 
 function localToday(): string {
@@ -92,6 +97,8 @@ function loadInitialWorkspace(): InitialWorkspace {
       lastFile: null,
       autosave: { status: "idle" },
       storageIssue: null,
+      view: "results",
+      activeSampleId: DEFAULT_SAMPLE_ID,
     };
   }
 
@@ -101,6 +108,8 @@ function loadInitialWorkspace(): InitialWorkspace {
       lastFile: null,
       autosave: { status: "idle" },
       storageIssue: { kind: "unavailable", message: read.message },
+      view: "results",
+      activeSampleId: DEFAULT_SAMPLE_ID,
     };
   }
 
@@ -110,6 +119,8 @@ function loadInitialWorkspace(): InitialWorkspace {
       lastFile: null,
       autosave: { status: "idle" },
       storageIssue: { kind: "corrupt", message: read.message },
+      view: "results",
+      activeSampleId: DEFAULT_SAMPLE_ID,
     };
   }
 
@@ -123,20 +134,27 @@ function loadInitialWorkspace(): InitialWorkspace {
         kind: "corrupt",
         message: parsed.message,
       },
+      view: "results",
+      activeSampleId: DEFAULT_SAMPLE_ID,
     };
   }
 
+  const evaluation = evaluateDraft(parsed.draft);
+  const lastFile =
+    read.plan.lastFileAt && read.plan.lastFileAction
+      ? {
+          at: read.plan.lastFileAt,
+          action: read.plan.lastFileAction,
+        }
+      : null;
+
   return {
     draft: parsed.draft,
-    lastFile:
-      read.plan.lastFileAt && read.plan.lastFileAction
-        ? {
-            at: read.plan.lastFileAt,
-            action: read.plan.lastFileAction,
-          }
-        : null,
+    lastFile,
     autosave: { status: "saved", at: read.plan.savedAt },
     storageIssue: null,
+    view: evaluation.scenario ? "results" : "editor",
+    activeSampleId: null,
   };
 }
 
@@ -177,7 +195,10 @@ type AppProps = {
 export function App({ today, now = systemNow }: AppProps = {}) {
   const currentToday = today ?? localToday();
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
-  const [view, setView] = useState<View>("gallery");
+  const [view, setView] = useState<AppView>(initial.view);
+  const [activeSampleId, setActiveSampleId] = useState<string | null>(
+    initial.activeSampleId,
+  );
   const [draft, setDraft] = useState<PlanDraft | null>(initial.draft);
   const [lastFile, setLastFile] = useState<LastFileState>(initial.lastFile);
   const [autosave, setAutosave] = useState<AutosaveState>(initial.autosave);
@@ -255,10 +276,77 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     document.body.scrollTop = 0;
   }, [view]);
 
+  useEffect(() => {
+    const state: ViewHistoryState = {
+      view: initial.view,
+      sampleId: initial.activeSampleId,
+    };
+    window.history.replaceState(
+      state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }, [initial]);
+
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as Partial<ViewHistoryState> | null;
+      if (
+        !state ||
+        (state.view !== "gallery" &&
+          state.view !== "editor" &&
+          state.view !== "results")
+      ) {
+        return;
+      }
+      setView(state.view);
+      setActiveSampleId(state.sampleId ?? null);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const evaluation = useMemo(
     () => (draft ? evaluateDraft(draft) : null),
     [draft],
   );
+
+  const savedScenario = evaluation?.scenario ?? null;
+  const defaultSample =
+    sampleById(DEFAULT_SAMPLE_ID) ?? SAMPLE_SCENARIOS[0]!;
+  const activeSample = sampleById(activeSampleId);
+  const fallbackSample = draft ? null : defaultSample;
+  const resultSample = activeSample ?? (savedScenario ? null : fallbackSample);
+  const resultScenario =
+    resultSample?.scenario ?? savedScenario ?? defaultSample.scenario;
+  const canShowResults = resultSample !== null || savedScenario !== null;
+  const renderedView: AppView =
+    view === "results" && !canShowResults
+      ? draft
+        ? "editor"
+        : "gallery"
+      : view;
+
+  function navigate(
+    nextView: AppView,
+    nextSampleId: string | null = activeSampleId,
+  ): void {
+    if (nextView === view && nextSampleId === activeSampleId) return;
+
+    setView(nextView);
+    setActiveSampleId(nextSampleId);
+
+    const state: ViewHistoryState = {
+      view: nextView,
+      sampleId: nextSampleId,
+    };
+    window.history.pushState(
+      state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }
 
   function changeDraft(next: PlanDraft): void {
     setDraft({ ...next, updatedAt: now() });
@@ -273,13 +361,23 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     );
   }
 
-  function openSample(sample: SampleScenario): void {
+  function showSample(sample: SampleScenario): void {
+    setActiveSampleId(sample.id);
+    navigate("results", sample.id);
+  }
+
+  function customizeSample(sample: SampleScenario): void {
     if (!confirmReplace()) return;
     setDraft(draftFromScenario(sample.scenario));
     setAutosave({ status: "pending" });
     setStorageIssue(null);
-    setNotice(null);
-    setView("editor");
+    setActiveSampleId(null);
+    setNotice({
+      tone: "info",
+      title: "Sample loaded into the editor",
+      message: `You are now editing a copy of “${sample.name}”.`,
+    });
+    navigate("editor", null);
   }
 
   function startBlank(): void {
@@ -287,17 +385,19 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     setDraft(createBlankDraft(now()));
     setAutosave({ status: "pending" });
     setStorageIssue(null);
+    setActiveSampleId(null);
     setNotice({
       tone: "info",
       title: "Empty plan started",
       message:
         "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
     });
-    setView("editor");
+    navigate("editor", null);
   }
 
   function continueSaved(): void {
-    setView("editor");
+    setActiveSampleId(null);
+    navigate("editor", null);
   }
 
   function discardSaved(): void {
@@ -314,11 +414,13 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     setLastFile(null);
     setAutosave({ status: "idle" });
     setStorageIssue(null);
+    setActiveSampleId(null);
     setNotice({
       tone: "info",
       title: "Saved draft discarded",
       message: "This browser no longer holds a saved draft.",
     });
+    navigate("results", null);
   }
 
   async function importFile(file: File): Promise<void> {
@@ -371,7 +473,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     setAutosave({ status: "pending" });
     setLastFile({ at: now(), action: "imported" });
     setStorageIssue(null);
-    setView("editor");
+    setActiveSampleId(null);
     setNotice({
       tone: "success",
       title: "Plan imported",
@@ -382,21 +484,22 @@ export function App({ today, now = systemNow }: AppProps = {}) {
             } listed in the plan form.`
           : "The file was loaded and is ready to edit.",
     });
+    navigate("editor", null);
   }
 
   function exportFile(): void {
-    if (!evaluation?.scenario) {
+    if (!savedScenario) {
       setNotice({
         tone: "error",
         title: "This plan is not ready to export",
         message:
-          "Fix the fields listed in the form before downloading the JSON file.",
+          "Customize a sample or fix the fields listed in the form before downloading the JSON file.",
       });
       return;
     }
 
     try {
-      downloadScenarioFile(evaluation.scenario);
+      downloadScenarioFile(savedScenario);
       setLastFile({ at: now(), action: "exported" });
     } catch {
       setNotice({
@@ -408,8 +511,15 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     }
   }
 
-  function goToGallery(): void {
-    setView("gallery");
+  function goHome(): void {
+    if (!draft) {
+      setActiveSampleId(DEFAULT_SAMPLE_ID);
+      navigate("results", DEFAULT_SAMPLE_ID);
+      return;
+    }
+
+    setActiveSampleId(null);
+    navigate(evaluation?.scenario ? "results" : "editor", null);
   }
 
   const storageNotice =
@@ -482,33 +592,91 @@ export function App({ today, now = systemNow }: AppProps = {}) {
         }
       : null;
 
-  if (view === "results" && evaluation?.scenario) {
-    const scenario = evaluation.scenario;
+  const primaryNav = (
+    <ViewNav
+      view={renderedView}
+      hasDraft={draft !== null}
+      draftNeedsAttention={Boolean(
+        draft && evaluation && evaluation.errors.length > 0,
+      )}
+      activeSampleId={activeSampleId}
+      canShowResults={canShowResults}
+      samples={SAMPLE_SCENARIOS}
+      onShowGallery={() => navigate("gallery", activeSampleId)}
+      onShowResults={() => navigate("results", activeSampleId)}
+      onEditPlan={() => {
+        setActiveSampleId(null);
+        navigate("editor", null);
+      }}
+      onShowSample={showSample}
+      onShowSavedPlan={() => {
+        setActiveSampleId(null);
+        navigate("results", null);
+      }}
+      onStartNew={startBlank}
+    />
+  );
+
+  if (renderedView === "results") {
     return (
       <ResultsView
-        scenario={scenario}
+        scenario={resultScenario}
         today={currentToday}
-        title="Your retirement plan"
-        description={planDescription(scenario)}
+        title={resultSample ? resultSample.name : "Your retirement plan"}
+        description={
+          resultSample
+            ? resultSample.description
+            : planDescription(resultScenario)
+        }
+        badge={
+          resultSample ? (
+            <Badge tone="sample">Sample plan</Badge>
+          ) : (
+            <Badge tone="saved">Saved plan</Badge>
+          )
+        }
         notice={notices}
+        primaryNav={primaryNav}
         actions={
           <>
             <FileActions
               onExport={exportFile}
               onImport={importFile}
-              exportDisabled={false}
+              exportDisabled={resultSample !== null}
+              exportHint={
+                resultSample
+                  ? "Customize this sample before downloading it."
+                  : undefined
+              }
             />
-            <Button small variant="primary" onClick={() => setView("editor")}>
-              Edit plan
-            </Button>
+            {resultSample ? (
+              <Button
+                small
+                variant="primary"
+                onClick={() => customizeSample(resultSample)}
+              >
+                Customize this sample
+              </Button>
+            ) : (
+              <Button
+                small
+                variant="primary"
+                onClick={() => {
+                  setActiveSampleId(null);
+                  navigate("editor", null);
+                }}
+              >
+                Edit plan
+              </Button>
+            )}
           </>
         }
-        onHome={goToGallery}
+        onHome={goHome}
       />
     );
   }
 
-  if (view === "editor" && draft && evaluation) {
+  if (renderedView === "editor" && draft && evaluation) {
     return (
       <ScenarioForm
         draft={draft}
@@ -517,9 +685,13 @@ export function App({ today, now = systemNow }: AppProps = {}) {
         autosave={autosave}
         lastFile={lastFile}
         notice={notices}
+        primaryNav={primaryNav}
         onDraftChange={changeDraft}
-        onViewResults={() => setView("results")}
-        onBackToGallery={goToGallery}
+        onViewResults={() => {
+          setActiveSampleId(null);
+          navigate("results", null);
+        }}
+        onBackToGallery={() => navigate("gallery", activeSampleId)}
         onExport={exportFile}
         onImport={importFile}
       />
@@ -531,13 +703,14 @@ export function App({ today, now = systemNow }: AppProps = {}) {
       samples={SAMPLE_SCENARIOS}
       saved={saved}
       notice={notices}
+      primaryNav={primaryNav}
       onContinue={continueSaved}
       onDiscardSaved={discardSaved}
-      onOpenSample={openSample}
+      onOpenSample={showSample}
       onStartBlank={startBlank}
       onImport={importFile}
       onExport={exportFile}
-      exportDisabled={!evaluation?.scenario}
+      exportDisabled={!savedScenario}
     />
   );
 }

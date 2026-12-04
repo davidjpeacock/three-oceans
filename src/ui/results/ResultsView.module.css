@@ -4,6 +4,23 @@
   border-bottom: 1px solid var(--line-strong);
 }
 
+.heroTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.heroTop .eyebrow {
+  margin: 0;
+}
+
+.heroBadge {
+  display: flex;
+  align-items: center;
+}
+
 .eyebrow {
   margin: 0 0 0.8rem;
   color: var(--accent);

@@ -320,6 +320,14 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
  * The first gallery entry is also the long-standing Phase 2 sample. Keep these
  * exports while the form and results tests still use a single scenario.
  */
+export const DEFAULT_SAMPLE_ID = "public-sector-pension";
+
+export function sampleById(
+  id: string | null | undefined,
+): SampleScenario | null {
+  return SAMPLE_SCENARIOS.find((sample) => sample.id === id) ?? null;
+}
+
 export const SAMPLE_SCENARIO = SAMPLE_SCENARIOS[0]!.scenario;
 export const SAMPLE_SCENARIO_NAME = SAMPLE_SCENARIOS[0]!.name;
 export const SAMPLE_SCENARIO_DESCRIPTION = SAMPLE_SCENARIOS[0]!.description;

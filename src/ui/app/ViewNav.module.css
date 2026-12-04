@@ -1,0 +1,154 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tab,
+.menuSummary,
+.newPlan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tab:hover:not(:disabled),
+.menuSummary:hover,
+.menuSummary[aria-expanded="true"],
+.menu[data-active="true"] .menuSummary {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.tab[aria-current="page"] {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.newPlan {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.newPlan:hover {
+  border-color: #0b3f27;
+  background: #0b3f27;
+}
+
+.menu {
+  position: relative;
+}
+
+.menuSummary {
+  list-style: none;
+}
+
+.chevron {
+  font-size: 0.62rem;
+  opacity: 0.65;
+}
+
+.menuPanel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 30;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow:
+    0 1px 0 rgba(23, 22, 20, 0.03),
+    0 18px 42px rgba(23, 22, 20, 0.16);
+}
+
+.menuHeading {
+  margin: 0.35rem 0.55rem 0.3rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.menuList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 0.52rem 0.55rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.menuItem:hover,
+.menuItem[aria-current="page"] {
+  background: var(--accent-wash);
+}
+
+.menuItemTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.menuItemMeta {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.check {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.divider {
+  height: 1px;
+  margin: 0.4rem 0.25rem;
+  background: var(--line);
+}
+
+@media (max-width: 860px) {
+  .nav {
+    flex-basis: 100%;
+    order: 3;
+  }
+}

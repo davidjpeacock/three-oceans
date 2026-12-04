@@ -8,7 +8,7 @@ export type AppNavItem = {
 };
 
 type AppShellProps = {
-  readonly navItems?: readonly AppNavItem[];
+  readonly primaryNav?: ReactNode;
   readonly badge?: ReactNode;
   readonly actions?: ReactNode;
   readonly skipHref?: string;
@@ -53,7 +53,7 @@ export function Wordmark() {
 }
 
 export function AppShell({
-  navItems = [],
+  primaryNav,
   badge,
   actions,
   skipHref = "#main-content",
@@ -81,21 +81,17 @@ export function AppShell({
           <span>Three Oceans</span>
         </a>
 
-        {navItems.length > 0 ? (
-          <nav className={`${styles.nav} screen-only`} aria-label="Sections">
-            <ul>
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        {primaryNav ? (
+          <div className={`${styles.primaryNavSlot} screen-only`}>
+            {primaryNav}
+          </div>
         ) : null}
 
         <div className={styles.end}>
           {badge ? <div className={styles.badgeSlot}>{badge}</div> : null}
-          {actions ? <div className={styles.actions}>{actions}</div> : null}
+          {actions ? (
+            <div className={`${styles.actions} screen-only`}>{actions}</div>
+          ) : null}
         </div>
       </header>
 

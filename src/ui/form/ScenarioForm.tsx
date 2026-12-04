@@ -11,6 +11,7 @@ import {
 import { AppShell } from "../app/AppShell";
 import { Button } from "../app/Button";
 import { FileActions } from "../app/FileActions";
+import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
 import { formatTimestamp } from "../format";
 import { PlanStatus } from "./PlanStatus";
@@ -69,6 +70,7 @@ type ScenarioFormProps = {
   readonly autosave: AutosaveState;
   readonly lastFile: LastFileState;
   readonly notice?: ReactNode;
+  readonly primaryNav?: ReactNode;
   readonly onDraftChange: (draft: PlanDraft) => void;
   readonly onViewResults: () => void;
   readonly onBackToGallery: () => void;
@@ -329,6 +331,7 @@ export function ScenarioForm({
   autosave,
   lastFile,
   notice,
+  primaryNav,
   onDraftChange,
   onViewResults,
   onBackToGallery,
@@ -628,6 +631,7 @@ export function ScenarioForm({
     <AppShell
       skipHref="#plan-form"
       skipLabel="Skip to the plan form"
+      primaryNav={primaryNav}
       actions={
         <>
           <FileActions
@@ -680,25 +684,17 @@ export function ScenarioForm({
         onExport={onExport}
       />
 
-      <nav className={styles.sectionNav} aria-label="Plan form sections">
-        <ul>
-          {navSections.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                onClick={() =>
-                  setOpen((previous) => ({ ...previous, [section.id]: true }))
-                }
-              >
-                {section.label}
-                {section.count ? (
-                  <span className={styles.navCount}>{section.count}</span>
-                ) : null}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SectionNav
+        label="Plan form sections"
+        screenOnly
+        items={navSections.map((section) => ({
+          href: `#${section.id}`,
+          label: section.label,
+          count: section.count,
+          onClick: () =>
+            setOpen((previous) => ({ ...previous, [section.id]: true })),
+        }))}
+      />
 
       {visibleErrors.length > 0 ? (
         <section

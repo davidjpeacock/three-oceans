@@ -56,40 +56,8 @@
   color: var(--accent);
 }
 
-.nav {
-  margin-left: auto;
+.primaryNavSlot {
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.nav::-webkit-scrollbar {
-  display: none;
-}
-
-.nav ul {
-  display: flex;
-  gap: 0.2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nav a {
-  display: inline-block;
-  padding: 0.45rem 0.65rem;
-  border-radius: 999px;
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.nav a:hover {
-  background: var(--accent-wash);
-  color: var(--ink);
 }
 
 .end {
@@ -97,11 +65,8 @@
   flex: none;
   align-items: center;
   gap: 0.55rem;
+  min-width: 0;
   margin-left: auto;
-}
-
-.nav + .end {
-  margin-left: 0;
 }
 
 .badgeSlot {
@@ -144,24 +109,18 @@
     padding-inline: 1rem;
   }
 
-  .nav {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    overflow: visible;
-  }
-
-  .nav ul {
-    flex-wrap: wrap;
-    gap: 0.15rem 0.25rem;
-  }
-
-  .nav a {
-    padding: 0.35rem 0.5rem;
-  }
-
   .end {
-    margin-left: auto;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .primaryNavSlot {
+    flex-basis: 100%;
+    order: 3;
   }
 
   .main {
