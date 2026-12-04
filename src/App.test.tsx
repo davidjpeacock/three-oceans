@@ -69,7 +69,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Build your plan" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Sample loaded into the editor")).toBeInTheDocument();
+    expect(screen.getByText("Sample copied into your plan")).toBeInTheDocument();
 
     fireEvent.click(
       screen.getAllByRole("button", { name: "View results" })[0]!,

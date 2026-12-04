@@ -374,8 +374,8 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     setActiveSampleId(null);
     setNotice({
       tone: "info",
-      title: "Sample loaded into the editor",
-      message: `You are now editing a copy of “${sample.name}”.`,
+      title: "Sample copied into your plan",
+      message: `You are now working with a copy of “${sample.name}”. Edit the fields or download the JSON when ready.`,
     });
     navigate("editor", null);
   }
