@@ -505,13 +505,14 @@ function buildCandidate(draft: PlanDraft): {
   return { candidate, errors };
 }
 
-function dedupeProblems(problems: readonly ValidationProblem[]): ValidationProblem[] {
+function dedupeErrorsByPath(
+  problems: readonly ValidationProblem[],
+): ValidationProblem[] {
   const seen = new Set<string>();
   const result: ValidationProblem[] = [];
   problems.forEach((problem) => {
-    const key = `${problem.path}\u0000${problem.message}`;
-    if (seen.has(key)) return;
-    seen.add(key);
+    if (seen.has(problem.path)) return;
+    seen.add(problem.path);
     result.push(problem);
   });
   return result;
@@ -554,13 +555,13 @@ export function evaluateDraft(draft: PlanDraft): FormEvaluation {
 
     return {
       scenario: null,
-      errors: dedupeProblems([...buildErrors, ...schemaErrors]),
+      errors: dedupeErrorsByPath([...buildErrors, ...schemaErrors]),
       warnings: [],
     };
   }
 
   const validation = validateScenario(parsed.data);
-  const errors = dedupeProblems([
+  const errors = dedupeErrorsByPath([
     ...buildErrors,
     ...(validation.ok ? [] : validation.errors),
   ]);

@@ -110,9 +110,15 @@ test.describe("mobile validation", () => {
     await expect(
       page.getByRole("heading", { name: /fix .* fields before viewing/i }),
     ).toBeVisible();
+    await expect(page.getByRole("alert")).toBeFocused();
     await expect(
-      page.getByRole("link", { name: /Birth date.*calendar date/i }),
+      page.getByRole("link", { name: /Birth date.*YYYY-MM-DD/i }),
     ).toBeVisible();
+
+    await page
+      .getByRole("link", { name: /Birth date.*YYYY-MM-DD/i })
+      .click();
+    await expect(page.getByLabel("Birth date")).toBeFocused();
 
     const overflow = await page.evaluate(() => ({
       body: document.body.scrollWidth,

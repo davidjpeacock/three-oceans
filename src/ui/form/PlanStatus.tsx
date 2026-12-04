@@ -11,6 +11,10 @@ type PlanStatusProps = {
   readonly onExport: () => void;
 };
 
+function sentence(value: string): string {
+  return value.endsWith(".") ? value : `${value}.`;
+}
+
 function autosaveText(autosave: AutosaveState): string {
   switch (autosave.status) {
     case "idle":
@@ -18,7 +22,9 @@ function autosaveText(autosave: AutosaveState): string {
     case "pending":
       return "Saving in this browser…";
     case "saved":
-      return `Autosaved in this browser ${formatTimestamp(autosave.at)}.`;
+      return sentence(
+        `Autosaved in this browser ${formatTimestamp(autosave.at)}`,
+      );
     case "error":
       return `Autosave is unavailable: ${autosave.message}`;
   }
@@ -32,9 +38,13 @@ export function PlanStatus({
   onExport,
 }: PlanStatusProps) {
   const fileText = lastFile
-    ? `${
-        lastFile.action === "exported" ? "Last saved to file" : "Loaded from file"
-      } ${formatTimestamp(lastFile.at)}.`
+    ? sentence(
+        `${
+          lastFile.action === "exported"
+            ? "Last saved to file"
+            : "Loaded from file"
+        } ${formatTimestamp(lastFile.at)}`,
+      )
     : "Not saved to a file yet.";
 
   return (

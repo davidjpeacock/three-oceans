@@ -61,7 +61,7 @@ describe("ScenarioForm", () => {
     fireEvent.blur(input);
 
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("Use a real calendar date.")).toBeInTheDocument();
+    expect(screen.getByText("Use a YYYY-MM-DD date.")).toBeInTheDocument();
   });
 
   it("requires an account type and keeps the TFSA question conditional", () => {

@@ -446,6 +446,25 @@ export function ScenarioForm({
     const account = draft.accounts[index];
     if (!account) return;
     const result = removeAccountFromDraft(draft, account.id);
+    if (result.removedEvents > 0 || result.rolloverReset) {
+      const linked = [
+        result.removedEvents > 0
+          ? `${result.removedEvents} linked ${
+              result.removedEvents === 1 ? "event" : "events"
+            }`
+          : "",
+        result.rolloverReset ? "the debt rollover target" : "",
+      ]
+        .filter(Boolean)
+        .join(" and ");
+      if (
+        !window.confirm(
+          `Removing this account also removes ${linked}. Continue?`,
+        )
+      ) {
+        return;
+      }
+    }
     update(result.draft);
     setTouched(new Set());
   }
@@ -462,6 +481,19 @@ export function ScenarioForm({
   function removeLoan(index: number): void {
     const loan = draft.debts.loans[index];
     if (!loan) return;
+    const targeted = draft.debts.lumpSums.filter(
+      (lumpSum) => lumpSum.target === loan.id,
+    ).length;
+    if (
+      targeted > 0 &&
+      !window.confirm(
+        `Removing this loan clears ${targeted} lump-sum ${
+          targeted === 1 ? "target" : "targets"
+        }. Continue?`,
+      )
+    ) {
+      return;
+    }
     update(removeLoanFromDraft(draft, loan.id));
     setTouched(new Set());
   }
@@ -1030,7 +1062,7 @@ export function ScenarioForm({
             {draft.accounts.map((account, index) => {
               const title = account.name.trim() || `Account ${index + 1}`;
               return (
-                <article key={account.id} className={styles.item}>
+                <article key={`${account.id}-${index}`} className={styles.item}>
                   <ItemHeader
                     title={title}
                     badge={account.type || "Type required"}
@@ -1320,7 +1352,7 @@ export function ScenarioForm({
               {draft.debts.loans.map((loan, index) => {
                 const title = loan.name.trim() || `Loan ${index + 1}`;
                 return (
-                  <article key={loan.id} className={styles.item}>
+                  <article key={`${loan.id}-${index}`} className={styles.item}>
                     <ItemHeader
                       title={title}
                       badge="Loan"
@@ -1396,7 +1428,7 @@ export function ScenarioForm({
             ) : null}
             <div className={styles.items}>
               {draft.debts.lumpSums.map((lumpSum, index) => (
-                <article key={lumpSum.id} className={styles.item}>
+                <article key={`${lumpSum.id}-${index}`} className={styles.item}>
                   <ItemHeader
                     title={`Lump sum ${index + 1}`}
                     badge={lumpSum.date || "Date required"}
@@ -1500,7 +1532,7 @@ export function ScenarioForm({
                 const title =
                   pension.name.trim() || `Pension ${index + 1}`;
                 return (
-                  <article key={pension.id} className={styles.item}>
+                  <article key={`${pension.id}-${index}`} className={styles.item}>
                     <ItemHeader
                       title={title}
                       badge="DB pension"
@@ -1607,7 +1639,7 @@ export function ScenarioForm({
           >
             <div className={styles.items}>
               {draft.events.map((event, index) => (
-                <article key={event.id} className={styles.item}>
+                <article key={`${event.id}-${index}`} className={styles.item}>
                   <ItemHeader
                     title={`Event ${index + 1}`}
                     badge={event.date || "Date required"}
