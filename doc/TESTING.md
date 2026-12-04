@@ -103,8 +103,9 @@ independent and green.
 projection identities, debt rollover, timeline merging, column ids and filters,
 and corpus structure. Component tests live beside the UI:
 
-- `src/App.test.tsx` covers the gallery landing, sample-to-results flow,
-  autosave restore, JSON import, and the file indicator;
+- `src/App.test.tsx` covers the default sample landing, the sample menu, saved
+  plan restore, header and history navigation, JSON import, and the file
+  indicator;
 - `src/ui/form/draft.test.ts` covers sample round-trips, draft parsing,
   required values, account type switching, and referential cleanup;
 - `src/ui/form/ScenarioForm.test.tsx` covers blur validation, the required
@@ -121,8 +122,10 @@ React Testing Library.
 
 `test/e2e/` is configured with Playwright. It covers:
 
-- the sample gallery and the unified results view;
+- the default sample results landing and header sample switching;
+- the unified results view and the gallery sample chooser;
 - building a scenario from empty through the form;
+- header navigation between results and the editor, including browser history;
 - inline validation at a phone viewport with no horizontal overflow;
 - reload persistence through local autosave;
 - JSON export, re-import, and round-trip equality;

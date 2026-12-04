@@ -10,12 +10,21 @@ second income.
 
 ## Starting a plan
 
-The landing page offers four starting points:
+The app opens on the **Public-sector pension** sample results, so the summary
+cards, timeline, and charts are visible immediately. The header is the main
+navigation:
 
-- **Continue your saved plan** when this browser has an autosaved draft;
-- **a sample scenario** from the synthetic gallery;
-- **Start from scratch** for a blank plan;
-- **Import JSON** to load a downloaded scenario file.
+- **Samples** opens the sample menu: switch between samples, return to your
+  saved plan, or browse all samples.
+- **Results** returns to the current sample or saved-plan results.
+- **Edit my plan** returns to the form for the current saved draft.
+- **New plan** starts a blank plan.
+- **Customize this sample** turns the sample you are viewing into an editable
+  draft.
+
+If a valid saved draft exists, the app opens on that plan’s results instead. If
+the saved draft has validation errors, it opens in the editor. Browser
+back/forward moves between these views; it does not undo individual field edits.
 
 Starting a sample or a blank plan replaces the current draft after a
 confirmation. Download the JSON first if the current plan matters.

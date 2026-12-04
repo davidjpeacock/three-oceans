@@ -49,7 +49,9 @@ persistence workflow are in place:
 - results view with summary cards, an overview chart, desktop tables, mobile
   cards, detail charts, a debt panel, and an assumptions stamp;
 - sample gallery, collapsible plan form, inline validation, warnings, local
-  autosave, and JSON import/export.
+  autosave, and JSON import/export;
+- default sample results on first load, with header sample switching, saved-plan
+  restore, and browser-history view navigation.
 
 The full print stylesheet, accessibility pass, and GitHub Pages deployment
 remain. Phase 4 adds the mathematical proof suite for every financial rule;

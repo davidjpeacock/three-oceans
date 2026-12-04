@@ -27,18 +27,25 @@ npm run lint
 
 ## Using the app
 
-1. Start from a sample, continue an autosaved draft, or build an empty plan.
-2. Enter your birthdate, province, plan ages, assumptions, accounts, debts,
+1. The app opens on the default sample results so the unified timeline and
+   charts are visible immediately.
+2. Use the header **Samples** menu to switch sample, return to a saved plan, or
+   browse all samples. **Customize this sample** turns the preview into an
+   editable plan; **New plan** starts blank.
+3. Enter your birthdate, province, plan ages, assumptions, accounts, debts,
    pensions, and dated events. Empty modules stay out of the plan.
-3. Fields validate as you leave them. Errors appear beside the field; warnings
+4. Fields validate as you leave them. Errors appear beside the field; warnings
    appear in a summary panel.
-4. Review the unified timeline, summary cards, charts, and assumptions stamp.
-5. Download the scenario as JSON. The file is the durable save; browser storage
+5. Review the unified timeline, summary cards, charts, and assumptions stamp.
+6. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
-The form, autosave, sample gallery, and JSON import/export are implemented.
-The full print stylesheet, accessibility pass, and deployment pipeline are the
-remaining product phases.
+Browser back/forward moves between the gallery, editor, and results views. It
+does not undo individual field edits.
+
+The form, autosave, sample gallery, JSON import/export, and view navigation are
+implemented. The full print stylesheet, accessibility pass, and deployment
+pipeline are the remaining product phases.
 
 ## Privacy and storage
 
