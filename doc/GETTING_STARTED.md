@@ -37,21 +37,24 @@ npm run lint
 4. Fields validate as you leave them. Errors appear beside the field; warnings
    appear in a summary panel.
 5. Review the unified timeline, summary cards, charts, and assumptions stamp.
+   Scroll tables inside their pane to keep the header and first column in view,
+   and use **Expand** on a chart for the larger dialog.
 6. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
 Browser back/forward moves between the gallery, editor, and results views. It
 does not undo individual field edits.
 
-The form, autosave, sample gallery, JSON import/export, and view navigation are
-implemented. The full print stylesheet, accessibility pass, and deployment
-pipeline are the remaining product phases.
+The form, autosave, sample gallery, JSON import/export, view navigation, frozen
+tables, and chart expansion are implemented. The full print stylesheet,
+accessibility pass, and deployment pipeline are the remaining product phases.
 
 ## Privacy and storage
 
 - Calculations run in the browser.
 - Nothing is uploaded.
-- No account, analytics, tracking, or third-party requests.
+- No accounts, analytics, tracking, external font requests, or third-party
+  requests. Mulish is self-hosted with its OFL license.
 - Scenario files are JSON. Local autosave uses `localStorage`; clearing site data
   can remove it, so download the file when the plan matters.
 

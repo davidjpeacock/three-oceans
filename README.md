@@ -53,7 +53,9 @@ persistence workflow are in place:
 - sample gallery, collapsible plan form, inline validation, warnings, local
   autosave, and JSON import/export;
 - default sample results on first load, with header sample switching, saved-plan
-  restore, and browser-history view navigation.
+  restore, and browser-history view navigation;
+- a debt-only sample with debt-focused summary and payoff surfaces;
+- the self-hosted Mulish typeface under the SIL Open Font License.
 
 The full print stylesheet, accessibility pass, and GitHub Pages deployment
 remain. Phase 4 adds the mathematical proof suite for every financial rule;
@@ -85,7 +87,8 @@ is adopted.
 
 - All calculations happen in the browser.
 - Nothing is uploaded.
-- No accounts, analytics, tracking, CDN fonts, or third-party requests.
+- No accounts, analytics, tracking, external font requests, or third-party
+  requests. Mulish is self-hosted with its OFL license.
 - Scenarios are persisted as JSON files; `localStorage` is only an autosave
   cache. The file is the durable save.
 
@@ -98,6 +101,7 @@ is adopted.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — financial rules and
   sequencing.
 - **[Testing](doc/TESTING.md)** — specification, property, parity, timezone, and e2e layers.
+- **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL license.
 - **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
 - **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check policy.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
@@ -123,6 +127,8 @@ three-oceans/
 │   ├── schema/             # Zod scenario, defaults, migration, samples
 │   ├── io/                 # local storage, JSON import/export
 │   ├── ui/                 # shell, form, gallery, results, charts
+│   ├── assets/fonts/       # self-hosted Mulish WOFF2 + OFL license
+│   ├── fonts.css           # @font-face declaration
 │   ├── App.tsx
 │   └── main.tsx
 └── test/
@@ -135,6 +141,7 @@ three-oceans/
 
 `src/ui/` holds the gallery, form, results view, and timeline surfaces.
 `src/io/` holds the versioned autosave envelope and canonical JSON handling.
+`src/assets/fonts/` holds the self-hosted Mulish WOFF2 and its OFL license.
 
 ---
 

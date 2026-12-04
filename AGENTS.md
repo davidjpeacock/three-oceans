@@ -30,9 +30,11 @@ Sheets compatibility path.
 
 ## Current phase
 
-Phase 3 (form, persistence, samples) is implemented. The gallery, plan editor,
-validation UX, local autosave, and JSON import/export live in `src/ui/` and
-`src/io/`. The financial model remains frozen and parity-green.
+Phase 3 (form, persistence, samples, and follow-up product polish) is complete.
+The gallery, plan editor, validation UX, local autosave, JSON import/export,
+default sample results, saved-plan navigation, debt-only sample, self-hosted
+typography, frozen tables, and expandable charts live in `src/ui/`, `src/io/`,
+and `src/assets/fonts/`. The financial model remains frozen and parity-green.
 
 The repository now contains:
 
@@ -41,7 +43,11 @@ The repository now contains:
 - specification, property, parity, unit, component, and e2e tests;
 - the unified results view: summary cards, overview chart, desktop tables,
   mobile cards, detail charts, debt panel, assumptions stamp, and print grid;
-- the Phase 3 form, sample gallery, autosave, and canonical JSON file workflow.
+- the Phase 3 form, sample gallery, autosave, and canonical JSON file workflow;
+- default sample results with header sample switching and browser-history views;
+- a debt-only sample with debt-focused summary and payoff surfaces;
+- frozen table headers/first columns and accessible chart-expansion dialogs;
+- the self-hosted Mulish typeface under the SIL Open Font License.
 
 The remaining pivot phases execute in this order: **4 → 5 → 6**. Phase 4 is the
 mathematical proof suite; Phase 5 is print, accessibility, release, and launch;
@@ -55,6 +61,8 @@ src/
   schema/       # Zod scenario, defaults, migrate(), tax-config re-export
   io/           # JSON import/export, localStorage draft envelope
   ui/           # shell, form, gallery, results, timeline, charts
+  assets/       # self-hosted fonts and their OFL licenses
+  fonts.css     # @font-face for the self-hosted typeface
 test/
   specification # hand-calculated financial correctness
   property      # generated-input invariants (fast-check)
@@ -119,7 +127,7 @@ own.
 npm ci
 npm run typecheck
 npm run lint
-npm test                 # unit + specification + property + parity
+npm test                 # unit + component + specification + property + parity
 npm run test:unit
 npm run test:specification
 npm run test:property
@@ -141,8 +149,9 @@ Testing layers:
 - **Property** proves invariants over generated inputs.
 - **Parity** proves numeric equivalence with the frozen v0.8.2 corpus.
 - **Unit** covers small contracts and component behavior.
-- **E2E** covers the built site, form, round-trip export/import, and mobile
-  cards.
+- **E2E** covers the built site, gallery and sample navigation, form validation,
+  round-trip export/import, mobile cards, frozen table scrolling, and chart
+  dialog behaviour.
 
 Never weaken an invariant to make a test pass. If a policy intentionally
 changes, record it with a regression test and update the relevant doc.
@@ -161,6 +170,14 @@ changes, record it with a regression test and update the relevant doc.
 - CSS modules. No CDN, external font requests, analytics, or third-party
   network requests. Self-hosted open-source fonts are allowed. No router or
   state-management library in v1.
+- **Typography:** the app uses the self-hosted Mulish variable WOFF2. Keep the
+  OFL license with the font and do not introduce external font requests.
+- **Tables:** the timeline table uses a sticky `<thead>` and sticky first
+  column. Keep the header in a higher stacking context than body cells so rows
+  cannot paint over it.
+- **Charts:** every visual chart goes through `ChartFrame` and `ChartCanvas` so
+  it keeps its card height, expands into the dialog, and retains its accessible
+  data-table fallback.
 - Money is represented as JS numbers; the corpus fixes the expected precision.
   Do not introduce a second money representation without a corpus plan.
 - Preserve `LICENSE`, `DISCLAIMER.md`, and the GPL headers.
@@ -219,6 +236,13 @@ changes, record it with a regression test and update the relevant doc.
   extractor artifact. Do not “fix” the engine to reproduce it.
 - The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
   resurrect it.
+- The font files in `src/assets/fonts/` are self-hosted assets. Keep the
+  matching license text and do not add a runtime font CDN.
+- Table sticky behaviour depends on the `thead` being the sticky unit and the
+  body sticky column staying below it; do not reintroduce per-row header
+  `top` offsets without testing vertical scroll bleed.
+- Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
+  behaviour and focus restoration when changing `ChartFrame`.
 
 ## Execution order after Phase 3
 
