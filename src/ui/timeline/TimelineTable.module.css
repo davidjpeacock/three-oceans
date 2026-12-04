@@ -1,9 +1,14 @@
 .scroll {
-  overflow-x: auto;
+  max-height: min(70vh, 40rem);
+  overflow: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-soft);
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 12px 12px -12px rgba(23, 22, 20, 0.14),
+    inset 0 -12px 12px -12px rgba(23, 22, 20, 0.14);
+  scrollbar-gutter: stable;
 }
 
 .scroll:focus-visible {

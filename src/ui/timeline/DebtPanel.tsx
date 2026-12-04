@@ -2,7 +2,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -18,6 +17,7 @@ import {
   formatYear,
   formatYearMonth,
 } from "../format";
+import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
   chartAxis,
@@ -108,7 +108,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
         })),
       }}
     >
-      <ResponsiveContainer width="100%" height={280}>
+      <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -157,7 +157,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
             isAnimationActive={false}
           />
         </LineChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
@@ -184,7 +184,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
         })),
       }}
     >
-      <ResponsiveContainer width="100%" height={280}>
+      <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -223,7 +223,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
             isAnimationActive={false}
           />
         </LineChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }

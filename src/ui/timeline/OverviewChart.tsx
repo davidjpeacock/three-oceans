@@ -3,7 +3,6 @@ import {
   AreaChart,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -12,6 +11,7 @@ import {
 
 import type { ScenarioView } from "../results/buildView";
 import { formatCompactMoney, formatMoney, formatYear } from "../format";
+import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
   chartAxis,
@@ -147,7 +147,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ResponsiveContainer width="100%" height={340}>
+      <ChartCanvas defaultHeight={340}>
         <AreaChart
           data={points}
           margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
@@ -225,7 +225,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             />
           ) : null}
         </AreaChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }

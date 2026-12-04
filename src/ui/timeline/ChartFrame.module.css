@@ -22,6 +22,40 @@
   max-width: 44rem;
 }
 
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.expand:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.expand span {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
 .eyebrow {
   margin: 0 0 0.4rem;
   color: var(--accent);
@@ -85,6 +119,124 @@
 
 .canvas {
   min-height: 300px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canvas {
+    cursor: zoom-in;
+  }
+}
+
+.dialog {
+  width: min(1200px, 96vw);
+  max-width: none;
+  max-height: 94vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 28px 90px rgba(23, 22, 20, 0.3);
+}
+
+.dialog::backdrop {
+  background: rgba(23, 22, 20, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.dialogInner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.dialogHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+}
+
+.dialog .title {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+}
+
+.dialogActions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fullscreen,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.fullscreen {
+  padding: 0.4rem 0.75rem;
+}
+
+.close {
+  width: 2.2rem;
+  padding: 0;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.fullscreen:hover,
+.close:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.dialogCanvas {
+  height: min(68vh, 44rem);
+  min-height: 18rem;
+}
+
+.rotateHint {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.dialog:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.dialog:fullscreen .dialogInner {
+  height: 100vh;
+  max-height: none;
+  overflow: hidden;
+}
+
+.dialog:fullscreen .dialogCanvas {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
 
 .data {
@@ -152,7 +304,26 @@
     min-height: 260px;
   }
 
+  .aside {
+    align-items: flex-start;
+  }
+
   .legend {
     font-size: 0.72rem;
+  }
+
+  .dialogInner {
+    padding: 0.9rem;
+  }
+
+  .dialogCanvas {
+    height: min(60vh, 32rem);
+    min-height: 14rem;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .rotateHint {
+    display: block;
   }
 }

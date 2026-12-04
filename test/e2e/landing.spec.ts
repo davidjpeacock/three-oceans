@@ -58,6 +58,79 @@ test("shows a debt-only sample without retirement surfaces", async ({
   ).toHaveCount(0);
 });
 
+test("keeps the table header and first column in view while scrolling", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const region = page.getByRole("region", {
+    name: "Annual retirement drawdown timeline",
+  });
+  await region.scrollIntoViewIfNeeded();
+  await region.evaluate((element) => {
+    element.scrollTop = 300;
+    element.scrollLeft = 600;
+  });
+  await page.waitForTimeout(100);
+
+  const geometry = await region.evaluate((element) => {
+    const table = element.querySelector("table");
+    if (!table) throw new Error("missing table");
+    const pane = element.getBoundingClientRect();
+    const rows = [...table.querySelectorAll("tbody tr")];
+    const visibleRow = rows.find((row) => {
+      const rect = row.getBoundingClientRect();
+      return rect.top >= pane.top && rect.bottom <= pane.bottom;
+    });
+    const firstCell = visibleRow?.querySelector("td");
+    const groupHeader = table.querySelector("thead tr:first-child th");
+    const columnHeader = table.querySelector("thead tr:last-child th");
+    if (!firstCell || !groupHeader || !columnHeader) {
+      throw new Error("missing sticky cells");
+    }
+
+    return {
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+      firstCellLeft: firstCell.getBoundingClientRect().left - pane.left,
+      groupHeaderTop: groupHeader.getBoundingClientRect().top - pane.top,
+      columnHeaderTop:
+        columnHeader.getBoundingClientRect().top - pane.top,
+    };
+  });
+
+  expect(geometry.scrollWidth).toBeGreaterThan(geometry.clientWidth);
+  expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight);
+  expect(geometry.firstCellLeft).toBeLessThan(2);
+  expect(geometry.groupHeaderTop).toBeGreaterThanOrEqual(-1);
+  expect(geometry.groupHeaderTop).toBeLessThan(4);
+  expect(geometry.columnHeaderTop).toBeGreaterThan(20);
+});
+
+test("expands a chart into a dialog and restores focus", async ({ page }) => {
+  await page.goto("/");
+
+  const expand = page.getByRole("button", {
+    name: "Expand chart: Net worth over time",
+  });
+  await expand.click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", { name: "Net worth over time" }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Close expanded chart" }),
+  ).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(expand).toBeFocused();
+});
+
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -76,5 +149,26 @@ test.describe("mobile", () => {
       viewport: window.innerWidth,
     }));
     expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
+
+  test("opens the chart dialog with the portrait rotate hint", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page
+      .getByRole("button", { name: "Expand chart: Net worth over time" })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByText("Rotate for a wider view."),
+    ).toBeVisible();
+
+    await dialog
+      .getByRole("button", { name: "Close expanded chart" })
+      .click();
+    await expect(dialog).not.toBeVisible();
   });
 });

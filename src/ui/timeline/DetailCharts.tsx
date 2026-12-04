@@ -6,7 +6,6 @@ import {
   ComposedChart,
   Line,
   LineChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -15,6 +14,7 @@ import {
 import type { TimelineRow } from "../../model/timeline";
 import type { ScenarioView } from "../results/buildView";
 import { formatCompactMoney, formatMoney, formatYear } from "../format";
+import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import {
   chartAxis,
@@ -124,7 +124,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ResponsiveContainer width="100%" height={310}>
+      <ChartCanvas defaultHeight={310}>
         <ComposedChart
           data={data}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -187,7 +187,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             />
           ) : null}
         </ComposedChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
@@ -233,7 +233,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ResponsiveContainer width="100%" height={310}>
+      <ChartCanvas defaultHeight={310}>
         <LineChart
           data={data}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -290,7 +290,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
             isAnimationActive={false}
           />
         </LineChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
@@ -352,7 +352,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ResponsiveContainer width="100%" height={310}>
+      <ChartCanvas defaultHeight={310}>
         <AreaChart
           data={data}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -395,7 +395,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
             />
           ))}
         </AreaChart>
-      </ResponsiveContainer>
+      </ChartCanvas>
     </ChartFrame>
   );
 }
