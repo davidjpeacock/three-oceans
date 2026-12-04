@@ -49,6 +49,7 @@ persistence workflow are in place:
 - column registry for desktop, mobile, and print;
 - results view with summary cards, an overview chart, desktop tables, mobile
   cards, detail charts, a debt panel, and an assumptions stamp;
+- frozen table headers and first columns, plus expandable chart dialogs;
 - sample gallery, collapsible plan form, inline validation, warnings, local
   autosave, and JSON import/export;
 - default sample results on first load, with header sample switching, saved-plan

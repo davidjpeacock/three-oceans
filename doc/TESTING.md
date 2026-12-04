@@ -127,6 +127,9 @@ React Testing Library.
 - the unified results view and the gallery sample chooser;
 - building a scenario from empty through the form;
 - header navigation between results and the editor, including browser history;
+- frozen table headers and first columns while scrolling;
+- chart expansion, dialog close behaviour, focus restoration, and the mobile
+  portrait hint;
 - inline validation at a phone viewport with no horizontal overflow;
 - reload persistence through local autosave;
 - JSON export, re-import, and round-trip equality;

@@ -127,6 +127,14 @@ shows the debt panel, a debt-free summary, and the payoff charts.
 - **Assumptions stamp:** province, tax year, CRA table version, OAS threshold
   year, engine version, and schema version.
 
+Tables scroll inside their own pane: the header and first column stay visible so
+the period and columns remain in context. Each chart has an **Expand** control
+(and a desktop chart click) that opens a larger chart dialog. Close it with the
+close button, Escape, or by clicking outside; desktop users can click the chart
+again. On mobile the dialog fills the screen and shows a rotate hint in portrait;
+where supported, the Fullscreen button also tries to lock landscape. The chart
+data table remains in the original card.
+
 ### Mobile and print
 
 Desktop shows the full column set. Mobile shows a card per period with period,
