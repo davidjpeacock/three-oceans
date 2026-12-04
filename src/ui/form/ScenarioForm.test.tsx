@@ -134,6 +134,20 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("uses the month picker help for dated cash flows", () => {
+    render(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    expect(
+      screen.getByText(
+        "YYYY-MM. Applied in the selected month; days are not modelled.",
+      ),
+    ).toBeInTheDocument();
+
+    const month = screen.getByLabelText("Month");
+    fireEvent.change(month, { target: { value: "2029-07" } });
+    expect(month).toHaveValue("2029-07");
+  });
+
   it("adds and removes an empty account without leaving a stale reference", () => {
     render(<Harness initial={blankWithIdentity()} />);
 

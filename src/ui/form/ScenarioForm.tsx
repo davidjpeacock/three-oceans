@@ -148,6 +148,56 @@ function TextField({
   );
 }
 
+function supportsMonthInput(): boolean {
+  if (typeof document === "undefined") return false;
+  const input = document.createElement("input");
+  input.type = "month";
+  return input.type === "month";
+}
+
+const MONTH_INPUT_SUPPORTED = supportsMonthInput();
+
+function MonthField({
+  path,
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  hint,
+}: Omit<TextFieldProps, "type" | "inputMode" | "placeholder">) {
+  const id = fieldId(path);
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        name={path}
+        type={MONTH_INPUT_SUPPORTED ? "month" : "text"}
+        inputMode={MONTH_INPUT_SUPPORTED ? undefined : "numeric"}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
+        placeholder={MONTH_INPUT_SUPPORTED ? undefined : "YYYY-MM"}
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+      />
+      {hint && !error ? (
+        <p id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className={styles.error}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 type SelectOption = {
   readonly value: string;
   readonly label: string;
@@ -1438,10 +1488,9 @@ export function ScenarioForm({
                     removeLabel={`Remove lump sum ${index + 1}`}
                   />
                   <div className={styles.row}>
-                    <TextField
+                    <MonthField
                       path={`debts.lumpSums.${index}.date`}
                       label="Month"
-                      type="month"
                       value={lumpSum.date}
                       onChange={(value) =>
                         updateLumpSum(index, { date: value })
@@ -1450,7 +1499,7 @@ export function ScenarioForm({
                         markTouched(`debts.lumpSums.${index}.date`)
                       }
                       error={errorFor(`debts.lumpSums.${index}.date`)}
-                      hint="YYYY-MM"
+                      hint="YYYY-MM. Applied in the selected month; days are not modelled."
                     />
                     <TextField
                       path={`debts.lumpSums.${index}.amount`}
@@ -1650,10 +1699,9 @@ export function ScenarioForm({
                     removeLabel={`Remove event ${index + 1}`}
                   />
                   <div className={styles.row}>
-                    <TextField
+                    <MonthField
                       path={`events.${index}.date`}
                       label="Month"
-                      type="month"
                       value={event.date}
                       onChange={(value) =>
                         updateEvent(index, { date: value })
@@ -1662,7 +1710,7 @@ export function ScenarioForm({
                         markTouched(`events.${index}.date`)
                       }
                       error={errorFor(`events.${index}.date`)}
-                      hint="YYYY-MM"
+                      hint="YYYY-MM. Applied in the selected month; days are not modelled."
                     />
                     <TextField
                       path={`events.${index}.amount`}
