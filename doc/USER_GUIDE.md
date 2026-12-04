@@ -16,8 +16,11 @@ navigation:
 
 - **Samples** opens the sample menu: switch between samples, return to your
   saved plan, or browse all samples.
-- **Results** returns to the current sample or saved-plan results.
-- **Edit my plan** returns to the form for the current saved draft.
+- **Back to results** appears on the sample chooser when there is a current
+  sample or saved plan to return to.
+- **View results** appears in the editor; it is not a permanent header tab.
+- **Edit plan** appears on saved-plan results. A sample preview offers
+  **Customize this sample** instead.
 - **New plan** starts a blank plan.
 - **Customize this sample** turns the sample you are viewing into an editable
   draft.

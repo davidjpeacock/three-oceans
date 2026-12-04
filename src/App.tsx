@@ -614,7 +614,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
       canShowResults={canShowResults}
       samples={SAMPLE_SCENARIOS}
       onShowGallery={() => navigate("gallery", activeSampleId)}
-      onShowResults={() => navigate("results", activeSampleId)}
+      onBackToResults={() => navigate("results", activeSampleId)}
       onEditPlan={() => {
         setActiveSampleId(null);
         navigate("editor", null);

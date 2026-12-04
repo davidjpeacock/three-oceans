@@ -13,7 +13,7 @@ type ViewNavProps = {
   readonly canShowResults: boolean;
   readonly samples: readonly SampleScenario[];
   readonly onShowGallery: () => void;
-  readonly onShowResults: () => void;
+  readonly onBackToResults: () => void;
   readonly onEditPlan: () => void;
   readonly onShowSample: (sample: SampleScenario) => void;
   readonly onShowSavedPlan: () => void;
@@ -28,7 +28,7 @@ export function ViewNav({
   canShowResults,
   samples,
   onShowGallery,
-  onShowResults,
+  onBackToResults,
   onEditPlan,
   onShowSample,
   onShowSavedPlan,
@@ -175,24 +175,15 @@ export function ViewNav({
         ) : null}
       </div>
 
-      <button
-        type="button"
-        className={styles.tab}
-        aria-current={view === "results" ? "page" : undefined}
-        disabled={!canShowResults}
-        onClick={onShowResults}
-      >
-        Results
-      </button>
-      <button
-        type="button"
-        className={styles.tab}
-        aria-current={view === "editor" ? "page" : undefined}
-        disabled={!hasDraft}
-        onClick={onEditPlan}
-      >
-        Edit my plan
-      </button>
+      {view === "gallery" && canShowResults ? (
+        <button
+          type="button"
+          className={styles.tab}
+          onClick={onBackToResults}
+        >
+          Back to results
+        </button>
+      ) : null}
       <button type="button" className={styles.newPlan} onClick={onStartNew}>
         New plan
       </button>

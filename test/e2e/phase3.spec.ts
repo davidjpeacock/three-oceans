@@ -50,6 +50,11 @@ test("autosaves a draft and restores it on the saved plan results", async ({
   await expect(
     page.getByRole("heading", { name: "Continue your saved plan" }),
   ).toBeVisible();
+
+  await page.getByRole("button", { name: "Back to results" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
 });
 
 test("round-trips an edited plan through a downloaded JSON file", async ({
@@ -110,12 +115,12 @@ test("moves between results and the editor from the header", async ({
     page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Results", exact: true }).click();
+  await page.getByRole("button", { name: "View results" }).first().click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit my plan" }).click();
+  await page.getByRole("button", { name: "Edit plan" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
