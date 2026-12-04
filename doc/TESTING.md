@@ -1,7 +1,7 @@
 # Testing Three Oceans
 
 Three Oceans has a pure TypeScript engine and a frozen numeric corpus. The test
-strategy has four automated layers plus a future end-to-end layer.
+strategy has four automated layers plus an end-to-end layer.
 
 ## Quick start
 
@@ -102,23 +102,32 @@ independent and green.
 `test/unit/` covers small engine contracts and registry behaviour:
 projection identities, debt rollover, timeline merging, column ids and filters,
 and corpus structure. Component tests live beside the UI:
-`src/App.test.tsx` covers the sample results shell, and
-`src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-fallbacks, mobile periods, and the “only filled modules” rule.
 
-As the form and results UI arrive, component tests belong here or beside the
-components, using React Testing Library.
+- `src/App.test.tsx` covers the gallery landing, sample-to-results flow,
+  autosave restore, JSON import, and the file indicator;
+- `src/ui/form/draft.test.ts` covers sample round-trips, draft parsing,
+  required values, account type switching, and referential cleanup;
+- `src/ui/form/ScenarioForm.test.tsx` covers blur validation, the required
+  account type, conditional TFSA fields, warnings, and error summaries;
+- `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
+  failed writes, malformed saves, and JSON import errors;
+- `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
+  fallbacks, mobile periods, and the “only filled modules” rule.
+
+As later UI lands, component tests belong here or beside the components, using
+React Testing Library.
 
 ## 5. End-to-end
 
-`test/e2e/` is configured with Playwright. It currently covers the sample
-results view, the chart table fallbacks, and the mobile card layout without
-horizontal scrolling. As the form lands, add:
+`test/e2e/` is configured with Playwright. It covers:
 
-- build the site and complete a scenario;
-- export JSON, re-import, and assert round-trip equality;
-- check print layout at Letter and A4;
-- run axe accessibility checks on form, results, and chart table fallbacks.
+- the sample gallery and the unified results view;
+- building a scenario from empty through the form;
+- inline validation at a phone viewport with no horizontal overflow;
+- reload persistence through local autosave;
+- JSON export, re-import, and round-trip equality;
+- unreadable import handling;
+- the mobile card layout without horizontal scrolling.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.

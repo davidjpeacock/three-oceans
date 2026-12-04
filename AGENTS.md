@@ -22,31 +22,30 @@ Sheets compatibility path.
 > and the modelling decisions in the agreed pivot plan.
 
 - License: **GPL-3.0**; copyright headers must be preserved.
-- Current version: **1.0.0**.
+- Version: **provisional**. Release numbering is settled at Phase 5; do not
+  treat the current `1.0.0` values as a release decision.
 - Hosting target: GitHub Pages.
 - Educational/personal modelling only — never present outputs as financial,
   tax, or legal advice.
 
 ## Current phase
 
-Phase 2 (unified timeline view) is implemented for a single synthetic sample
-scenario. The results view lives in `src/ui/results/` and `src/ui/timeline/`; the
-sample lives in `src/schema/samples.ts`. The financial model remains frozen and
-parity-green.
+Phase 3 (form, persistence, samples) is implemented. The gallery, plan editor,
+validation UX, local autosave, and JSON import/export live in `src/ui/` and
+`src/io/`. The financial model remains frozen and parity-green.
 
 The repository now contains:
 
 - a pure TypeScript model;
 - the frozen v0.8.2 parity corpus;
-- specification, property, parity, and unit tests;
+- specification, property, parity, unit, component, and e2e tests;
 - the unified results view: summary cards, overview chart, desktop tables,
-  mobile cards, detail charts, debt panel, assumptions stamp, and print grid.
+  mobile cards, detail charts, debt panel, assumptions stamp, and print grid;
+- the Phase 3 form, sample gallery, autosave, and canonical JSON file workflow.
 
-The remaining pivot phases execute in this order: **3 → 4 → 5 → 6**. Phase 3 is
-the form, persistence, and sample gallery; Phase 4 is the mathematical proof
-suite; Phase 5 is print, accessibility, release, and launch. Do not assume a
-form or IO module exists just because the architecture below names its future
-location.
+The remaining pivot phases execute in this order: **4 → 5 → 6**. Phase 4 is the
+mathematical proof suite; Phase 5 is print, accessibility, release, and launch;
+Phase 6 removes the parity corpus and its harness.
 
 ## Architecture and dependency rule
 
@@ -54,8 +53,8 @@ location.
 src/
   model/        # pure engine: no DOM, IO, storage, or clock
   schema/       # Zod scenario, defaults, migrate(), tax-config re-export
-  ui/           # results view, timeline surfaces, charts, registry renderers
-  io/           # JSON, storage, print, CSV (later phases)
+  io/           # JSON import/export, localStorage draft envelope
+  ui/           # shell, form, gallery, results, timeline, charts
 test/
   specification # hand-calculated financial correctness
   property      # generated-input invariants (fast-check)
@@ -220,18 +219,18 @@ changes, record it with a regression test and update the relevant doc.
 - The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
   resurrect it.
 
-## Execution order after Phase 2
+## Execution order after Phase 3
 
 Phase numbers follow the execution order:
 
-2. **Phase 3 — Form and persistence:** validation UX, sample gallery,
+3. **Phase 3 — Form and persistence (complete):** validation UX, sample gallery,
    localStorage autosave, JSON import/export.
-3. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
+4. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
    closed-form identities, exhaustive finite-domain tests, independent
    reference calculations, and mutation/negative controls.
-4. **Phase 5 — Print, accessibility, release, launch:** print stylesheet,
+5. **Phase 5 — Print, accessibility, release, launch:** print stylesheet,
    accessibility pass, Pages pipeline, and tagged release.
-5. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,
+6. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,
    `test/parity/`, known deviations, and all references after the proof suite
    is green on its own.
 

@@ -1,8 +1,24 @@
 # User Guide
 
-This is the reference for the scenario fields and the results view. The form
-lands in a later phase; the field meanings below are already fixed by the v1
-schema and the engine.
+This is the reference for the scenario fields, the plan builder, and the results
+view. The form uses the same schema and engine as JSON import, so a field means
+the same thing whichever way it enters the app.
+
+The v1 model is single-person: one birthdate, one province, and one set of
+accounts, debts, and pensions. It does not model couples, joint accounts, or a
+second income.
+
+## Starting a plan
+
+The landing page offers four starting points:
+
+- **Continue your saved plan** when this browser has an autosaved draft;
+- **a sample scenario** from the synthetic gallery;
+- **Start from scratch** for a blank plan;
+- **Import JSON** to load a downloaded scenario file.
+
+Starting a sample or a blank plan replaces the current draft after a
+confirmation. Download the JSON first if the current plan matters.
 
 ## Scenario identity
 
@@ -106,15 +122,26 @@ disclaimer, and page-break rules.
 - **JSON is canonical.** Inputs only; results are recomputed. The file is
   re-importable and version-stamped.
 - **Print** is a report, not a portable save format.
-- **Local autosave** is a convenience cache, not a backup.
+- **Local autosave** is a convenience cache, not a backup. The status strip
+  shows when the draft was last autosaved and when it was last saved to a file.
+- **Import errors** distinguish malformed JSON, an unsupported schema version,
+  and field validation problems. A failed import does not change the current
+  plan.
 - URL-encoded scenarios are not part of v1; financial data does not belong in
   browser history or an email thread by accident.
+
+A JSON download is the durable save. Clearing site data, private browsing, or a
+profile reset can remove the autosave without warning. The browser may offer a
+best-effort warning when leaving with an unsaved draft, but mobile browsers
+often suppress that prompt.
 
 ## Validation
 
 Errors appear beside the field. Warnings appear in a summary panel; examples
 include an unmatched rollover target, a LIRA unlock above the jurisdiction cap,
-or inconsistent plan ages. Fix errors before relying on the results.
+or inconsistent plan ages. Fix errors before relying on the results. Every
+editable field can be reached from the error or warning summary, including on a
+phone.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 [TESTING.md](TESTING.md) for how the engine is verified.

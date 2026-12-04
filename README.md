@@ -26,6 +26,10 @@ corpus; the product is now a static web app.
   CRA minimums, and jurisdictional LIF maximums.
 - **One timeline:** monthly accumulation, annual drawdown, and a separate debt
   panel, with a net-worth overview and an assumptions stamp.
+- **Plan builder:** a collapsible form with inline validation, conditional
+  account fields, and a warnings panel.
+- **Samples and files:** a sample gallery, browser autosave, and canonical JSON
+  import/export.
 
 The model is educational and informational only. It is not financial, tax, or
 legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
@@ -34,7 +38,8 @@ legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Project status
 
-The engine, verification layers, and unified timeline view are in place:
+The engine, verification layers, unified timeline view, and Phase 3 form and
+persistence workflow are in place:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
@@ -42,15 +47,14 @@ The engine, verification layers, and unified timeline view are in place:
 - specification, property, parity, and timezone tests;
 - column registry for desktop, mobile, and print;
 - results view with summary cards, an overview chart, desktop tables, mobile
-  cards, detail charts, a debt panel, and an assumptions stamp.
+  cards, detail charts, a debt panel, and an assumptions stamp;
+- sample gallery, collapsible plan form, inline validation, warnings, local
+  autosave, and JSON import/export.
 
-The input form, persistence, sample gallery, full print stylesheet, accessibility
-pass, and GitHub Pages deployment are the remaining product phases. The current
-build renders one synthetic sample scenario.
-
-Phase 4 adds the mathematical proof suite for every financial rule; Phase 5
-covers print, accessibility, release, and launch; Phase 6 removes the parity
-corpus and its harness once that proof suite is independent.
+The full print stylesheet, accessibility pass, and GitHub Pages deployment
+remain. Phase 4 adds the mathematical proof suite for every financial rule;
+Phase 5 covers print, accessibility, release, and launch; Phase 6 removes the
+parity corpus and its harness once that proof suite is independent.
 
 ---
 
@@ -113,7 +117,8 @@ three-oceans/
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
-│   ├── ui/                 # results view, timeline surfaces, charts
+│   ├── io/                 # local storage, JSON import/export
+│   ├── ui/                 # shell, form, gallery, results, charts
 │   ├── App.tsx
 │   └── main.tsx
 └── test/
@@ -124,8 +129,8 @@ three-oceans/
     └── e2e/
 ```
 
-`src/ui/` now holds the results view and its timeline surfaces; `src/io/` will
-hold persistence and print code as those phases land.
+`src/ui/` holds the gallery, form, results view, and timeline surfaces.
+`src/io/` holds the versioned autosave envelope and canonical JSON handling.
 
 ---
 

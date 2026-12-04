@@ -27,25 +27,18 @@ npm run lint
 
 ## Using the app
 
-The current build renders a synthetic sample scenario so the results surfaces can
-be reviewed before the input form lands:
-
-1. Open the app and review the summary cards and overview chart.
-2. Use the section nav to move between the timeline, retirement charts, debt
-   panel, and assumptions stamp.
-3. Resize to a phone viewport to see the annual cards instead of the desktop
-   grid.
-
-In Phase 3 the flow becomes:
-
-1. Start from a sample scenario or an empty scenario.
-2. Enter your birthdate, province, plan ages, accounts, debts, and pensions.
-3. Review the unified timeline, summary cards, charts, and assumptions stamp.
-4. Download the scenario as JSON. The file is the durable save; browser storage
+1. Start from a sample, continue an autosaved draft, or build an empty plan.
+2. Enter your birthdate, province, plan ages, assumptions, accounts, debts,
+   pensions, and dated events. Empty modules stay out of the plan.
+3. Fields validate as you leave them. Errors appear beside the field; warnings
+   appear in a summary panel.
+4. Review the unified timeline, summary cards, charts, and assumptions stamp.
+5. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
-The current build contains the engine, schema, corpus, and the Phase 2 results
-view. The form and persistence surfaces are the next product phase.
+The form, autosave, sample gallery, and JSON import/export are implemented.
+The full print stylesheet, accessibility pass, and deployment pipeline are the
+remaining product phases.
 
 ## Privacy and storage
 
