@@ -62,7 +62,7 @@ export function TimelinePrintGrid({ view }: { readonly view: ScenarioView }) {
     <div className={`print-only ${styles.print}`}>
       <h2>Timeline</h2>
       <PrintTable
-        title="Accumulation — December position"
+        title="Pre-retirement — December position"
         columns={columnsForView(view, "accumulation", "print")}
         periods={accumulation}
       />

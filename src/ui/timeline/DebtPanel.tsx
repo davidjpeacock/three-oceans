@@ -246,8 +246,9 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
           <p className={styles.eyebrow}>Debt</p>
           <h2 id="debt-heading">The payoff path</h2>
           <p className={styles.description}>
-            {view.scenario.debts.strategy} ordering, with freed payments rolled
-            back into the plan once the balances are gone.
+            {view.scenario.debts.rollover.enabled
+              ? `${view.scenario.debts.strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`
+              : `${view.scenario.debts.strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`}
           </p>
         </div>
       </header>

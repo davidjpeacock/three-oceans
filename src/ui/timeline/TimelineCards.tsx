@@ -31,7 +31,7 @@ function PeriodCard({
   return (
     <article
       className={styles.card}
-      aria-label={`${period.section === "accumulation" ? "Accumulation" : "Retirement"} ${period.year}`}
+      aria-label={`${period.section === "accumulation" ? "Pre-retirement" : "Retirement"} ${period.year}`}
     >
       <header className={styles.cardHeader}>
         <p className={styles.year}>{period.year}</p>
@@ -69,9 +69,9 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
       {accumulation.length > 0 ? (
         <section className={styles.group} aria-labelledby="mobile-accumulation">
           <header className={styles.groupHeader}>
-            <p className={styles.eyebrow}>Accumulation</p>
+            <p className={styles.eyebrow}>Pre-retirement</p>
             <h3 id="mobile-accumulation">One card per year</h3>
-            <p>December position, while contributions and growth are building.</p>
+            <p>December position before retirement.</p>
           </header>
           <div className={styles.cards}>
             {accumulation.map((period) => (

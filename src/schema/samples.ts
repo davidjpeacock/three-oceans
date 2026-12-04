@@ -190,6 +190,59 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     }),
   },
   {
+    id: "debt-payoff-only",
+    name: "Debt payoff only",
+    description:
+      "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1988-11-02",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 65,
+        planEndAge: 90,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 10, unit: "Years" },
+        desiredAfterTaxIncome: 0,
+        cpp: { baseAt65: 0, startAge: 65 },
+        oas: { baseAt65: 0, startAge: 65 },
+      },
+      accounts: [],
+      debts: {
+        loans: [
+          {
+            id: "l_credit",
+            name: "Credit card",
+            balance: 8500,
+            minPayment: 200,
+            rate: 0.1999,
+          },
+          {
+            id: "l_car",
+            name: "Car loan",
+            balance: 14000,
+            minPayment: 420,
+            rate: 0.0699,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: 300,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+  {
     id: "late-starter",
     name: "Late starter, catch-up saver",
     description:

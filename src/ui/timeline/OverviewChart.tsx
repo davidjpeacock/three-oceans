@@ -132,12 +132,13 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
       title="Net worth over time"
       description={
         view.hasDrawdown
-          ? "Accumulation, retirement drawdown, and debt freedom in one continuous line."
-          : "The accumulation projection, before any retirement drawdown begins."
+          ? "Pre-retirement, retirement drawdown, and debt freedom in one continuous line."
+          : "The pre-retirement projection, before any retirement drawdown begins."
       }
       legend={legend}
       table={{
-        caption: "Net worth by period. Monthly during accumulation, annual in retirement.",
+        caption:
+          "Net worth by period. Monthly before retirement, annual in retirement.",
         columns: [
           { key: "year", label: "Year" },
           { key: "age", label: "Age", format: "age" },

@@ -908,7 +908,7 @@ export function ScenarioForm({
         <FormSection
           id="assumptions"
           title="Assumptions"
-          description="Inflation, the accumulation horizon, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars."
+          description="Inflation, the pre-retirement horizon, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars."
           summary={`${draft.assumptions.inflationRate || "—"}% inflation · target ${draft.assumptions.desiredAfterTaxIncome || "—"}`}
           open={open.assumptions}
           onToggle={() =>
@@ -950,7 +950,7 @@ export function ScenarioForm({
           <div className={styles.row}>
             <TextField
               path="assumptions.horizon.length"
-              label="Accumulation horizon"
+              label="Pre-retirement horizon"
               value={draft.assumptions.horizonLength}
               inputMode="numeric"
               onChange={(value) =>
@@ -1149,7 +1149,7 @@ export function ScenarioForm({
                       error={errorFor(
                         `accounts.${index}.monthlyContribution`,
                       )}
-                      hint="Use 0 if there are no contributions."
+                      hint="Modelled monthly until retirement; drawdown applies growth and withdrawals."
                     />
                     <TextField
                       path={`accounts.${index}.annualReturn`}
@@ -1181,8 +1181,8 @@ export function ScenarioForm({
                   {account.type === "Non-Registered" ? (
                     <p className={styles.inlineNote}>
                       Non-Registered accounts are projection-only in v1. They
-                      contribute to net worth during accumulation and are not
-                      sequenced in the drawdown.
+                      contribute to net worth during the pre-retirement
+                      projection and are not sequenced in the drawdown.
                     </p>
                   ) : null}
                 </article>

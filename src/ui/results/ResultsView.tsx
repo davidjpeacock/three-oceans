@@ -5,7 +5,7 @@ import { AppShell } from "../app/AppShell";
 import { SectionNav } from "../app/SectionNav";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { SummaryCards } from "./SummaryCards";
-import { buildScenarioView, columnsForView } from "./buildView";
+import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
 import { OverviewChart } from "../timeline/OverviewChart";
 import { DetailCharts } from "../timeline/DetailCharts";
 import { DebtPanel } from "../timeline/DebtPanel";
@@ -90,8 +90,10 @@ export function ResultsView({
       <section className={styles.hero} aria-labelledby="page-title">
           <div className={styles.heroTop}>
             <p className={styles.eyebrow}>
-              {view.scenario.you.province} · Plan to age{" "}
-              {view.scenario.you.planEndAge}
+              {view.scenario.you.province} ·{" "}
+              {isDebtOnlyScenario(view.scenario)
+                ? "Debt payoff"
+                : `Plan to age ${view.scenario.you.planEndAge}`}
             </p>
             {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
           </div>
@@ -101,7 +103,11 @@ export function ResultsView({
           <p className={styles.lede}>{description}</p>
           <div className={styles.heroFooter}>
             <ul className={styles.meta}>
-              <li>Retirement at {view.scenario.you.planStartAge}</li>
+              {isDebtOnlyScenario(view.scenario) ? (
+                <li>Debt payoff only</li>
+              ) : (
+                <li>Retirement at {view.scenario.you.planStartAge}</li>
+              )}
               <li>{formatYearMonth(`${view.today.slice(0, 7)}`)} today</li>
               <li>{view.scenario.settings.currency}</li>
             </ul>
@@ -158,17 +164,24 @@ export function ResultsView({
                 id="timeline-heading"
                 eyebrow="Timeline"
                 title="Every period, end to end"
-                description="Monthly while contributions and growth are building; annual once the drawdown begins. Only the modules that exist in this plan are shown."
+                description="Monthly before retirement; annual once the drawdown begins. Only the modules that exist in this plan are shown."
               />
 
+              {view.hasAccumulation && view.hasDrawdown ? (
+                <p className={styles.phaseNote}>
+                  Monthly contributions are modelled before retirement.
+                  Remaining balances continue to earn their configured annual
+                  returns during drawdown.
+                </p>
+              ) : null}
               <div className="screen-only">
                 {view.hasAccumulation ? (
                   <>
                     <TimelineTable
                       rows={view.accumulationYearRows}
                       columns={accumulationColumns}
-                      caption="Annual accumulation — December position"
-                      ariaLabel="Annual accumulation timeline"
+                      caption="Annual pre-retirement — December position"
+                      ariaLabel="Annual pre-retirement timeline"
                     />
                     <details className={styles.monthlyDetail}>
                       <summary>
@@ -179,8 +192,8 @@ export function ResultsView({
                         <TimelineTable
                           rows={view.monthlyRows}
                           columns={accumulationColumns}
-                          caption="Monthly accumulation detail"
-                          ariaLabel="Monthly accumulation detail timeline"
+                          caption="Monthly pre-retirement detail"
+                          ariaLabel="Monthly pre-retirement detail timeline"
                         />
                       </div>
                     </details>

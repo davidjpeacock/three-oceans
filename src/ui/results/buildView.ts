@@ -42,6 +42,19 @@ function numeric(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+/**
+ * A debt-only plan has no investment or pension timeline. The results surface
+ * still shows the debt panel, but the retirement-oriented summary cards and
+ * hero copy do not apply.
+ */
+export function isDebtOnlyScenario(scenario: Scenario): boolean {
+  return (
+    scenario.accounts.length === 0 &&
+    scenario.pensions.length === 0 &&
+    scenario.debts.loans.length > 0
+  );
+}
+
 function yearEndRows(
   rows: readonly TimelineRow[],
 ): readonly TimelineRow[] {

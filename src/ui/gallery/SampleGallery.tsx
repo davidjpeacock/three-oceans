@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import { formatMoney, formatYearMonth } from "../format";
+import { isDebtOnlyScenario } from "../results/buildView";
 import { AppShell } from "../app/AppShell";
 import { Button } from "../app/Button";
 import { FileActions } from "../app/FileActions";
@@ -29,6 +30,24 @@ type SampleGalleryProps = {
 };
 
 function sampleFacts(scenario: Scenario): string[] {
+  if (isDebtOnlyScenario(scenario)) {
+    const total = scenario.debts.loans.reduce(
+      (sum, loan) => sum + loan.balance,
+      0,
+    );
+    return [
+      `${scenario.you.province} · debt payoff focus`,
+      `${scenario.debts.loans.length} ${
+        scenario.debts.loans.length === 1 ? "debt" : "debts"
+      } · ${formatMoney(total)}`,
+      `${scenario.debts.strategy}${
+        scenario.debts.monthlyTopUp > 0
+          ? ` · ${formatMoney(scenario.debts.monthlyTopUp)}/mo top-up`
+          : ""
+      }`,
+    ];
+  }
+
   const facts = [
     `${scenario.you.province} · retirement at ${scenario.you.planStartAge}`,
   ];

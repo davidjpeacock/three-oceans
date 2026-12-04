@@ -1,4 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import {
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createEmptyScenario } from "../../schema/defaults";
@@ -136,7 +140,7 @@ describe("ResultsView", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByText("Projected balance")).toBeInTheDocument();
     expect(
-      screen.getByText("Annual accumulation — December position"),
+      screen.getByText("Annual pre-retirement — December position"),
     ).toBeInTheDocument();
     expect(screen.getByText("Monthly detail")).toBeInTheDocument();
   });
@@ -180,6 +184,21 @@ describe("ResultsView", () => {
       screen.getByRole("heading", { name: /the payoff path/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Debt" })).toBeInTheDocument();
+    expect(screen.getByText("Debt payoff only")).toBeInTheDocument();
+    expect(
+      screen.getByText(/not rolled into investments/i),
+    ).toBeInTheDocument();
+
+    const summary = screen.getByRole("region", { name: "Plan summary" });
+    expect(within(summary).getByText("Starting debt")).toBeInTheDocument();
+    expect(within(summary).getByText("Monthly payment")).toBeInTheDocument();
+    expect(within(summary).getByText("Avalanche")).toBeInTheDocument();
+    expect(
+      within(summary).queryByText("Projected balance"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(summary).queryByText("Plan horizon"),
+    ).not.toBeInTheDocument();
   });
 
   it("omits government columns when no CPP or OAS benefit is configured", () => {    const scenario: Scenario = {
@@ -212,7 +231,7 @@ describe("ResultsView", () => {
     renderSample();
 
     expect(
-      screen.getByText("Accumulation — December position"),
+      screen.getByText("Pre-retirement — December position"),
     ).toBeInTheDocument();
     expect(screen.getByText("Retirement drawdown")).toBeInTheDocument();
   });

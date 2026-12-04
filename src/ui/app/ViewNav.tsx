@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { SampleScenario } from "../../schema/samples";
+import { isDebtOnlyScenario } from "../results/buildView";
 import type { AppView } from "./view";
 import styles from "./ViewNav.module.css";
 
@@ -149,8 +150,10 @@ export function ViewNav({
                         ) : null}
                       </span>
                       <span className={styles.menuItemMeta}>
-                        {sample.scenario.you.province} · retirement at{" "}
-                        {sample.scenario.you.planStartAge}
+                        {sample.scenario.you.province} ·{" "}
+                        {isDebtOnlyScenario(sample.scenario)
+                          ? "debt payoff"
+                          : `retirement at ${sample.scenario.you.planStartAge}`}
                       </span>
                     </button>
                   </li>

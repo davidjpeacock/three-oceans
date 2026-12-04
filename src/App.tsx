@@ -35,7 +35,8 @@ import {
   type PlanDraft,
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
-import { formatTimestamp } from "./ui/format";
+import { formatMoney, formatTimestamp } from "./ui/format";
+import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
   | { readonly kind: "corrupt"; readonly message: string }
@@ -159,6 +160,16 @@ function loadInitialWorkspace(): InitialWorkspace {
 }
 
 function planDescription(scenario: Scenario): string {
+  if (isDebtOnlyScenario(scenario)) {
+    const total = scenario.debts.loans.reduce(
+      (sum, loan) => sum + loan.balance,
+      0,
+    );
+    return `${scenario.you.province} · ${scenario.debts.loans.length} ${
+      scenario.debts.loans.length === 1 ? "loan" : "loans"
+    } · ${formatMoney(total)} · ${scenario.debts.strategy}.`;
+  }
+
   const parts = [
     scenario.you.province,
     `retirement at ${scenario.you.planStartAge}`,
@@ -622,7 +633,13 @@ export function App({ today, now = systemNow }: AppProps = {}) {
       <ResultsView
         scenario={resultScenario}
         today={currentToday}
-        title={resultSample ? resultSample.name : "Your retirement plan"}
+        title={
+          resultSample
+            ? resultSample.name
+            : isDebtOnlyScenario(resultScenario)
+              ? "Your debt payoff plan"
+              : "Your retirement plan"
+        }
         description={
           resultSample
             ? resultSample.description
