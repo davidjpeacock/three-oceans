@@ -71,6 +71,7 @@ export function AppShell({
         <a
           className={styles.brand}
           href="#top"
+          aria-label="Three Oceans — Canadian Retirement & Debt Wayfinder"
           onClick={(event) => {
             if (!onHome) return;
             event.preventDefault();
@@ -78,7 +79,12 @@ export function AppShell({
           }}
         >
           <Wordmark />
-          <span>Three Oceans</span>
+          <span className={styles.brandCopy}>
+            <span className={styles.brandName}>Three Oceans</span>
+            <span className={styles.brandTagline}>
+              Canadian Retirement &amp; Debt Wayfinder
+            </span>
+          </span>
         </a>
 
         {primaryNav ? (

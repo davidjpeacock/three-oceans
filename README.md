@@ -1,6 +1,8 @@
 # Three Oceans
 
-### Canadian retirement and debt-payoff modelling, in your browser
+### Canadian Retirement & Debt Wayfinder
+
+Canadian retirement and debt-payoff modelling, in your browser.
 
 **Three Oceans** is an open-source, client-side modelling tool for Canadian
 retirement income, portfolio accumulation, and debt payoff. It runs entirely in

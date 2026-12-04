@@ -8,6 +8,9 @@ test("lands on the default sample results and switches samples", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Canadian Retirement & Debt Wayfinder/ }),
+  ).toBeVisible();
   await expect(page.getByText("Sample plan")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the whole plan, in one line/i }),

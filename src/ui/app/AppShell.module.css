@@ -42,15 +42,38 @@
   align-items: center;
   gap: 0.55rem;
   color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
   text-decoration: none;
   white-space: nowrap;
 }
 
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.brandTagline {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .mark {
+  flex: none;
   width: 1.75rem;
   height: 1.75rem;
   color: var(--accent);
@@ -133,7 +156,12 @@
     justify-content: flex-start;
   }
 
-  .brand {
+  .brandName {
     font-size: 1.05rem;
+  }
+
+  .brandTagline {
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
   }
 }

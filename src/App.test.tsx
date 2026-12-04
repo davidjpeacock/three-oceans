@@ -36,6 +36,11 @@ describe("App", () => {
         name: "Public-sector pension",
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: /Canadian Retirement & Debt Wayfinder/,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Sample plan")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /the whole plan, in one line/i }),
