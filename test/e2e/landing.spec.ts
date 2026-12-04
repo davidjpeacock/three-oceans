@@ -1,15 +1,30 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the unified results view", async ({ page }) => {
+test("renders the sample gallery and opens the unified results view", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Canadian Retirement & Debt Wayfinder",
+      name: /start with a plan/i,
     }),
   ).toBeVisible();
   await expect(page.getByText(/nothing is uploaded/i)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Public-sector pension" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Use this sample" }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "View results" }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the whole plan, in one line/i }),
   ).toBeVisible();
@@ -30,6 +45,8 @@ test.describe("mobile", () => {
 
   test("renders cards without horizontal scrolling", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Use this sample" }).first().click();
+    await page.getByRole("button", { name: "View results" }).first().click();
 
     await expect(
       page.getByRole("heading", { name: "One card per year" }),

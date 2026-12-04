@@ -1,0 +1,123 @@
+import { readFile } from "node:fs/promises";
+
+import { expect, test } from "@playwright/test";
+
+test("builds a scenario from empty and reaches the results view", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start from scratch" }).click();
+
+  await page.getByLabel("Birth date").fill("1978-05-15");
+  await page.getByLabel("Province of residence").selectOption("ON");
+  await expect(page.getByLabel("LIF jurisdiction")).toHaveValue("ON");
+
+  await page
+    .getByRole("button", { name: "Add account", exact: true })
+    .click();
+  await page.getByLabel("Account type").selectOption("RRSP");
+  await page.getByLabel("Account name").fill("Personal RRSP");
+  await page.getByLabel("Starting balance").fill("100000");
+  await page.getByLabel("Annual return (%)").fill("5");
+
+  await page.getByRole("button", { name: "View results" }).first().click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /the whole plan, in one line/i }),
+  ).toBeVisible();
+  await expect(page.getByText("Portfolio at retirement")).toBeVisible();
+});
+
+test("autosaves a draft and restores it after reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Use this sample" }).first().click();
+
+  await expect(page.getByText(/Autosaved in this browser/i)).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Continue your saved plan" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Continue planning" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Birth date")).toHaveValue("1976-06-15");
+});
+
+test("round-trips an edited plan through a downloaded JSON file", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Use this sample" }).first().click();
+  await page.getByLabel("Account name").first().fill("Edited RRSP");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download JSON" }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  expect(path).not.toBeNull();
+
+  const text = await readFile(path!, "utf8");
+  expect(text).toContain("Edited RRSP");
+  expect(text).not.toContain('"results"');
+  expect(text).not.toContain('"timeline"');
+
+  await page.getByRole("button", { name: "Back to samples" }).first().click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByLabel("Import a Three Oceans JSON file")
+    .setInputFiles(path!);
+
+  await expect(page.getByText("Plan imported")).toBeVisible();
+  await expect(page.getByLabel("Account name").first()).toHaveValue(
+    "Edited RRSP",
+  );
+});
+
+test("reports an unreadable import without replacing the plan", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByLabel("Import a Three Oceans JSON file")
+    .setInputFiles({
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{"),
+    });
+
+  await expect(page.getByText("This file is not valid JSON")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /start with a plan/i }),
+  ).toBeVisible();
+});
+
+test.describe("mobile validation", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("keeps every validation error legible without horizontal overflow", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start from scratch" }).click();
+    await page.getByRole("button", { name: "View results" }).first().click();
+
+    await expect(
+      page.getByRole("heading", { name: /fix .* fields before viewing/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Birth date.*calendar date/i }),
+    ).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
+});
