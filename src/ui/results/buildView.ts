@@ -111,7 +111,7 @@ export function buildScenarioView(
 
 /**
  * Registry columns that apply to a section and actually contain values. Columns
- * for absent modules (no debt, no government benefits, no drawdown) never
+ * for absent plan parts (no debt, no government benefits, no drawdown) never
  * reach the rendered surfaces.
  */
 export function columnsForView(

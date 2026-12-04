@@ -249,8 +249,8 @@ export function SampleGallery({
           <p className={styles.eyebrow}>From scratch</p>
           <h2 id="start-heading">Build your own plan</h2>
           <p>
-            Start with an empty plan and add only the modules that apply to
-            you. The form will ask for your birthdate and province before it can
+            Start with an empty plan and add only the parts that apply to you.
+            The form will ask for your birthdate and province before it can
             project anything.
           </p>
         </header>

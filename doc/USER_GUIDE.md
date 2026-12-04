@@ -81,11 +81,12 @@ The type is never inferred from the account name or vehicle. A TFSA marked
 but has no drawdown columns. Non-Registered drawdown is a future modelling
 feature.
 
-### Account events
+### Dated contributions and withdrawals
 
-Events are dated `YYYY-MM` with an amount and an account id. Positive amounts
-are contributions; negative amounts are withdrawals. Events dated in the month
-before projection starts do not appear in the first projection row.
+The form labels these as **dated amounts**. They are stored as `YYYY-MM` with an
+amount and an account id. Positive amounts are contributions; negative amounts
+are withdrawals. Amounts dated in the month before projection starts do not
+appear in the first projection row.
 
 ## Debts
 

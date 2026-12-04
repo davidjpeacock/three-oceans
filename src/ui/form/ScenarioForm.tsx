@@ -503,7 +503,7 @@ export function ScenarioForm({
       const linked = [
         result.removedEvents > 0
           ? `${result.removedEvents} linked ${
-              result.removedEvents === 1 ? "event" : "events"
+              result.removedEvents === 1 ? "dated amount" : "dated amounts"
             }`
           : "",
         result.rolloverReset ? "the debt rollover target" : "",
@@ -666,7 +666,7 @@ export function ScenarioForm({
       ? [
           {
             id: "events" as const,
-            label: "Events",
+            label: "Dated amounts",
             count: String(draft.events.length),
           },
         ]
@@ -706,8 +706,9 @@ export function ScenarioForm({
           Build your plan
         </h1>
         <p className={styles.lede}>
-          Enter only the modules that apply to you. Fields are validated as you
-          leave them; warnings point at assumptions that may need a second look.
+          Enter only the parts of your plan that apply to you. Fields are
+          validated as you leave them; warnings point at assumptions that may
+          need a second look.
         </p>
         <div className={styles.heroMeta}>
           <ul>
@@ -1246,11 +1247,11 @@ export function ScenarioForm({
         </FormSection>
 
         {(!hasDebts || !hasPensions || !hasEvents) ? (
-          <aside className={styles.modules} aria-label="Add a plan module">
+          <aside className={styles.modules} aria-label="Add another part of your plan">
             <div>
-              <p className={styles.modulesTitle}>Add a module</p>
+              <p className={styles.modulesTitle}>Add another part of your plan</p>
               <p className={styles.modulesCopy}>
-                Empty modules stay out of the plan and the results.
+                Only the parts you add appear in the plan and results.
               </p>
             </div>
             <div className={styles.moduleActions}>
@@ -1261,7 +1262,7 @@ export function ScenarioForm({
               ) : null}
               {!hasPensions ? (
                 <Button small onClick={addPension}>
-                  Add DB pension
+                  Add defined-benefit pension
                 </Button>
               ) : null}
               {!hasEvents ? (
@@ -1270,13 +1271,13 @@ export function ScenarioForm({
                   onClick={addEvent}
                   disabled={draft.accounts.length === 0}
                 >
-                  Add account event
+                  Add a dated amount
                 </Button>
               ) : null}
             </div>
             {!hasEvents && draft.accounts.length === 0 ? (
               <p className={styles.moduleHint}>
-                Add an account before adding a dated contribution or withdrawal.
+                Add an account before adding a dated amount.
               </p>
             ) : null}
           </aside>
@@ -1559,7 +1560,7 @@ export function ScenarioForm({
         {hasPensions ? (
           <FormSection
             id="pensions"
-            title="DB pensions"
+            title="Defined-benefit pensions"
             description="Defined-benefit income, including an optional bridge benefit and CPI indexing."
             summary={`${draft.pensions.length} ${
               draft.pensions.length === 1 ? "pension" : "pensions"
@@ -1580,7 +1581,7 @@ export function ScenarioForm({
                   <article key={`${pension.id}-${index}`} className={styles.item}>
                     <ItemHeader
                       title={title}
-                      badge="DB pension"
+                      badge="Defined benefit"
                       onRemove={() =>
                         update({
                           ...draft,
@@ -1672,10 +1673,10 @@ export function ScenarioForm({
         {hasEvents ? (
           <FormSection
             id="events"
-            title="Account events"
-            description="Dated contributions or withdrawals. Positive amounts add to the account; negative amounts withdraw."
+            title="Dated contributions & withdrawals"
+            description="Positive amounts add to the account; negative amounts withdraw."
             summary={`${draft.events.length} ${
-              draft.events.length === 1 ? "event" : "events"
+              draft.events.length === 1 ? "dated amount" : "dated amounts"
             }`}
             open={open.events}
             onToggle={() =>
@@ -1686,7 +1687,7 @@ export function ScenarioForm({
               {draft.events.map((event, index) => (
                 <article key={`${event.id}-${index}`} className={styles.item}>
                   <ItemHeader
-                    title={`Event ${index + 1}`}
+                    title={`Dated amount ${index + 1}`}
                     badge={event.date || "Date required"}
                     onRemove={() =>
                       update({
@@ -1696,7 +1697,7 @@ export function ScenarioForm({
                         ),
                       })
                     }
-                    removeLabel={`Remove event ${index + 1}`}
+                    removeLabel={`Remove dated amount ${index + 1}`}
                   />
                   <div className={styles.row}>
                     <MonthField
@@ -1743,7 +1744,7 @@ export function ScenarioForm({
                       markTouched(`events.${index}.account`)
                     }
                     error={errorFor(`events.${index}.account`)}
-                    hint="Events reference an account by stable id."
+                    hint="Choose the account this amount belongs to."
                   />
                 </article>
               ))}

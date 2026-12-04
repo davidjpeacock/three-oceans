@@ -33,7 +33,7 @@ npm run lint
    browse all samples. **Customize this sample** turns the preview into an
    editable plan; **New plan** starts blank.
 3. Enter your birthdate, province, plan ages, assumptions, accounts, debts,
-   pensions, and dated events. Empty modules stay out of the plan.
+   pensions, and dated amounts. Empty parts stay out of the plan.
 4. Fields validate as you leave them. Errors appear beside the field; warnings
    appear in a summary panel.
 5. Review the unified timeline, summary cards, charts, and assumptions stamp.

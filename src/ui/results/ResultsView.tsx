@@ -134,7 +134,7 @@ export function ResultsView({
             <h2 id="empty-heading">Nothing to project yet</h2>
             <p>
               Add an account or a defined-benefit pension to see a timeline.
-              Return to the plan editor to fill in the empty modules.
+              Return to the plan editor to add the missing parts.
             </p>
           </section>
         ) : null}
@@ -164,16 +164,8 @@ export function ResultsView({
                 id="timeline-heading"
                 eyebrow="Timeline"
                 title="Every period, end to end"
-                description="Monthly before retirement; annual once the drawdown begins. Only the modules that exist in this plan are shown."
+                description="Monthly before retirement, annual during drawdown. Remaining balances keep growing during drawdown. Only the parts of the plan that apply are shown."
               />
-
-              {view.hasAccumulation && view.hasDrawdown ? (
-                <p className={styles.phaseNote}>
-                  Monthly contributions are modelled before retirement.
-                  Remaining balances continue to earn their configured annual
-                  returns during drawdown.
-                </p>
-              ) : null}
               <div className="screen-only">
                 {view.hasAccumulation ? (
                   <>

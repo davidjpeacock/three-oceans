@@ -113,7 +113,7 @@ and corpus structure. Component tests live beside the UI:
 - `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
   failed writes, malformed saves, and JSON import errors;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-  fallbacks, mobile periods, and the “only filled modules” rule.
+  fallbacks, mobile periods, and the “only filled sections” rule.
 
 As later UI lands, component tests belong here or beside the components, using
 React Testing Library.
