@@ -24,8 +24,9 @@ corpus; the product is now a static web app.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.
-- **One timeline:** monthly accumulation, annual drawdown, and a separate debt
-  panel, with a net-worth overview and an assumptions stamp.
+- **One timeline:** monthly pre-retirement, annual drawdown, and a separate debt
+  panel, with a net-worth overview and an assumptions stamp. Balances keep
+  growing during drawdown; monthly contributions are modelled before retirement.
 - **Plan builder:** a collapsible form with inline validation, conditional
   account fields, and a warnings panel.
 - **Samples and files:** a sample gallery, browser autosave, and canonical JSON

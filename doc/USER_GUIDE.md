@@ -50,7 +50,7 @@ errors, not silent defaults.
 | Field | Meaning |
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
-| **Horizon** | Length and unit (`Years` or `Months`) for the accumulation projection. The projection auto-extends to the drawdown opening month. |
+| **Horizon** | Length and unit (`Years` or `Months`) for the pre-retirement projection. The projection auto-extends to the drawdown opening month. |
 | **Desired after-tax income** | Annual after-tax target in today’s dollars. The drawdown engine indexes it over time. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
@@ -74,8 +74,9 @@ balance, a monthly contribution, and an annual return.
 | `Non-Registered` | Not asked in v1 | Never; projection-only |
 
 The type is never inferred from the account name or vehicle. A TFSA marked
-“not retirement” contributes to net worth during accumulation but has no
-drawdown columns. Non-Registered drawdown is a future modelling feature.
+“not retirement” contributes to net worth during the pre-retirement projection
+but has no drawdown columns. Non-Registered drawdown is a future modelling
+feature.
 
 ### Account events
 
@@ -105,8 +106,11 @@ in the drawdown summary.
 
 ## Results
 
-The unified timeline switches from monthly accumulation to annual drawdown at
-retirement.
+The unified timeline switches from monthly pre-retirement detail to annual
+drawdown at retirement. Monthly contributions are modelled before retirement
+begins; remaining balances continue to earn their configured annual returns
+during drawdown. A plan with only debts and no investment or pension timeline
+shows the debt panel, a debt-free summary, and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement, and target
   vs projected first-year after-tax income.
