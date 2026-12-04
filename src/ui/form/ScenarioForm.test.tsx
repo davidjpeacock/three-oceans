@@ -1,0 +1,152 @@
+import {
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { useMemo, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { ScenarioForm } from "./ScenarioForm";
+import {
+  createBlankDraft,
+  draftFromScenario,
+  evaluateDraft,
+  newAccountDraft,
+  type PlanDraft,
+} from "./draft";
+
+const TODAY = "2026-12-03";
+const NOW = "2026-12-03T15:04:05.000Z";
+
+function Harness({
+  initial,
+  onViewResults = () => {},
+}: {
+  readonly initial: PlanDraft;
+  readonly onViewResults?: () => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const evaluation = useMemo(() => evaluateDraft(draft), [draft]);
+
+  return (
+    <ScenarioForm
+      draft={draft}
+      evaluation={evaluation}
+      today={TODAY}
+      autosave={{ status: "saved", at: NOW }}
+      lastFile={null}
+      onDraftChange={setDraft}
+      onViewResults={onViewResults}
+      onBackToGallery={() => {}}
+      onExport={() => {}}
+      onImport={() => {}}
+    />
+  );
+}
+
+function blankWithIdentity(): PlanDraft {
+  const draft = createBlankDraft(NOW);
+  draft.identity.birthDate = "1978-05-15";
+  draft.identity.province = "ON";
+  draft.identity.lifJurisdiction = "ON";
+  return draft;
+}
+
+describe("ScenarioForm", () => {
+  it("shows an inline date error when the field is left blank", () => {
+    render(<Harness initial={createBlankDraft(NOW)} />);
+
+    const input = screen.getByLabelText("Birth date");
+    fireEvent.blur(input);
+
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Use a real calendar date.")).toBeInTheDocument();
+  });
+
+  it("requires an account type and keeps the TFSA question conditional", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [newAccountDraft("a_1")];
+    render(<Harness initial={draft} />);
+
+    const type = screen.getByLabelText("Account type");
+    fireEvent.blur(type);
+    expect(screen.getByText("Choose an account type.")).toBeInTheDocument();
+
+    fireEvent.change(type, { target: { value: "TFSA" } });
+    expect(
+      screen.getByLabelText("This TFSA is earmarked for retirement"),
+    ).toBeInTheDocument();
+
+    fireEvent.change(type, { target: { value: "RRSP" } });
+    expect(
+      screen.queryByLabelText("This TFSA is earmarked for retirement"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("blocks the results view and focuses the error summary", () => {
+    const onViewResults = vi.fn();
+    render(
+      <Harness
+        initial={createBlankDraft(NOW)}
+        onViewResults={onViewResults}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "View results" })[0]!,
+    );
+
+    expect(onViewResults).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("heading", { name: /fix .* fields before viewing/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("calls the results callback for a valid plan", () => {
+    const onViewResults = vi.fn();
+    render(
+      <Harness
+        initial={draftFromScenario(SAMPLE_SCENARIO)}
+        onViewResults={onViewResults}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "View results" })[0]!,
+    );
+    expect(onViewResults).toHaveBeenCalledOnce();
+  });
+
+  it("renders warnings without blocking results", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.identity.planEndAge = draft.identity.planStartAge;
+
+    render(<Harness initial={draft} />);
+
+    expect(
+      screen.getByRole("heading", { name: /warnings \(1\)/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: /Plan end age.*later than the plan start age/i,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("adds and removes an empty account without leaving a stale reference", () => {
+    render(<Harness initial={blankWithIdentity()} />);
+
+    expect(screen.getByText(/No accounts yet\. Add an RRSP/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Account 1" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove account Account 1" }),
+    );
+    expect(screen.getByText(/No accounts yet\. Add an RRSP/)).toBeInTheDocument();
+  });
+});

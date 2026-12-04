@@ -1,0 +1,46 @@
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.copy {
+  flex: 1;
+  min-width: min(100%, 24rem);
+}
+
+.line {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.line + .line {
+  margin-top: 0.15rem;
+  color: var(--muted);
+}
+
+.line strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.errors {
+  margin: 0.35rem 0 0;
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

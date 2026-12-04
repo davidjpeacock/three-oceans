@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import type { Scenario } from "../../schema/scenario";
+import { AppShell } from "../app/AppShell";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView } from "./buildView";
@@ -18,42 +19,10 @@ type ResultsViewProps = {
   readonly today: string;
   readonly title: string;
   readonly description: string;
+  readonly badge?: ReactNode;
+  readonly actions?: ReactNode;
+  readonly onHome?: () => void;
 };
-
-function Wordmark() {
-  return (
-    <svg
-      className={styles.mark}
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M4 22c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M4 15c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.62"
-      />
-      <path
-        d="M4 8c4.2-5.4 8.4-5.4 12.6 0s8.4 5.4 12.6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.3"
-      />
-    </svg>
-  );
-}
 
 function SectionHeader({
   eyebrow,
@@ -80,6 +49,9 @@ export function ResultsView({
   today,
   title,
   description,
+  badge,
+  actions,
+  onHome,
 }: ResultsViewProps) {
   const view = useMemo(
     () => buildScenarioView(scenario, today),
@@ -103,30 +75,15 @@ export function ResultsView({
   const drawdownColumns = columnsForView(view, "drawdown", "desktop");
 
   return (
-    <div className={styles.app} id="top">
-      <a className={styles.skip} href="#summary">
-        Skip to plan summary
-      </a>
-
-      <header className={styles.topbar}>
-        <a className={styles.brand} href="#top">
-          <Wordmark />
-          <span>Three Oceans</span>
-        </a>
-        <nav className={`${styles.nav} screen-only`} aria-label="Result sections">
-          <ul>
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <a href={item.href}>{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <span className={`${styles.badge} screen-only`}>Sample scenario</span>
-      </header>
-
-      <main className={styles.main}>
-        <section className={styles.hero} aria-labelledby="page-title">
+    <AppShell
+      skipHref="#summary"
+      skipLabel="Skip to plan summary"
+      navItems={navItems.map(({ href, label }) => ({ href, label }))}
+      badge={badge}
+      actions={actions}
+      onHome={onHome}
+    >
+      <section className={styles.hero} aria-labelledby="page-title">
           <p className={styles.eyebrow}>
             {view.scenario.you.province} · Plan to age{" "}
             {view.scenario.you.planEndAge}
@@ -156,7 +113,7 @@ export function ResultsView({
             <h2 id="empty-heading">Nothing to project yet</h2>
             <p>
               Add an account or a defined-benefit pension to see a timeline.
-              The input form arrives in the next phase.
+              Return to the plan editor to fill in the empty modules.
             </p>
           </section>
         ) : (
@@ -278,7 +235,6 @@ export function ResultsView({
             schema v{view.timeline.assumptions.schemaVersion}
           </p>
         </footer>
-      </main>
-    </div>
+    </AppShell>
   );
 }

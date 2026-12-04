@@ -26,6 +26,15 @@
   --debt-wash: #f4e3da;
   --target: #1d4ed8;
   --focus: #1d4ed8;
+  --danger: #9b2f1c;
+  --danger-wash: #f8e6e0;
+  --danger-line: #dfb2a6;
+  --warning: #78500b;
+  --warning-wash: #f8eed8;
+  --warning-line: #e3cba2;
+  --success: #155c39;
+  --success-wash: #e6efe8;
+  --success-line: #b8cdbf;
 
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -78,6 +87,19 @@ textarea {
 
 .print-only {
   display: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 @media print {
