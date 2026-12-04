@@ -158,8 +158,9 @@ changes, record it with a regression test and update the relevant doc.
 - Prefer `Record<string, OutputValue>` rows keyed by stable column ids; the
   column registry is the single source for labels, formats, sections, mobile
   priority, and chart type.
-- CSS modules. No CDN, external fonts, analytics, or third-party network
-  requests. No router or state-management library in v1.
+- CSS modules. No CDN, external font requests, analytics, or third-party
+  network requests. Self-hosted open-source fonts are allowed. No router or
+  state-management library in v1.
 - Money is represented as JS numbers; the corpus fixes the expected precision.
   Do not introduce a second money representation without a corpus plan.
 - Preserve `LICENSE`, `DISCLAIMER.md`, and the GPL headers.
