@@ -239,4 +239,24 @@ describe("App", () => {
 
     click.mockRestore();
   });
+
+  it("renders the shared footer once on results, editor, and gallery", () => {
+    renderApp();
+
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Customize this sample" }),
+    );
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+
+    openSamplesMenu();
+    fireEvent.click(screen.getByRole("button", { name: /Browse all samples/ }));
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+
+    expect(screen.getByRole("link", { name: "License" })).toHaveAttribute(
+      "href",
+      `${import.meta.env.BASE_URL}legal/license.html`,
+    );
+  });
 });
