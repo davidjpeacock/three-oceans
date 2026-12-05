@@ -1,0 +1,363 @@
+import { describe, expect, it } from "vitest";
+
+import { simulateDebtPayoff, type DebtSimulation } from "../../src/model/debt";
+import type { Loan } from "../../src/schema/scenario";
+import {
+  referenceAmortizedBalance,
+  referenceDebt,
+  referenceZeroRateMonths,
+  type ReferenceDebtResult,
+} from "./reference/debt";
+import { TODAY, loan } from "./scenarios";
+import { assertProofClose } from "./tolerance";
+
+function compareSimulation(
+  engine: DebtSimulation,
+  reference: ReferenceDebtResult,
+  label: string,
+): void {
+  expect(engine.rows.length, `${label}: row count`).toBe(reference.rows.length);
+  expect(engine.monthsToPayoff, `${label}: months`).toBe(
+    reference.monthsToPayoff,
+  );
+  expect(engine.totalMin, `${label}: total minimums`).toBe(reference.totalMin);
+  expect(engine.topUp, `${label}: top-up`).toBe(reference.topUp);
+  expect(engine.effectiveBudget, `${label}: budget`).toBe(
+    reference.effectiveBudget,
+  );
+  expect(
+    engine.totalWindfallScheduled,
+    `${label}: scheduled windfalls`,
+  ).toBe(reference.totalWindfallScheduled);
+
+  reference.rows.forEach((expected, index) => {
+    const actual = engine.rows[index];
+    if (!actual) throw new Error(`${label}: missing row ${index}`);
+    expect(actual.ym, `${label}: ym ${index}`).toBe(expected.ym);
+    assertProofClose(
+      actual.totalPayment,
+      expected.totalPayment,
+      `${label}: payment ${index}`,
+    );
+    assertProofClose(
+      actual.totalPrincipal,
+      expected.totalPrincipal,
+      `${label}: principal ${index}`,
+    );
+    assertProofClose(
+      actual.totalInterest,
+      expected.totalInterest,
+      `${label}: interest ${index}`,
+    );
+    assertProofClose(
+      actual.cumulativeInterest,
+      expected.cumulativeInterest,
+      `${label}: cumulative interest ${index}`,
+    );
+    assertProofClose(
+      actual.remainingDebt,
+      expected.remainingDebt,
+      `${label}: remaining ${index}`,
+    );
+
+    expected.perLoan.forEach((expectedLoan, loanIndex) => {
+      const actualLoan = actual.perLoan[loanIndex];
+      if (!actualLoan) throw new Error(`${label}: missing loan row ${loanIndex}`);
+      expect(actualLoan.loanId).toBe(expectedLoan.loanId);
+      assertProofClose(
+        actualLoan.paid,
+        expectedLoan.paid,
+        `${label}: loan paid ${loanIndex}`,
+      );
+      assertProofClose(
+        actualLoan.principalPaid,
+        expectedLoan.principal,
+        `${label}: loan principal ${loanIndex}`,
+      );
+      assertProofClose(
+        actualLoan.interestPaid,
+        expectedLoan.interest,
+        `${label}: loan interest ${loanIndex}`,
+      );
+      assertProofClose(
+        actualLoan.endBalance,
+        expectedLoan.endBalance,
+        `${label}: loan balance ${loanIndex}`,
+      );
+    });
+  });
+
+  assertProofClose(
+    engine.totalInterestPaid,
+    reference.totalInterestPaid,
+    `${label}: total interest`,
+  );
+}
+
+describe("debt proof: closed forms", () => {
+  it("follows the fixed-payment amortization identity before payoff", () => {
+    const input = loan("l_1", {
+      balance: 20_000,
+      minPayment: 650,
+      rate: 0.12,
+    });
+    const result = simulateDebtPayoff([input], "Avalanche", 0, [], TODAY);
+
+    for (let index = 0; index < result.rows.length - 1; index += 1) {
+      const expected = referenceAmortizedBalance(
+        20_000,
+        0.12,
+        650,
+        index + 1,
+      );
+      assertProofClose(
+        result.rows[index]?.remainingDebt ?? 0,
+        expected,
+        `amortized balance at month ${index + 1}`,
+      );
+    }
+    expect(result.monthsToPayoff).toBeLessThan(360);
+    expect(result.rows[result.rows.length - 1]?.remainingDebt).toBe(0);
+    assertProofClose(
+      result.totalInterestPaid,
+      result.rows.reduce((sum, row) => sum + row.totalPayment, 0) - 20_000,
+      "single-loan interest identity",
+    );
+  });
+
+  it("pays a zero-rate balance in exactly balance / budget months", () => {
+    const loans = [
+      loan("l_1", { balance: 1_200, minPayment: 100, rate: 0 }),
+      loan("l_2", { balance: 1_800, minPayment: 100, rate: 0 }),
+    ];
+    const result = simulateDebtPayoff(loans, "Avalanche", 50, [], TODAY);
+    const expectedMonths = referenceZeroRateMonths(3_000, 250);
+
+    expect(result.monthsToPayoff).toBe(expectedMonths);
+    expect(result.totalInterestPaid).toBe(0);
+    expect(result.rows[result.rows.length - 1]?.remainingDebt).toBe(0);
+  });
+
+  it("caps at 360 months when the budget cannot cover interest", () => {
+    const result = simulateDebtPayoff(
+      [loan("l_1", { balance: 10_000, minPayment: 100, rate: 0.24 })],
+      "Avalanche",
+      0,
+      [],
+      TODAY,
+    );
+    expect(result.rows).toHaveLength(360);
+    expect(result.monthsToPayoff).toBe(360);
+    expect(result.rows[359]?.remainingDebt).toBeGreaterThan(10_000);
+  });
+});
+
+describe("debt proof: ordering", () => {
+  it("routes the extra pool to the highest rate under avalanche", () => {
+    const loans = [
+      loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
+      loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+    ];
+    const result = simulateDebtPayoff(loans, "Avalanche", 100, [], TODAY);
+    const first = result.rows[0];
+    expect(first?.perLoan.find((entry) => entry.loanId === "l_high")?.paid).toBe(
+      100,
+    );
+    expect(first?.perLoan.find((entry) => entry.loanId === "l_low")?.paid).toBe(
+      0,
+    );
+  });
+
+  it("routes the extra pool to the lowest balance under snowball", () => {
+    const loans = [
+      loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
+      loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+    ];
+    const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY);
+    const first = result.rows[0];
+    expect(first?.perLoan.find((entry) => entry.loanId === "l_low")?.paid).toBe(
+      100,
+    );
+    expect(first?.perLoan.find((entry) => entry.loanId === "l_high")?.paid).toBe(
+      0,
+    );
+  });
+});
+
+describe("debt proof: conservation and cascade", () => {
+  it("conserves payment, principal, interest, and remaining balance every month", () => {
+    const cases = [
+      { balance: 1_000, min: 50, rate: 0.12, topUp: 0 },
+      { balance: 1_000, min: 0, rate: 0.24, topUp: 100 },
+      { balance: 5_000, min: 500, rate: 0.18, topUp: 250 },
+      { balance: 10_000, min: 100, rate: 0.24, topUp: 0 },
+    ];
+    for (const testCase of cases) {
+      const result = simulateDebtPayoff(
+        [loan("l_1", { balance: testCase.balance, minPayment: testCase.min, rate: testCase.rate })],
+        "Avalanche",
+        testCase.topUp,
+        [],
+        TODAY,
+      );
+      let previous = testCase.balance;
+      for (const row of result.rows) {
+        assertProofClose(
+          row.remainingDebt,
+          previous + row.totalInterest - row.totalPayment,
+          "remaining-balance identity",
+        );
+        if (row.totalPayment >= row.totalInterest - 1e-9) {
+          assertProofClose(
+            row.totalPayment,
+            row.totalPrincipal + row.totalInterest,
+            "payment split",
+          );
+        } else {
+          assertProofClose(row.totalPrincipal, 0, "negative-amortization principal");
+        }
+        assertProofClose(
+          row.totalPayment,
+          row.perLoan.reduce((sum, entry) => sum + entry.paid, 0),
+          "per-loan payment sum",
+        );
+        assertProofClose(
+          row.totalPrincipal,
+          row.perLoan.reduce((sum, entry) => sum + entry.principalPaid, 0),
+          "per-loan principal sum",
+        );
+        assertProofClose(
+          row.totalInterest,
+          row.perLoan.reduce((sum, entry) => sum + entry.interestPaid, 0),
+          "per-loan interest sum",
+        );
+        assertProofClose(
+          row.remainingDebt,
+          row.perLoan.reduce((sum, entry) => sum + entry.endBalance, 0),
+          "per-loan balance sum",
+        );
+        previous = row.remainingDebt;
+      }
+      assertProofClose(
+        result.totalInterestPaid,
+        result.rows.reduce((sum, row) => sum + row.totalInterest, 0),
+        "cumulative interest total",
+      );
+    }
+  });
+
+  it("returns a targeted excess to the general pool without double interest", () => {
+    const loans = [
+      loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
+      loan("l_2", { balance: 2_000, minPayment: 50, rate: 0.06 }),
+    ];
+    const lumpSums = [{ date: "2026-02", amount: 3_000, target: "l_1" }];
+    const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
+    const reference = referenceDebt(loans, "Avalanche", 0, lumpSums, TODAY);
+
+    compareSimulation(engine, reference, "targeted excess");
+    expect(engine.monthsToPayoff).toBe(1);
+    expect(engine.rows[0]?.remainingDebt).toBe(0);
+    assertProofClose(
+      engine.rows[0]?.totalPayment ?? 0,
+      3_020,
+      "targeted excess payment",
+    );
+  });
+
+  it("routes an unmatched targeted sum into the general pool", () => {
+    const loans = [
+      loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
+      loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
+    ];
+    const lumpSums = [{ date: "2026-02", amount: 2_000, target: "missing" }];
+    const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
+    const reference = referenceDebt(loans, "Avalanche", 0, lumpSums, TODAY);
+
+    compareSimulation(engine, reference, "unmatched target");
+    expect(engine.monthsToPayoff).toBe(1);
+    expect(engine.rows[0]?.remainingDebt).toBe(0);
+  });
+});
+
+describe("debt proof: exhaustive small loan spaces", () => {
+  it("matches the independent simulation for one and two loans", () => {
+    const singles: Loan[] = [];
+    for (const balance of [0, 1, 2, 3, 4]) {
+      for (const minPayment of [0, 1, 2, 3]) {
+        for (const rate of [0, 0.12, 0.24]) {
+          for (const topUp of [0, 1, 2]) {
+            for (const strategy of ["Avalanche", "Snowball"] as const) {
+              const id = `s_${balance}_${minPayment}_${rate}_${topUp}_${strategy}`;
+              singles.push({ id, name: id, balance, minPayment, rate });
+              const engine = simulateDebtPayoff(
+                [singles[singles.length - 1] as Loan],
+                strategy,
+                topUp,
+                [],
+                TODAY,
+              );
+              const reference = referenceDebt(
+                [singles[singles.length - 1] as Loan],
+                strategy,
+                topUp,
+                [],
+                TODAY,
+              );
+              compareSimulation(engine, reference, id);
+            }
+          }
+        }
+      }
+    }
+
+    for (const firstBalance of [1, 2, 3]) {
+      for (const secondBalance of [1, 2, 3]) {
+        for (const firstMin of [0, 1, 2]) {
+          for (const secondMin of [0, 1, 2]) {
+            for (const firstRate of [0, 0.12]) {
+              for (const secondRate of [0, 0.24]) {
+                for (const topUp of [0, 1]) {
+                  for (const strategy of ["Avalanche", "Snowball"] as const) {
+                    const loans: Loan[] = [
+                      {
+                        id: "l_1",
+                        name: "l_1",
+                        balance: firstBalance,
+                        minPayment: firstMin,
+                        rate: firstRate,
+                      },
+                      {
+                        id: "l_2",
+                        name: "l_2",
+                        balance: secondBalance,
+                        minPayment: secondMin,
+                        rate: secondRate,
+                      },
+                    ];
+                    const label = `${firstBalance}/${secondBalance}/${firstMin}/${secondMin}/${firstRate}/${secondRate}/${topUp}/${strategy}`;
+                    const engine = simulateDebtPayoff(
+                      loans,
+                      strategy,
+                      topUp,
+                      [],
+                      TODAY,
+                    );
+                    const reference = referenceDebt(
+                      loans,
+                      strategy,
+                      topUp,
+                      [],
+                      TODAY,
+                    );
+                    compareSimulation(engine, reference, label);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+});
