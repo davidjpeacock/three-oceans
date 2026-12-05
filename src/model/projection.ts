@@ -13,7 +13,8 @@ export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
   /**
    * Debt rollover allocations keyed by month and account id. The debt engine
-   * supplies this in Phase 1 step 4; projection itself has no debt knowledge.
+   * supplies this at the projection boundary; projection itself has no debt
+   * knowledge.
    */
   readonly allocationsByYm: Readonly<
     Record<string, Readonly<Record<string, number>>>

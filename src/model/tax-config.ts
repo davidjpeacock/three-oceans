@@ -283,7 +283,7 @@ export const LIRA_UNLOCK_CAPS: Readonly<Record<LifJurisdiction, number>> = {
 };
 
 /**
- * Mirrors the v0.8.2 jurisdiction table. BC, NL, QC, and PE do not offer the
+ * Matches the documented jurisdiction table. BC, NL, QC, and PE do not offer the
  * modelled unlock; the age gates are Ontario/Nova Scotia at 55, Alberta at 50,
  * Manitoba at 55 for 50% and 65 for 100%, Saskatchewan at 55, and the federal
  * jurisdictions at 55.

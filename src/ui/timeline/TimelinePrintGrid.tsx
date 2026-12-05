@@ -45,7 +45,7 @@ function PrintTable({
 }
 
 /**
- * The compact print surface. The full print stylesheet is Phase 5; this grid
+ * The compact print surface. The full print stylesheet is separate; this grid
  * proves the registry can drive a print projection without the interactive
  * table chrome.
  */
