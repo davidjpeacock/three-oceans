@@ -370,7 +370,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
 ];
 
 /**
- * The first gallery entry is also the long-standing Phase 2 sample. Keep these
+ * The first gallery entry is also the long-standing default sample. Keep these
  * exports while the form and results tests still use a single scenario.
  */
 export const DEFAULT_SAMPLE_ID = "public-sector-pension";

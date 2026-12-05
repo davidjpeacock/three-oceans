@@ -1,5 +1,5 @@
 /**
- * Floating-point tolerance policy for the Phase 4 proof suite.
+ * Floating-point tolerance policy for the proof suite.
  *
  * The proof checks are deliberately tighter than the generated-input property
  * helper. Each invariant names the tolerance that matches its arithmetic:

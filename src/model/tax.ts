@@ -188,7 +188,7 @@ export function getCraMinimumRate(age: number): number {
 
 /**
  * Find the gross withdrawal needed to reach `targetNet`, including tax and the
- * OAS clawback. Forty bisection iterations match the v0.8.2 solver.
+ * OAS clawback. Forty bisection iterations match the documented solver.
  */
 export function solveGrossNeededForNet(
   baseTaxable: number,
