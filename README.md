@@ -58,9 +58,12 @@ persistence workflow, and the Phase 5 legal foundation are in place:
 - column registry for desktop, mobile, and print, including print priorities
   that keep totals and drop component columns;
 - results view with summary cards, an overview chart, desktop tables, mobile
-  cards, detail charts, a debt panel, and an assumptions stamp;
+  cards, detail charts, a debt panel, and an assumptions stamp; the income chart
+  is a full-width panel with tax/composition side by side beneath it;
 - frozen table headers and first columns, plus expandable chart dialogs;
-- a browser print report with page-break rules and Letter/A4 coverage;
+- a browser print report with page-break rules and Letter/A4 coverage, including
+  fixed-size print copies for the full-width charts so mobile printing fills the
+  report card;
 - axe checks on the form, results view, gallery, chart tables, and dialog, plus
   keyboard paths and contrast/focus fixes;
 - sample gallery, collapsible plan form, inline validation, warnings, local

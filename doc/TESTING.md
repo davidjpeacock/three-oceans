@@ -189,8 +189,11 @@ React Testing Library.
 - JSON export, re-import, and round-trip equality;
 - unreadable import handling;
 - the mobile card layout without horizontal scrolling;
-- the printed report at Letter and A4: visible report surfaces, hidden screen
-  chrome and chart disclosures, the print-grid width and 7pt floor, and
+- the results chart layout: income full width, tax/composition side by side on
+  desktop, and stacked detail charts on mobile;
+- the printed report at Letter and A4: visible report surfaces, white print
+  surfaces, hidden screen chrome and chart disclosures, the print-grid width and
+  7pt floor, full-width chart fill from desktop and mobile viewports, and
   generated Letter/A4 PDFs;
 - the shared footer on every view, every legal page, unchanged canonical legal
   file copies, and no third-party requests.
@@ -208,9 +211,11 @@ e2e tests.
   text, `NOTICE`, third-party notices, `npm run verify:licenses`, one shared
   footer, generated legal pages, and canonical copies in `dist/`.
 - **Phase 6 — Print and accessibility (complete).** Browser print-dialog report,
-  Letter/A4 page-break rules, print priorities, axe coverage on the required
-  surfaces, keyboard paths, and contrast/focus fixes. The e2e coverage runs
-  locally in this phase.
+  white print surfaces, Letter/A4 page-break rules, print priorities,
+  full-width chart layout, fixed-size print copies for the full-width charts,
+  axe coverage on the required surfaces, keyboard paths, and contrast/focus
+  fixes. The e2e coverage runs locally in this phase; the PDF check is a smoke
+  test only.
 - **Phase 7 — CI, custom domain, release, launch.** E2E/license/artifact/legacy
   CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, and the
   `v0.9.0` tag. The corpus is still present and parity remains a release gate.

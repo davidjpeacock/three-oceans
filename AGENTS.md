@@ -185,8 +185,9 @@ Testing layers:
 - **E2E** covers the built site, gallery and sample navigation, form validation,
   round-trip export/import, mobile cards, frozen table scrolling, and chart
   dialog behaviour. Phase 5 added footer/legal-page and
-  no-third-party-request coverage; Phase 6 added axe, keyboard, and Letter/A4
-  print coverage.
+  no-third-party-request coverage; Phase 6 added axe, keyboard, screen chart
+  layout, mobile print fill, and Letter/A4 print coverage. The PDF check is a
+  smoke test only; do not add manual PDF rendering.
 
 Never weaken an invariant to make a test pass. If a policy intentionally
 changes, record it with a regression test and update the relevant doc.
@@ -214,13 +215,21 @@ changes, record it with a regression test and update the relevant doc.
   it keeps its card height, expands into the dialog, and retains its accessible
   data-table fallback. The visual canvas stays `aria-hidden`, so the Recharts
   accessibility layer is disabled; the data table is the accessible view.
+  Full-width charts may pass a `printWidth` to `ChartCanvas`; the screen chart
+  stays responsive and a fixed-size print copy fills the paper card.
 - **Print:** the **Print report** action opens the browser print dialog through
   `printReport()`; the app does not generate a report file. Print the masthead,
   summary, assumptions, charts, debt panel, print grid, footer legal line,
   disclaimer, and source URL. Hide screen chrome, expand controls, chart data
-  disclosures, and screen tables. Use `@page { size: auto; margin: 12mm; }`,
-  repeat table headers, avoid splitting chart/summary cards and the assumptions
-  stamp, and keep printed text at roughly 7pt or larger.
+  disclosures, and screen tables. The overview and income charts are full-width
+  panels on screen and paper; the tax, composition, and debt charts are two-up,
+  stacking on narrow screens. Full-width print charts use the optional
+  `ChartCanvas` print width because the print/PDF pass does not reliably
+  remeasure Recharts from a phone or desktop viewport. Use
+  `@page { size: auto; margin: 12mm; }`, repeat table headers, avoid splitting
+  chart/summary cards and the assumptions stamp, and keep printed text at
+  roughly 7pt or larger. Keep the Letter/A4 PDF smoke test; do not add manual
+  PDF rendering or PDF image inspection.
 - **Print columns:** the registry’s optional `print` priority drops component
   columns in favour of their totals. Keep total columns on paper; do not hide
   data to fit or shrink below the stated floor. If totals cannot fit, split the
@@ -315,6 +324,10 @@ changes, record it with a regression test and update the relevant doc.
   report’s data and break rules intact; do not hide data or shrink below 7pt to
   make it fit. The optional registry `print` priority is presentation metadata:
   keep totals and drop only component columns.
+- The print/PDF pass does not reliably remeasure Recharts when the same chart
+  moves from a phone or desktop viewport to paper. Full-width print charts must
+  use the `ChartCanvas` `printWidth` copy; do not reintroduce `max-width`
+  overrides on the Recharts wrapper or add manual PDF rendering.
 - Recharts’ accessibility layer stays disabled because the visual chart is
   `aria-hidden`; the chart data table is the accessible alternative. Do not add
   a focusable surface back inside the hidden canvas.
@@ -344,10 +357,13 @@ Phase numbers follow the execution order:
    Phase 7.
 6. **Phase 6 — Print and accessibility (complete):** browser print dialog report
    with masthead, charts, debt panel, print grid, assumptions, and footer source
-   line; Letter/A4 page-break rules; print priorities that keep totals and drop
-   component columns; axe coverage on the form, results, gallery, chart tables,
-   and dialog; keyboard paths; contrast, focus, skip-target, file-input, dialog,
-   checkbox-hint, and required-field fixes.
+   line; white print surfaces; Letter/A4 page-break rules; print priorities that
+   keep totals and drop component columns; full-width income chart on screen and
+   paper with tax/composition and debt charts two-up; fixed-size print copies
+   for the full-width charts so mobile print fills the card; axe coverage on the
+   form, results, gallery, chart tables, and dialog; keyboard paths; contrast,
+   focus, skip-target, file-input, dialog, checkbox-hint, and required-field
+   fixes. The only PDF check is the Letter/A4 smoke test.
 7. **Phase 7 — CI, custom domain, release, launch:** e2e/license/artifact/legacy
    CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, repo public
    at release, footer source link resolving, and tag `v0.9.0`.
