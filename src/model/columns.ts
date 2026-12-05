@@ -14,6 +14,14 @@ export type ColumnSurface = "desktop" | "mobile" | "print";
 export type MobilePriority = 0 | 1 | 2 | 3;
 
 /**
+ * 0 = always in the print projection, 1 = preferred when the page allows it,
+ * 2 = component column omitted from print in favour of its total. When a
+ * column omits this field, print falls back to the mobile priority: columns
+ * ranked 0-2 print, desktop-only columns do not.
+ */
+export type PrintPriority = 0 | 1 | 2;
+
+/**
  * The column registry replaces every positional `startCol` / `balCol` /
  * `chartDataStartColumn` in the old workbook code. Desktop grids, mobile cards,
  * print, chart series, and CSV all filter and render from this one description.
@@ -26,6 +34,7 @@ export type Column = {
   readonly format: ColumnFormat;
   readonly chart?: ColumnChart;
   readonly mobile: MobilePriority;
+  readonly print?: PrintPriority;
   readonly defaultVisible: boolean;
 };
 
@@ -69,6 +78,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "all",
     format: "text",
     mobile: 0,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -97,6 +107,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "all",
     format: "age",
     mobile: 0,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -107,6 +118,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     format: "money",
     chart: "line",
     mobile: 1,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -135,6 +147,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     format: "money",
     chart: "line",
     mobile: 1,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -145,6 +158,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     format: "money",
     chart: "line",
     mobile: 2,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -154,6 +168,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "drawdown",
     format: "money",
     mobile: 2,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -163,6 +178,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "drawdown",
     format: "money",
     mobile: 2,
+    print: 0,
     defaultVisible: true,
   },
   {
@@ -190,6 +206,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "drawdown",
     format: "money",
     mobile: 2,
+    print: 2,
     defaultVisible: true,
   },
   {
@@ -199,6 +216,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "drawdown",
     format: "money",
     mobile: 2,
+    print: 2,
     defaultVisible: true,
   },
   {
@@ -208,6 +226,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     section: "drawdown",
     format: "money",
     mobile: 2,
+    print: 0,
     defaultVisible: true,
   },
 ];
@@ -307,6 +326,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       section: "drawdown",
       format: "money",
       mobile: 2,
+      print: 2,
       defaultVisible: true,
     });
     add({
@@ -316,6 +336,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       section: "drawdown",
       format: "money",
       mobile: 2,
+      print: 2,
       defaultVisible: true,
     });
     add({
@@ -325,6 +346,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       section: "drawdown",
       format: "money",
       mobile: 2,
+      print: 0,
       defaultVisible: true,
     });
   }
@@ -414,6 +436,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       format: "money",
       chart: "area",
       mobile: 2,
+      print: 0,
       defaultVisible: true,
     });
     add({
@@ -424,6 +447,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       format: "money",
       chart: "line",
       mobile: 2,
+      print: 0,
       defaultVisible: true,
     });
     add({
@@ -513,6 +537,10 @@ export function columnsForSection(
   );
 }
 
+function printPriorityFor(column: Column): PrintPriority {
+  return column.print ?? (column.mobile <= 2 ? 0 : 2);
+}
+
 export function columnsForSurface(
   columns: readonly Column[],
   surface: ColumnSurface,
@@ -522,5 +550,5 @@ export function columnsForSurface(
   if (surface === "mobile") {
     return visible.filter((column) => column.mobile <= 1);
   }
-  return visible.filter((column) => column.mobile <= 2);
+  return visible.filter((column) => printPriorityFor(column) < 2);
 }
