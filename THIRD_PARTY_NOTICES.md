@@ -53,7 +53,8 @@ so their notices are not embedded in the built artifact.
 (<https://github.com/googlefonts/mulish>) is self-hosted as a Latin-subset WOFF2
 file. It is licensed under the **SIL Open Font License, Version 1.1**.
 
-- License text: [`src/assets/fonts/licenses/mulish-OFL.txt`](src/assets/fonts/licenses/mulish-OFL.txt)
+- License text:
+  [src/assets/fonts/licenses/mulish-OFL.txt](src/assets/fonts/licenses/mulish-OFL.txt)
 - The built site ships a copy of the license as `mulish-OFL.txt` next to
   `LICENSE`, `NOTICE`, `DISCLAIMER.md`, and this file.
 
