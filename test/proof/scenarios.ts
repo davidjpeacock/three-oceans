@@ -171,16 +171,35 @@ export function comprehensiveScenario(): Scenario {
     cpp: { baseAt65: 1200, startAge: 65 },
     oas: { baseAt65: 700, startAge: 65 },
     accounts: [
-      account("a_rrsp", "RRSP", { startBalance: 300000, monthlyContribution: 500 }),
-      account("a_rrif", "RRIF", { startBalance: 200000 }),
-      account("a_lira", "LIRA", { startBalance: 150000 }),
-      account("a_lif", "LIF", { startBalance: 120000 }),
-      account("a_tfsa", "TFSA", { startBalance: 80000 }),
+      account("a_rrsp", "RRSP", {
+        startBalance: 300000,
+        monthlyContribution: 500,
+      }),
+      account("a_rrif", "RRIF", {
+        startBalance: 200000,
+        monthlyContribution: 100,
+      }),
+      account("a_lira", "LIRA", {
+        startBalance: 150000,
+        monthlyContribution: 100,
+      }),
+      account("a_lif", "LIF", {
+        startBalance: 120000,
+        monthlyContribution: 100,
+      }),
+      account("a_tfsa", "TFSA", {
+        startBalance: 80000,
+        monthlyContribution: 100,
+      }),
       account("a_tfsa_house", "TFSA", {
         startBalance: 40000,
+        monthlyContribution: 100,
         retirement: false,
       }),
-      account("a_nonreg", "Non-Registered", { startBalance: 60000 }),
+      account("a_nonreg", "Non-Registered", {
+        startBalance: 60000,
+        monthlyContribution: 100,
+      }),
     ],
     pensions: [
       pension("p_db", {
