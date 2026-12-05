@@ -8,19 +8,35 @@
 
 .inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 2rem;
+  flex-direction: column;
+  gap: 0.55rem;
   width: min(100% - clamp(2rem, 8vw, 6rem), 1320px);
   margin-inline: auto;
   padding-block: 1.25rem clamp(1rem, 3vw, 1.75rem);
 }
 
-.disclaimer,
-.meta {
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+}
+
+.disclaimer {
   max-width: 46rem;
   margin: 0;
+}
+
+.meta {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
 }
 
 .legalNav {
@@ -38,8 +54,27 @@
   color: var(--accent);
 }
 
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  text-underline-offset: 0.18em;
+}
+
+.source:hover {
+  color: var(--accent);
+}
+
+.icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
 .legalNav a:focus-visible,
-.disclaimer a:focus-visible {
+.disclaimer a:focus-visible,
+.source:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--focus);
   outline-offset: 2px;

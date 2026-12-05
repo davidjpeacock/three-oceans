@@ -41,7 +41,7 @@ describe("SiteFooter", () => {
     ).toHaveAttribute("href", "/three-oceans/legal/disclaimer.html");
   });
 
-  it("omits the source link until a public source URL exists", () => {
+  it("renders the GitHub source link when a source URL exists", () => {
     const { rerender } = render(<SiteFooter baseUrl="/" />);
 
     expect(
@@ -52,10 +52,14 @@ describe("SiteFooter", () => {
       <SiteFooter baseUrl="/" sourceUrl="https://example.com/three-oceans" />,
     );
 
-    expect(screen.getByRole("link", { name: "Source code" })).toHaveAttribute(
-      "href",
-      "https://example.com/three-oceans",
-    );
+    const link = screen.getByRole("link", { name: "Source code" });
+    expect(link).toHaveAttribute("href", "https://example.com/three-oceans");
+    expect(link).toHaveTextContent("Source code");
+
+    const icon = link.querySelector("svg");
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon).toHaveAttribute("focusable", "false");
   });
 
   it("states the app version, engine version, copyright, and license", () => {

@@ -24,7 +24,10 @@ test("opens every legal page from the shared footer", async ({ page }) => {
   await expect(footer).toContainText("engine 0.9.0");
   await expect(
     footer.getByRole("link", { name: "Source code" }),
-  ).toHaveCount(0);
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/davidjpeacock/three-oceans",
+  );
 
   await footer.getByRole("link", { name: "License" }).click();
   await expect(page).toHaveURL(/\/three-oceans\/legal\/license\.html$/);

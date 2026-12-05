@@ -106,7 +106,7 @@ export function AppShell({
         {children}
       </main>
 
-      <SiteFooter />
+      <SiteFooter sourceUrl="https://github.com/davidjpeacock/three-oceans" />
     </div>
   );
 }

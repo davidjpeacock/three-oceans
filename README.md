@@ -62,7 +62,8 @@ persistence workflow, and the Phase 5 legal foundation are in place:
 - a debt-only sample with debt-focused summary and payoff surfaces;
 - the self-hosted Mulish typeface under the SIL Open Font License;
 - one shared site footer on every view, readable license, disclaimer, and
-  third-party notice pages, and the canonical legal files in the build.
+  third-party notice pages, a GitHub source link, and the canonical legal files
+  in the build.
 
 The print stylesheet and accessibility pass (Phase 6), the CI/domain release
 (Phase 7), and the corpus cleanup (Phase 8) remain.

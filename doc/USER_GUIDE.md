@@ -177,8 +177,8 @@ Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
 - **License** and **Third-party notices** links;
-- the app version, engine version, copyright, and `GPL-3.0-only`;
-- a source-code link only once a public source destination exists.
+- a **Source code** link to the project’s GitHub repository;
+- the app version, engine version, copyright, and `GPL-3.0-only`.
 
 The license, disclaimer, and third-party notice pages are generated from the
 canonical files at the repository root when the site is built. The build also

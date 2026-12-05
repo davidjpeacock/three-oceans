@@ -30,7 +30,8 @@ removes it with the other legacy tags. Do not reintroduce `.gs` files, a
   reintroduce them.
 - Hosting: **`https://threeoceans.ca/`**; `www.threeoceans.ca` redirects to the
   apex. The repository stays private through Phase 6 and becomes public at the
-  Phase 7 release.
+  Phase 7 release. The footer already links to the GitHub repository, so the
+  site must not be deployed until that release makes the repository public.
 - Educational/personal modelling only — never present outputs as financial,
   tax, or legal advice.
 
@@ -208,8 +209,8 @@ changes, record it with a regression test and update the relevant doc.
 - **Legal surfaces:** use one `SiteFooter` rendered from `AppShell`; resolve
   in-site links from `import.meta.env.BASE_URL`; keep the full canonical
   `LICENSE`, `NOTICE`, `DISCLAIMER.md`, and `THIRD_PARTY_NOTICES.md` in the
-  artifact. Do not ship the source link until the repository or source archive
-  is publicly reachable.
+  artifact. The footer's **Source code** link points at the GitHub repository,
+  so do not deploy the site before Phase 7 makes that repository public.
 - **Hosting:** canonical URL is `https://threeoceans.ca/`, with `www` redirecting
   to the apex. Phase 7 sets `base: "/"`, adds `CNAME`, and updates the Playwright
   base URL; do not hard-code the old `/three-oceans/` path in new links.
@@ -287,8 +288,9 @@ changes, record it with a regression test and update the relevant doc.
   `top` offsets without testing vertical scroll bleed.
 - Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
   behaviour and focus restoration when changing `ChartFrame`.
-- Do not ship the footer source link while the repository is private. Do not
-  add a duplicate `COPYING` file or revert to `GPL-3.0-or-later`.
+- The footer's **Source code** link points at the GitHub repository; do not
+  deploy the site while that repository is private. Do not add a duplicate
+  `COPYING` file or revert to `GPL-3.0-or-later`.
 - Phase 5 renames the `.tab` CSS class and removes the "blank spreadsheet" copy
   so the §1.5 `\btab\b` / `\bsheet\b` checks stay clean.
 - The release version is `0.9.0`. Do not tag, deploy, or remove tags before
@@ -305,13 +307,13 @@ Phase numbers follow the execution order:
    coverage, and financial-rule negative controls.
 5. **Phase 5 — License, legal foundation, shared footer (#17, #24):** full
    GPL-3.0-only `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, license allowlist,
-   one `SiteFooter`, legal pages, `dist/` legal copies, and the `0.9.0` version
-   cleanup. Source link withheld while private.
+   one `SiteFooter`, legal pages, `dist/` legal copies, the GitHub source link,
+   and the `0.9.0` version cleanup. The site is not deployed until Phase 7.
 6. **Phase 6 — Print and accessibility:** print report, Letter/A4 and page-break
    rules, axe and keyboard pass, contrast, focus order, and chart alternatives.
 7. **Phase 7 — CI, custom domain, release, launch:** e2e/license/artifact/legacy
    CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, repo public
-   at release, footer source link enabled, and tag `v0.9.0`.
+   at release, footer source link resolving, and tag `v0.9.0`.
 8. **Phase 8 — Corpus, parity, and legacy tag cleanup:** delete `corpus/`,
    `test/parity/`, known deviations, every corpus reference, and the legacy tags
    `sheets-final`, `v0.8.0`, `v0.8.1`, and `v0.8.2`. Retain `v0.9.0`.

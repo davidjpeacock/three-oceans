@@ -77,6 +77,12 @@ MPL-2.0 applies to `lightningcss`, a build-time CSS transformer; it is not
 distributed with the site. CC-BY-4.0 applies to `caniuse-lite` browser data,
 which is embedded in build tooling metadata, not in the shipped bundle.
 
+## Trademarks
+
+GitHub® and the GitHub mark are trademarks of GitHub, Inc. The footer uses the
+mark only to link to this project's repository. Three Oceans is not affiliated
+with or endorsed by GitHub.
+
 ## MIT license text
 
 The MIT-licensed packages listed above are used under the following terms:

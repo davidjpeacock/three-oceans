@@ -82,9 +82,12 @@ Tags must be protected against updates and deletions. See
 The canonical legal files live at the repository root; the build copies them and
 never rewrites them. Do not add a duplicate `COPYING` file. GPL-3.0-only is
 satisfied by serving the client-side JavaScript source and shipping the full
-`LICENSE`, the `NOTICE`, and the third-party notices; the source link in the
-footer is enabled only when the repository or a source archive is public (Phase
-7).
+`LICENSE`, the `NOTICE`, and the third-party notices.
+
+The footer links to `https://github.com/davidjpeacock/three-oceans`. That
+repository must be public before the Pages site is deployed, so the link cannot
+resolve to a private repository. The Phase 7 release makes the repository public
+and deploys the site in the same release.
 
 ## 6. GitHub Pages deployment
 
@@ -101,6 +104,10 @@ The intended release workflow is:
 No Google account, OAuth client, refresh token, or secret is required. GitHub
 Actions permissions are `contents: read` for CI and `contents: write` plus
 `pages: write` / `id-token: write` for release deployment.
+
+Before deploying, confirm `https://github.com/davidjpeacock/three-oceans` is
+public: the footer source link points at it. Deploy only as part of the Phase 7
+release that makes the repository public.
 
 Until that workflow exists, treat the Pages URL as unreleased and verify
 `npm run preview` locally.

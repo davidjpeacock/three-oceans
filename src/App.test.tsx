@@ -258,5 +258,9 @@ describe("App", () => {
       "href",
       `${import.meta.env.BASE_URL}legal/license.html`,
     );
+    expect(screen.getByRole("link", { name: "Source code" })).toHaveAttribute(
+      "href",
+      "https://github.com/davidjpeacock/three-oceans",
+    );
   });
 });
