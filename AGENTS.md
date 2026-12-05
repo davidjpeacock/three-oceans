@@ -37,9 +37,8 @@ removes it with the other legacy tags. Do not reintroduce `.gs` files, a
 
 ## Current phase
 
-Phases 0–4 are complete. Phase 5 is next: license and legal foundation plus the
-shared footer (issues #17 and #24). Phase 6 is print and accessibility; Phase 7
-is CI, custom domain, release, and launch; Phase 8 removes the corpus, parity
+Phases 0–5 are complete. Phase 6 is next: print and accessibility. Phase 7 is
+CI, custom domain, release, and launch; Phase 8 removes the corpus, parity
 harness, and legacy tags. Issue #23 (French `fr-CA`) stays on the post-pivot
 backlog and is not part of Phases 5–8.
 
@@ -56,10 +55,13 @@ The repository now contains:
 - default sample results with header sample switching and browser-history views;
 - a debt-only sample with debt-focused summary and payoff surfaces;
 - frozen table headers/first columns and accessible chart-expansion dialogs;
+- the Phase 5 legal foundation: the full GPL-3.0-only `LICENSE`, `NOTICE`,
+  `THIRD_PARTY_NOTICES.md`, `npm run verify:licenses`, one shared `SiteFooter`,
+  generated legal pages, canonical copies in `dist/`, and a GitHub source link;
 - the self-hosted Mulish typeface under the SIL Open Font License.
 
-The remaining pivot phases execute in this order: **5 → 6 → 7 → 8**. Phase 5
-closes #17 and #24; Phase 6 handles print and accessibility; Phase 7 publishes
+The remaining pivot phases execute in this order: **6 → 7 → 8**. Phase 5 closed
+#17 and #24; Phase 6 handles print and accessibility; Phase 7 publishes
 `v0.9.0` at `https://threeoceans.ca/`; Phase 8 removes the parity corpus and the
 legacy tags, retaining `v0.9.0`.
 
@@ -79,15 +81,18 @@ test/
   parity        # frozen corpus comparison, removed in Phase 8
   unit          # engine and component units
   e2e           # Playwright against the built site
+scripts/        # license allowlist and legal page generation (Node)
 corpus/         # parity bridge through Phase 7, removed in Phase 8
 LICENSE         # full GPL-3.0-only text
 NOTICE          # project ownership and license identifier
 THIRD_PARTY_NOTICES.md  # dependency and font notices
 ```
 
-Phase 5 adds the shared `SiteFooter`, generated legal pages, and the legal
+Phase 5 added the shared `SiteFooter`, the generated legal pages, and the legal
 artifact copy/verification scripts. Keep legal content canonical at the
-repository root; do not duplicate license text in multiple source files.
+repository root; do not duplicate license text in multiple source files. The
+footer's GitHub source link means the site must not be deployed before Phase 7
+makes the repository public.
 
 **Hard rule:** `src/model/` must not import from `ui/`, `io/`, or `schema/`
 except type-only imports. It must not read the DOM, storage, or the wall clock.
@@ -178,8 +183,9 @@ Testing layers:
 - **Unit** covers small contracts and component behavior.
 - **E2E** covers the built site, gallery and sample navigation, form validation,
   round-trip export/import, mobile cards, frozen table scrolling, and chart
-  dialog behaviour. Phase 5 adds footer/legal-page and no-third-party-request
-  coverage; Phase 6 adds axe, keyboard, and Letter/A4 print coverage.
+  dialog behaviour. Phase 5 added footer/legal-page and
+  no-third-party-request coverage; Phase 6 adds axe, keyboard, and Letter/A4
+  print coverage.
 
 Never weaken an invariant to make a test pass. If a policy intentionally
 changes, record it with a regression test and update the relevant doc.
@@ -291,8 +297,8 @@ changes, record it with a regression test and update the relevant doc.
 - The footer's **Source code** link points at the GitHub repository; do not
   deploy the site while that repository is private. Do not add a duplicate
   `COPYING` file or revert to `GPL-3.0-or-later`.
-- Phase 5 renames the `.tab` CSS class and removes the "blank spreadsheet" copy
-  so the §1.5 `\btab\b` / `\bsheet\b` checks stay clean.
+- Do not reintroduce `.tab` or spreadsheet vocabulary in `src/`; the §1.5
+  `\btab\b` / `\bsheet\b` checks must stay clean.
 - The release version is `0.9.0`. Do not tag, deploy, or remove tags before
   Phase 7/8; the maintainer performs the release and tag cleanup.
 
@@ -305,10 +311,11 @@ Phase numbers follow the execution order:
 4. **Phase 4 — Mathematical proof suite (complete):** independent references,
    closed-form identities, exhaustive finite-domain tests, timeline/registry
    coverage, and financial-rule negative controls.
-5. **Phase 5 — License, legal foundation, shared footer (#17, #24):** full
-   GPL-3.0-only `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, license allowlist,
-   one `SiteFooter`, legal pages, `dist/` legal copies, the GitHub source link,
-   and the `0.9.0` version cleanup. The site is not deployed until Phase 7.
+5. **Phase 5 — License, legal foundation, shared footer (complete; #17, #24):**
+   full GPL-3.0-only `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, license
+   allowlist, one `SiteFooter`, legal pages, `dist/` legal copies, the GitHub
+   source link, and the `0.9.0` version cleanup. The site is not deployed until
+   Phase 7.
 6. **Phase 6 — Print and accessibility:** print report, Letter/A4 and page-break
    rules, axe and keyboard pass, contrast, focus order, and chart alternatives.
 7. **Phase 7 — CI, custom domain, release, launch:** e2e/license/artifact/legacy
