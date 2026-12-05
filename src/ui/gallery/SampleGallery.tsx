@@ -263,14 +263,6 @@ export function SampleGallery({
           </Button>
         </div>
       </section>
-
-      <footer className={styles.footer}>
-        <p>Educational modelling only. Not financial, tax, or legal advice.</p>
-        <p>
-          Every sample is synthetic. Local autosave is a convenience cache; the
-          JSON file is the durable save.
-        </p>
-      </footer>
     </AppShell>
   );
 }

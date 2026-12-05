@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SiteFooter } from "./SiteFooter";
 import styles from "./AppShell.module.css";
 
 export type AppNavItem = {
@@ -104,6 +105,8 @@ export function AppShell({
       <main className={styles.main} id="main-content">
         {children}
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
