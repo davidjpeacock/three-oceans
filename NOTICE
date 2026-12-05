@@ -1,0 +1,29 @@
+Three Oceans — Canadian Retirement & Debt Wayfinder
+Copyright (C) 2026 David Peacock <david.j.peacock@gmail.com>
+                   Melanie Burns <mel.burns42@gmail.com>
+
+SPDX-License-Identifier: GPL-3.0-only
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 only.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The complete license text is in the `LICENSE` file at the root of this
+repository. It is also available at <https://www.gnu.org/licenses/gpl-3.0.txt>.
+There is no separate `COPYING` file; `LICENSE` is the canonical copy.
+
+Three Oceans is an educational and informational modelling tool. It is not
+financial, tax, or legal advice. See `DISCLAIMER.md`.
+
+Third-party components and their licenses are recorded in
+`THIRD_PARTY_NOTICES.md`. The self-hosted Mulish typeface is distributed under
+the SIL Open Font License 1.1; its license text is at
+`src/assets/fonts/licenses/mulish-OFL.txt` and a copy ships with the built site.
+
+The names "Three Oceans" and "Canadian Retirement & Debt Wayfinder", and the
+Three Oceans wordmark, identify this project. The GNU General Public License
+grants rights to the software; it does not grant trademark rights.
