@@ -59,7 +59,7 @@ function legalArtifacts(): Plugin {
 }
 
 export default defineConfig({
-  base: "/three-oceans/",
+  base: "/",
   plugins: [react(), legalArtifacts()],
   test: {
     environment: "jsdom",

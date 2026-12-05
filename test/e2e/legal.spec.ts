@@ -30,7 +30,7 @@ test("opens every legal page from the shared footer", async ({ page }) => {
   );
 
   await footer.getByRole("link", { name: "License" }).click();
-  await expect(page).toHaveURL(/\/three-oceans\/legal\/license\.html$/);
+  await expect(page).toHaveURL(/\/legal\/license\.html$/);
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -45,7 +45,7 @@ test("opens every legal page from the shared footer", async ({ page }) => {
   );
 
   await page.getByRole("link", { name: "Disclaimer" }).click();
-  await expect(page).toHaveURL(/\/three-oceans\/legal\/disclaimer\.html$/);
+  await expect(page).toHaveURL(/\/legal\/disclaimer\.html$/);
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -59,7 +59,7 @@ test("opens every legal page from the shared footer", async ({ page }) => {
 
   await page.getByRole("link", { name: "Third-party notices" }).click();
   await expect(page).toHaveURL(
-    /\/three-oceans\/legal\/third-party-notices\.html$/,
+    /\/legal\/third-party-notices\.html$/,
   );
   await expect(
     page.getByRole("heading", { level: 1, name: "Third-Party Notices" }),

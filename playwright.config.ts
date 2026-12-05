@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
+const baseURL = `http://127.0.0.1:${port}/`;
 
 export default defineConfig({
   testDir: "./test/e2e",
@@ -9,12 +10,12 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
-    baseURL: `http://127.0.0.1:${port}/three-oceans/`,
+    baseURL,
     trace: "on-first-retry",
   },
   webServer: {
     command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
-    url: `http://127.0.0.1:${port}/three-oceans/`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
