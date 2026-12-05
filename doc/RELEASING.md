@@ -79,8 +79,10 @@ After the candidate evidence is recorded:
    workflow.
 2. Remove the parity step and `test:parity` from the release gate. The proof
    suite becomes the released numeric gate.
-3. Record the `sheets-final` commit SHA and set `SHEETS_FINAL_SHA` in CI and the
-   release workflow. `verify:legacy` uses that value after the tag is deleted.
+3. Record the `sheets-final` commit SHA with
+   `git rev-parse sheets-final^{commit}` and set `SHEETS_FINAL_SHA` in CI and
+   the release workflow. `verify:legacy` uses that commit value after the tag is
+   deleted.
 4. Rebuild `dist/` and compare its checksum with the candidate checksum. The
    cleanup changes only tests, docs, CI, and tags; the production artifact must
    be identical. A difference is a stop condition.
