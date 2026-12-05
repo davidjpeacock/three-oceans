@@ -1,20 +1,18 @@
-# Frozen parity corpus
+# Frozen candidate corpus
 
-This directory is the numeric bridge for the TypeScript engine. It was captured
-once, in Phase 0, from the final Google Sheets implementation at tag
-`sheets-final` (version `0.8.2`). It is retained through Phase 5 as the
-regression bridge and removed in Phase 6, now that the mathematical proof suite
-is independent and green without it.
+This directory is the frozen numeric bridge used to verify the release
+candidate. It was captured once from the prior engine and is removed in the
+cleanup step before launch, after the candidate evidence is recorded.
 
-The extractor and the `.gs` engine that produced it were deleted in Phase 1.
-They remain recoverable from git tag `sheets-final`; this directory is the
-runtime evidence that survives until Phase 6.
+The extractor and the old engine that produced it are no longer present. The
+committed cases are the runtime evidence until cleanup.
 
 ## Why it exists
 
-The pivot replaced the Google Sheets engine with a pure TypeScript engine. The
-corpus proves that the replacement produces the same numbers across 325
-scenarios. A mismatch is a stop condition: fix the engine, not the corpus.
+The corpus proves that the TypeScript engine reproduces the frozen numbers
+across 325 scenarios. A mismatch is a stop condition: fix the engine, not the
+corpus. The proof suite is independent and green without this directory; the
+corpus is a redundant candidate bridge, not the correctness oracle.
 
 ## Layout
 
@@ -30,9 +28,8 @@ scenarios. A mismatch is a stop condition: fix the engine, not the corpus.
 Each case stores a complete scenario in the v1 schema plus a `today` value.
 `today` is a model parameter, not persisted scenario state.
 
-Every account input carries an explicit `type`. The Phase 0 extractor verified
-that the old engine inferred the same wrapper before writing the case, so the
-frozen inputs carry no free-text keyword inference.
+Every account input carries an explicit `type`. The frozen inputs therefore
+carry no free-text keyword inference.
 
 ## Outputs
 
@@ -57,7 +54,7 @@ frozen digests. Full cases ignore extra engine columns for the same reason.
 
 ## Running the corpus
 
-The corpus is exercised by the normal test suite through Phase 5:
+The corpus is exercised by the normal test suite while it is present:
 
 ```bash
 npm test
@@ -67,10 +64,8 @@ npm run test:parity
 There is deliberately no regeneration command. New cases may only be added by a
 reviewed commit; existing values must never be re-blessed.
 
-Phase 4 replaced corpus-as-oracle with mathematical tests. The proof suite is
-independent and green without this directory. Phase 6 deletes this directory,
-the parity harness, and all references after the Phase 5 release has been
-verified with the bridge still present.
+Cleanup deletes this directory, the parity harness, and the remaining references
+after the candidate evidence is recorded.
 
 ## Known deviations
 
@@ -88,5 +83,5 @@ inputs and outputs unchanged and are skipped explicitly by the parity harness.
    behaviour and a regression test.
 4. **Keep the label space stable.** Column ids are the contract between output
    shape changes.
-5. **The corpus stays in CI through Phase 5.** It is the numeric regression
-   bridge through the release; Phase 6 removes it.
+5. **Remove the corpus only during cleanup**, after the candidate evidence is
+   recorded.

@@ -34,8 +34,8 @@ timezone.
     starting balance. An explicit target that matches no account allocates
     nothing and is a validation warning; it never silently becomes
     proportional.
-- Zero-balance loans are ignored before the simulation. This avoids the legacy
-  cascade loop and matches the legacy reader’s filtering.
+- Zero-balance loans are ignored before the simulation. This avoids a
+  zero-balance cascade and keeps the simulation finite.
 
 ## 2. Accumulation
 
@@ -143,9 +143,9 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 ## 7. Verification
 
 The rules above are checked at several levels: hand-calculated specification
-tests, generated-input property invariants, and the Phase 4 mathematical proof
-suite in `test/proof/`. The proof suite derives expected values from this
-document rather than from the frozen corpus, and runs without the corpus through
+tests, generated-input property invariants, and the mathematical proof suite in
+`test/proof/`. The proof suite derives expected values from this document rather
+than from frozen outputs, and runs independently of the candidate corpus through
 `npm run test:proof`. See [TESTING.md](TESTING.md) and
 [`test/proof/README.md`](../test/proof/README.md) for the coverage matrix and
 tolerance policy.

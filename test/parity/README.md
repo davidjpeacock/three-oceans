@@ -1,7 +1,7 @@
 # Parity harness
 
-This directory is the bridge between the frozen corpus and the TypeScript
-engine. It is the first gate the rebuild must pass.
+This directory is the bridge between the frozen candidate corpus and the
+TypeScript engine.
 
 ## What it does
 
@@ -12,7 +12,7 @@ engine. It is the first gate the rebuild must pass.
   - **Digest cases** recompute each row's 16-hex SHA-256 and compare it with
     the stored hash.
   - **Scalars** compare by label.
-- Ignores extra columns the new engine may add. Existing column ids are the
+- Ignores extra columns the engine may add. Existing column ids are the
   contract; the corpus must not break when the output shape grows.
 
 ## The engine contract
@@ -31,8 +31,7 @@ type ModelOutput = {
 A row is `{ ym: "2027-01", values: { "account.a_1.balance": 123.45 } }` or
 `{ year: 2035, values: { … } }`. Nothing is positional.
 
-Once the engine exists, a test wires it in. The projection, debt, and drawdown
-parity tests do this directly:
+The projection, debt, and drawdown parity tests wire the engine in directly:
 
 ```ts
 const report = runParity((scenario, today) => buildModelOutput(scenario, today));
@@ -56,9 +55,9 @@ explicitly, not re-blessed.
 
 ## Canonicalisation
 
-The harness uses the canonicalisation rule established by the Phase 0 extractor
-(now deleted): sort keys, skip empty values, and round numbers to **six fixed
-decimal places**. This is deliberately absolute rather than relative so
+The harness uses the canonicalisation rule established when the candidate
+corpus was generated: sort keys, skip empty values, and round numbers to **six
+fixed decimal places**. This is deliberately absolute rather than relative so
 near-zero cancellation noise does not produce different hashes across V8
 versions.
 
@@ -72,7 +71,7 @@ npm run test:parity   # only this suite
 npm test              # the full suite
 ```
 
-The parity suite is a regression bridge through Phase 5. A mismatch is a stop
-condition: investigate the engine, not the corpus. Never regenerate or
-"re-bless" an existing case. Phase 6 removes the corpus and this harness now
-that the mathematical proof suite is independent and green without it.
+The parity suite is a release-candidate bridge. A mismatch is a stop condition:
+investigate the engine, not the corpus. Never regenerate or "re-bless" an
+existing case. Cleanup removes the corpus and this harness after the candidate
+evidence is recorded.
