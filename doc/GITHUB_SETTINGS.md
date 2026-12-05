@@ -21,7 +21,10 @@ Target `main` with an active ruleset:
   - Code Owner review: optional until there is a second maintainer.
 - **Require status checks to pass:** enabled.
   - Required checks: **`CI gate`** and **`Proof suite (no corpus)`** (both the
-    Node 22 and 24 matrix entries).
+    Node 22 and 24 matrix entries), **`End-to-end (built site)`**, and
+    **`Verification (licenses, artifacts, legacy)`**.
+  - The e2e and verification jobs run on pull requests only; they do not run on
+    pushes to `main`.
   - Require branches to be up to date before merging.
 - **Require conversation resolution:** enabled.
 - **Require linear history:** enabled.
@@ -30,8 +33,12 @@ Target `main` with an active ruleset:
 `CI gate` is the main job in `.github/workflows/ci.yml`. It installs, typechecks,
 lints, runs the full suite under three timezones, and builds on Node 22 and 24.
 `Proof suite (no corpus)` is the parallel proof job; it runs `npm run test:proof`
-and does not depend on the frozen corpus. There are no path filters, so the
-checks cannot remain “Expected” for a docs-only PR.
+and does not depend on the frozen corpus. `End-to-end (built site)` runs the
+Playwright suite against the built site, and
+`Verification (licenses, artifacts, legacy)` runs the license audit, legacy
+source check, build, and artifact check. The last two jobs are pull-request
+checks. There are no path filters, so the checks cannot remain “Expected” for a
+docs-only PR.
 
 ## 2. Tag ruleset for releases
 
@@ -42,9 +49,9 @@ Create a tag ruleset targeting `v*`:
 - **Restrict updates:** enabled.
 - **Restrict deletions:** enabled.
 
-This prevents a published release tag from moving or disappearing. The
-historical `sheets-final` tag is provenance and is not a release tag; do not
-reuse it for a web release.
+This prevents a published release tag from moving or disappearing. The legacy
+`sheets-final` tag is provenance and is not a release tag; do not reuse it for a
+web release. Cleanup deletes it after recording its commit SHA.
 
 ## 3. Pull request and merge settings
 
@@ -60,22 +67,31 @@ Recommended loop:
 1. Create a short-lived branch.
 2. Open a PR.
 3. Self-review the diff and the test evidence.
-4. Let `CI gate` and `Proof suite (no corpus)` pass.
+4. Let `CI gate`, `Proof suite (no corpus)`, `End-to-end (built site)`, and
+   `Verification (licenses, artifacts, legacy)` pass.
 5. The maintainer rebase-merges or squash-merges explicitly. Agents never
    merge.
 
 ## 4. Pages settings
 
-When the release phase (Phase 7) lands:
+Before tagging the release:
 
+- **Repository visibility:** public. The footer links to the repository, and the
+  release workflow refuses to deploy while it is private.
 - **Source:** GitHub Actions, not a branch.
-- **Environment:** `github-pages`.
+- **Environment:** `github-pages`; allow `main` and the `v*` tag pattern under
+  **Deployment branches and tags**, or allow all branches and tags.
 - **Artifact:** the `dist/` directory produced by `npm run build`, including the
-  generated legal pages and canonical legal file copies.
+  generated legal pages, canonical legal file copies, and `CNAME`.
 - **Custom domain:** `threeoceans.ca`, with `www.threeoceans.ca` redirecting to
-  the apex. Set `vite.config.ts` `base` to `/` and add `CNAME` in the same
-  change.
-- **HTTPS:** enforced.
+  the apex. Enter the apex in **Settings → Pages → Custom domain**.
+- **CNAME file:** with GitHub Actions publishing, GitHub ignores the committed
+  `CNAME` for domain configuration. `public/CNAME` is a repository record and
+  ships in `dist/`; the Pages setting is authoritative.
+- **DNS:** apex `A` records `185.199.108.153`–`185.199.111.153`, optional
+  `AAAA` records, and a `www` `CNAME` to `davidjpeacock.github.io`. See
+  [RELEASING.md](RELEASING.md) for the full DNS and HTTPS sequence.
+- **HTTPS:** enforced after the DNS check succeeds.
 
 No Google credentials, OAuth client, refresh token, or repository secret is
 needed. If a secret appears, treat it as a regression in the architecture.
@@ -84,8 +100,9 @@ needed. If a secret appears, treat it as a regression in the architecture.
 
 - Allow GitHub Actions and the pinned first-party actions used by the workflows.
 - Default workflow permissions: read repository contents.
-- Release deployment gets `contents: write`, `pages: write`, and
-  `id-token: write` only in the release job.
+- Pull-request CI uses `contents: read`; the release workflow requests
+  `contents: write`, `pages: write`, and `id-token: write` only in the jobs that
+  need them.
 - Disable “Allow GitHub Actions to create and approve pull requests.”
 
 ## 6. Accepted operational limits

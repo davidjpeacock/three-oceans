@@ -12,17 +12,19 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. The dev server uses base path
-`/three-oceans/`.
+Open the local URL Vite prints. The dev server uses the root base path.
 
 Other commands:
 
 ```bash
-npm run build      # production bundle in dist/
-npm run preview    # serve the production bundle locally
-npm test           # full test suite, including parity
-npm run test:proof # mathematical proof suite without the corpus
-npm run verify:licenses # dependency license allowlist
+npm run build          # production bundle in dist/
+npm run preview        # serve the production bundle locally
+npm test               # full test suite, including parity
+npm run test:proof     # mathematical proof suite without the corpus
+npm run test:e2e       # Playwright against the built site
+npm run verify:artifacts # checks the built dist/ artifact
+npm run verify:legacy    # source-history and legacy vocabulary checks
+npm run verify:licenses  # dependency license allowlist
 npm run typecheck
 npm run lint
 ```
@@ -52,7 +54,8 @@ The form, autosave, sample gallery, JSON import/export, view navigation, frozen
 tables, chart expansion, shared legal footer, mathematical proof suite, browser
 print report, and accessibility pass are implemented. The build writes readable
 license, disclaimer, and third-party notice pages under `legal/` and copies the
-canonical legal files into `dist/`. The deployment pipeline remains (Phase 7).
+canonical legal files into `dist/`. The tag-triggered Pages workflow publishes
+the built site when the maintainer tags a release.
 
 ## Privacy and storage
 
@@ -66,8 +69,9 @@ canonical legal files into `dist/`. The deployment pipeline remains (Phase 7).
 ## Hosting
 
 The canonical deployment target is `https://threeoceans.ca/`, with
-`www.threeoceans.ca` redirecting to the apex. Until Phase 7 sets `base: "/"` and
-adds `CNAME`, local builds use the `/three-oceans/` base path.
+`www.threeoceans.ca` redirecting to the apex. The build uses `base: "/"` and
+`public/CNAME` names the custom domain. The maintainer configures Pages and DNS
+before tagging the release; see [RELEASING.md](RELEASING.md).
 
 ## Troubleshooting
 
