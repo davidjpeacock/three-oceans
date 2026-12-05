@@ -47,15 +47,15 @@ Phase 6; a mismatch still blocks the release.
 3. Run the verification commands again.
 4. Commit the release-prep change and merge it to `main`.
 
-The web app starts at `1.0.0` to mark the pivot and avoid implying continuity
-with the Sheets `0.8.x` line.
+The web app is `0.9.0`. It continues the Sheets `0.8.x` line rather than
+implying a `1.0` release.
 
 ## 4. Tagging
 
 After the release-prep commit is on `main`:
 
 ```bash
-VERSION=1.0.0
+VERSION=0.9.0
 git tag "v${VERSION}"
 git push origin "v${VERSION}"
 ```

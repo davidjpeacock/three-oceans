@@ -125,7 +125,7 @@ describe("unified timeline", () => {
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
-      engineVersion: "1.0.0",
+      engineVersion: "0.9.0",
       schemaVersion: 1,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
