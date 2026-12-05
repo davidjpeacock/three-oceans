@@ -12,7 +12,7 @@ npm test
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm test` | Run everything: unit, specification, property, parity |
+| `npm test` | Run everything: unit, component, specification, property, proof, parity |
 | `npm run test:unit` | Engine and component units |
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
