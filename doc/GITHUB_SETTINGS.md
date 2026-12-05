@@ -23,8 +23,9 @@ Target `main` with an active ruleset:
   - Required checks: **`CI gate`** and **`Proof suite (no corpus)`** (both the
     Node 22 and 24 matrix entries), **`End-to-end (built site)`**, and
     **`Verification (licenses, artifacts, legacy)`**.
-  - The e2e and verification jobs run on pull requests only; they do not run on
-    pushes to `main`.
+  - The proof, e2e, and verification jobs run on pull requests only; they do
+    not run on pushes to `main`. `CI gate` still runs the proof tests as part
+    of `npm test` on `main`.
   - Require branches to be up to date before merging.
 - **Require conversation resolution:** enabled.
 - **Require linear history:** enabled.
@@ -36,8 +37,9 @@ lints, runs the full suite under three timezones, and builds on Node 22 and 24.
 and does not depend on the frozen corpus. `End-to-end (built site)` runs the
 Playwright suite against the built site, and
 `Verification (licenses, artifacts, legacy)` runs the license audit, legacy
-source check, build, and artifact check. The last two jobs are pull-request
-checks. There are no path filters, so the checks cannot remain “Expected” for a
+source check, build, and artifact check. The proof, e2e, and verification jobs
+are pull-request checks; `CI gate` still includes the proof tests on `main`.
+There are no path filters, so the checks cannot remain “Expected” for a
 docs-only PR.
 
 ## 2. Tag ruleset for releases

@@ -165,8 +165,10 @@ npm run test:e2e         # Playwright; install browsers first
 
 CI runs the full suite on Node 22 and 24, and repeats it under
 `TZ=America/Toronto` (default), `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI
-adds the built-site e2e job and the license/artifact/legacy verification job.
-The tag-triggered release workflow runs the full release gate against the tag.
+also runs the separate proof job, the built-site e2e job, and the
+license/artifact/legacy verification job. Main pushes run the `CI gate`, which
+includes the proof tests through `npm test`. The tag-triggered release workflow
+runs the full release gate against the tag.
 
 Property tests are deterministic with seed `20261130`. Use `PROPERTY_SEED` and
 `PROPERTY_RUNS` locally to explore more cases; record the seed and shrunk

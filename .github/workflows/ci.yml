@@ -58,6 +58,7 @@ jobs:
 
   proof:
     name: Proof suite (no corpus)
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
