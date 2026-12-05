@@ -28,8 +28,9 @@ npm test
 
 CI runs on Node 22 and 24 and repeats the full suite under
 `TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI also runs
-the built-site e2e and verification jobs; the tag-triggered release workflow
-runs the full gate against the release tag.
+the separate proof, built-site e2e, and verification jobs; main pushes run the
+`CI gate`, which includes the proof tests through `npm test`. The tag-triggered
+release workflow runs the full gate against the release tag.
 
 ## 1. Specification tests
 
