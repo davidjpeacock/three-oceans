@@ -247,16 +247,6 @@ export function ResultsView({
         <div id="assumptions">
           <AssumptionsStamp view={view} />
         </div>
-
-        <footer className={styles.footer}>
-          <p>
-            Educational modelling only. Not financial, tax, or legal advice.
-          </p>
-          <p>
-            Three Oceans · engine {view.timeline.assumptions.engineVersion} ·
-            schema v{view.timeline.assumptions.schemaVersion}
-          </p>
-        </footer>
     </AppShell>
   );
 }

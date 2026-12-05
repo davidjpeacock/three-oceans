@@ -1,0 +1,93 @@
+.footer {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: min(100% - clamp(2rem, 8vw, 6rem), 1320px);
+  margin-inline: auto;
+  padding-block: 1.25rem clamp(1rem, 3vw, 1.75rem);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+}
+
+.disclaimer {
+  max-width: 46rem;
+  margin: 0;
+}
+
+.meta {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+}
+
+.legalNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+}
+
+.legalNav a {
+  color: var(--ink-soft);
+  text-underline-offset: 0.18em;
+}
+
+.legalNav a:hover {
+  color: var(--accent);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  text-underline-offset: 0.18em;
+}
+
+.source:hover {
+  color: var(--accent);
+}
+
+.icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.legalNav a:focus-visible,
+.disclaimer a:focus-visible,
+.source:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    width: min(100% - 2rem, 1320px);
+  }
+}
+
+@media print {
+  .footer {
+    break-inside: avoid;
+  }
+}

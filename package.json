@@ -1,6 +1,6 @@
 {
   "name": "three-oceans",
-  "version": "1.0.0",
+  "version": "0.9.0",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
@@ -21,7 +21,8 @@
     "test:property": "vitest run test/property",
     "test:proof": "vitest run --config vitest.proof.config.ts",
     "test:parity": "vitest run test/parity",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:licenses": "node scripts/verify-licenses.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

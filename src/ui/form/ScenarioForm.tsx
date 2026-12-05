@@ -13,7 +13,6 @@ import { Button } from "../app/Button";
 import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
-import { formatTimestamp } from "../format";
 import { PlanStatus } from "./PlanStatus";
 import {
   fieldId,
@@ -1775,14 +1774,6 @@ export function ScenarioForm({
           ) : null}
         </div>
       </form>
-
-      <footer className={styles.footer}>
-        <p>Educational modelling only. Not financial, tax, or legal advice.</p>
-        <p>
-          Plan updated {formatTimestamp(draft.updatedAt)}. The JSON file is the
-          durable save.
-        </p>
-      </footer>
     </AppShell>
   );
 }

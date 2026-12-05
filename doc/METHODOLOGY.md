@@ -35,7 +35,7 @@ timezone.
     nothing and is a validation warning; it never silently becomes
     proportional.
 - Zero-balance loans are ignored before the simulation. This avoids the legacy
-  cascade loop and matches the old Setup reader’s filtering.
+  cascade loop and matches the legacy reader’s filtering.
 
 ## 2. Accumulation
 

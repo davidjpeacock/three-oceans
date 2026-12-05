@@ -22,6 +22,7 @@ npm run build      # production bundle in dist/
 npm run preview    # serve the production bundle locally
 npm test           # full test suite, including parity
 npm run test:proof # mathematical proof suite without the corpus
+npm run verify:licenses # dependency license allowlist
 npm run typecheck
 npm run lint
 ```
@@ -47,9 +48,11 @@ Browser back/forward moves between the gallery, editor, and results views. It
 does not undo individual field edits.
 
 The form, autosave, sample gallery, JSON import/export, view navigation, frozen
-tables, chart expansion, and mathematical proof suite are implemented. The full
-print stylesheet, accessibility pass, and deployment pipeline are the remaining
-product phases.
+tables, chart expansion, shared legal footer, and mathematical proof suite are
+implemented. The build writes readable license, disclaimer, and third-party
+notice pages under `legal/` and copies the canonical legal files into `dist/`.
+The print stylesheet, accessibility pass, and deployment pipeline are the
+remaining product phases.
 
 ## Privacy and storage
 
@@ -62,8 +65,9 @@ product phases.
 
 ## Hosting
 
-The target is GitHub Pages at the repository base path. A custom domain changes
-only `vite.config.ts` `base`.
+The canonical deployment target is `https://threeoceans.ca/`, with
+`www.threeoceans.ca` redirecting to the apex. Until Phase 7 sets `base: "/"` and
+adds `CNAME`, local builds use the `/three-oceans/` base path.
 
 ## Troubleshooting
 

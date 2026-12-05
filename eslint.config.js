@@ -35,6 +35,14 @@ export default tseslint.config(
     },
   },
   {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: { ...globals.node },
+    },
+  },
+  {
     // Dependency rule (§4.1): the model is pure. It may not import the UI,
     // IO, or schema layers, and it may not read the wall clock or the DOM.
     files: ["src/model/**/*.{ts,tsx}"],

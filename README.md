@@ -41,13 +41,13 @@ legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Project status
 
-The engine, verification layers, unified timeline view, and Phase 3 form and
-persistence workflow are in place:
+The engine, verification layers, unified timeline view, Phase 3 form and
+persistence workflow, and the Phase 5 legal foundation are in place:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
-- frozen 325-case parity corpus from v0.8.2 (regression bridge through Phase 5,
-  removed in Phase 6);
+- frozen 325-case parity corpus from v0.8.2 (regression bridge through Phase 7,
+  removed in Phase 8);
 - specification, property, mathematical proof, parity, and timezone tests;
 - independent proof references, full-domain checks, and financial-rule negative
   controls in `test/proof/`;
@@ -60,12 +60,13 @@ persistence workflow are in place:
 - default sample results on first load, with header sample switching, saved-plan
   restore, and browser-history view navigation;
 - a debt-only sample with debt-focused summary and payoff surfaces;
-- the self-hosted Mulish typeface under the SIL Open Font License.
+- the self-hosted Mulish typeface under the SIL Open Font License;
+- one shared site footer on every view, readable license, disclaimer, and
+  third-party notice pages, a GitHub source link, and the canonical legal files
+  in the build.
 
-The full print stylesheet, accessibility pass, and GitHub Pages deployment
-remain. Phase 4 now provides the mathematical proof suite for every financial
-rule; Phase 5 covers print, accessibility, release, and launch; Phase 6 removes
-the parity corpus and its harness once that proof suite is independent.
+The print stylesheet and accessibility pass (Phase 6), the CI/domain release
+(Phase 7), and the corpus cleanup (Phase 8) remain.
 
 ---
 
@@ -80,12 +81,13 @@ npm test          # unit + specification + property + proof + parity
 npm run test:proof # proof suite without the corpus
 npm run typecheck
 npm run lint
+npm run verify:licenses # dependency license allowlist
 npm run build     # production bundle in dist/
 npm run preview   # preview the production bundle
 ```
 
-The built site is configured for `base: "/three-oceans/"` unless a custom domain
-is adopted.
+The built site is configured for `base: "/three-oceans/"` until Phase 7 sets the
+custom domain.
 
 ---
 
@@ -112,6 +114,14 @@ is adopted.
 - **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
 - **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check policy.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
+- **[License](LICENSE)** — the full GPL-3.0-only text.
+- **[Notice](NOTICE)** — project ownership and SPDX identifier.
+- **[Third-party notices](THIRD_PARTY_NOTICES.md)** — dependencies, fonts, and
+  licenses.
+
+The running app shows the same disclaimer, license, and notice links in its shared
+footer. The build writes readable copies of those pages under `legal/` and copies
+the canonical files into `dist/`.
 
 ---
 
@@ -123,18 +133,21 @@ three-oceans/
 ├── README.md
 ├── DISCLAIMER.md
 ├── LICENSE
+├── NOTICE
+├── THIRD_PARTY_NOTICES.md
 ├── index.html
 ├── package.json
 ├── vite.config.ts
 ├── vitest.proof.config.ts
 ├── playwright.config.ts
-├── corpus/                 # parity bridge through Phase 5, removed in Phase 6
+├── corpus/                 # parity bridge through Phase 7, removed in Phase 8
 ├── doc/
+├── scripts/                # license audit and legal page generation
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
 │   ├── io/                 # local storage, JSON import/export
-│   ├── ui/                 # shell, form, gallery, results, charts
+│   ├── ui/                 # shell, footer, form, gallery, results, charts
 │   ├── assets/fonts/       # self-hosted Mulish WOFF2 + OFL license
 │   ├── fonts.css           # @font-face declaration
 │   ├── App.tsx
@@ -151,6 +164,9 @@ three-oceans/
 `src/ui/` holds the gallery, form, results view, and timeline surfaces.
 `src/io/` holds the versioned autosave envelope and canonical JSON handling.
 `src/assets/fonts/` holds the self-hosted Mulish WOFF2 and its OFL license.
+`scripts/` holds the license audit and the build-time legal page generator. The
+canonical legal text stays at the repository root; `dist/` receives generated
+pages and byte-identical copies.
 
 ---
 
@@ -160,7 +176,9 @@ Created and maintained by **David Peacock** (<david.j.peacock@gmail.com>) and
 **Melanie Burns** (<mel.burns42@gmail.com>).
 
 Copyright (C) 2026 David Peacock & Melanie Burns. Licensed under the
-**GNU General Public License v3.0** — see [LICENSE](LICENSE).
+**GNU General Public License v3.0 only** (`GPL-3.0-only`) — see [LICENSE](LICENSE)
+for the full text and [NOTICE](NOTICE) for ownership. Third-party components and
+the Mulish OFL are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 **Educational and informational use only.** Tax brackets, benefit formulas, and
 drawdown schedules are simplified approximations. Verify figures independently

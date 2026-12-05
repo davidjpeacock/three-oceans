@@ -193,7 +193,7 @@ export function SampleGallery({
       <section className={styles.hero} aria-labelledby="page-title">
         <p className={styles.eyebrow}>Three Oceans</p>
         <h1 id="page-title" className={styles.title}>
-          Start with a plan, not a blank spreadsheet.
+          Start with a plan, not a blank page.
         </h1>
         <p className={styles.lede}>
           Build a Canadian retirement and debt-payoff plan in your browser.
@@ -263,14 +263,6 @@ export function SampleGallery({
           </Button>
         </div>
       </section>
-
-      <footer className={styles.footer}>
-        <p>Educational modelling only. Not financial, tax, or legal advice.</p>
-        <p>
-          Every sample is synthetic. Local autosave is a convenience cache; the
-          JSON file is the durable save.
-        </p>
-      </footer>
     </AppShell>
   );
 }

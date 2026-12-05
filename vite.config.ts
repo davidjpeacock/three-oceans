@@ -1,9 +1,66 @@
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+import { LEGAL_ASSETS, LEGAL_PAGES, buildLegalArtifacts } from "./scripts/legal.ts";
+
+/**
+ * Emits the generated legal pages and the canonical legal files into `dist/`,
+ * and serves the same pages from the dev server. Keeping this in the build
+ * means the deployed artifact always matches the repository copies.
+ */
+function legalArtifacts(): Plugin {
+  return {
+    name: "three-oceans-legal-artifacts",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url ?? "").split("?")[0] ?? "";
+        const page = LEGAL_PAGES.find((entry) =>
+          path.endsWith(`/${entry.output}`),
+        );
+        const asset = page
+          ? undefined
+          : LEGAL_ASSETS.find((entry) => path.endsWith(`/${entry.output}`));
+
+        if (!page && !asset) {
+          next();
+          return;
+        }
+
+        const artifact = buildLegalArtifacts(process.cwd()).find(
+          (entry) => entry.path === (page?.output ?? asset?.output),
+        );
+        if (!artifact) {
+          next();
+          return;
+        }
+
+        response.setHeader(
+          "Content-Type",
+          page
+            ? "text/html; charset=utf-8"
+            : artifact.path.endsWith(".md")
+              ? "text/markdown; charset=utf-8"
+              : "text/plain; charset=utf-8",
+        );
+        response.end(artifact.contents);
+      });
+    },
+    generateBundle() {
+      for (const artifact of buildLegalArtifacts(process.cwd())) {
+        this.emitFile({
+          type: "asset",
+          fileName: artifact.path,
+          source: artifact.contents,
+        });
+      }
+    },
+  };
+}
 
 export default defineConfig({
   base: "/three-oceans/",
-  plugins: [react()],
+  plugins: [react(), legalArtifacts()],
   test: {
     environment: "jsdom",
     globals: true,

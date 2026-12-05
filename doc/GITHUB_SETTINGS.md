@@ -66,13 +66,15 @@ Recommended loop:
 
 ## 4. Pages settings
 
-When the release phase lands:
+When the release phase (Phase 7) lands:
 
 - **Source:** GitHub Actions, not a branch.
 - **Environment:** `github-pages`.
-- **Artifact:** the `dist/` directory produced by `npm run build`.
-- **Custom domain:** optional. If used, update `vite.config.ts` `base` and the
-  DNS records together.
+- **Artifact:** the `dist/` directory produced by `npm run build`, including the
+  generated legal pages and canonical legal file copies.
+- **Custom domain:** `threeoceans.ca`, with `www.threeoceans.ca` redirecting to
+  the apex. Set `vite.config.ts` `base` to `/` and add `CNAME` in the same
+  change.
 - **HTTPS:** enforced.
 
 No Google credentials, OAuth client, refresh token, or repository secret is
