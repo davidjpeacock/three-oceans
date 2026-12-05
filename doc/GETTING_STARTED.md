@@ -40,7 +40,8 @@ npm run lint
    appear in a summary panel.
 5. Review the unified timeline, summary cards, charts, and assumptions stamp.
    Scroll tables inside their pane to keep the header and first column in view,
-   and use **Expand** on a chart for the larger dialog.
+   use **Expand** on a chart for the larger dialog, and use **Print report** for
+   the browser print dialog.
 6. Download the scenario as JSON. The file is the durable save; browser storage
    is only an autosave cache.
 
@@ -48,11 +49,10 @@ Browser back/forward moves between the gallery, editor, and results views. It
 does not undo individual field edits.
 
 The form, autosave, sample gallery, JSON import/export, view navigation, frozen
-tables, chart expansion, shared legal footer, and mathematical proof suite are
-implemented. The build writes readable license, disclaimer, and third-party
-notice pages under `legal/` and copies the canonical legal files into `dist/`.
-The print stylesheet, accessibility pass, and deployment pipeline are the
-remaining product phases.
+tables, chart expansion, shared legal footer, mathematical proof suite, browser
+print report, and accessibility pass are implemented. The build writes readable
+license, disclaimer, and third-party notice pages under `legal/` and copies the
+canonical legal files into `dist/`. The deployment pipeline remains (Phase 7).
 
 ## Privacy and storage
 

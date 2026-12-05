@@ -135,12 +135,44 @@ again. On mobile the dialog fills the screen and shows a rotate hint in portrait
 where supported, the Fullscreen button also tries to lock landscape. The chart
 data table remains in the original card.
 
+### Print report
+
+**Print report** in the results header opens the browser print dialog. The
+browser chooses the destination: a printer, or a virtual “Save as PDF” /
+“Print to file” option where the browser offers one. Three Oceans does not
+generate a report file itself; JSON remains the durable save.
+
+The printed report includes the report masthead, summary cards, assumptions
+stamp, overview and detail charts, the print-grid tables, the debt panel, the
+footer legal line, the disclaimer, and the source URL. Screen navigation,
+expand controls, and the chart data-table disclosures are omitted; the print
+grid replaces the screen tables and mobile cards. Chart cards, summary cards,
+and the assumptions stamp stay on one page where possible, table headers repeat,
+and rows are not split. The print columns keep totals and drop component columns
+so the grid fits Letter and A4; printed text stays at roughly 7pt or larger.
+
 ### Mobile and print
 
 Desktop shows the full column set. Mobile shows a card per period with period,
 age, net worth, after-tax income, and other primary columns. Print uses the
-print column priority and includes the assumptions stamp, charts, tables,
-disclaimer, and page-break rules.
+print column priority (totals kept, component columns dropped) and includes the
+assumptions stamp, charts, tables, disclaimer, and page-break rules.
+
+### Keyboard and accessibility
+
+- The first Tab reaches **Skip to plan summary**, which moves focus to the
+  summary instead of only scrolling.
+- The **Samples** menu opens with Enter or Space, closes with Escape, and returns
+  focus to the menu button.
+- **Expand** opens the chart dialog; Escape, the close button, or a backdrop
+  click closes it and restores focus to the chart card.
+- The validation summary receives focus after a blocked **View results** action.
+  Tab to an error link and press Enter to move to the field that needs attention.
+- The footer **License**, **Third-party notices**, and **Source code** links are
+  keyboard reachable.
+- Required fields are announced, and each field points assistive technology at
+  its hint and error text. The visual charts are hidden from assistive
+  technology; each chart’s data table is the accessible alternative.
 
 ## Saving and sharing
 

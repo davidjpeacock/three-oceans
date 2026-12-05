@@ -29,13 +29,17 @@ corpus; the product is now a static web app.
 - **One timeline:** monthly pre-retirement, annual drawdown, and a separate debt
   panel, with a net-worth overview and an assumptions stamp. Balances keep
   growing during drawdown; monthly contributions are modelled before retirement.
+- **Print report:** the browser print dialog prints the masthead, summary,
+  assumptions, charts, debt panel, tables, footer legal line, disclaimer, and
+  source URL, with Letter/A4 page-break rules.
 - **Plan builder:** a collapsible form with inline validation, conditional
   account fields, and a warnings panel.
 - **Samples and files:** a sample gallery, browser autosave, and canonical JSON
   import/export.
 
 The model is educational and informational only. It is not financial, tax, or
-legal advice. Read [DISCLAIMER.md](DISCLAIMER.md).
+legal advice. Read [DISCLAIMER.md](DISCLAIMER.md). The print report is a report,
+not a portable save format; JSON remains the durable file.
 
 ---
 
@@ -51,10 +55,14 @@ persistence workflow, and the Phase 5 legal foundation are in place:
 - specification, property, mathematical proof, parity, and timezone tests;
 - independent proof references, full-domain checks, and financial-rule negative
   controls in `test/proof/`;
-- column registry for desktop, mobile, and print;
+- column registry for desktop, mobile, and print, including print priorities
+  that keep totals and drop component columns;
 - results view with summary cards, an overview chart, desktop tables, mobile
   cards, detail charts, a debt panel, and an assumptions stamp;
 - frozen table headers and first columns, plus expandable chart dialogs;
+- a browser print report with page-break rules and Letter/A4 coverage;
+- axe checks on the form, results view, gallery, chart tables, and dialog, plus
+  keyboard paths and contrast/focus fixes;
 - sample gallery, collapsible plan form, inline validation, warnings, local
   autosave, and JSON import/export;
 - default sample results on first load, with header sample switching, saved-plan
@@ -65,8 +73,8 @@ persistence workflow, and the Phase 5 legal foundation are in place:
   third-party notice pages, a GitHub source link, and the canonical legal files
   in the build.
 
-The print stylesheet and accessibility pass (Phase 6), the CI/domain release
-(Phase 7), and the corpus cleanup (Phase 8) remain.
+Phase 6 (print and accessibility) is complete. The CI/domain release (Phase 7)
+and the corpus cleanup (Phase 8) remain.
 
 ---
 
@@ -84,6 +92,8 @@ npm run lint
 npm run verify:licenses # dependency license allowlist
 npm run build     # production bundle in dist/
 npm run preview   # preview the production bundle
+npx playwright install chromium
+npm run test:e2e  # built-site, accessibility, keyboard, and print tests
 ```
 
 The built site is configured for `base: "/three-oceans/"` until Phase 7 sets the

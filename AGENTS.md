@@ -37,10 +37,9 @@ removes it with the other legacy tags. Do not reintroduce `.gs` files, a
 
 ## Current phase
 
-Phases 0–5 are complete. Phase 6 is next: print and accessibility. Phase 7 is
-CI, custom domain, release, and launch; Phase 8 removes the corpus, parity
-harness, and legacy tags. Issue #23 (French `fr-CA`) stays on the post-pivot
-backlog and is not part of Phases 5–8.
+Phases 0–6 are complete. Phase 7 is next: CI, custom domain, release, and
+launch. Phase 8 removes the corpus, parity harness, and legacy tags. Issue #23
+(French `fr-CA`) stays on the post-pivot backlog and is not part of Phases 5–8.
 
 The repository now contains:
 
@@ -58,12 +57,14 @@ The repository now contains:
 - the Phase 5 legal foundation: the full GPL-3.0-only `LICENSE`, `NOTICE`,
   `THIRD_PARTY_NOTICES.md`, `npm run verify:licenses`, one shared `SiteFooter`,
   generated legal pages, canonical copies in `dist/`, and a GitHub source link;
+- the Phase 6 print report, Letter/A4 page-break rules, print column priorities,
+  axe coverage, keyboard paths, and contrast/focus fixes;
 - the self-hosted Mulish typeface under the SIL Open Font License.
 
-The remaining pivot phases execute in this order: **6 → 7 → 8**. Phase 5 closed
-#17 and #24; Phase 6 handles print and accessibility; Phase 7 publishes
-`v0.9.0` at `https://threeoceans.ca/`; Phase 8 removes the parity corpus and the
-legacy tags, retaining `v0.9.0`.
+The remaining pivot phases execute in this order: **7 → 8**. Phase 5 closed #17
+and #24; Phase 6 closed the print report and accessibility pass; Phase 7
+publishes `v0.9.0` at `https://threeoceans.ca/`; Phase 8 removes the parity
+corpus and the legacy tags, retaining `v0.9.0`.
 
 ## Architecture and dependency rule
 
@@ -164,7 +165,7 @@ npm run verify:legacy    # Phase 7 legacy and .gs verification
 ```
 
 CI runs the full suite on Node 22 and 24, and repeats it under
-`TZ=America/Toronto` (default), `TZ=UTC`, and `TZ=Asia/Tokyo`. Phase 6 adds the
+`TZ=America/Toronto` (default), `TZ=UTC`, and `TZ=Asia/Tokyo`. Phase 6 added the
 print and accessibility e2e coverage locally; Phase 7 adds the
 `End-to-end (built site)` CI job and the license/artifact/legacy checks.
 
@@ -184,7 +185,7 @@ Testing layers:
 - **E2E** covers the built site, gallery and sample navigation, form validation,
   round-trip export/import, mobile cards, frozen table scrolling, and chart
   dialog behaviour. Phase 5 added footer/legal-page and
-  no-third-party-request coverage; Phase 6 adds axe, keyboard, and Letter/A4
+  no-third-party-request coverage; Phase 6 added axe, keyboard, and Letter/A4
   print coverage.
 
 Never weaken an invariant to make a test pass. If a policy intentionally
@@ -211,7 +212,23 @@ changes, record it with a regression test and update the relevant doc.
   cannot paint over it.
 - **Charts:** every visual chart goes through `ChartFrame` and `ChartCanvas` so
   it keeps its card height, expands into the dialog, and retains its accessible
-  data-table fallback.
+  data-table fallback. The visual canvas stays `aria-hidden`, so the Recharts
+  accessibility layer is disabled; the data table is the accessible view.
+- **Print:** the **Print report** action opens the browser print dialog through
+  `printReport()`; the app does not generate a report file. Print the masthead,
+  summary, assumptions, charts, debt panel, print grid, footer legal line,
+  disclaimer, and source URL. Hide screen chrome, expand controls, chart data
+  disclosures, and screen tables. Use `@page { size: auto; margin: 12mm; }`,
+  repeat table headers, avoid splitting chart/summary cards and the assumptions
+  stamp, and keep printed text at roughly 7pt or larger.
+- **Print columns:** the registry’s optional `print` priority drops component
+  columns in favour of their totals. Keep total columns on paper; do not hide
+  data to fit or shrink below the stated floor. If totals cannot fit, split the
+  print grid into grouped tables rather than dropping a total.
+- **Accessibility:** axe covers the form, results view, gallery, chart tables,
+  and expanded dialog. Keep skip targets focusable, required fields announced,
+  hints linked with `aria-describedby`, and dialog names/descriptions stable
+  while the dialog is closed. Fix violations; do not disable axe rules.
 - **Legal surfaces:** use one `SiteFooter` rendered from `AppShell`; resolve
   in-site links from `import.meta.env.BASE_URL`; keep the full canonical
   `LICENSE`, `NOTICE`, `DISCLAIMER.md`, and `THIRD_PARTY_NOTICES.md` in the
@@ -294,6 +311,15 @@ changes, record it with a regression test and update the relevant doc.
   `top` offsets without testing vertical scroll bleed.
 - Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
   behaviour and focus restoration when changing `ChartFrame`.
+- Print layout depends on the `.screen-only` / `.print-only` split. Keep the
+  report’s data and break rules intact; do not hide data or shrink below 7pt to
+  make it fit. The optional registry `print` priority is presentation metadata:
+  keep totals and drop only component columns.
+- Recharts’ accessibility layer stays disabled because the visual chart is
+  `aria-hidden`; the chart data table is the accessible alternative. Do not add
+  a focusable surface back inside the hidden canvas.
+- Do not disable axe rules to make an accessibility test pass; fix the surface
+  instead. If a rule needs hiding data, stop and reduce scope explicitly.
 - The footer's **Source code** link points at the GitHub repository; do not
   deploy the site while that repository is private. Do not add a duplicate
   `COPYING` file or revert to `GPL-3.0-or-later`.
@@ -316,8 +342,12 @@ Phase numbers follow the execution order:
    allowlist, one `SiteFooter`, legal pages, `dist/` legal copies, the GitHub
    source link, and the `0.9.0` version cleanup. The site is not deployed until
    Phase 7.
-6. **Phase 6 — Print and accessibility:** print report, Letter/A4 and page-break
-   rules, axe and keyboard pass, contrast, focus order, and chart alternatives.
+6. **Phase 6 — Print and accessibility (complete):** browser print dialog report
+   with masthead, charts, debt panel, print grid, assumptions, and footer source
+   line; Letter/A4 page-break rules; print priorities that keep totals and drop
+   component columns; axe coverage on the form, results, gallery, chart tables,
+   and dialog; keyboard paths; contrast, focus, skip-target, file-input, dialog,
+   checkbox-hint, and required-field fixes.
 7. **Phase 7 — CI, custom domain, release, launch:** e2e/license/artifact/legacy
    CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, repo public
    at release, footer source link resolving, and tag `v0.9.0`.
