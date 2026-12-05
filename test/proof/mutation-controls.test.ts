@@ -1,0 +1,639 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  allocateDebtRollover,
+  buildDebtModel,
+  evaluateRolloverMatch,
+  simulateDebtPayoff,
+} from "../../src/model/debt";
+import { buildDrawdown } from "../../src/model/drawdown";
+import { addMonths, yearMonth } from "../../src/model/dates";
+import { buildProjection } from "../../src/model/projection";
+import {
+  applyBrackets,
+  calculateOntarioHealthPremium,
+  computeCanadianTaxAndClawback,
+  getCraMinimumRate,
+  getLifMaxRateByJurisdiction,
+  solveGrossNeededForNet,
+} from "../../src/model/tax";
+import { buildColumnRegistry } from "../../src/model/columns";
+import { buildTimeline } from "../../src/model/timeline";
+import { liraUnlockCapFor } from "../../src/model/tax-config";
+import {
+  bracketTax,
+  referenceMarginalRate,
+  referenceSolveGrossNeededForNet,
+  referenceTax,
+} from "./reference/tax";
+import { referenceDebt } from "./reference/debt";
+import { LIF_ANCHORS } from "./reference/lif";
+import { compoundBalance, monthlyRate } from "./reference/projection";
+import {
+  TODAY,
+  account,
+  baseScenario,
+  loan,
+  pension,
+} from "./scenarios";
+import { assertProofClose } from "./tolerance";
+
+type MutationControl = {
+  readonly id: string;
+  readonly rule: string;
+  readonly check: (mutate: boolean) => void;
+};
+
+function marginal(
+  fn: (income: number) => number,
+  income: number,
+): number {
+  return fn(income + 1) - fn(income);
+}
+
+function oneYearDrawdown(
+  type: "RRSP" | "RRIF" | "LIF" | "TFSA",
+  startBalance: number,
+  target: number,
+  overrides: {
+    rrspConversionAge?: number;
+    oas?: number;
+  } = {},
+) {
+  const scenario = baseScenario({
+    birthDate: "1970-06-15",
+    planStartAge: 65,
+    planEndAge: 65,
+    rrspConversionAge: overrides.rrspConversionAge ?? 71,
+    desiredAfterTaxIncome: target,
+    inflationRate: 0,
+    oas: { baseAt65: overrides.oas ?? 0, startAge: 65 },
+    accounts: [
+      account("a_1", type, {
+        startBalance,
+        monthlyContribution: 0,
+        annualReturn: 0,
+      }),
+    ],
+  });
+  const projection = buildProjection(scenario, TODAY);
+  return buildDrawdown(scenario, TODAY, projection).rows[0];
+}
+
+function valueOf(
+  row: { values: Readonly<Record<string, number | string | boolean>> } | undefined,
+  key: string,
+): number {
+  const value = row?.values[key];
+  return typeof value === "number" ? value : 0;
+}
+
+const CONTROLS: MutationControl[] = [
+  {
+    id: "tax-bracket-rate",
+    rule: "federal and provincial bracket rates",
+    check: (mutate) => {
+      const brackets = [
+        [50_000, 0.1],
+        [Infinity, 0.2],
+      ] as const;
+      const actual = applyBrackets(75_000, brackets, 1);
+      const expected = bracketTax(75_000, brackets, 1);
+      assertProofClose(actual, mutate ? expected + 1 : expected, "bracket rate");
+    },
+  },
+  {
+    id: "tax-bracket-threshold",
+    rule: "bracket thresholds",
+    check: (mutate) => {
+      const actual = applyBrackets(
+        50_000,
+        [
+          [60_000, 0.1],
+          [Infinity, 0.2],
+        ],
+        1,
+      );
+      assertProofClose(actual, mutate ? 6_000 : 5_000, "bracket threshold");
+    },
+  },
+  {
+    id: "tax-federal-bpa-slope",
+    rule: "federal BPA phaseout",
+    check: (mutate) => {
+      const actual = marginal(
+        (income) => computeCanadianTaxAndClawback(income, 0, 1, "AB"),
+        200_000,
+      );
+      const expected = referenceMarginalRate(200_000, "AB");
+      const bpaSlope = ((16_452 - 14_829) / (258_482 - 181_440)) * 0.14;
+      assertProofClose(
+        actual,
+        mutate ? expected - bpaSlope : expected,
+        "federal BPA slope",
+        "tax",
+      );
+    },
+  },
+  {
+    id: "tax-manitoba-bpa-slope",
+    rule: "Manitoba BPA phaseout",
+    check: (mutate) => {
+      const actual = marginal(
+        (income) => computeCanadianTaxAndClawback(income, 0, 1, "MB"),
+        300_000,
+      );
+      const expected = referenceMarginalRate(300_000, "MB");
+      const bpaSlope = (15_780 / 200_000) * 0.108;
+      assertProofClose(
+        actual,
+        mutate ? expected - bpaSlope : expected,
+        "Manitoba BPA slope",
+        "tax",
+      );
+    },
+  },
+  {
+    id: "tax-ontario-surtax",
+    rule: "Ontario surtax",
+    check: (mutate) => {
+      const actual = computeCanadianTaxAndClawback(100_000, 0, 1, "ON");
+      const expected = referenceTax(100_000, 0, 1, "ON");
+      assertProofClose(
+        actual,
+        mutate ? expected - 100 : expected,
+        "Ontario surtax",
+        "tax",
+      );
+    },
+  },
+  {
+    id: "tax-health-premium",
+    rule: "Ontario health premium top band",
+    check: (mutate) => {
+      const actual = calculateOntarioHealthPremium(300_000);
+      assertProofClose(actual, mutate ? 750 : 900, "health premium");
+    },
+  },
+  {
+    id: "tax-oas-clawback-rate",
+    rule: "OAS clawback rate",
+    check: (mutate) => {
+      const actual = computeCanadianTaxAndClawback(150_000, 8_000, 1, "ON");
+      const expected = referenceTax(150_000, 8_000, 1, "ON");
+      assertProofClose(
+        actual,
+        mutate ? expected - 500 : expected,
+        "OAS clawback",
+        "tax",
+      );
+    },
+  },
+  {
+    id: "tax-gross-up-solver",
+    rule: "gross-up bisection",
+    check: (mutate) => {
+      const actual = solveGrossNeededForNet(0, 0, 50_000, 0, 1, "ON");
+      const expected = referenceSolveGrossNeededForNet(
+        0,
+        0,
+        50_000,
+        0,
+        1,
+        "ON",
+      );
+      assertProofClose(
+        actual,
+        mutate ? expected * 1.01 : expected,
+        "gross-up",
+        "bisectionNet",
+      );
+    },
+  },
+  {
+    id: "lif-age-floor",
+    rule: "LIF age floor",
+    check: (mutate) => {
+      const actual = getLifMaxRateByJurisdiction(49, "ON");
+      assertProofClose(actual, mutate ? 0.0623 : 0, "LIF age floor", "rate");
+    },
+  },
+  {
+    id: "lif-index",
+    rule: "LIF schedule index",
+    check: (mutate) => {
+      const actual = getLifMaxRateByJurisdiction(65, "ON");
+      const expected = LIF_ANCHORS.standard[65] ?? 0;
+      assertProofClose(
+        actual,
+        mutate ? expected + 0.001 : expected,
+        "LIF index",
+        "rate",
+      );
+    },
+  },
+  {
+    id: "cra-reciprocal",
+    rule: "CRA reciprocal minimum",
+    check: (mutate) => {
+      const actual = getCraMinimumRate(60);
+      const expected = 1 / (90 - 60);
+      assertProofClose(
+        actual,
+        mutate ? 1 / (91 - 60) : expected,
+        "CRA reciprocal",
+        "rate",
+      );
+    },
+  },
+  {
+    id: "cra-age-cap",
+    rule: "CRA age-95 cap",
+    check: (mutate) => {
+      const actual = getCraMinimumRate(100);
+      assertProofClose(actual, mutate ? 0.25 : 0.2, "CRA cap", "rate");
+    },
+  },
+  {
+    id: "lira-unlock-age-gate",
+    rule: "LIRA unlock age gate",
+    check: (mutate) => {
+      const actual = liraUnlockCapFor("ON", 54);
+      assertProofClose(actual, mutate ? 0.5 : 0, "LIRA age gate", "rate");
+    },
+  },
+  {
+    id: "debt-interest",
+    rule: "monthly debt interest",
+    check: (mutate) => {
+      const loans = [loan("l_1", { balance: 1_000, minPayment: 500, rate: 0.12 })];
+      const actual = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY)
+        .totalInterestPaid;
+      const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY)
+        .totalInterestPaid;
+      assertProofClose(actual, mutate ? 0 : expected, "debt interest");
+    },
+  },
+  {
+    id: "debt-ordering",
+    rule: "Snowball ordering",
+    check: (mutate) => {
+      const loans = [
+        loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
+        loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+      ];
+      const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY);
+      const paidToLow =
+        result.rows[0]?.perLoan.find((entry) => entry.loanId === "l_low")
+          ?.paid ?? 0;
+      assertProofClose(paidToLow, mutate ? 0 : 100, "snowball ordering");
+    },
+  },
+  {
+    id: "debt-360-cap",
+    rule: "360-month debt cap",
+    check: (mutate) => {
+      const result = simulateDebtPayoff(
+        [loan("l_1", { balance: 10_000, minPayment: 100, rate: 0.24 })],
+        "Avalanche",
+        0,
+        [],
+        TODAY,
+      );
+      expect(result.rows).toHaveLength(mutate ? 720 : 360);
+    },
+  },
+  {
+    id: "debt-targeted-missing",
+    rule: "strict targeted lump-sum handling",
+    check: (mutate) => {
+      const loans = [
+        loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
+        loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
+      ];
+      const lumpSums = [{ date: "2026-02", amount: 2_000, target: "missing" }];
+      const actual = simulateDebtPayoff(
+        loans,
+        "Avalanche",
+        0,
+        lumpSums,
+        TODAY,
+      ).rows[0]?.totalPayment ?? 0;
+      const expected = referenceDebt(
+        loans,
+        "Avalanche",
+        0,
+        lumpSums,
+        TODAY,
+      ).rows[0]?.totalPayment ?? 0;
+      assertProofClose(
+        actual,
+        mutate ? expected - 100 : expected,
+        "targeted missing",
+      );
+    },
+  },
+  {
+    id: "rollover-tfsa-cap",
+    rule: "TFSA rollover capacity",
+    check: (mutate) => {
+      const accounts = [
+        account("a_tfsa", "TFSA", { startBalance: 500 }),
+        account("a_rrsp", "RRSP", { startBalance: 2_000 }),
+      ];
+      const match = evaluateRolloverMatch(accounts, "Proportional", "Any");
+      const actual = allocateDebtRollover(accounts, 1_000, match).a_tfsa ?? 0;
+      const cap = 7000 / 12;
+      const expected = cap + (1_000 - cap) * 0.2;
+      assertProofClose(actual, mutate ? 500 : expected, "TFSA cap");
+    },
+  },
+  {
+    id: "rollover-invalid-target",
+    rule: "strict rollover target",
+    check: (mutate) => {
+      const accounts = [account("a_1", "TFSA", { startBalance: 1_000 })];
+      const match = evaluateRolloverMatch(accounts, "a_404", "Any");
+      const total = Object.values(
+        allocateDebtRollover(accounts, 1_000, match),
+      ).reduce((sum, value) => sum + value, 0);
+      assertProofClose(total, mutate ? 1_000 : 0, "invalid rollover target");
+    },
+  },
+  {
+    id: "rollover-payoff-start",
+    rule: "rollover start month",
+    check: (mutate) => {
+      const model = buildDebtModel(
+        baseScenario({
+          accounts: [account("a_1", "TFSA", { startBalance: 1_000 })],
+          debts: {
+            loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+            rollover: {
+              enabled: true,
+              account: "Proportional",
+              vehicle: "Any",
+            },
+          },
+        }),
+        TODAY,
+      );
+      const payoff = model.sim.rows[model.paidOffMonthIdx]?.ym ?? "";
+      const actual = Object.keys(model.rollover.rolloverByYm)[0] ?? "";
+      const expected = mutate
+        ? addMonths(
+            yearMonth(Number(payoff.slice(0, 4)), Number(payoff.slice(5, 7))),
+            1,
+          ).ym
+        : payoff;
+      expect(actual).toBe(expected);
+    },
+  },
+  {
+    id: "projection-monthly-rate",
+    rule: "effective monthly return",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        planStartAge: 50,
+        planEndAge: 55,
+        horizon: { length: 1, unit: "Months" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 1_000,
+            monthlyContribution: 0,
+            annualReturn: 0.12,
+          }),
+        ],
+      });
+      const actual =
+        buildProjection(scenario, TODAY).months[0]?.balances.a_1 ?? 0;
+      const expected = compoundBalance(1_000, 0, 0.12, 1);
+      assertProofClose(
+        actual,
+        mutate ? 1_000 * (1 + 0.12 / 12) : expected,
+        "monthly rate",
+      );
+    },
+  },
+  {
+    id: "projection-timing",
+    rule: "start-of-month contribution timing",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        planStartAge: 50,
+        planEndAge: 55,
+        horizon: { length: 1, unit: "Months" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 1_000,
+            monthlyContribution: 100,
+            annualReturn: 0.12,
+          }),
+        ],
+      });
+      const actual =
+        buildProjection(scenario, TODAY).months[0]?.balances.a_1 ?? 0;
+      const rate = monthlyRate(0.12);
+      const expected = 1_100 * (1 + rate);
+      assertProofClose(
+        actual,
+        mutate ? 1_000 * (1 + rate) + 100 : expected,
+        "contribution timing",
+      );
+    },
+  },
+  {
+    id: "projection-zero-floor",
+    rule: "projection zero floor",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        planStartAge: 50,
+        planEndAge: 55,
+        horizon: { length: 1, unit: "Months" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 1_000,
+            monthlyContribution: 0,
+            annualReturn: 0.12,
+          }),
+        ],
+        events: [{ id: "e_1", date: "2026-02", amount: -5_000, account: "a_1" }],
+      });
+      const actual =
+        buildProjection(scenario, TODAY).months[0]?.balances.a_1 ?? 0;
+      assertProofClose(actual, mutate ? -4_000 : 0, "zero floor");
+    },
+  },
+  {
+    id: "drawdown-cra-minimum",
+    rule: "drawdown CRA minimum",
+    check: (mutate) => {
+      const row = oneYearDrawdown("RRIF", 100_000, 0);
+      assertProofClose(
+        valueOf(row, "account.a_1.craMin"),
+        mutate ? 3_600 : 4_000,
+        "drawdown minimum",
+      );
+    },
+  },
+  {
+    id: "drawdown-lif-cap",
+    rule: "drawdown LIF maximum",
+    check: (mutate) => {
+      const row = oneYearDrawdown("LIF", 100_000, 0);
+      assertProofClose(
+        valueOf(row, "account.a_1.maxDraw"),
+        mutate ? 100_000 : 7_380,
+        "drawdown LIF cap",
+      );
+    },
+  },
+  {
+    id: "drawdown-conversion-timing",
+    rule: "conversion-year minimum timing",
+    check: (mutate) => {
+      const row = oneYearDrawdown("RRSP", 500_000, 0, {
+        rrspConversionAge: 66,
+      });
+      assertProofClose(
+        valueOf(row, "account.a_1.craMin"),
+        mutate ? 4_000 : 0,
+        "conversion timing",
+      );
+    },
+  },
+  {
+    id: "drawdown-tfsa-shield",
+    rule: "TFSA shield stops at the clawback threshold",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        birthDate: "1970-06-15",
+        planStartAge: 65,
+        planEndAge: 65,
+        desiredAfterTaxIncome: 120_000,
+        inflationRate: 0,
+        oas: { baseAt65: 20_000, startAge: 65 },
+        accounts: [
+          account("a_1", "RRIF", {
+            startBalance: 500_000,
+            monthlyContribution: 0,
+            annualReturn: 0,
+          }),
+          account("a_2", "TFSA", {
+            startBalance: 100_000,
+            monthlyContribution: 0,
+            annualReturn: 0,
+          }),
+        ],
+      });
+      const projection = buildProjection(scenario, TODAY);
+      const row = buildDrawdown(scenario, TODAY, projection).rows[0];
+      const expected = 95_323 - 40_000;
+      assertProofClose(
+        valueOf(row, "account.a_1.extraDraw"),
+        mutate ? expected + 1_000 : expected,
+        "TFSA shield",
+      );
+    },
+  },
+  {
+    id: "drawdown-db-indexing",
+    rule: "DB pension indexing share",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        birthDate: "1966-06-15",
+        planStartAge: 60,
+        planEndAge: 70,
+        desiredAfterTaxIncome: 0,
+        inflationRate: 0.02,
+        pensions: [
+          pension("p_1", {
+            startAge: 60,
+            annualBenefit: 10_000,
+            bridgeTo65: 0,
+            indexingShare: 0,
+          }),
+        ],
+      });
+      const projection = buildProjection(scenario, TODAY);
+      const row = buildDrawdown(scenario, TODAY, projection).rows.find(
+        (entry) => entry.values["timeline.year"] === 2030,
+      );
+      assertProofClose(
+        valueOf(row, "pension.lifetime"),
+        mutate ? 10_000 * Math.pow(1.02, 4) : 10_000,
+        "DB indexing",
+      );
+    },
+  },
+  {
+    id: "timeline-period-coverage",
+    rule: "monthly period coverage",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        planStartAge: 65,
+        planEndAge: 70,
+        accounts: [account("a_1", "RRSP", { startBalance: 100_000 })],
+      });
+      const debt = buildDebtModel(scenario, TODAY);
+      const projection = buildProjection(scenario, TODAY, debt.rollover.projection);
+      const drawdown = buildDrawdown(scenario, TODAY, projection);
+      const timeline = buildTimeline({ scenario, projection, drawdown, debt });
+      const monthly = timeline.rows.filter(
+        (row) => row.resolution === "monthly",
+      );
+      const actual = monthly[monthly.length - 1]?.key ?? "";
+      const expected = addMonths(
+        yearMonth(drawdown.firstDrawdownCalendarYear, 1),
+        -1,
+      ).ym;
+      expect(actual).toBe(
+        mutate ? `${drawdown.firstDrawdownCalendarYear}-01` : expected,
+      );
+    },
+  },
+  {
+    id: "registry-coverage",
+    rule: "output id registry coverage",
+    check: (mutate) => {
+      const columns = buildColumnRegistry({
+        accounts: [account("a_1", "RRSP")],
+        drawdownAccounts: [],
+        loans: [],
+        hasDbPensions: false,
+      });
+      const registryIds = new Set(columns.map((column) => column.id));
+      if (mutate) registryIds.delete("timeline.month");
+      const outputIds = ["timeline.month", "portfolio.balance"];
+      expect(outputIds.filter((id) => !registryIds.has(id))).toEqual([]);
+    },
+  },
+];
+
+describe("financial-rule negative controls", () => {
+  it("has at least one negative control for every rule family", () => {
+    const families = new Set(CONTROLS.map((control) => control.id.split("-")[0]));
+    expect(families).toEqual(
+      new Set([
+        "tax",
+        "lif",
+        "cra",
+        "lira",
+        "debt",
+        "rollover",
+        "projection",
+        "drawdown",
+        "timeline",
+        "registry",
+      ]),
+    );
+    expect(CONTROLS.length).toBeGreaterThanOrEqual(30);
+  });
+
+  for (const control of CONTROLS) {
+    it(`${control.id}: rejects a deliberate mutation of ${control.rule}`, () => {
+      expect(() => control.check(false), control.id).not.toThrow();
+      expect(() => control.check(true), control.id).toThrow();
+    });
+  }
+});

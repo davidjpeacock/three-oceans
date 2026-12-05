@@ -26,10 +26,12 @@
     "test/setup.ts",
     "test/e2e",
     "test/parity",
+    "test/proof",
     "test/property",
     "test/specification",
     "test/unit",
     "vite.config.ts",
+    "vitest.proof.config.ts",
     "playwright.config.ts"
   ]
 }

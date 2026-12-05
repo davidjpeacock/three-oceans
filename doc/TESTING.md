@@ -1,7 +1,7 @@
 # Testing Three Oceans
 
 Three Oceans has a pure TypeScript engine and a frozen numeric corpus. The test
-strategy has four automated layers plus an end-to-end layer.
+strategy has five automated layers plus an end-to-end layer.
 
 ## Quick start
 
@@ -16,6 +16,7 @@ npm test
 | `npm run test:unit` | Engine and component units |
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
+| `npm run test:proof` | Mathematical proof suite without the corpus |
 | `npm run test:parity` | Frozen v0.8.2 corpus comparison |
 | `npm run test:e2e` | Playwright against the app; install browsers first |
 | `npm run typecheck` | TypeScript strict check |
@@ -65,7 +66,43 @@ PROPERTY_SEED=424242 PROPERTY_RUNS=200 npm run test:property
 A failing run prints the seed, path, and shrunk counterexample. Record it before
 changing an invariant.
 
-## 3. Parity corpus bridge
+## 3. Mathematical proof suite
+
+`test/proof/` is the Phase 4 correctness gate. It derives each financial rule
+from `doc/METHODOLOGY.md` rather than from frozen output:
+
+- **Tax:** closed-form bracket integration, continuity and marginal rates, BPA
+  phaseouts, surtax, abatement, health premium, OAS clawback, and the gross-up
+  solver across province, income, inflation, and OAS domains.
+- **LIF/CRA:** full age and jurisdiction domains, statutory anchors, the CRA
+  reciprocal/table rule, and LIRA unlock caps.
+- **Debt:** amortization and zero-rate closed forms, ordering, lump-sum and
+  cascade conservation, the 360-month cap, and exhaustive small loan spaces.
+- **Rollover:** target matching and allocation conservation, TFSA capacity
+  priority, even-split fallbacks, and payoff-month start.
+- **Projection:** compound-growth and annuity-due closed forms, start-of-month
+  timing, zero floor, rollover conservation, and exhaustive small spaces.
+- **Drawdown:** single-account reference cases, CRA minimum and LIF cap
+  boundaries, conversion timing, TFSA shielding and registered overflow, DB
+  indexing, LIRA splits, and cash-flow/tax conservation.
+- **Timeline and registry:** period coverage, age monotonicity, source
+  conservation, debt alignment, the assumptions stamp, and bidirectional
+  output/registry coverage.
+- **Negative controls:** thirty deliberate rule mutations, each with a detector
+  that must reject the mutation.
+
+The proof suite uses named tolerances in `test/proof/tolerance.ts`; see
+`test/proof/README.md` for the independence argument, tolerance table, and
+rule-coverage matrix. It must pass with the corpus excluded:
+
+```bash
+npm run test:proof
+```
+
+CI runs that command on Node 22 and 24 in a separate job. The normal `npm test`
+still runs parity.
+
+## 4. Parity corpus bridge
 
 `corpus/` is the numeric bridge from the final Sheets engine (tag
 `sheets-final`, v0.8.2). It is retained through Phase 4 and removed in Phase 6
@@ -97,7 +134,7 @@ reference calculations, and mutation/negative controls. Phase 6 deletes the
 corpus, the parity harness, and all corpus references once that suite is
 independent and green.
 
-## 4. Unit and component tests
+## 5. Unit and component tests
 
 `test/unit/` covers small engine contracts and registry behaviour:
 projection identities, debt rollover, timeline merging, column ids and filters,
@@ -118,7 +155,7 @@ and corpus structure. Component tests live beside the UI:
 As later UI lands, component tests belong here or beside the components, using
 React Testing Library.
 
-## 5. End-to-end
+## 6. End-to-end
 
 `test/e2e/` is configured with Playwright. It covers:
 
@@ -139,12 +176,12 @@ React Testing Library.
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
 
-## 6. Later phases
+## 7. Later phases
 
-- **Phase 4 — Mathematical proof suite.** Replace corpus-as-oracle with
-  closed-form identity checks, exhaustive finite-domain tests, independent
-  reference calculations, metamorphic tests, and mutation/negative controls.
-  Every financial rule must have a test derived from the rule itself.
+- **Phase 4 — Mathematical proof suite (complete).** Independent references,
+  closed-form identities, exhaustive finite domains, timeline/registry
+  coverage, and financial-rule negative controls. The suite runs without the
+  corpus through `npm run test:proof`.
 - **Phase 5 — Print, accessibility, release, launch.** Print stylesheet,
   accessibility pass, Pages deployment, and tagged release, after the proof
   suite is green.

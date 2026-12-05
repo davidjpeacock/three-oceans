@@ -31,16 +31,18 @@ Sheets compatibility path.
 ## Current phase
 
 Phase 3 (form, persistence, samples, and follow-up product polish) is complete.
-The gallery, plan editor, validation UX, local autosave, JSON import/export,
-default sample results, saved-plan navigation, debt-only sample, self-hosted
-typography, frozen tables, and expandable charts live in `src/ui/`, `src/io/`,
-and `src/assets/fonts/`. The financial model remains frozen and parity-green.
+Phase 4 (mathematical proof suite) is complete: independent references,
+closed-form and finite-domain checks, timeline/registry coverage, and
+financial-rule negative controls live in `test/proof/`. The financial model
+remains frozen and parity-green.
 
 The repository now contains:
 
 - a pure TypeScript model;
 - the frozen v0.8.2 parity corpus;
-- specification, property, parity, unit, component, and e2e tests;
+- specification, property, proof, parity, unit, component, and e2e tests;
+- independent tax, LIF/CRA, debt, rollover, projection, and drawdown references;
+- a proof suite that runs without the corpus (`npm run test:proof`);
 - the unified results view: summary cards, overview chart, desktop tables,
   mobile cards, detail charts, debt panel, assumptions stamp, and print grid;
 - the Phase 3 form, sample gallery, autosave, and canonical JSON file workflow;
@@ -49,9 +51,9 @@ The repository now contains:
 - frozen table headers/first columns and accessible chart-expansion dialogs;
 - the self-hosted Mulish typeface under the SIL Open Font License.
 
-The remaining pivot phases execute in this order: **4 → 5 → 6**. Phase 4 is the
-mathematical proof suite; Phase 5 is print, accessibility, release, and launch;
-Phase 6 removes the parity corpus and its harness.
+The remaining pivot phases execute in this order: **5 → 6**. Phase 5 is print,
+accessibility, release, and launch; Phase 6 removes the parity corpus and its
+harness.
 
 ## Architecture and dependency rule
 
@@ -127,10 +129,11 @@ own.
 npm ci
 npm run typecheck
 npm run lint
-npm test                 # unit + component + specification + property + parity
+npm test                 # unit + component + specification + property + proof + parity
 npm run test:unit
 npm run test:specification
 npm run test:property
+npm run test:proof
 npm run test:parity
 npm run build
 npm run test:e2e         # Playwright; install browsers first
@@ -147,6 +150,9 @@ Testing layers:
 
 - **Specification** proves hand-calculated financial correctness.
 - **Property** proves invariants over generated inputs.
+- **Proof** derives every financial rule from the documented rule itself:
+  closed forms, finite domains, independent references, invariants, and
+  negative controls. See `test/proof/README.md`.
 - **Parity** proves numeric equivalence with the frozen v0.8.2 corpus.
 - **Unit** covers small contracts and component behavior.
 - **E2E** covers the built site, gallery and sample navigation, form validation,
@@ -250,9 +256,9 @@ Phase numbers follow the execution order:
 
 3. **Phase 3 — Form and persistence (complete):** validation UX, sample gallery,
    localStorage autosave, JSON import/export.
-4. **Phase 4 — Mathematical proof suite:** replace corpus-as-oracle with
-   closed-form identities, exhaustive finite-domain tests, independent
-   reference calculations, and mutation/negative controls.
+4. **Phase 4 — Mathematical proof suite (complete):** independent references,
+   closed-form identities, exhaustive finite-domain tests, timeline/registry
+   coverage, and financial-rule negative controls.
 5. **Phase 5 — Print, accessibility, release, launch:** print stylesheet,
    accessibility pass, Pages pipeline, and tagged release.
 6. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,

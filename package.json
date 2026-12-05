@@ -19,6 +19,7 @@
     "test:unit": "vitest run test/unit",
     "test:specification": "vitest run test/specification",
     "test:property": "vitest run test/property",
+    "test:proof": "vitest run --config vitest.proof.config.ts",
     "test:parity": "vitest run test/parity",
     "test:e2e": "playwright test"
   },

@@ -81,6 +81,16 @@ export const CORE_COLUMNS: readonly Column[] = [
     defaultVisible: true,
   },
   {
+    // Chart coordinate for monthly overview points, not a table column.
+    id: "timeline.month",
+    label: "Month",
+    group: "Timeline",
+    section: "all",
+    format: "text",
+    mobile: 3,
+    defaultVisible: false,
+  },
+  {
     id: "timeline.age",
     label: "Age",
     group: "Timeline",

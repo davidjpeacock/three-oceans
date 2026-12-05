@@ -47,7 +47,9 @@ persistence workflow are in place:
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
 - frozen 325-case parity corpus from v0.8.2 (bridge through Phase 4);
-- specification, property, parity, and timezone tests;
+- specification, property, mathematical proof, parity, and timezone tests;
+- independent proof references, full-domain checks, and financial-rule negative
+  controls in `test/proof/`;
 - column registry for desktop, mobile, and print;
 - results view with summary cards, an overview chart, desktop tables, mobile
   cards, detail charts, a debt panel, and an assumptions stamp;
@@ -60,9 +62,9 @@ persistence workflow are in place:
 - the self-hosted Mulish typeface under the SIL Open Font License.
 
 The full print stylesheet, accessibility pass, and GitHub Pages deployment
-remain. Phase 4 adds the mathematical proof suite for every financial rule;
-Phase 5 covers print, accessibility, release, and launch; Phase 6 removes the
-parity corpus and its harness once that proof suite is independent.
+remain. Phase 4 now provides the mathematical proof suite for every financial
+rule; Phase 5 covers print, accessibility, release, and launch; Phase 6 removes
+the parity corpus and its harness once that proof suite is independent.
 
 ---
 
@@ -73,7 +75,8 @@ Requires Node 20.19+ for development.
 ```bash
 npm ci
 npm run dev       # local Vite server
-npm test          # unit + specification + property + parity
+npm test          # unit + specification + property + proof + parity
+npm run test:proof # proof suite without the corpus
 npm run typecheck
 npm run lint
 npm run build     # production bundle in dist/
@@ -102,7 +105,8 @@ is adopted.
 - **[User Guide](doc/USER_GUIDE.md)** — scenario fields, results, and validation.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — financial rules and
   sequencing.
-- **[Testing](doc/TESTING.md)** — specification, property, parity, timezone, and e2e layers.
+- **[Testing](doc/TESTING.md)** — specification, property, proof, parity, timezone, and e2e layers.
+- **[Proof suite](test/proof/README.md)** — independence, tolerances, and the rule-coverage matrix.
 - **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL license.
 - **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
 - **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check policy.
@@ -121,6 +125,7 @@ three-oceans/
 ├── index.html
 ├── package.json
 ├── vite.config.ts
+├── vitest.proof.config.ts
 ├── playwright.config.ts
 ├── corpus/                 # parity bridge through Phase 4
 ├── doc/
@@ -136,6 +141,7 @@ three-oceans/
 └── test/
     ├── specification/
     ├── property/
+    ├── proof/
     ├── parity/
     ├── unit/
     └── e2e/

@@ -1,0 +1,223 @@
+import type {
+  Account,
+  Debts,
+  Loan,
+  Pension,
+  Scenario,
+  ScenarioEvent,
+} from "../../src/schema/scenario";
+import { createEmptyScenario } from "../../src/schema/defaults";
+import { buildDebtModel, type DebtModel } from "../../src/model/debt";
+import { buildDrawdown, type DrawdownResult } from "../../src/model/drawdown";
+import {
+  buildProjection,
+  type ProjectionResult,
+} from "../../src/model/projection";
+import { buildTimeline, type TimelineResult } from "../../src/model/timeline";
+
+export const TODAY = "2026-01-15";
+
+const IDENTITY = {
+  updatedAt: "2026-12-04T12:00:00-05:00",
+  birthDate: "1970-06-15",
+  province: "ON" as const,
+  lifJurisdiction: "ON" as const,
+};
+
+export type ScenarioOptions = {
+  birthDate?: string;
+  province?: Scenario["you"]["province"];
+  lifJurisdiction?: Scenario["you"]["lifJurisdiction"];
+  planStartAge?: number;
+  planEndAge?: number;
+  rrspConversionAge?: number;
+  liraConversionAge?: number;
+  liraUnlockPercent?: number;
+  horizon?: Scenario["assumptions"]["horizon"];
+  desiredAfterTaxIncome?: number;
+  inflationRate?: number;
+  cpp?: Scenario["assumptions"]["cpp"];
+  oas?: Scenario["assumptions"]["oas"];
+  accounts?: Account[];
+  debts?: Partial<Debts>;
+  pensions?: Pension[];
+  events?: ScenarioEvent[];
+};
+
+export function baseScenario(options: ScenarioOptions = {}): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: IDENTITY.updatedAt,
+    birthDate: options.birthDate ?? IDENTITY.birthDate,
+    province: options.province ?? IDENTITY.province,
+    lifJurisdiction: IDENTITY.lifJurisdiction,
+  });
+
+  return {
+    ...base,
+    you: {
+      ...base.you,
+      lifJurisdiction: options.lifJurisdiction ?? base.you.lifJurisdiction,
+      planStartAge: options.planStartAge ?? 65,
+      planEndAge: options.planEndAge ?? 95,
+      rrspConversionAge: options.rrspConversionAge ?? 71,
+      liraConversionAge: options.liraConversionAge ?? 71,
+      liraUnlockPercent: options.liraUnlockPercent ?? 0,
+    },
+    assumptions: {
+      ...base.assumptions,
+      horizon: options.horizon ?? { length: 25, unit: "Years" },
+      desiredAfterTaxIncome: options.desiredAfterTaxIncome ?? 0,
+      inflationRate: options.inflationRate ?? 0.021,
+      cpp: options.cpp ?? { baseAt65: 0, startAge: 65 },
+      oas: options.oas ?? { baseAt65: 0, startAge: 65 },
+    },
+    accounts: options.accounts ?? [],
+    debts: {
+      ...base.debts,
+      ...options.debts,
+      rollover: {
+        ...base.debts.rollover,
+        ...(options.debts?.rollover ?? {}),
+      },
+    },
+    pensions: options.pensions ?? [],
+    events: options.events ?? [],
+  };
+}
+
+export function account(
+  id: string,
+  type: Account["type"],
+  overrides: Partial<Account> = {},
+): Account {
+  const base: Record<string, unknown> = {
+    id,
+    name: `Account ${id}`,
+    vehicle: "VEQT",
+    startBalance: 100000,
+    monthlyContribution: 0,
+    annualReturn: 0.05,
+    type,
+    ...overrides,
+  };
+  if (type === "TFSA" && base["retirement"] === undefined) {
+    base["retirement"] = true;
+  }
+  return base as Account;
+}
+
+export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+  return {
+    id,
+    name: `Loan ${id}`,
+    balance: 1000,
+    minPayment: 100,
+    rate: 0,
+    ...overrides,
+  };
+}
+
+export function pension(id: string, overrides: Partial<Pension> = {}): Pension {
+  return {
+    id,
+    name: `Pension ${id}`,
+    startAge: 65,
+    annualBenefit: 30000,
+    bridgeTo65: 0,
+    indexingShare: 1,
+    ...overrides,
+  };
+}
+
+export function event(
+  id: string,
+  date: string,
+  amount: number,
+  accountId: string,
+): ScenarioEvent {
+  return { id, date, amount, account: accountId };
+}
+
+export type BuiltModel = {
+  debt: DebtModel;
+  projection: ProjectionResult;
+  drawdown: DrawdownResult;
+  timeline: TimelineResult;
+};
+
+export function buildModel(
+  scenario: Scenario,
+  today: string = TODAY,
+): BuiltModel {
+  const debt = buildDebtModel(scenario, today);
+  const projection = buildProjection(scenario, today, debt.rollover.projection);
+  const drawdown = buildDrawdown(scenario, today, projection);
+  const timeline = buildTimeline({ scenario, projection, drawdown, debt });
+  return { debt, projection, drawdown, timeline };
+}
+
+/**
+ * One scenario that exercises every output family: all six account types, a
+ * split LIRA, a retirement and a non-retirement TFSA, a DB pension, government
+ * benefits, a loan, a lump-sum event, and a rollover.
+ */
+export function comprehensiveScenario(): Scenario {
+  return baseScenario({
+    planStartAge: 65,
+    planEndAge: 72,
+    liraConversionAge: 65,
+    liraUnlockPercent: 0.5,
+    desiredAfterTaxIncome: 90000,
+    cpp: { baseAt65: 1200, startAge: 65 },
+    oas: { baseAt65: 700, startAge: 65 },
+    accounts: [
+      account("a_rrsp", "RRSP", {
+        startBalance: 300000,
+        monthlyContribution: 500,
+      }),
+      account("a_rrif", "RRIF", {
+        startBalance: 200000,
+        monthlyContribution: 100,
+      }),
+      account("a_lira", "LIRA", {
+        startBalance: 150000,
+        monthlyContribution: 100,
+      }),
+      account("a_lif", "LIF", {
+        startBalance: 120000,
+        monthlyContribution: 100,
+      }),
+      account("a_tfsa", "TFSA", {
+        startBalance: 80000,
+        monthlyContribution: 100,
+      }),
+      account("a_tfsa_house", "TFSA", {
+        startBalance: 40000,
+        monthlyContribution: 100,
+        retirement: false,
+      }),
+      account("a_nonreg", "Non-Registered", {
+        startBalance: 60000,
+        monthlyContribution: 100,
+      }),
+    ],
+    pensions: [
+      pension("p_db", {
+        startAge: 60,
+        annualBenefit: 24000,
+        bridgeTo65: 6000,
+        indexingShare: 0.5,
+      }),
+    ],
+    events: [event("e_1", "2028-06", 10000, "a_rrsp")],
+    debts: {
+      strategy: "Avalanche",
+      monthlyTopUp: 300,
+      loans: [
+        loan("l_1", { balance: 12000, minPayment: 250, rate: 0.18 }),
+        loan("l_2", { balance: 4000, minPayment: 100, rate: 0.05 }),
+      ],
+      rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
+    },
+  });
+}
