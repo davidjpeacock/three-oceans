@@ -67,3 +67,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media print {
+  .stamp {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}

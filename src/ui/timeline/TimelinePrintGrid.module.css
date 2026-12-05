@@ -42,3 +42,34 @@
   font-size: 7pt;
   font-weight: 600;
 }
+
+@media print {
+  .block {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .block h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table th {
+    white-space: normal;
+    line-height: 1.15;
+    vertical-align: bottom;
+  }
+
+  .table td {
+    white-space: nowrap;
+  }
+}

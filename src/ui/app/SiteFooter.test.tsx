@@ -60,6 +60,10 @@ describe("SiteFooter", () => {
     expect(icon).not.toBeNull();
     expect(icon).toHaveAttribute("aria-hidden", "true");
     expect(icon).toHaveAttribute("focusable", "false");
+
+    expect(
+      screen.getByText("Source code: https://example.com/three-oceans"),
+    ).toBeInTheDocument();
   });
 
   it("states the app version, engine version, copyright, and license", () => {

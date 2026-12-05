@@ -14,7 +14,7 @@
   --surface-raised: #f8f5ee;
   --ink: #171614;
   --ink-soft: #4c4842;
-  --muted: #7a7367;
+  --muted: #6a6255;
   --line: #ddd6c9;
   --line-strong: #b9b0a1;
 
@@ -105,9 +105,36 @@ textarea {
   border: 0 !important;
 }
 
+/* Recharts colours tooltip labels by series; use readable text on the tooltip. */
+.recharts-default-tooltip .recharts-tooltip-item-name,
+.recharts-default-tooltip .recharts-tooltip-item-value,
+.recharts-default-tooltip .recharts-tooltip-item-separator {
+  color: var(--ink);
+}
+
 @media print {
   @page {
+    size: auto;
     margin: 12mm;
+  }
+
+  :root {
+    --paper: #fff;
+    --surface: #fff;
+    --surface-raised: #fff;
+    --accent-wash: #fff;
+    --debt-wash: #fff;
+    --warning-wash: #fff;
+    --danger-wash: #fff;
+    --success-wash: #fff;
+    --line: #c8c8c8;
+    --line-strong: #8a8a8a;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-shadow: none !important;
   }
 
   body {
@@ -121,6 +148,36 @@ textarea {
 
   .print-only {
     display: block !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure,
+  article,
+  footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table {
+    max-width: 100%;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  img,
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

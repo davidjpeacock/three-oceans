@@ -1,5 +1,26 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+/* The income chart is the most detailed; keep it full width. */
+.grid > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > :first-child {
+    grid-column: auto;
+  }
+}
+
+@media print {
+  .grid {
+    gap: 0.5rem;
+  }
 }

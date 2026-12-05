@@ -111,6 +111,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
       <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
+          accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
         >
           <CartesianGrid
@@ -187,6 +188,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
       <ChartCanvas defaultHeight={280}>
         <LineChart
           data={points}
+          accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
         >
           <CartesianGrid

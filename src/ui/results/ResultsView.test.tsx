@@ -55,6 +55,27 @@ describe("ResultsView", () => {
     expect(screen.getAllByText("View data table").length).toBeGreaterThan(0);
   });
 
+  it("renders a print-only report masthead with the plan identity", () => {
+    renderSample();
+
+    const brand = screen.getByText(
+      "Three Oceans · Canadian Retirement & Debt Wayfinder",
+    );
+    const masthead = brand.closest("header");
+    expect(masthead).toHaveClass("print-only");
+    expect(
+      within(masthead as HTMLElement).getByText("The pension plan"),
+    ).toBeInTheDocument();
+    expect(
+      within(masthead as HTMLElement).getByText(/Prepared 2026-12-03/),
+    ).toBeInTheDocument();
+    expect(
+      within(masthead as HTMLElement).getByText(
+        /Educational modelling only. Not financial/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("does not render a debt section when the plan has no debts", () => {
     const scenario: Scenario = {
       ...SAMPLE_SCENARIO,

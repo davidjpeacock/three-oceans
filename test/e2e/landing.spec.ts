@@ -1,4 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+function chartCard(page: Page, title: string) {
+  return page
+    .locator("figure")
+    .filter({ has: page.getByRole("heading", { name: title }) });
+}
+
+async function chartFill(card: ReturnType<typeof chartCard>) {
+  return card.evaluate((figure) => {
+    const canvas = figure.querySelector("div[aria-hidden=true]");
+    const svgs = [...figure.querySelectorAll("svg.recharts-surface")];
+    const svg = svgs.find(
+      (candidate) => candidate.getBoundingClientRect().width > 0,
+    );
+    return {
+      canvasWidth: canvas?.getBoundingClientRect().width ?? 0,
+      svgWidth: svg?.getBoundingClientRect().width ?? 0,
+    };
+  });
+}
 
 test("lands on the default sample results and switches samples", async ({
   page,
@@ -144,8 +164,77 @@ test("expands a chart into a dialog and restores focus", async ({ page }) => {
   await expect(expand).toBeFocused();
 });
 
+test("gives the income chart a full-width results panel", async ({ page }) => {
+  await page.goto("/");
+
+  const income = chartCard(page, "Income by source");
+  const tax = chartCard(page, "Gross, tax, and net");
+  const composition = chartCard(page, "Portfolio composition");
+
+  for (const card of [income, tax, composition]) {
+    await expect(card).toBeVisible();
+  }
+
+  const boxOf = async (card: ReturnType<typeof chartCard>) => {
+    const box = await card.boundingBox();
+    if (!box) throw new Error("missing chart card box");
+    return box;
+  };
+
+  const incomeBox = await boxOf(income);
+  const taxBox = await boxOf(tax);
+  const compositionBox = await boxOf(composition);
+
+  expect(incomeBox.width).toBeGreaterThan(taxBox.width * 1.5);
+  expect(Math.abs(taxBox.y - compositionBox.y)).toBeLessThan(4);
+  expect(taxBox.x + taxBox.width).toBeLessThanOrEqual(compositionBox.x + 1);
+
+  for (const card of [income, tax, composition]) {
+    const fill = await chartFill(card);
+    expect(fill.svgWidth / fill.canvasWidth).toBeGreaterThan(0.9);
+  }
+});
+
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("stacks the detail charts without horizontal scrolling", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const income = chartCard(page, "Income by source");
+    const tax = chartCard(page, "Gross, tax, and net");
+    const composition = chartCard(page, "Portfolio composition");
+
+    for (const card of [income, tax, composition]) {
+      await expect(card).toBeVisible();
+    }
+
+    const boxOf = async (card: ReturnType<typeof chartCard>) => {
+      const box = await card.boundingBox();
+      if (!box) throw new Error("missing chart card box");
+      return box;
+    };
+
+    const incomeBox = await boxOf(income);
+    const taxBox = await boxOf(tax);
+    const compositionBox = await boxOf(composition);
+
+    expect(taxBox.y).toBeGreaterThan(incomeBox.y);
+    expect(compositionBox.y).toBeGreaterThan(taxBox.y);
+
+    for (const card of [income, tax, composition]) {
+      const fill = await chartFill(card);
+      expect(fill.svgWidth / fill.canvasWidth).toBeGreaterThan(0.9);
+    }
+
+    const overflow = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
 
   test("renders cards without horizontal scrolling", async ({ page }) => {
     await page.goto("/");

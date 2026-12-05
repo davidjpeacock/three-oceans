@@ -216,6 +216,45 @@ describe("column registry", () => {
     );
   });
 
+  it("keeps totals and drops component columns from the print surface", () => {
+    const columns = buildColumnRegistry({
+      accounts: [],
+      drawdownAccounts: [],
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          initialBalance: 1000,
+          balance: 1000,
+          minPayment: 100,
+          rate: 0.1,
+          totalInterestPaid: 0,
+        },
+      ],
+      hasDbPensions: true,
+    });
+    const print = columnsForSurface(columns, "print").map((column) => column.id);
+
+    expect(print).toEqual(
+      expect.arrayContaining([
+        "timeline.period",
+        "timeline.age",
+        "portfolio.balance",
+        "summary.netIncome",
+        "summary.totalGross",
+        "summary.tax",
+        "gov.total",
+        "pension.total",
+        "debt.total.remainingDebt",
+        "debt.total.cumulativeInterest",
+      ]),
+    );
+    expect(print).not.toContain("gov.cpp");
+    expect(print).not.toContain("gov.oas");
+    expect(print).not.toContain("pension.lifetime");
+    expect(print).not.toContain("pension.bridge");
+  });
+
   it("adds DB pension columns when a pension is present", () => {
     const columns = buildColumnRegistry({
       accounts: [],

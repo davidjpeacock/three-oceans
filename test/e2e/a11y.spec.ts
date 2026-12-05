@@ -1,0 +1,73 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+async function expectNoViolations(page: Page, selector?: string) {
+  let builder = new AxeBuilder({ page });
+  if (selector) builder = builder.include(selector);
+
+  const results = await builder.analyze();
+  expect(
+    results.violations,
+    JSON.stringify(results.violations, null, 2),
+  ).toEqual([]);
+}
+
+test("results view, chart tables, and expanded dialogs pass axe", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+  ).toBeVisible();
+
+  const tableSummaries = page.getByText("View data table");
+  const tableCount = await tableSummaries.count();
+  for (let index = 0; index < tableCount; index += 1) {
+    await tableSummaries.nth(index).click();
+  }
+
+  await expectNoViolations(page);
+
+  const expandButtons = page.getByRole("button", { name: /^Expand chart:/ });
+  const expandCount = await expandButtons.count();
+  for (let index = 0; index < expandCount; index += 1) {
+    await expandButtons.nth(index).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expectNoViolations(page, "dialog[open]");
+    await dialog
+      .getByRole("button", { name: "Close expanded chart" })
+      .click();
+    await expect(dialog).not.toBeVisible();
+  }
+});
+
+test("the populated plan form passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+
+  await expectNoViolations(page);
+});
+
+test("the validation summary passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "New plan" }).click();
+  await page.getByRole("button", { name: "View results" }).first().click();
+  await expect(page.getByRole("alert")).toBeFocused();
+
+  await expectNoViolations(page);
+});
+
+test("the sample gallery passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Browse all samples/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /start with a plan/i }),
+  ).toBeVisible();
+
+  await expectNoViolations(page);
+});

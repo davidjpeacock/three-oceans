@@ -79,7 +79,7 @@ export function ViewNav({
           type="button"
           className={styles.menuSummary}
           aria-expanded={menuOpen}
-          aria-controls="samples-menu"
+          aria-controls={menuOpen ? "samples-menu" : undefined}
           aria-label="Samples"
           onClick={() => setMenuOpen((open) => !open)}
         >

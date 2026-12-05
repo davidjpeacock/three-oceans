@@ -151,10 +151,17 @@ and corpus structure. Component tests live beside the UI:
   account type, conditional TFSA fields, warnings, and error summaries;
 - `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
   failed writes, malformed saves, and JSON import errors;
+- `src/io/print.test.ts` covers the browser print-dialog call;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-  fallbacks, mobile periods, and the “only filled sections” rule;
+  fallbacks, the print masthead, mobile periods, and the “only filled sections”
+  rule;
+- `test/unit/timeline.test.ts` covers the print column priority (totals kept,
+  component columns dropped);
+- `src/ui/form/ScenarioForm.test.tsx` covers required announcements and the
+  TFSA checkbox hint in addition to validation behaviour;
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
-  disclaimer link, version and copyright text, and the withheld source link;
+  disclaimer link, version and copyright text, the print source line, and the
+  withheld source link;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
   the page manifest, and byte-for-byte artifact copies.
 
@@ -173,11 +180,21 @@ React Testing Library.
 - frozen table headers and first columns while scrolling;
 - chart expansion, dialog close behaviour, focus restoration, and the mobile
   portrait hint;
+- axe scans of the results view (with chart data tables open), each expanded
+  chart dialog, the populated form, the validation summary, and the gallery;
+- keyboard paths for the skip link, sample menu, chart dialog, validation
+  summary, and footer legal/source links;
 - inline validation at a phone viewport with no horizontal overflow;
 - reload persistence through local autosave;
 - JSON export, re-import, and round-trip equality;
 - unreadable import handling;
 - the mobile card layout without horizontal scrolling;
+- the results chart layout: income full width, tax/composition side by side on
+  desktop, and stacked detail charts on mobile;
+- the printed report at Letter and A4: visible report surfaces, white print
+  surfaces, hidden screen chrome and chart disclosures, the print-grid width and
+  7pt floor, full-width chart fill from desktop and mobile viewports, and
+  generated Letter/A4 PDFs;
 - the shared footer on every view, every legal page, unchanged canonical legal
   file copies, and no third-party requests.
 
@@ -193,9 +210,12 @@ e2e tests.
 - **Phase 5 — License, legal foundation, shared footer (complete).** Full GPL
   text, `NOTICE`, third-party notices, `npm run verify:licenses`, one shared
   footer, generated legal pages, and canonical copies in `dist/`.
-- **Phase 6 — Print and accessibility.** Print report, Letter/A4 page-break
-  rules, axe and keyboard passes, contrast, focus order, and chart
-  alternatives.
+- **Phase 6 — Print and accessibility (complete).** Browser print-dialog report,
+  white print surfaces, Letter/A4 page-break rules, print priorities,
+  full-width chart layout, fixed-size print copies for the full-width charts,
+  axe coverage on the required surfaces, keyboard paths, and contrast/focus
+  fixes. The e2e coverage runs locally in this phase; the PDF check is a smoke
+  test only.
 - **Phase 7 — CI, custom domain, release, launch.** E2E/license/artifact/legacy
   CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, and the
   `v0.9.0` tag. The corpus is still present and parity remains a release gate.
