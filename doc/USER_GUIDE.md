@@ -122,7 +122,9 @@ shows the debt panel, a debt-free summary, and the payoff charts.
   markers.
 - **Detail charts:** portfolio composition; income by source with the target
   line; gross/tax/net; debt remaining vs the minimums-only baseline; cumulative
-  interest.
+  interest. The overview and income charts span the full results width; the tax
+  and composition charts sit side by side beneath them, and stack on narrow
+  screens.
 - **Debt panel:** separate axis and baseline comparison.
 - **Assumptions stamp:** province, tax year, CRA table version, OAS threshold
   year, engine version, and schema version.
@@ -149,12 +151,13 @@ The printed report includes the report masthead, summary cards, assumptions
 stamp, overview and detail charts, the print-grid tables, the debt panel, the
 footer legal line, the disclaimer, and the source URL. Screen navigation,
 expand controls, and the chart data-table disclosures are omitted; the print
-grid replaces the screen tables and mobile cards. The overview and income charts
-use the full report width; the tax, composition, and debt charts are arranged
-two-up to save paper. Chart cards, summary cards, and the assumptions stamp stay
-on one page where possible, table headers repeat, and rows are not split. The
-print columns keep totals and drop component columns so the grid fits Letter and
-A4; printed text stays at roughly 7pt or larger.
+grid replaces the screen tables and mobile cards. The results arrangement
+carries into print: the overview and income charts use the full report width,
+while the tax, composition, and debt charts are two-up to save paper. Chart
+cards, summary cards, and the assumptions stamp stay on one page where possible,
+table headers repeat, and rows are not split. The print columns keep totals and
+drop component columns so the grid fits Letter and A4; printed text stays at
+roughly 7pt or larger.
 
 ### Mobile and print
 
