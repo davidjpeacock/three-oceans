@@ -42,10 +42,17 @@ Apache-2.0:
 - **TypeScript** — <https://www.typescriptlang.org/> — Copyright Microsoft
   Corporation.
 
+MPL-2.0:
+
+- **axe-core** and **@axe-core/playwright** —
+  <https://github.com/dequelabs/axe-core> — Copyright Deque Systems, Inc.
+
 The Apache-2.0 license text is available at
 <https://www.apache.org/licenses/LICENSE-2.0> and in each package's
-`node_modules` directory. Build-only packages are not distributed with the site,
-so their notices are not embedded in the built artifact.
+`node_modules` directory. The MPL-2.0 text is available at
+<https://www.mozilla.org/MPL/2.0/> and in each package's `node_modules`
+directory. Build-only packages are not distributed with the site, so their
+notices are not embedded in the built artifact.
 
 ## Fonts
 
@@ -73,9 +80,10 @@ this allowlist:
 - Build and test only: the runtime set plus BSD-2-Clause, Apache-2.0, MPL-2.0,
   Python-2.0, CC-BY-4.0, BlueOak-1.0.0, and MIT-0.
 
-MPL-2.0 applies to `lightningcss`, a build-time CSS transformer; it is not
-distributed with the site. CC-BY-4.0 applies to `caniuse-lite` browser data,
-which is embedded in build tooling metadata, not in the shipped bundle.
+MPL-2.0 applies to `lightningcss`, a build-time CSS transformer, and to the
+test-only `axe-core` accessibility engine; neither is distributed with the site.
+CC-BY-4.0 applies to `caniuse-lite` browser data, which is embedded in build
+tooling metadata, not in the shipped bundle.
 
 ## Trademarks
 
