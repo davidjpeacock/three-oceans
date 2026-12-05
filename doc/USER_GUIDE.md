@@ -140,7 +140,10 @@ data table remains in the original card.
 **Print report** in the results header opens the browser print dialog. The
 browser chooses the destination: a printer, or a virtual “Save as PDF” /
 “Print to file” option where the browser offers one. Three Oceans does not
-generate a report file itself; JSON remains the durable save.
+generate a report file itself; JSON remains the durable save. The browser may
+add its own date, page title/URL, and page number outside the report; turn off
+**Headers and footers** in the print dialog if you want only the Three Oceans
+report.
 
 The printed report includes the report masthead, summary cards, assumptions
 stamp, overview and detail charts, the print-grid tables, the debt panel, the

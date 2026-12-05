@@ -118,9 +118,23 @@ textarea {
     margin: 12mm;
   }
 
+  :root {
+    --paper: #fff;
+    --surface: #fff;
+    --surface-raised: #fff;
+    --accent-wash: #fff;
+    --debt-wash: #fff;
+    --warning-wash: #fff;
+    --danger-wash: #fff;
+    --success-wash: #fff;
+    --line: #c8c8c8;
+    --line-strong: #8a8a8a;
+  }
+
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    box-shadow: none !important;
   }
 
   body {
@@ -164,15 +178,6 @@ textarea {
   svg {
     break-inside: avoid;
     page-break-inside: avoid;
-  }
-
-  .recharts-wrapper,
-  .recharts-surface {
-    max-width: 100% !important;
-  }
-
-  .recharts-surface {
-    height: auto !important;
   }
 }
 

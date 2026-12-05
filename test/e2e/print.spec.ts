@@ -59,6 +59,62 @@ test("prints the report without screen chrome", async ({ page }) => {
   ).toBeHidden();
 });
 
+test("prints charts with visible data at Letter and A4 widths", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+
+  for (const [format, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+    await page.setViewportSize({ width, height: 1000 });
+
+    const charts = await page
+      .locator("figure svg.recharts-surface")
+      .evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const rect = svg.getBoundingClientRect();
+          return {
+            width: rect.width,
+            height: rect.height,
+            paths: svg.querySelectorAll("path").length,
+          };
+        }),
+      );
+
+    expect(charts.length, format).toBeGreaterThan(0);
+    for (const chart of charts) {
+      expect(chart.width, format).toBeGreaterThan(0);
+      expect(chart.height, format).toBeGreaterThan(0);
+      expect(chart.paths, format).toBeGreaterThan(0);
+      expect(chart.width, format).toBeLessThanOrEqual(width + 1);
+    }
+  }
+});
+
+test("prints the report on white surfaces", async ({ page }) => {
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+
+  const backgrounds = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const element = document.querySelector(selector);
+      return element ? getComputedStyle(element).backgroundColor : null;
+    };
+
+    return {
+      body: read("body"),
+      app: read("#root > div"),
+      chartFrame: read("figure"),
+      summaryCard: read("section[aria-label='Plan summary'] article"),
+    };
+  });
+
+  expect(backgrounds.body).toBe("rgb(255, 255, 255)");
+  expect(backgrounds.app).toBe("rgb(255, 255, 255)");
+  expect(backgrounds.chartFrame).toBe("rgb(255, 255, 255)");
+  expect(backgrounds.summaryCard).toBe("rgb(255, 255, 255)");
+});
+
 test("keeps the drawdown print grid inside Letter and A4 widths", async ({
   page,
 }) => {
