@@ -75,6 +75,9 @@ export function SiteFooter({
           Three Oceans v{version} · engine {ENGINE_VERSION} · © 2026 David
           Peacock and Melanie Burns · GPL-3.0-only
         </p>
+        {sourceUrl ? (
+          <p className={styles.printSource}>Source code: {sourceUrl}</p>
+        ) : null}
       </div>
     </footer>
   );

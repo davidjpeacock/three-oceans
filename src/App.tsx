@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { downloadScenarioFile, parseScenarioText } from "./io/json";
+import { printReport } from "./io/print";
 import {
   clearStoredPlan,
   readStoredPlan,
@@ -666,6 +667,9 @@ export function App({ today, now = systemNow }: AppProps = {}) {
                   : undefined
               }
             />
+            <Button small onClick={printReport}>
+              Print report
+            </Button>
             {resultSample ? (
               <Button
                 small

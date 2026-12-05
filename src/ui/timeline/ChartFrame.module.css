@@ -327,3 +327,23 @@
     display: block;
   }
 }
+
+@media print {
+  .frame {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #bbb;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .expand,
+  .data,
+  .dialog {
+    display: none !important;
+  }
+
+  .canvas {
+    min-height: 0;
+  }
+}

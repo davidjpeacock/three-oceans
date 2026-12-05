@@ -240,6 +240,16 @@ describe("App", () => {
     click.mockRestore();
   });
 
+  it("opens the browser print dialog from the results view", () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Print report" }));
+
+    expect(print).toHaveBeenCalledOnce();
+    print.mockRestore();
+  });
+
   it("renders the shared footer once on results, editor, and gallery", () => {
     renderApp();
 

@@ -87,7 +87,25 @@ export function ResultsView({
       primaryNav={primaryNav}
       onHome={onHome}
     >
-      <section className={styles.hero} aria-labelledby="page-title">
+      <header className={`print-only ${styles.printMasthead}`}>
+        <p className={styles.printBrand}>
+          Three Oceans · Canadian Retirement &amp; Debt Wayfinder
+        </p>
+        <p className={styles.printTitle}>{title}</p>
+        <p className={styles.printDescription}>{description}</p>
+        <p className={styles.printMeta}>
+          {view.scenario.you.province} · {view.scenario.settings.currency} ·{" "}
+          {isDebtOnlyScenario(view.scenario)
+            ? "Debt payoff"
+            : `Plan to age ${view.scenario.you.planEndAge}`}{" "}
+          · Prepared {view.today}
+        </p>
+        <p className={styles.printDisclaimer}>
+          Educational modelling only. Not financial, tax, or legal advice.
+        </p>
+      </header>
+
+      <section className={`${styles.hero} screen-only`} aria-labelledby="page-title">
           <div className={styles.heroTop}>
             <p className={styles.eyebrow}>
               {view.scenario.you.province} ·{" "}
@@ -123,7 +141,7 @@ export function ResultsView({
           screenOnly
         />
 
-        {notice}
+        {notice ? <div className="screen-only">{notice}</div> : null}
 
         <div id="summary">
           <SummaryCards view={view} />
@@ -142,7 +160,7 @@ export function ResultsView({
         {hasTimeline ? (
           <>
             <section
-              className={`${styles.section} screen-only`}
+              className={styles.section}
               id="overview"
               aria-labelledby="overview-heading"
             >
@@ -222,7 +240,7 @@ export function ResultsView({
 
             {view.hasDrawdown ? (
               <section
-                className={`${styles.section} screen-only`}
+                className={styles.section}
                 id="retirement"
                 aria-labelledby="retirement-heading"
               >
@@ -239,7 +257,7 @@ export function ResultsView({
         ) : null}
 
         {view.hasDebt ? (
-          <div className={`${styles.section} screen-only`} id="debt">
+          <div className={styles.section} id="debt">
             <DebtPanel view={view} />
           </div>
         ) : null}

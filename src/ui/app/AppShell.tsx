@@ -64,11 +64,11 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className={styles.app} id="top">
-      <a className={styles.skip} href={skipHref}>
+      <a className={`${styles.skip} screen-only`} href={skipHref}>
         {skipLabel}
       </a>
 
-      <header className={styles.topbar}>
+      <header className={`${styles.topbar} screen-only`}>
         <a
           className={styles.brand}
           href="#top"

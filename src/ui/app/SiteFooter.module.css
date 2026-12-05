@@ -32,6 +32,10 @@
   margin: 0;
 }
 
+.printSource {
+  display: none;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -89,5 +93,31 @@
 @media print {
   .footer {
     break-inside: avoid;
+    page-break-inside: avoid;
+    margin-top: 1rem;
+    border-top: 1pt solid #000;
+    color: #000;
+    font-size: 8.5pt;
+  }
+
+  .inner {
+    width: 100%;
+    padding-block: 0;
+  }
+
+  .legalNav a,
+  .source {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .icon {
+    display: none;
+  }
+
+  .printSource {
+    display: block;
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
   }
 }

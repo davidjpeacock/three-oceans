@@ -107,7 +107,13 @@ textarea {
 
 @media print {
   @page {
+    size: auto;
     margin: 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body {
@@ -121,6 +127,45 @@ textarea {
 
   .print-only {
     display: block !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure,
+  article,
+  footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table {
+    max-width: 100%;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  img,
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .recharts-wrapper,
+  .recharts-surface {
+    max-width: 100% !important;
+  }
+
+  .recharts-surface {
+    height: auto !important;
   }
 }
 
