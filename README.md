@@ -8,9 +8,8 @@ Canadian retirement and debt-payoff modelling, in your browser.
 retirement income, portfolio accumulation, and debt payoff. It runs entirely in
 the browser: no account, no backend, no upload, no analytics.
 
-The previous Google Sheets / Apps Script implementation ended at tag
-`sheets-final` (v0.8.2). Its numeric behaviour is frozen in the committed parity
-corpus; the product is now a static web app.
+The production site is published from a tag-triggered GitHub Pages workflow at
+`https://threeoceans.ca/`.
 
 ---
 
@@ -45,14 +44,15 @@ not a portable save format; JSON remains the durable file.
 
 ## Project status
 
-The engine, verification layers, unified timeline view, Phase 3 form and
-persistence workflow, and the Phase 5 legal foundation are in place:
+The v0.9.0 web app is feature-complete. Release-candidate verification, the
+source-tree cleanup, and the public launch remain.
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
-- frozen 325-case parity corpus from v0.8.2 (regression bridge through Phase 7,
-  removed in Phase 8);
-- specification, property, mathematical proof, parity, and timezone tests;
+- specification, property, mathematical proof, parity, unit, component, and
+  timezone tests;
+- a frozen parity corpus used to verify the release candidate; it is removed in
+  the cleanup step before launch and is never shipped in the built site;
 - independent proof references, full-domain checks, and financial-rule negative
   controls in `test/proof/`;
 - column registry for desktop, mobile, and print, including print priorities
@@ -76,8 +76,8 @@ persistence workflow, and the Phase 5 legal foundation are in place:
   third-party notice pages, a GitHub source link, and the canonical legal files
   in the build.
 
-Phase 6 (print and accessibility) is complete. The CI/domain release (Phase 7)
-and the corpus cleanup (Phase 8) remain.
+The tag-triggered Pages workflow publishes `dist/` to `https://threeoceans.ca/`
+when the release is tagged.
 
 ---
 
@@ -90,17 +90,19 @@ npm ci
 npm run dev       # local Vite server
 npm test          # unit + specification + property + proof + parity
 npm run test:proof # proof suite without the corpus
+npm run test:parity # frozen candidate corpus comparison
 npm run typecheck
 npm run lint
 npm run verify:licenses # dependency license allowlist
 npm run build     # production bundle in dist/
+npm run verify:artifacts # checks the built dist/ artifact
+npm run verify:legacy    # source-history and legacy vocabulary checks
 npm run preview   # preview the production bundle
 npx playwright install chromium
 npm run test:e2e  # built-site, accessibility, keyboard, and print tests
 ```
 
-The built site is configured for `base: "/three-oceans/"` until Phase 7 sets the
-custom domain.
+The built site uses the root base path and targets the custom domain.
 
 ---
 
@@ -153,9 +155,11 @@ three-oceans/
 ├── vite.config.ts
 ├── vitest.proof.config.ts
 ├── playwright.config.ts
-├── corpus/                 # parity bridge through Phase 7, removed in Phase 8
+├── .github/workflows/      # PR CI and tag-triggered Pages release
+├── corpus/                 # candidate bridge; removed in cleanup before launch
 ├── doc/
-├── scripts/                # license audit and legal page generation
+├── public/CNAME            # custom-domain record for threeoceans.ca
+├── scripts/                # license, artifact, and legacy verification
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
@@ -177,9 +181,9 @@ three-oceans/
 `src/ui/` holds the gallery, form, results view, and timeline surfaces.
 `src/io/` holds the versioned autosave envelope and canonical JSON handling.
 `src/assets/fonts/` holds the self-hosted Mulish WOFF2 and its OFL license.
-`scripts/` holds the license audit and the build-time legal page generator. The
-canonical legal text stays at the repository root; `dist/` receives generated
-pages and byte-identical copies.
+`scripts/` holds the license, artifact, and legacy verification commands plus
+the build-time legal page generator. The canonical legal text stays at the
+repository root; `dist/` receives generated pages and byte-identical copies.
 
 ---
 

@@ -1,7 +1,7 @@
 # Testing Three Oceans
 
-Three Oceans has a pure TypeScript engine and a frozen numeric corpus. The test
-strategy has five automated layers plus an end-to-end layer.
+Three Oceans has a pure TypeScript engine and a frozen candidate corpus. The
+test strategy has five automated layers plus an end-to-end layer.
 
 ## Quick start
 
@@ -17,15 +17,19 @@ npm test
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
 | `npm run test:proof` | Mathematical proof suite without the corpus |
-| `npm run test:parity` | Frozen v0.8.2 corpus comparison |
+| `npm run test:parity` | Frozen candidate corpus comparison |
 | `npm run test:e2e` | Playwright against the app; install browsers first |
+| `npm run verify:artifacts` | Built `dist/` artifact checks |
+| `npm run verify:legacy` | Source-history and legacy vocabulary checks |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint, including model purity rules |
 | `npm run build` | Production bundle |
 
 CI runs on Node 22 and 24 and repeats the full suite under
-`TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`.
+`TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI also runs
+the built-site e2e and verification jobs; the tag-triggered release workflow
+runs the full gate against the release tag.
 
 ## 1. Specification tests
 
@@ -69,8 +73,8 @@ changing an invariant.
 
 ## 3. Mathematical proof suite
 
-`test/proof/` is the Phase 4 correctness gate. It derives each financial rule
-from `doc/METHODOLOGY.md` rather than from frozen output:
+`test/proof/` is the mathematical correctness gate. It derives each financial
+rule from `doc/METHODOLOGY.md` rather than from frozen output:
 
 - **Tax:** closed-form bracket integration, continuity and marginal rates, BPA
   phaseouts, surtax, abatement, health premium, OAS clawback, and the gross-up
@@ -101,13 +105,13 @@ npm run test:proof
 ```
 
 CI runs that command on Node 22 and 24 in a separate job. The normal `npm test`
-still runs parity.
+still runs parity while the candidate corpus is present.
 
-## 4. Parity corpus bridge
+## 4. Candidate parity corpus
 
-`corpus/` is the numeric bridge from the final Sheets engine (tag
-`sheets-final`, v0.8.2). It is retained through Phase 7 as the regression bridge
-and removed in Phase 8, now that the mathematical proof suite stands on its own.
+`corpus/` is the frozen numeric bridge used for release-candidate verification.
+It is removed in the cleanup step before launch, once the candidate evidence is
+recorded.
 
 - Seven full cases with labelled rows.
 - 318 digest cases with full inputs and one 16-hex SHA-256 per row.
@@ -129,12 +133,11 @@ There is no regeneration command. The extractor was deleted with the `.gs`
 engine. New cases may only be added by a reviewed commit; existing values are
 never re-blessed.
 
-Phase 4 replaced the corpus as the primary oracle with mathematical tests:
-closed-form identities, exhaustive finite-domain enumeration, independent
-reference calculations, and mutation/negative controls. The proof suite is
-independent and green without the corpus. Phase 8 deletes the corpus, the
-parity harness, and all corpus references after the Phase 7 release has been
-verified with the bridge still present.
+The proof suite replaces the corpus as the primary oracle with closed-form
+identities, exhaustive finite-domain enumeration, independent reference
+calculations, and mutation/negative controls. It is independent and green
+without the corpus. Cleanup deletes the corpus, the parity harness, and the
+remaining corpus references after candidate verification is recorded.
 
 ## 5. Unit and component tests
 
@@ -201,27 +204,16 @@ React Testing Library.
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
 
-## 7. Later phases
+## 7. Release sequence
 
-- **Phase 4 — Mathematical proof suite (complete).** Independent references,
-  closed-form identities, exhaustive finite domains, timeline/registry
-  coverage, and financial-rule negative controls. The suite runs without the
-  corpus through `npm run test:proof`.
-- **Phase 5 — License, legal foundation, shared footer (complete).** Full GPL
-  text, `NOTICE`, third-party notices, `npm run verify:licenses`, one shared
-  footer, generated legal pages, and canonical copies in `dist/`.
-- **Phase 6 — Print and accessibility (complete).** Browser print-dialog report,
-  white print surfaces, Letter/A4 page-break rules, print priorities,
-  full-width chart layout, fixed-size print copies for the full-width charts,
-  axe coverage on the required surfaces, keyboard paths, and contrast/focus
-  fixes. The e2e coverage runs locally in this phase; the PDF check is a smoke
-  test only.
-- **Phase 7 — CI, custom domain, release, launch.** E2E/license/artifact/legacy
-  CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, and the
-  `v0.9.0` tag. The corpus is still present and parity remains a release gate.
-- **Phase 8 — Remove corpus and parity legacy.** Delete `corpus/`, `test/parity/`,
-  corpus fixtures, known deviations, and all references once the release has been
-  verified. Delete the legacy tags; retain `v0.9.0`.
+- **Release preparation and candidate verification.** Add the built-site e2e
+  and verification CI jobs, configure the custom domain, add the tag-triggered
+  release workflow, and run the full gate with the corpus and parity suite.
+- **Cleanup.** Remove the corpus and parity harness, remove the remaining
+  corpus references, and delete the legacy provenance tags. The release
+  workflow becomes proof-only.
+- **Launch.** Make the repository public, configure Pages and the custom
+  domain, tag `v0.9.0`, deploy, and verify the live site.
 
 ## Model purity and time
 
