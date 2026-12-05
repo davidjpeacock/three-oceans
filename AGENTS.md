@@ -194,7 +194,8 @@ changes, record it with a regression test and update the relevant doc.
 - Start every change on a short-lived branch from `main`.
 - Stack focused commits as the work progresses; do not wait until the end to
   commit.
-- Open a pull request when the branch is ready, and let CI pass before merging.
+- Open a pull request when the branch is ready, and let CI pass.
+- Never merge a pull request. The maintainer reviews and merges.
 - Never push directly to `main`, including for documentation or one-line fixes.
 
 ## Commit conventions

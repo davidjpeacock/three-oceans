@@ -61,7 +61,8 @@ Recommended loop:
 2. Open a PR.
 3. Self-review the diff and the test evidence.
 4. Let `CI gate` and `Proof suite (no corpus)` pass.
-5. Rebase-merge or squash-merge explicitly.
+5. The maintainer rebase-merges or squash-merges explicitly. Agents never
+   merge.
 
 ## 4. Pages settings
 
