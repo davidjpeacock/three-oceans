@@ -178,7 +178,7 @@ export function ViewNav({
       {view === "gallery" && canShowResults ? (
         <button
           type="button"
-          className={styles.tab}
+          className={styles.navAction}
           onClick={onBackToResults}
         >
           Back to results

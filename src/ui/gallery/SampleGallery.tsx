@@ -193,7 +193,7 @@ export function SampleGallery({
       <section className={styles.hero} aria-labelledby="page-title">
         <p className={styles.eyebrow}>Three Oceans</p>
         <h1 id="page-title" className={styles.title}>
-          Start with a plan, not a blank spreadsheet.
+          Start with a plan, not a blank page.
         </h1>
         <p className={styles.lede}>
           Build a Canadian retirement and debt-payoff plan in your browser.

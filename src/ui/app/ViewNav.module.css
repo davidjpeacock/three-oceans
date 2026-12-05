@@ -6,7 +6,7 @@
   min-width: 0;
 }
 
-.tab,
+.navAction,
 .menuSummary,
 .newPlan {
   display: inline-flex;
@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 
-.tab:hover:not(:disabled),
+.navAction:hover:not(:disabled),
 .menuSummary:hover,
 .menuSummary[aria-expanded="true"],
 .menu[data-active="true"] .menuSummary {
@@ -35,13 +35,13 @@
   color: var(--ink);
 }
 
-.tab[aria-current="page"] {
+.navAction[aria-current="page"] {
   border-color: var(--accent-line);
   background: var(--accent-wash);
   color: var(--accent);
 }
 
-.tab:disabled {
+.navAction:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
