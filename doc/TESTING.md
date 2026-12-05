@@ -105,8 +105,8 @@ still runs parity.
 ## 4. Parity corpus bridge
 
 `corpus/` is the numeric bridge from the final Sheets engine (tag
-`sheets-final`, v0.8.2). It is retained through Phase 4 and removed in Phase 6
-once the mathematical proof suite stands on its own.
+`sheets-final`, v0.8.2). It is retained through Phase 5 as the regression bridge
+and removed in Phase 6, now that the mathematical proof suite stands on its own.
 
 - Seven full cases with labelled rows.
 - 318 digest cases with full inputs and one 16-hex SHA-256 per row.
@@ -128,11 +128,12 @@ There is no regeneration command. The extractor was deleted with the `.gs`
 engine. New cases may only be added by a reviewed commit; existing values are
 never re-blessed.
 
-Phase 4 replaces the corpus as the primary oracle with mathematical tests:
+Phase 4 replaced the corpus as the primary oracle with mathematical tests:
 closed-form identities, exhaustive finite-domain enumeration, independent
-reference calculations, and mutation/negative controls. Phase 6 deletes the
-corpus, the parity harness, and all corpus references once that suite is
-independent and green.
+reference calculations, and mutation/negative controls. The proof suite is
+independent and green without the corpus. Phase 6 deletes the corpus, the
+parity harness, and all corpus references after the Phase 5 release has been
+verified with the bridge still present.
 
 ## 5. Unit and component tests
 

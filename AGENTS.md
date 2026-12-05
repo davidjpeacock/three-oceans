@@ -17,9 +17,10 @@ Sheets compatibility path.
 > **PIVOT ONLY.** This repository is a carry-forward of the existing
 > Sheets-era financial functionality, not a redesign and not a
 > feature-development project. Do not add, remove, or alter financial
-> behaviour. The frozen corpus is the single point of truth until Phase 4; the
-> only permitted deltas are those recorded in `corpus/known-deviations.json`
-> and the modelling decisions in the agreed pivot plan.
+> behaviour. The proof suite is the correctness gate; the frozen corpus is the
+> regression bridge until Phase 6. The only permitted deltas are those recorded
+> in `corpus/known-deviations.json` and the modelling decisions in the agreed
+> pivot plan.
 
 - License: **GPL-3.0**; copyright headers must be preserved.
 - Version: **provisional**. Release numbering is settled at Phase 5; do not
@@ -71,7 +72,7 @@ test/
   parity        # frozen corpus comparison
   unit          # engine and component units
   e2e           # Playwright against the built site
-corpus/         # parity bridge through Phase 4
+corpus/         # parity bridge through Phase 5, removed in Phase 6
 ```
 
 **Hard rule:** `src/model/` must not import from `ui/`, `io/`, or `schema/`
@@ -108,10 +109,10 @@ This is enforced by ESLint and by the time-determinism test.
 ## The frozen parity corpus
 
 `corpus/` is the numeric contract captured from v0.8.2. It is retained through
-Phase 4 and removed in Phase 6 once the mathematical proof suite stands on its
-own.
+Phase 5 as the regression bridge and removed in Phase 6, now that the
+mathematical proof suite stands on its own.
 
-- Run it with `npm test` or `npm run test:parity` through Phase 4.
+- Run it with `npm test` or `npm run test:parity` through Phase 5.
 - A mismatch is a stop condition. Fix the engine, not the corpus.
 - Never regenerate or re-bless existing values.
 - Genuine old bugs and deliberate changes go in `corpus/known-deviations.json`.
@@ -119,9 +120,9 @@ own.
   `parityExclusions`; their inputs and outputs stay untouched.
 - The extractor and old `.gs` sources are gone. Provenance is git tag
   `sheets-final` and the committed corpus.
-- Phase 4 replaces corpus-as-oracle with mathematical tests. Phase 6 deletes the
-  corpus, the parity harness, and every corpus reference; do not remove them
-  before the proof suite is independent.
+- Phase 4 replaced corpus-as-oracle with mathematical tests. Phase 6 deletes the
+  corpus, the parity harness, and every corpus reference; the proof suite is
+  independent and green without it.
 
 ## Testing
 
@@ -250,7 +251,7 @@ changes, record it with a regression test and update the relevant doc.
 - Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
   behaviour and focus restoration when changing `ChartFrame`.
 
-## Execution order after Phase 3
+## Phase sequence
 
 Phase numbers follow the execution order:
 

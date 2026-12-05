@@ -2,8 +2,9 @@
 
 This directory is the numeric bridge for the TypeScript engine. It was captured
 once, in Phase 0, from the final Google Sheets implementation at tag
-`sheets-final` (version `0.8.2`). It is retained through Phase 4 and removed in
-Phase 6 once the mathematical proof suite is independent.
+`sheets-final` (version `0.8.2`). It is retained through Phase 5 as the
+regression bridge and removed in Phase 6, now that the mathematical proof suite
+is independent and green without it.
 
 The extractor and the `.gs` engine that produced it were deleted in Phase 1.
 They remain recoverable from git tag `sheets-final`; this directory is the
@@ -56,7 +57,7 @@ frozen digests. Full cases ignore extra engine columns for the same reason.
 
 ## Running the corpus
 
-The corpus is exercised by the normal test suite through Phase 4:
+The corpus is exercised by the normal test suite through Phase 5:
 
 ```bash
 npm test
@@ -66,9 +67,10 @@ npm run test:parity
 There is deliberately no regeneration command. New cases may only be added by a
 reviewed commit; existing values must never be re-blessed.
 
-Phase 4 must replace corpus-as-oracle with mathematical tests. Phase 6 deletes
-this directory, the parity harness, and all references once that proof suite is
-independent and green.
+Phase 4 replaced corpus-as-oracle with mathematical tests. The proof suite is
+independent and green without this directory. Phase 6 deletes this directory,
+the parity harness, and all references after the Phase 5 release has been
+verified with the bridge still present.
 
 ## Known deviations
 
@@ -86,5 +88,5 @@ inputs and outputs unchanged and are skipped explicitly by the parity harness.
    behaviour and a regression test.
 4. **Keep the label space stable.** Column ids are the contract between output
    shape changes.
-5. **The corpus stays in CI through Phase 4.** It is the numeric bridge until
-   the mathematical proof suite is independent; Phase 6 removes it.
+5. **The corpus stays in CI through Phase 5.** It is the numeric regression
+   bridge through the release; Phase 6 removes it.

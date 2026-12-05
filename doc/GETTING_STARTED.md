@@ -20,7 +20,8 @@ Other commands:
 ```bash
 npm run build      # production bundle in dist/
 npm run preview    # serve the production bundle locally
-npm test           # full test suite
+npm test           # full test suite, including parity
+npm run test:proof # mathematical proof suite without the corpus
 npm run typecheck
 npm run lint
 ```
@@ -46,8 +47,9 @@ Browser back/forward moves between the gallery, editor, and results views. It
 does not undo individual field edits.
 
 The form, autosave, sample gallery, JSON import/export, view navigation, frozen
-tables, and chart expansion are implemented. The full print stylesheet,
-accessibility pass, and deployment pipeline are the remaining product phases.
+tables, chart expansion, and mathematical proof suite are implemented. The full
+print stylesheet, accessibility pass, and deployment pipeline are the remaining
+product phases.
 
 ## Privacy and storage
 

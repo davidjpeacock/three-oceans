@@ -3,10 +3,10 @@
 This is the maintainer runbook for versioning, verifying, and publishing the
 static web app.
 
-**Current state (Phase 1):** the engine, corpus, and tests are complete, but the
-tag-triggered GitHub Pages deployment is a later phase. Until it lands, a
-release is a local verification plus a build artifact. Do not describe a release
-as deployed until the Pages workflow exists and succeeds.
+**Current state (Phase 4 complete):** the engine, corpus, proof suite, and tests
+are complete. The tag-triggered GitHub Pages deployment is Phase 5 work. Until it
+lands, a release is a local verification plus a build artifact. Do not describe
+a release as deployed until the Pages workflow exists and succeeds.
 
 ## 1. Version locations
 
@@ -27,14 +27,17 @@ npm ci
 npm run typecheck
 npm run lint
 npm test
+npm run test:proof
 PROPERTY_SEED=424242 PROPERTY_RUNS=200 npm run test:property
 TZ=UTC npm test
 TZ=Asia/Tokyo npm test
 npm run build
 ```
 
-The full suite includes specification, property, parity, and unit tests. The
-parity corpus is permanent; a mismatch blocks the release.
+The full suite includes specification, property, proof, parity, and unit tests.
+`npm run test:proof` proves the suite is green without the corpus. The parity
+corpus remains a regression bridge through the Phase 5 release and is removed in
+Phase 6; a mismatch still blocks the release.
 
 ## 3. Version preparation
 
@@ -78,7 +81,7 @@ The intended release workflow is:
 
 1. Check out the tag.
 2. `npm ci`.
-3. Run the full suite and corpus parity.
+3. Run the full suite, the proof suite without the corpus, and corpus parity.
 4. `npm run build`.
 5. Upload `dist/` as the Pages artifact.
 6. Deploy to GitHub Pages.
@@ -101,7 +104,7 @@ Include:
 - the version and tag;
 - a short summary of user-visible changes;
 - any known deviations or model limitations;
-- a link to the corpus/testing evidence.
+- a link to the proof-suite and corpus/testing evidence.
 
 ## 8. Rollback
 
