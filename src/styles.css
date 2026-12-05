@@ -14,7 +14,7 @@
   --surface-raised: #f8f5ee;
   --ink: #171614;
   --ink-soft: #4c4842;
-  --muted: #7a7367;
+  --muted: #6a6255;
   --line: #ddd6c9;
   --line-strong: #b9b0a1;
 
@@ -103,6 +103,13 @@ textarea {
   clip-path: inset(50%) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+/* Recharts colours tooltip labels by series; use readable text on the tooltip. */
+.recharts-default-tooltip .recharts-tooltip-item-name,
+.recharts-default-tooltip .recharts-tooltip-item-value,
+.recharts-default-tooltip .recharts-tooltip-item-separator {
+  color: var(--ink);
 }
 
 @media print {

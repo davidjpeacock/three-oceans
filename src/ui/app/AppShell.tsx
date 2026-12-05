@@ -64,9 +64,11 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className={styles.app} id="top">
-      <a className={`${styles.skip} screen-only`} href={skipHref}>
-        {skipLabel}
-      </a>
+      <nav className="screen-only" aria-label="Skip links">
+        <a className={styles.skip} href={skipHref}>
+          {skipLabel}
+        </a>
+      </nav>
 
       <header className={`${styles.topbar} screen-only`}>
         <a
@@ -102,7 +104,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main className={styles.main} id="main-content">
+      <main className={styles.main} id="main-content" tabIndex={-1}>
         {children}
       </main>
 

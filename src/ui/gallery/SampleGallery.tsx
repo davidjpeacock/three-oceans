@@ -244,7 +244,12 @@ export function SampleGallery({
         </div>
       </section>
 
-      <section className={styles.start} id="start" aria-labelledby="start-heading">
+      <section
+        className={styles.start}
+        id="start"
+        aria-labelledby="start-heading"
+        tabIndex={-1}
+      >
         <header className={styles.sectionHeader}>
           <p className={styles.eyebrow}>From scratch</p>
           <h2 id="start-heading">Build your own plan</h2>

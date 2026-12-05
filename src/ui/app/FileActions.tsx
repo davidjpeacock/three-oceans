@@ -37,6 +37,8 @@ export function FileActions({
         accept="application/json,.json"
         className="visually-hidden"
         aria-label="Import a Three Oceans JSON file"
+        aria-hidden="true"
+        tabIndex={-1}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";

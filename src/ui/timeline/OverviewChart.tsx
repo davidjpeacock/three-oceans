@@ -150,6 +150,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
       <ChartCanvas defaultHeight={340}>
         <AreaChart
           data={points}
+          accessibilityLayer={false}
           margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
         >
           <defs>

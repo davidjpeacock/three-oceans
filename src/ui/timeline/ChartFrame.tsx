@@ -214,7 +214,12 @@ export function ChartFrame({
 
         <details className={styles.data}>
           <summary>View data table</summary>
-          <div className={styles.tableScroll}>
+          <div
+            className={styles.tableScroll}
+            role="region"
+            aria-label={`${table.caption} data table`}
+            tabIndex={0}
+          >
             <table>
               <caption>{table.caption}</caption>
               <thead>
@@ -255,49 +260,51 @@ export function ChartFrame({
           if (event.target === event.currentTarget) setOpen(false);
         }}
       >
-        {open ? (
-          <div className={styles.dialogInner}>
-            <header className={styles.dialogHeader}>
-              <div className={styles.headingGroup}>
-                {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-                <h2 id={dialogTitleId} className={styles.title}>
-                  {title}
-                </h2>
-                {description ? (
-                  <p
-                    id={`${dialogTitleId}-description`}
-                    className={styles.description}
-                  >
-                    {description}
-                  </p>
-                ) : null}
-              </div>
-              <div className={styles.dialogActions}>
-                {canFullscreen ? (
-                  <button
-                    type="button"
-                    className={styles.fullscreen}
-                    onClick={handleFullscreen}
-                  >
-                    {isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  </button>
-                ) : null}
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  className={styles.close}
-                  aria-label="Close expanded chart"
-                  onClick={() => setOpen(false)}
+        <div className={styles.dialogInner}>
+          <header className={styles.dialogHeader}>
+            <div className={styles.headingGroup}>
+              {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+              <h2 id={dialogTitleId} className={styles.title}>
+                {title}
+              </h2>
+              {description ? (
+                <p
+                  id={`${dialogTitleId}-description`}
+                  className={styles.description}
                 >
-                  ×
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            <div className={styles.dialogActions}>
+              {canFullscreen ? (
+                <button
+                  type="button"
+                  className={styles.fullscreen}
+                  onClick={handleFullscreen}
+                >
+                  {isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                 </button>
-              </div>
-            </header>
+              ) : null}
+              <button
+                ref={closeButtonRef}
+                type="button"
+                className={styles.close}
+                aria-label="Close expanded chart"
+                onClick={() => setOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+          </header>
 
-            {legendNode}
+          {legendNode}
 
+          {open ? (
             <p className={styles.rotateHint}>Rotate for a wider view.</p>
+          ) : null}
 
+          {open ? (
             <div
               className={styles.dialogCanvas}
               aria-hidden="true"
@@ -307,13 +314,13 @@ export function ChartFrame({
                 {children}
               </ChartHeightContext.Provider>
             </div>
+          ) : null}
 
-            <p id={dialogNoteId} className="visually-hidden">
-              Visual enlargement of the chart. The chart data table remains in
-              the card.
-            </p>
-          </div>
-        ) : null}
+          <p id={dialogNoteId} className="visually-hidden">
+            Visual enlargement of the chart. The chart data table remains in the
+            card.
+          </p>
+        </div>
       </dialog>
     </>
   );

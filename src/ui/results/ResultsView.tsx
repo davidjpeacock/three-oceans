@@ -143,7 +143,7 @@ export function ResultsView({
 
         {notice ? <div className="screen-only">{notice}</div> : null}
 
-        <div id="summary">
+        <div id="summary" tabIndex={-1}>
           <SummaryCards view={view} />
         </div>
 
@@ -163,6 +163,7 @@ export function ResultsView({
               className={styles.section}
               id="overview"
               aria-labelledby="overview-heading"
+              tabIndex={-1}
             >
               <SectionHeader
                 id="overview-heading"
@@ -177,6 +178,7 @@ export function ResultsView({
               className={styles.section}
               id="timeline"
               aria-labelledby="timeline-heading"
+              tabIndex={-1}
             >
               <SectionHeader
                 id="timeline-heading"
@@ -243,6 +245,7 @@ export function ResultsView({
                 className={styles.section}
                 id="retirement"
                 aria-labelledby="retirement-heading"
+                tabIndex={-1}
               >
                 <SectionHeader
                   id="retirement-heading"
@@ -257,12 +260,12 @@ export function ResultsView({
         ) : null}
 
         {view.hasDebt ? (
-          <div className={styles.section} id="debt">
+          <div className={styles.section} id="debt" tabIndex={-1}>
             <DebtPanel view={view} />
           </div>
         ) : null}
 
-        <div id="assumptions">
+        <div id="assumptions" tabIndex={-1}>
           <AssumptionsStamp view={view} />
         </div>
     </AppShell>

@@ -64,6 +64,28 @@ describe("ScenarioForm", () => {
     expect(screen.getByText("Use a YYYY-MM-DD date.")).toBeInTheDocument();
   });
 
+  it("announces the required identity fields", () => {
+    render(<Harness initial={createBlankDraft(NOW)} />);
+
+    expect(screen.getByLabelText("Birth date")).toBeRequired();
+    expect(screen.getByLabelText("Province of residence")).toBeRequired();
+    expect(screen.getByLabelText("LIF jurisdiction")).toBeRequired();
+    expect(screen.getByLabelText("Retirement age (plan start)")).toBeRequired();
+    expect(screen.getByLabelText("Plan end age")).toBeRequired();
+  });
+
+  it("links the TFSA retirement checkbox to its hint", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [{ ...newAccountDraft("a_1"), type: "TFSA" }];
+    render(<Harness initial={draft} />);
+
+    expect(
+      screen.getByLabelText("This TFSA is earmarked for retirement"),
+    ).toHaveAccessibleDescription(
+      "Retirement intent is separate from the account's legal type.",
+    );
+  });
+
   it("requires an account type and keeps the TFSA question conditional", () => {
     const draft = blankWithIdentity();
     draft.accounts = [newAccountDraft("a_1")];

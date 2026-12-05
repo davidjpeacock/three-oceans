@@ -127,6 +127,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
       <ChartCanvas defaultHeight={310}>
         <ComposedChart
           data={data}
+          accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
         >
           <CartesianGrid
@@ -236,6 +237,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
       <ChartCanvas defaultHeight={310}>
         <LineChart
           data={data}
+          accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
         >
           <CartesianGrid
@@ -355,6 +357,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
       <ChartCanvas defaultHeight={310}>
         <AreaChart
           data={data}
+          accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
         >
           <CartesianGrid

@@ -90,12 +90,14 @@ type TextFieldProps = {
   readonly placeholder?: string;
   readonly min?: string;
   readonly max?: string;
+  readonly required?: boolean;
 };
 
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
-  const ids = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(
-    Boolean,
-  );
+  const ids = [
+    hint && !error ? `${id}-hint` : "",
+    error ? `${id}-error` : "",
+  ].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;
 }
 
@@ -112,6 +114,7 @@ function TextField({
   placeholder,
   min,
   max,
+  required = false,
 }: TextFieldProps) {
   const id = fieldId(path);
   return (
@@ -128,6 +131,7 @@ function TextField({
         placeholder={placeholder}
         min={min}
         max={max}
+        required={required}
         autoComplete="off"
         spellCheck={false}
         aria-invalid={error ? true : undefined}
@@ -164,6 +168,7 @@ function MonthField({
   onBlur,
   error,
   hint,
+  required = false,
 }: Omit<TextFieldProps, "type" | "inputMode" | "placeholder">) {
   const id = fieldId(path);
   return (
@@ -178,6 +183,7 @@ function MonthField({
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         placeholder={MONTH_INPUT_SUPPORTED ? undefined : "YYYY-MM"}
+        required={required}
         autoComplete="off"
         spellCheck={false}
         aria-invalid={error ? true : undefined}
@@ -213,6 +219,7 @@ type SelectFieldProps = {
   readonly error?: string | undefined;
   readonly hint?: string;
   readonly placeholder?: string;
+  readonly required?: boolean;
 };
 
 function SelectField({
@@ -225,6 +232,7 @@ function SelectField({
   error,
   hint,
   placeholder,
+  required = false,
 }: SelectFieldProps) {
   const id = fieldId(path);
   return (
@@ -236,6 +244,7 @@ function SelectField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
+        required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
       >
@@ -290,10 +299,15 @@ function CheckboxField({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
+        aria-describedby={hint ? `${id}-hint` : undefined}
       />
       <div>
         <label htmlFor={id}>{label}</label>
-        {hint ? <p className={styles.hint}>{hint}</p> : null}
+        {hint ? (
+          <p id={`${id}-hint`} className={styles.hint}>
+            {hint}
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -812,6 +826,7 @@ export function ScenarioForm({
       <form
         id="plan-form"
         className={styles.form}
+        tabIndex={-1}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -834,6 +849,7 @@ export function ScenarioForm({
             <TextField
               path="you.birthDate"
               label="Birth date"
+              required
               type="date"
               min="1920-01-01"
               max="2150-12-31"
@@ -846,6 +862,7 @@ export function ScenarioForm({
             <SelectField
               path="you.province"
               label="Province of residence"
+              required
               value={draft.identity.province}
               placeholder="Choose a province"
               options={PROVINCE_CODES.map((code) => ({
@@ -872,6 +889,7 @@ export function ScenarioForm({
             <SelectField
               path="you.lifJurisdiction"
               label="LIF jurisdiction"
+              required
               value={draft.identity.lifJurisdiction}
               placeholder="Choose a jurisdiction"
               options={LIF_JURISDICTIONS.map((code) => ({
@@ -906,6 +924,7 @@ export function ScenarioForm({
             <TextField
               path="you.planStartAge"
               label="Retirement age (plan start)"
+              required
               value={draft.identity.planStartAge}
               inputMode="numeric"
               onChange={(value) => updateIdentity({ planStartAge: value })}
@@ -915,6 +934,7 @@ export function ScenarioForm({
             <TextField
               path="you.planEndAge"
               label="Plan end age"
+              required
               value={draft.identity.planEndAge}
               inputMode="numeric"
               onChange={(value) => updateIdentity({ planEndAge: value })}
@@ -928,6 +948,7 @@ export function ScenarioForm({
               <TextField
                 path="you.rrspConversionAge"
                 label="RRSP conversion age"
+                required
                 value={draft.identity.rrspConversionAge}
                 inputMode="numeric"
                 onChange={(value) =>
@@ -942,6 +963,7 @@ export function ScenarioForm({
               <TextField
                 path="you.liraConversionAge"
                 label="LIRA conversion age"
+                required
                 value={draft.identity.liraConversionAge}
                 inputMode="numeric"
                 onChange={(value) =>
@@ -972,6 +994,7 @@ export function ScenarioForm({
             <TextField
               path="assumptions.inflationRate"
               label="Inflation rate (%)"
+              required
               value={draft.assumptions.inflationRate}
               inputMode="decimal"
               onChange={(value) =>
@@ -984,6 +1007,7 @@ export function ScenarioForm({
             <TextField
               path="assumptions.desiredAfterTaxIncome"
               label="Desired after-tax income (annual)"
+              required
               value={draft.assumptions.desiredAfterTaxIncome}
               inputMode="decimal"
               onChange={(value) =>
@@ -1001,6 +1025,7 @@ export function ScenarioForm({
             <TextField
               path="assumptions.horizon.length"
               label="Pre-retirement horizon"
+              required
               value={draft.assumptions.horizonLength}
               inputMode="numeric"
               onChange={(value) =>
@@ -1043,6 +1068,7 @@ export function ScenarioForm({
             <TextField
               path="assumptions.cpp.startAge"
               label="CPP/QPP start age"
+              required
               value={draft.assumptions.cppStartAge}
               inputMode="numeric"
               onChange={(value) =>
@@ -1068,6 +1094,7 @@ export function ScenarioForm({
             <TextField
               path="assumptions.oas.startAge"
               label="OAS start age"
+              required
               value={draft.assumptions.oasStartAge}
               inputMode="numeric"
               onChange={(value) =>
@@ -1119,6 +1146,7 @@ export function ScenarioForm({
                     <SelectField
                       path={`accounts.${index}.type`}
                       label="Account type"
+                      required
                       value={account.type}
                       placeholder="Choose a type"
                       options={ACCOUNT_TYPES.map((type) => ({
@@ -1144,6 +1172,7 @@ export function ScenarioForm({
                     <TextField
                       path={`accounts.${index}.name`}
                       label="Account name"
+                      required
                       value={account.name}
                       onChange={(value) =>
                         updateAccount(index, { name: value })
@@ -1168,6 +1197,7 @@ export function ScenarioForm({
                     <TextField
                       path={`accounts.${index}.startBalance`}
                       label="Starting balance"
+                      required
                       value={account.startBalance}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1204,6 +1234,7 @@ export function ScenarioForm({
                     <TextField
                       path={`accounts.${index}.annualReturn`}
                       label="Annual return (%)"
+                      required
                       value={account.annualReturn}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1409,6 +1440,7 @@ export function ScenarioForm({
                       <TextField
                         path={`debts.loans.${index}.name`}
                         label="Loan name"
+                        required
                         value={loan.name}
                         onChange={(value) =>
                           updateLoan(index, { name: value })
@@ -1421,6 +1453,7 @@ export function ScenarioForm({
                       <TextField
                         path={`debts.loans.${index}.balance`}
                         label="Balance"
+                        required
                         value={loan.balance}
                         inputMode="decimal"
                         onChange={(value) =>
@@ -1449,6 +1482,7 @@ export function ScenarioForm({
                       <TextField
                         path={`debts.loans.${index}.rate`}
                         label="Interest rate (%)"
+                        required
                         value={loan.rate}
                         inputMode="decimal"
                         onChange={(value) =>
@@ -1491,6 +1525,7 @@ export function ScenarioForm({
                     <MonthField
                       path={`debts.lumpSums.${index}.date`}
                       label="Month"
+                      required
                       value={lumpSum.date}
                       onChange={(value) =>
                         updateLumpSum(index, { date: value })
@@ -1504,6 +1539,7 @@ export function ScenarioForm({
                     <TextField
                       path={`debts.lumpSums.${index}.amount`}
                       label="Amount"
+                      required
                       value={lumpSum.amount}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1595,6 +1631,7 @@ export function ScenarioForm({
                       <TextField
                         path={`pensions.${index}.name`}
                         label="Pension name"
+                        required
                         value={pension.name}
                         onChange={(value) =>
                           updatePension(index, { name: value })
@@ -1607,6 +1644,7 @@ export function ScenarioForm({
                       <TextField
                         path={`pensions.${index}.startAge`}
                         label="Start age"
+                        required
                         value={pension.startAge}
                         inputMode="numeric"
                         onChange={(value) =>
@@ -1622,6 +1660,7 @@ export function ScenarioForm({
                       <TextField
                         path={`pensions.${index}.annualBenefit`}
                         label="Annual benefit"
+                        required
                         value={pension.annualBenefit}
                         inputMode="decimal"
                         onChange={(value) =>
@@ -1649,6 +1688,7 @@ export function ScenarioForm({
                     <TextField
                       path={`pensions.${index}.indexingShare`}
                       label="Indexing share of CPI (%)"
+                      required
                       value={pension.indexingShare}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1702,6 +1742,7 @@ export function ScenarioForm({
                     <MonthField
                       path={`events.${index}.date`}
                       label="Month"
+                      required
                       value={event.date}
                       onChange={(value) =>
                         updateEvent(index, { date: value })
@@ -1715,6 +1756,7 @@ export function ScenarioForm({
                     <TextField
                       path={`events.${index}.amount`}
                       label="Amount"
+                      required
                       value={event.amount}
                       inputMode="decimal"
                       onChange={(value) =>
