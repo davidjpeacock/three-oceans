@@ -1,0 +1,385 @@
+import { describe, expect, it } from "vitest";
+
+import { buildDebtModel } from "../../src/model/debt";
+import {
+  buildProjection,
+  projectionBalanceAt,
+} from "../../src/model/projection";
+import type { Account } from "../../src/schema/scenario";
+import {
+  compoundBalance,
+  referenceProjectionSeries,
+} from "./reference/projection";
+import {
+  TODAY,
+  account,
+  baseScenario,
+  event,
+  loan,
+} from "./scenarios";
+import { assertProofClose } from "./tolerance";
+
+const NO_EXTENSION = {
+  planStartAge: 50,
+  planEndAge: 55,
+} as const;
+
+function oneAccountProjection(
+  startBalance: number,
+  monthlyContribution: number,
+  annualReturn: number,
+  months: number,
+  events: ReturnType<typeof event>[] = [],
+) {
+  return buildProjection(
+    baseScenario({
+      ...NO_EXTENSION,
+      horizon: { length: months, unit: "Months" },
+      accounts: [
+        account("a_1", "RRSP", {
+          startBalance,
+          monthlyContribution,
+          annualReturn,
+        }),
+      ],
+      events,
+    }),
+    TODAY,
+  );
+}
+
+describe("projection proof: closed forms", () => {
+  it("matches compound growth with no cash flow", () => {
+    for (const startBalance of [0, 1_000, 1_000_000]) {
+      for (const annualReturn of [-1, -0.5, 0, 0.05, 0.12]) {
+        for (const months of [1, 6, 12, 60]) {
+          const projection = oneAccountProjection(
+            startBalance,
+            0,
+            annualReturn,
+            months,
+          );
+          for (let month = 1; month <= months; month += 1) {
+            assertProofClose(
+              projection.months[month - 1]?.balances.a_1 ?? 0,
+              compoundBalance(startBalance, 0, annualReturn, month),
+              `no-flow balance ${startBalance}/${annualReturn}/${month}`,
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it("matches the annuity-due closed form for constant contributions", () => {
+    for (const startBalance of [0, 1_000]) {
+      for (const monthlyContribution of [100, 500]) {
+        for (const annualReturn of [0, 0.05, 0.12]) {
+          for (const months of [1, 12, 60]) {
+            const projection = oneAccountProjection(
+              startBalance,
+              monthlyContribution,
+              annualReturn,
+              months,
+            );
+            for (let month = 1; month <= months; month += 1) {
+              assertProofClose(
+                projection.months[month - 1]?.balances.a_1 ?? 0,
+                compoundBalance(
+                  startBalance,
+                  monthlyContribution,
+                  annualReturn,
+                  month,
+                ),
+                `annuity balance ${startBalance}/${monthlyContribution}/${annualReturn}/${month}`,
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("applies flows at the start of the month before growth", () => {
+    const projection = oneAccountProjection(1_000, 100, 0.12, 1);
+    const rate = Math.pow(1.12, 1 / 12) - 1;
+    assertProofClose(
+      projection.months[0]?.balances.a_1 ?? 0,
+      (1_000 + 100) * (1 + rate),
+      "start-of-month growth",
+    );
+    assertProofClose(
+      projection.months[0]?.netFlows.a_1 ?? 0,
+      100,
+      "first-month net flow",
+    );
+  });
+});
+
+describe("projection proof: event timing", () => {
+  it("applies an event in the projection start month and ignores the current month", () => {
+    const projection = oneAccountProjection(1_000, 100, 0.12, 6, [
+      event("e_current", "2026-01", 9_999, "a_1"),
+      event("e_first", "2026-02", 500, "a_1"),
+      event("e_third", "2026-04", -200, "a_1"),
+    ]);
+    const reference = referenceProjectionSeries(1_000, 100, 0.12, 6, [
+      { month: 1, amount: 500 },
+      { month: 3, amount: -200 },
+    ]);
+    reference.forEach((expected, index) => {
+      assertProofClose(
+        projection.months[index]?.balances.a_1 ?? 0,
+        expected,
+        `event timing month ${index + 1}`,
+      );
+    });
+  });
+
+  it("sums multiple events in the same month and account", () => {
+    const projection = oneAccountProjection(0, 0, 0, 1, [
+      event("e_1", "2026-02", 300, "a_1"),
+      event("e_2", "2026-02", 200, "a_1"),
+    ]);
+    expect(projection.months[0]?.balances.a_1).toBe(500);
+    expect(projection.months[0]?.netFlows.a_1).toBe(500);
+  });
+
+  it("floors a negative flow at zero and does not accrue growth on it", () => {
+    const projection = oneAccountProjection(1_000, 0, 0.12, 2, [
+      event("e_1", "2026-02", -5_000, "a_1"),
+    ]);
+    expect(projection.months[0]?.balances.a_1).toBe(0);
+    expect(projection.months[0]?.netFlows.a_1).toBe(-1_000);
+    expect(projection.months[0]?.growth.a_1).toBe(0);
+    expect(projection.months[1]?.balances.a_1).toBe(0);
+  });
+});
+
+describe("projection proof: rollover conservation", () => {
+  const accounts: Account[] = [
+    account("a_1", "TFSA", {
+      startBalance: 1_000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+    }),
+    account("a_2", "RRSP", {
+      startBalance: 2_000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+    }),
+  ];
+
+  it("adds exactly the debt rollover allocation to each account", () => {
+    const debt = buildDebtModel(
+      baseScenario({
+        ...NO_EXTENSION,
+        horizon: { length: 600, unit: "Months" },
+        accounts,
+        debts: {
+          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          monthlyTopUp: 0,
+          rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
+        },
+      }),
+      TODAY,
+    );
+    const projection = buildProjection(
+      baseScenario({
+        ...NO_EXTENSION,
+        horizon: { length: 600, unit: "Months" },
+        accounts,
+        debts: {
+          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          monthlyTopUp: 0,
+          rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
+        },
+      }),
+      TODAY,
+      debt.rollover.projection,
+    );
+
+    for (const month of projection.months) {
+      const allocation = debt.rollover.allocationsByYm[month.ym] ?? {};
+      for (const entry of accounts) {
+        assertProofClose(
+          month.netFlows[entry.id] ?? 0,
+          allocation[entry.id] ?? 0,
+          `rollover net flow ${month.ym}/${entry.id}`,
+        );
+      }
+      assertProofClose(
+        Object.values(month.netFlows).reduce((sum, value) => sum + value, 0),
+        Object.values(allocation).reduce((sum, value) => sum + value, 0),
+        `rollover month total ${month.ym}`,
+      );
+    }
+  });
+
+  it("keeps accountBalances and projectionBalanceAt aligned with every month", () => {
+    const projection = oneAccountProjection(1_000, 100, 0.12, 12);
+    projection.months.forEach((month, index) => {
+      assertProofClose(
+        projection.accountBalances.get("a_1")?.[index] ?? 0,
+        month.balances.a_1 ?? 0,
+        `accountBalances alignment ${index}`,
+      );
+      assertProofClose(
+        projectionBalanceAt(projection, "a_1", month.ym) ?? 0,
+        month.balances.a_1 ?? 0,
+        `projectionBalanceAt ${month.ym}`,
+      );
+    });
+    expect(projectionBalanceAt(projection, "a_1", "2000-01")).toBeUndefined();
+    expect(projectionBalanceAt(projection, "missing", "2026-02")).toBeUndefined();
+  });
+});
+
+describe("projection proof: horizon and opening balances", () => {
+  it("extends to the drawdown opening month", () => {
+    const projection = buildProjection(
+      baseScenario({
+        planStartAge: 65,
+        planEndAge: 70,
+        horizon: { length: 1, unit: "Months" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 1_000,
+            monthlyContribution: 100,
+            annualReturn: 0.12,
+          }),
+        ],
+      }),
+      TODAY,
+    );
+    expect(projection.months).toHaveLength(120);
+    expect(projection.matchingJanIndex).toBe(119);
+    assertProofClose(
+      projection.openingBalances.a_1 ?? 0,
+      compoundBalance(1_000, 100, 0.12, 120),
+      "opening balance at drawdown",
+    );
+  });
+
+  it("falls back to the last month when no drawdown January is in range", () => {
+    const projection = buildProjection(
+      baseScenario({
+        planStartAge: 50,
+        planEndAge: 55,
+        horizon: { length: 3, unit: "Months" },
+        accounts: [account("a_1", "RRSP", { startBalance: 1_000 })],
+      }),
+      TODAY,
+    );
+    expect(projection.matchingJanIndex).toBe(
+      projection.months.findIndex((month) => month.ym.endsWith("-01")),
+    );
+    const expected =
+      projection.matchingJanIndex >= 0
+        ? projection.months[projection.matchingJanIndex]?.balances.a_1
+        : projection.months[projection.months.length - 1]?.balances.a_1;
+    assertProofClose(
+      projection.openingBalances.a_1 ?? 0,
+      expected ?? 0,
+      "opening fallback",
+    );
+  });
+});
+
+describe("projection proof: exhaustive small spaces", () => {
+  it("matches the independent recurrence for one account", () => {
+    for (const startBalance of [0, 1, 2, 3]) {
+      for (const monthlyContribution of [0, 1, 2]) {
+        for (const annualReturn of [0, 0.12]) {
+          for (const months of [1, 2, 3, 4, 5, 6]) {
+            const projection = oneAccountProjection(
+              startBalance,
+              monthlyContribution,
+              annualReturn,
+              months,
+            );
+            const reference = referenceProjectionSeries(
+              startBalance,
+              monthlyContribution,
+              annualReturn,
+              months,
+            );
+            reference.forEach((expected, index) => {
+              assertProofClose(
+                projection.months[index]?.balances.a_1 ?? 0,
+                expected,
+                `one-account ${startBalance}/${monthlyContribution}/${annualReturn}/${months}/${index}`,
+              );
+            });
+          }
+        }
+      }
+    }
+  });
+
+  it("matches the independent recurrence for two accounts with events", () => {
+    for (const firstStart of [0, 1, 2]) {
+      for (const secondStart of [0, 2]) {
+        for (const firstContribution of [0, 1]) {
+          for (const secondContribution of [0, 1]) {
+            for (const firstReturn of [0, 0.12]) {
+              for (const secondReturn of [0, 0.12]) {
+                for (const months of [1, 2, 4]) {
+                  const first = account("a_1", "RRSP", {
+                    startBalance: firstStart,
+                    monthlyContribution: firstContribution,
+                    annualReturn: firstReturn,
+                  });
+                  const second = account("a_2", "TFSA", {
+                    startBalance: secondStart,
+                    monthlyContribution: secondContribution,
+                    annualReturn: secondReturn,
+                  });
+                  const projection = buildProjection(
+                    baseScenario({
+                      ...NO_EXTENSION,
+                      horizon: { length: months, unit: "Months" },
+                      accounts: [first, second],
+                      events: [
+                        event("e_1", "2026-02", 1, "a_1"),
+                        event("e_2", "2026-03", -1, "a_2"),
+                      ],
+                    }),
+                    TODAY,
+                  );
+                  const firstReference = referenceProjectionSeries(
+                    firstStart,
+                    firstContribution,
+                    firstReturn,
+                    months,
+                    [{ month: 1, amount: 1 }],
+                  );
+                  const secondReference = referenceProjectionSeries(
+                    secondStart,
+                    secondContribution,
+                    secondReturn,
+                    months,
+                    [{ month: 2, amount: -1 }],
+                  );
+
+                  for (let index = 0; index < months; index += 1) {
+                    assertProofClose(
+                      projection.months[index]?.balances.a_1 ?? 0,
+                      firstReference[index] ?? 0,
+                      `two-account a_1 ${index}`,
+                    );
+                    assertProofClose(
+                      projection.months[index]?.balances.a_2 ?? 0,
+                      secondReference[index] ?? 0,
+                      `two-account a_2 ${index}`,
+                    );
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+});
