@@ -170,3 +170,18 @@ phone.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 [TESTING.md](TESTING.md) for how the engine is verified.
+
+## Legal footer
+
+Every view ends with one shared footer:
+
+- a short educational disclaimer with a link to the full disclaimer page;
+- **License** and **Third-party notices** links;
+- the app version, engine version, copyright, and `GPL-3.0-only`;
+- a source-code link only once a public source destination exists.
+
+The license, disclaimer, and third-party notice pages are generated from the
+canonical files at the repository root when the site is built. The build also
+copies `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and the
+Mulish OFL into the served artifact, so the legal text is available without
+JavaScript and can be downloaded exactly as it exists in the repository.

@@ -19,6 +19,7 @@ npm test
 | `npm run test:proof` | Mathematical proof suite without the corpus |
 | `npm run test:parity` | Frozen v0.8.2 corpus comparison |
 | `npm run test:e2e` | Playwright against the app; install browsers first |
+| `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint, including model purity rules |
 | `npm run build` | Production bundle |
@@ -105,8 +106,8 @@ still runs parity.
 ## 4. Parity corpus bridge
 
 `corpus/` is the numeric bridge from the final Sheets engine (tag
-`sheets-final`, v0.8.2). It is retained through Phase 5 as the regression bridge
-and removed in Phase 6, now that the mathematical proof suite stands on its own.
+`sheets-final`, v0.8.2). It is retained through Phase 7 as the regression bridge
+and removed in Phase 8, now that the mathematical proof suite stands on its own.
 
 - Seven full cases with labelled rows.
 - 318 digest cases with full inputs and one 16-hex SHA-256 per row.
@@ -131,8 +132,8 @@ never re-blessed.
 Phase 4 replaced the corpus as the primary oracle with mathematical tests:
 closed-form identities, exhaustive finite-domain enumeration, independent
 reference calculations, and mutation/negative controls. The proof suite is
-independent and green without the corpus. Phase 6 deletes the corpus, the
-parity harness, and all corpus references after the Phase 5 release has been
+independent and green without the corpus. Phase 8 deletes the corpus, the
+parity harness, and all corpus references after the Phase 7 release has been
 verified with the bridge still present.
 
 ## 5. Unit and component tests
@@ -151,7 +152,11 @@ and corpus structure. Component tests live beside the UI:
 - `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
   failed writes, malformed saves, and JSON import errors;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-  fallbacks, mobile periods, and the “only filled sections” rule.
+  fallbacks, mobile periods, and the “only filled sections” rule;
+- `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
+  disclaimer link, version and copyright text, and the withheld source link;
+- `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
+  the page manifest, and byte-for-byte artifact copies.
 
 As later UI lands, component tests belong here or beside the components, using
 React Testing Library.
@@ -172,7 +177,9 @@ React Testing Library.
 - reload persistence through local autosave;
 - JSON export, re-import, and round-trip equality;
 - unreadable import handling;
-- the mobile card layout without horizontal scrolling.
+- the mobile card layout without horizontal scrolling;
+- the shared footer on every view, every legal page, unchanged canonical legal
+  file copies, and no third-party requests.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
@@ -183,12 +190,18 @@ e2e tests.
   closed-form identities, exhaustive finite domains, timeline/registry
   coverage, and financial-rule negative controls. The suite runs without the
   corpus through `npm run test:proof`.
-- **Phase 5 — Print, accessibility, release, launch.** Print stylesheet,
-  accessibility pass, Pages deployment, and tagged release, after the proof
-  suite is green.
-- **Phase 6 — Remove corpus and parity legacy.** Delete `corpus/`, `test/parity/`,
-  corpus fixtures, known deviations, and all references once the proof suite is
-  green without them. Keep `sheets-final` as historical provenance.
+- **Phase 5 — License, legal foundation, shared footer (complete).** Full GPL
+  text, `NOTICE`, third-party notices, `npm run verify:licenses`, one shared
+  footer, generated legal pages, and canonical copies in `dist/`.
+- **Phase 6 — Print and accessibility.** Print report, Letter/A4 page-break
+  rules, axe and keyboard passes, contrast, focus order, and chart
+  alternatives.
+- **Phase 7 — CI, custom domain, release, launch.** E2E/license/artifact/legacy
+  CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, and the
+  `v0.9.0` tag. The corpus is still present and parity remains a release gate.
+- **Phase 8 — Remove corpus and parity legacy.** Delete `corpus/`, `test/parity/`,
+  corpus fixtures, known deviations, and all references once the release has been
+  verified. Delete the legacy tags; retain `v0.9.0`.
 
 ## Model purity and time
 

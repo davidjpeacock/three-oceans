@@ -3,10 +3,11 @@
 This is the maintainer runbook for versioning, verifying, and publishing the
 static web app.
 
-**Current state (Phase 4 complete):** the engine, corpus, proof suite, and tests
-are complete. The tag-triggered GitHub Pages deployment is Phase 5 work. Until it
-lands, a release is a local verification plus a build artifact. Do not describe
-a release as deployed until the Pages workflow exists and succeeds.
+**Current state (Phase 5 complete):** the engine, corpus, proof suite, legal
+footer, and tests are complete. The tag-triggered GitHub Pages deployment and
+the custom domain are Phase 7 work. Until they land, a release is a local
+verification plus a build artifact. Do not describe a release as deployed until
+the Pages workflow exists and succeeds.
 
 ## 1. Version locations
 
@@ -15,10 +16,11 @@ The project version is declared in:
 - `package.json`
 - `package-lock.json` (root package version and lockfile)
 - `src/model/version.ts` (`ENGINE_VERSION`)
+- `DISCLAIMER.md`
 - `README.md` and `AGENTS.md` when they state a version
 
-Keep these in step. The assumptions stamp uses `ENGINE_VERSION`.
-`DISCLAIMER.md` and `LICENSE` do not carry a release version.
+Keep these in step. The assumptions stamp uses `ENGINE_VERSION`. `LICENSE` and
+`NOTICE` do not carry a release version.
 
 ## 2. Pre-release verification
 
@@ -31,13 +33,15 @@ npm run test:proof
 PROPERTY_SEED=424242 PROPERTY_RUNS=200 npm run test:property
 TZ=UTC npm test
 TZ=Asia/Tokyo npm test
+npm run verify:licenses
 npm run build
 ```
 
 The full suite includes specification, property, proof, parity, and unit tests.
 `npm run test:proof` proves the suite is green without the corpus. The parity
-corpus remains a regression bridge through the Phase 5 release and is removed in
-Phase 6; a mismatch still blocks the release.
+corpus remains a regression bridge through the Phase 7 release and is removed in
+Phase 8; a mismatch still blocks the release. `npm run verify:licenses` audits
+every dependency against the allowlist and confirms the canonical legal files.
 
 ## 3. Version preparation
 
@@ -69,11 +73,18 @@ Tags must be protected against updates and deletions. See
 
 - `index.html`
 - hashed CSS and JavaScript assets
+- `legal/license.html`, `legal/disclaimer.html`, and
+  `legal/third-party-notices.html`, generated from the canonical files
+- byte-identical copies of `LICENSE`, `NOTICE`, `DISCLAIMER.md`,
+  `THIRD_PARTY_NOTICES.md`, and `mulish-OFL.txt`
 - no external fonts, CDN references, analytics, or third-party requests
 
-The deploy artifact must also include `LICENSE` and `DISCLAIMER.md`, either in
-the Pages site or the GitHub Release. GPL-3.0 is satisfied by serving the
-client-side JavaScript source, and third-party notices must be preserved.
+The canonical legal files live at the repository root; the build copies them and
+never rewrites them. Do not add a duplicate `COPYING` file. GPL-3.0-only is
+satisfied by serving the client-side JavaScript source and shipping the full
+`LICENSE`, the `NOTICE`, and the third-party notices; the source link in the
+footer is enabled only when the repository or a source archive is public (Phase
+7).
 
 ## 6. GitHub Pages deployment
 
@@ -104,7 +115,8 @@ Include:
 - the version and tag;
 - a short summary of user-visible changes;
 - any known deviations or model limitations;
-- a link to the proof-suite and corpus/testing evidence.
+- a link to the proof-suite and corpus/testing evidence;
+- the license (`GPL-3.0-only`), the third-party notices, and the disclaimer.
 
 ## 8. Rollback
 
