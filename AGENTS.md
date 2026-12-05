@@ -9,38 +9,43 @@ modeller. It is a Vite + React + TypeScript application with no backend, no
 server-side calculation, no accounts, and no uploads. All financial modelling
 runs in the browser.
 
-The Google Sheets / Apps Script implementation ended at tag `sheets-final`
-(v0.8.2). It was frozen into the parity corpus and then deleted. Do not
-reintroduce `.gs` files, a `legacy/` directory, clasp configuration, or a
-Sheets compatibility path.
+The Google Sheets / Apps Script implementation ended at `v0.8.2`. The
+`sheets-final` tag is a temporary provenance reference through Phase 7; Phase 8
+removes it with the other legacy tags. Do not reintroduce `.gs` files, a
+`legacy/` directory, clasp configuration, or a Sheets compatibility path.
 
 > **PIVOT ONLY.** This repository is a carry-forward of the existing
 > Sheets-era financial functionality, not a redesign and not a
 > feature-development project. Do not add, remove, or alter financial
 > behaviour. The proof suite is the correctness gate; the frozen corpus is the
-> regression bridge until Phase 6. The only permitted deltas are those recorded
-> in `corpus/known-deviations.json` and the modelling decisions in the agreed
-> pivot plan.
+> regression bridge through Phase 7. The only permitted deltas are those
+> recorded in `corpus/known-deviations.json` and the modelling decisions in the
+> agreed pivot plan.
 
-- License: **GPL-3.0**; copyright headers must be preserved.
-- Version: **provisional**. Release numbering is settled at Phase 5; do not
-  treat the current `1.0.0` values as a release decision.
-- Hosting target: GitHub Pages.
+- License: **GPL-3.0-only**. `LICENSE` carries the full license text, `NOTICE`
+  carries ownership, and `THIRD_PARTY_NOTICES.md` carries dependency and font
+  notices. Do not add a duplicate `COPYING` file.
+- Version: **`0.9.0`** is the approved web release. Tag `v0.9.0` in Phase 7 and
+  retain it. The unapproved `1.0.0` placeholders are retired in Phase 5; do not
+  reintroduce them.
+- Hosting: **`https://threeoceans.ca/`**; `www.threeoceans.ca` redirects to the
+  apex. The repository stays private through Phase 6 and becomes public at the
+  Phase 7 release.
 - Educational/personal modelling only — never present outputs as financial,
   tax, or legal advice.
 
 ## Current phase
 
-Phase 3 (form, persistence, samples, and follow-up product polish) is complete.
-Phase 4 (mathematical proof suite) is complete: independent references,
-closed-form and finite-domain checks, timeline/registry coverage, and
-financial-rule negative controls live in `test/proof/`. The financial model
-remains frozen and parity-green.
+Phases 0–4 are complete. Phase 5 is next: license and legal foundation plus the
+shared footer (issues #17 and #24). Phase 6 is print and accessibility; Phase 7
+is CI, custom domain, release, and launch; Phase 8 removes the corpus, parity
+harness, and legacy tags. Issue #23 (French `fr-CA`) stays on the post-pivot
+backlog and is not part of Phases 5–8.
 
 The repository now contains:
 
 - a pure TypeScript model;
-- the frozen v0.8.2 parity corpus;
+- the frozen v0.8.2 parity corpus, retained through Phase 7;
 - specification, property, proof, parity, unit, component, and e2e tests;
 - independent tax, LIF/CRA, debt, rollover, projection, and drawdown references;
 - a proof suite that runs without the corpus (`npm run test:proof`);
@@ -52,9 +57,10 @@ The repository now contains:
 - frozen table headers/first columns and accessible chart-expansion dialogs;
 - the self-hosted Mulish typeface under the SIL Open Font License.
 
-The remaining pivot phases execute in this order: **5 → 6**. Phase 5 is print,
-accessibility, release, and launch; Phase 6 removes the parity corpus and its
-harness.
+The remaining pivot phases execute in this order: **5 → 6 → 7 → 8**. Phase 5
+closes #17 and #24; Phase 6 handles print and accessibility; Phase 7 publishes
+`v0.9.0` at `https://threeoceans.ca/`; Phase 8 removes the parity corpus and the
+legacy tags, retaining `v0.9.0`.
 
 ## Architecture and dependency rule
 
@@ -69,11 +75,18 @@ src/
 test/
   specification # hand-calculated financial correctness
   property      # generated-input invariants (fast-check)
-  parity        # frozen corpus comparison
+  parity        # frozen corpus comparison, removed in Phase 8
   unit          # engine and component units
   e2e           # Playwright against the built site
-corpus/         # parity bridge through Phase 5, removed in Phase 6
+corpus/         # parity bridge through Phase 7, removed in Phase 8
+LICENSE         # full GPL-3.0-only text
+NOTICE          # project ownership and license identifier
+THIRD_PARTY_NOTICES.md  # dependency and font notices
 ```
+
+Phase 5 adds the shared `SiteFooter`, generated legal pages, and the legal
+artifact copy/verification scripts. Keep legal content canonical at the
+repository root; do not duplicate license text in multiple source files.
 
 **Hard rule:** `src/model/` must not import from `ui/`, `io/`, or `schema/`
 except type-only imports. It must not read the DOM, storage, or the wall clock.
@@ -109,20 +122,22 @@ This is enforced by ESLint and by the time-determinism test.
 ## The frozen parity corpus
 
 `corpus/` is the numeric contract captured from v0.8.2. It is retained through
-Phase 5 as the regression bridge and removed in Phase 6, now that the
+Phase 7 as the regression bridge and removed in Phase 8, now that the
 mathematical proof suite stands on its own.
 
-- Run it with `npm test` or `npm run test:parity` through Phase 5.
+- Run it with `npm test` or `npm run test:parity` through Phase 7.
 - A mismatch is a stop condition. Fix the engine, not the corpus.
 - Never regenerate or re-bless existing values.
 - Genuine old bugs and deliberate changes go in `corpus/known-deviations.json`.
   Cases that cannot be compared because of a recorded extractor artifact go in
   `parityExclusions`; their inputs and outputs stay untouched.
-- The extractor and old `.gs` sources are gone. Provenance is git tag
-  `sheets-final` and the committed corpus.
-- Phase 4 replaced corpus-as-oracle with mathematical tests. Phase 6 deletes the
+- The extractor and old `.gs` sources are gone. Provenance is repository history
+  and the committed corpus. Before Phase 8 deletes the `sheets-final` tag, record
+  its commit SHA; the tag is not a permanent reference.
+- Phase 4 replaced corpus-as-oracle with mathematical tests. Phase 8 deletes the
   corpus, the parity harness, and every corpus reference; the proof suite is
-  independent and green without it.
+  independent and green without it. Phase 8 removes the legacy tags but retains
+  `v0.9.0`.
 
 ## Testing
 
@@ -138,10 +153,14 @@ npm run test:proof
 npm run test:parity
 npm run build
 npm run test:e2e         # Playwright; install browsers first
+npm run verify:licenses  # Phase 5 dependency-license allowlist
+npm run verify:legacy    # Phase 7 legacy and .gs verification
 ```
 
 CI runs the full suite on Node 22 and 24, and repeats it under
-`TZ=America/Toronto` (default), `TZ=UTC`, and `TZ=Asia/Tokyo`.
+`TZ=America/Toronto` (default), `TZ=UTC`, and `TZ=Asia/Tokyo`. Phase 6 adds the
+print and accessibility e2e coverage locally; Phase 7 adds the
+`End-to-end (built site)` CI job and the license/artifact/legacy checks.
 
 Property tests are deterministic with seed `20261130`. Use `PROPERTY_SEED` and
 `PROPERTY_RUNS` locally to explore more cases; record the seed and shrunk
@@ -158,7 +177,8 @@ Testing layers:
 - **Unit** covers small contracts and component behavior.
 - **E2E** covers the built site, gallery and sample navigation, form validation,
   round-trip export/import, mobile cards, frozen table scrolling, and chart
-  dialog behaviour.
+  dialog behaviour. Phase 5 adds footer/legal-page and no-third-party-request
+  coverage; Phase 6 adds axe, keyboard, and Letter/A4 print coverage.
 
 Never weaken an invariant to make a test pass. If a policy intentionally
 changes, record it with a regression test and update the relevant doc.
@@ -185,9 +205,18 @@ changes, record it with a regression test and update the relevant doc.
 - **Charts:** every visual chart goes through `ChartFrame` and `ChartCanvas` so
   it keeps its card height, expands into the dialog, and retains its accessible
   data-table fallback.
+- **Legal surfaces:** use one `SiteFooter` rendered from `AppShell`; resolve
+  in-site links from `import.meta.env.BASE_URL`; keep the full canonical
+  `LICENSE`, `NOTICE`, `DISCLAIMER.md`, and `THIRD_PARTY_NOTICES.md` in the
+  artifact. Do not ship the source link until the repository or source archive
+  is publicly reachable.
+- **Hosting:** canonical URL is `https://threeoceans.ca/`, with `www` redirecting
+  to the apex. Phase 7 sets `base: "/"`, adds `CNAME`, and updates the Playwright
+  base URL; do not hard-code the old `/three-oceans/` path in new links.
 - Money is represented as JS numbers; the corpus fixes the expected precision.
   Do not introduce a second money representation without a corpus plan.
-- Preserve `LICENSE`, `DISCLAIMER.md`, and the GPL headers.
+- Preserve `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and
+  the GPL headers.
 
 ## Git workflow
 
@@ -224,14 +253,20 @@ changes, record it with a regression test and update the relevant doc.
    `schema/scenario.ts`, defaults/migration, validation, and docs together.
 2. Keep model math inside `model/` and rendering inside `ui/`.
 3. Add or update specification/property tests for policy changes.
-4. Run the corpus. A mismatch blocks the change.
-5. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`.
-6. Update `README.md`, `doc/USER_GUIDE.md`, and `doc/METHODOLOGY.md` when a
-   field, rule, or output changes.
-7. Keep `src/model/version.ts` and `package.json` versions in step.
-8. Follow the commit conventions above: imperative subject, meaningful type,
-   no `chore` prefix, structured body.
-9. Open a pull request; never push directly to `main`.
+4. Run the corpus through Phase 7. A mismatch blocks the change. After Phase 8,
+   the proof suite is the numeric gate.
+5. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:proof`,
+   `npm run build`, and `npm run test:e2e`.
+6. Run `npm run verify:licenses` when dependencies or legal files change, and
+   `npm run verify:legacy` when touching release or cleanup surfaces.
+7. Update `README.md`, `doc/USER_GUIDE.md`, and `doc/METHODOLOGY.md` when a
+   field, rule, output, legal surface, or release step changes.
+8. Keep `src/model/version.ts`, `package.json`, `package-lock.json`, and
+   `DISCLAIMER.md` on `0.9.0`. Do not reintroduce `1.0.0`.
+9. Do not delete tags. Phase 8 removes legacy tags only; `v0.9.0` is retained.
+10. Follow the commit conventions above: imperative subject, meaningful type,
+    no `chore` prefix, structured body.
+11. Open a pull request; never push directly to `main`.
 
 ## Gotchas
 
@@ -242,8 +277,9 @@ changes, record it with a regression test and update the relevant doc.
 - `corpus/digests.json` is compact JSON and should not be reformatted.
 - The `boundary-debt-targeted-missing` case is excluded for a documented
   extractor artifact. Do not “fix” the engine to reproduce it.
-- The old Sheets tag `sheets-final` is provenance, not a live branch. Do not
-  resurrect it.
+- The old Sheets tag `sheets-final` is temporary provenance, not a live branch.
+  Do not resurrect it. Phase 8 records its commit SHA and deletes it with the
+  legacy `v0.8.x` tags; `v0.9.0` is retained.
 - The font files in `src/assets/fonts/` are self-hosted assets. Keep the
   matching license text and do not add a runtime font CDN.
 - Table sticky behaviour depends on the `thead` being the sticky unit and the
@@ -251,6 +287,12 @@ changes, record it with a regression test and update the relevant doc.
   `top` offsets without testing vertical scroll bleed.
 - Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
   behaviour and focus restoration when changing `ChartFrame`.
+- Do not ship the footer source link while the repository is private. Do not
+  add a duplicate `COPYING` file or revert to `GPL-3.0-or-later`.
+- Phase 5 renames the `.tab` CSS class and removes the "blank spreadsheet" copy
+  so the §1.5 `\btab\b` / `\bsheet\b` checks stay clean.
+- The release version is `0.9.0`. Do not tag, deploy, or remove tags before
+  Phase 7/8; the maintainer performs the release and tag cleanup.
 
 ## Phase sequence
 
@@ -261,11 +303,20 @@ Phase numbers follow the execution order:
 4. **Phase 4 — Mathematical proof suite (complete):** independent references,
    closed-form identities, exhaustive finite-domain tests, timeline/registry
    coverage, and financial-rule negative controls.
-5. **Phase 5 — Print, accessibility, release, launch:** print stylesheet,
-   accessibility pass, Pages pipeline, and tagged release.
-6. **Phase 6 — Remove the corpus and parity legacy:** delete `corpus/`,
-   `test/parity/`, known deviations, and all references after the proof suite
-   is green on its own.
+5. **Phase 5 — License, legal foundation, shared footer (#17, #24):** full
+   GPL-3.0-only `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, license allowlist,
+   one `SiteFooter`, legal pages, `dist/` legal copies, and the `0.9.0` version
+   cleanup. Source link withheld while private.
+6. **Phase 6 — Print and accessibility:** print report, Letter/A4 and page-break
+   rules, axe and keyboard pass, contrast, focus order, and chart alternatives.
+7. **Phase 7 — CI, custom domain, release, launch:** e2e/license/artifact/legacy
+   CI checks, tag-triggered Pages release, `https://threeoceans.ca/`, repo public
+   at release, footer source link enabled, and tag `v0.9.0`.
+8. **Phase 8 — Corpus, parity, and legacy tag cleanup:** delete `corpus/`,
+   `test/parity/`, known deviations, every corpus reference, and the legacy tags
+   `sheets-final`, `v0.8.0`, `v0.8.1`, and `v0.8.2`. Retain `v0.9.0`.
+
+Issue #23 (French `fr-CA`) is post-pivot backlog and is not part of Phases 5–8.
 
 The proof suite precedes launch because the corpus is a temporary oracle; do not
 launch while correctness still rests on it. The corpus is removed last, after
