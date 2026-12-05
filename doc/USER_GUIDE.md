@@ -153,11 +153,12 @@ footer legal line, the disclaimer, and the source URL. Screen navigation,
 expand controls, and the chart data-table disclosures are omitted; the print
 grid replaces the screen tables and mobile cards. The results arrangement
 carries into print: the overview and income charts use the full report width,
-while the tax, composition, and debt charts are two-up to save paper. Chart
-cards, summary cards, and the assumptions stamp stay on one page where possible,
-table headers repeat, and rows are not split. The print columns keep totals and
-drop component columns so the grid fits Letter and A4; printed text stays at
-roughly 7pt or larger.
+while the tax, composition, and debt charts are two-up to save paper. The
+full-width charts are sized for the paper rather than the device, so printing
+from a phone still fills the report card. Chart cards, summary cards, and the
+assumptions stamp stay on one page where possible, table headers repeat, and
+rows are not split. The print columns keep totals and drop component columns so
+the grid fits Letter and A4; printed text stays at roughly 7pt or larger.
 
 ### Mobile and print
 

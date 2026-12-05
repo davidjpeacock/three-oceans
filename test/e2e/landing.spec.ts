@@ -6,6 +6,20 @@ function chartCard(page: Page, title: string) {
     .filter({ has: page.getByRole("heading", { name: title }) });
 }
 
+async function chartFill(card: ReturnType<typeof chartCard>) {
+  return card.evaluate((figure) => {
+    const canvas = figure.querySelector("div[aria-hidden=true]");
+    const svgs = [...figure.querySelectorAll("svg.recharts-surface")];
+    const svg = svgs.find(
+      (candidate) => candidate.getBoundingClientRect().width > 0,
+    );
+    return {
+      canvasWidth: canvas?.getBoundingClientRect().width ?? 0,
+      svgWidth: svg?.getBoundingClientRect().width ?? 0,
+    };
+  });
+}
+
 test("lands on the default sample results and switches samples", async ({
   page,
 }) => {
@@ -174,6 +188,11 @@ test("gives the income chart a full-width results panel", async ({ page }) => {
   expect(incomeBox.width).toBeGreaterThan(taxBox.width * 1.5);
   expect(Math.abs(taxBox.y - compositionBox.y)).toBeLessThan(4);
   expect(taxBox.x + taxBox.width).toBeLessThanOrEqual(compositionBox.x + 1);
+
+  for (const card of [income, tax, composition]) {
+    const fill = await chartFill(card);
+    expect(fill.svgWidth / fill.canvasWidth).toBeGreaterThan(0.9);
+  }
 });
 
 test.describe("mobile", () => {
@@ -204,6 +223,11 @@ test.describe("mobile", () => {
 
     expect(taxBox.y).toBeGreaterThan(incomeBox.y);
     expect(compositionBox.y).toBeGreaterThan(taxBox.y);
+
+    for (const card of [income, tax, composition]) {
+      const fill = await chartFill(card);
+      expect(fill.svgWidth / fill.canvasWidth).toBeGreaterThan(0.9);
+    }
 
     const overflow = await page.evaluate(() => ({
       body: document.body.scrollWidth,

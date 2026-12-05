@@ -125,11 +125,18 @@ test("fills each printed chart card at a desktop viewport", async ({
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/");
   await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({
+    width: PAPER_CONTENT_WIDTH.A4,
+    height: 1000,
+  });
 
   const charts = await page.locator("figure").evaluateAll((figures) =>
     figures.map((figure) => {
       const canvas = figure.querySelector("div[aria-hidden=true]");
-      const svg = figure.querySelector("svg.recharts-surface");
+      const svgs = [...figure.querySelectorAll("svg.recharts-surface")];
+      const svg = svgs.find(
+        (candidate) => candidate.getBoundingClientRect().width > 0,
+      );
       return {
         title: figure.querySelector("h3")?.textContent ?? "chart",
         canvasWidth: canvas?.getBoundingClientRect().width ?? 0,
@@ -142,9 +149,53 @@ test("fills each printed chart card at a desktop viewport", async ({
   for (const chart of charts) {
     expect(chart.canvasWidth, chart.title).toBeGreaterThan(0);
     expect(chart.svgWidth, chart.title).toBeGreaterThan(0);
-    expect(Math.abs(chart.canvasWidth - chart.svgWidth), chart.title).toBeLessThan(
-      2,
+    expect(chart.svgWidth, chart.title).toBeLessThanOrEqual(
+      chart.canvasWidth + 1,
     );
+    expect(chart.svgWidth / chart.canvasWidth, chart.title).toBeGreaterThan(
+      0.9,
+    );
+  }
+});
+
+test("keeps print charts filling their cards from a mobile viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({
+    width: PAPER_CONTENT_WIDTH.A4,
+    height: 1000,
+  });
+
+  for (const title of [
+    "Net worth over time",
+    "Income by source",
+    "Gross, tax, and net",
+    "Portfolio composition",
+    "Remaining debt",
+    "Cumulative interest",
+  ]) {
+    const card = chartCard(page, title);
+    await expect(card, title).toBeVisible();
+
+    const metrics = await card.evaluate((figure) => {
+      const canvas = figure.querySelector("div[aria-hidden=true]");
+      const svgs = [...figure.querySelectorAll("svg.recharts-surface")];
+      const svg = svgs.find(
+        (candidate) => candidate.getBoundingClientRect().width > 0,
+      );
+      return {
+        canvasWidth: canvas?.getBoundingClientRect().width ?? 0,
+        svgWidth: svg?.getBoundingClientRect().width ?? 0,
+        svgHeight: svg?.getBoundingClientRect().height ?? 0,
+      };
+    });
+
+    expect(metrics.svgWidth, title).toBeGreaterThan(0);
+    expect(metrics.svgHeight, title).toBeGreaterThan(0);
+    expect(metrics.svgWidth / metrics.canvasWidth, title).toBeGreaterThan(0.9);
   }
 });
 
@@ -160,14 +211,16 @@ test("prints charts with visible data at Letter and A4 widths", async ({
     const charts = await page
       .locator("figure svg.recharts-surface")
       .evaluateAll((svgs) =>
-        svgs.map((svg) => {
-          const rect = svg.getBoundingClientRect();
-          return {
-            width: rect.width,
-            height: rect.height,
-            paths: svg.querySelectorAll("path").length,
-          };
-        }),
+        svgs
+          .map((svg) => {
+            const rect = svg.getBoundingClientRect();
+            return {
+              width: rect.width,
+              height: rect.height,
+              paths: svg.querySelectorAll("path").length,
+            };
+          })
+          .filter((chart) => chart.width > 0),
       );
 
     expect(charts.length, format).toBeGreaterThan(0);

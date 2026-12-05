@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -82,6 +83,7 @@ function NetWorthTooltip({
 }
 
 export function OverviewChart({ view }: { readonly view: ScenarioView }) {
+  const gradientId = `netWorthFill-${useId().replace(/:/g, "")}`;
   const points = buildPoints(view);
   const debtFree = view.timeline.markers.debtFree;
   const debtFreeMarker = debtFree
@@ -147,14 +149,14 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ChartCanvas defaultHeight={340}>
+      <ChartCanvas defaultHeight={340} printWidth={640}>
         <AreaChart
           data={points}
           accessibilityLayer={false}
           margin={{ top: 12, right: 12, bottom: 4, left: 4 }}
         >
           <defs>
-            <linearGradient id="netWorthFill" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
                 stopColor={chartColors.netWorth}
@@ -199,7 +201,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             name="Net worth"
             stroke={chartColors.netWorth}
             strokeWidth={2.5}
-            fill="url(#netWorthFill)"
+            fill={`url(#${gradientId})`}
             dot={false}
             activeDot={{ r: 4, strokeWidth: 2 }}
             isAnimationActive={false}
