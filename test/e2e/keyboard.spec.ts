@@ -87,7 +87,7 @@ test("the footer legal and source links are keyboard reachable", async ({
   await license.focus();
   await expect(license).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/three-oceans\/legal\/license\.html$/);
+  await expect(page).toHaveURL(/\/legal\/license\.html$/);
 
   await page.goBack();
   const source = page.getByRole("link", { name: "Source code" });
