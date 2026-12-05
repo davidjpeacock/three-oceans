@@ -149,10 +149,12 @@ The printed report includes the report masthead, summary cards, assumptions
 stamp, overview and detail charts, the print-grid tables, the debt panel, the
 footer legal line, the disclaimer, and the source URL. Screen navigation,
 expand controls, and the chart data-table disclosures are omitted; the print
-grid replaces the screen tables and mobile cards. Chart cards, summary cards,
-and the assumptions stamp stay on one page where possible, table headers repeat,
-and rows are not split. The print columns keep totals and drop component columns
-so the grid fits Letter and A4; printed text stays at roughly 7pt or larger.
+grid replaces the screen tables and mobile cards. The overview and income charts
+use the full report width; the tax, composition, and debt charts are arranged
+two-up to save paper. Chart cards, summary cards, and the assumptions stamp stay
+on one page where possible, table headers repeat, and rows are not split. The
+print columns keep totals and drop component columns so the grid fits Letter and
+A4; printed text stays at roughly 7pt or larger.
 
 ### Mobile and print
 

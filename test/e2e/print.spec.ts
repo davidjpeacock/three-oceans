@@ -1,9 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const PAPER_CONTENT_WIDTH = {
   Letter: 725,
   A4: 703,
 } as const;
+
+function chartCard(page: Page, title: string) {
+  return page
+    .locator("figure")
+    .filter({ has: page.getByRole("heading", { name: title }) });
+}
 
 test("prints the report without screen chrome", async ({ page }) => {
   await page.goto("/");
@@ -57,6 +63,89 @@ test("prints the report without screen chrome", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "One card per year" }),
   ).toBeHidden();
+});
+
+test("arranges the printed chart cards for paper", async ({ page }) => {
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({
+    width: PAPER_CONTENT_WIDTH.A4,
+    height: 1000,
+  });
+
+  const overview = chartCard(page, "Net worth over time");
+  const income = chartCard(page, "Income by source");
+  const tax = chartCard(page, "Gross, tax, and net");
+  const composition = chartCard(page, "Portfolio composition");
+  const debt = chartCard(page, "Remaining debt");
+  const interest = chartCard(page, "Cumulative interest");
+
+  for (const card of [
+    overview,
+    income,
+    tax,
+    composition,
+    debt,
+    interest,
+  ]) {
+    await expect(card).toBeVisible();
+  }
+
+  const boxOf = async (card: ReturnType<typeof chartCard>) => {
+    const box = await card.boundingBox();
+    if (!box) throw new Error("missing chart card box");
+    return box;
+  };
+
+  const overviewBox = await boxOf(overview);
+  const incomeBox = await boxOf(income);
+  const taxBox = await boxOf(tax);
+  const compositionBox = await boxOf(composition);
+  const debtBox = await boxOf(debt);
+  const interestBox = await boxOf(interest);
+  const pageWidth = PAPER_CONTENT_WIDTH.A4;
+
+  expect(overviewBox.width).toBeGreaterThan(pageWidth * 0.85);
+  expect(incomeBox.width).toBeGreaterThan(pageWidth * 0.85);
+
+  expect(taxBox.width).toBeLessThan(pageWidth * 0.6);
+  expect(compositionBox.width).toBeLessThan(pageWidth * 0.6);
+  expect(Math.abs(taxBox.y - compositionBox.y)).toBeLessThan(4);
+  expect(taxBox.x + taxBox.width).toBeLessThanOrEqual(compositionBox.x + 1);
+
+  expect(debtBox.width).toBeLessThan(pageWidth * 0.6);
+  expect(interestBox.width).toBeLessThan(pageWidth * 0.6);
+  expect(Math.abs(debtBox.y - interestBox.y)).toBeLessThan(4);
+  expect(debtBox.x + debtBox.width).toBeLessThanOrEqual(interestBox.x + 1);
+});
+
+test("fills each printed chart card at a desktop viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+
+  const charts = await page.locator("figure").evaluateAll((figures) =>
+    figures.map((figure) => {
+      const canvas = figure.querySelector("div[aria-hidden=true]");
+      const svg = figure.querySelector("svg.recharts-surface");
+      return {
+        title: figure.querySelector("h3")?.textContent ?? "chart",
+        canvasWidth: canvas?.getBoundingClientRect().width ?? 0,
+        svgWidth: svg?.getBoundingClientRect().width ?? 0,
+      };
+    }),
+  );
+
+  expect(charts.length).toBeGreaterThan(0);
+  for (const chart of charts) {
+    expect(chart.canvasWidth, chart.title).toBeGreaterThan(0);
+    expect(chart.svgWidth, chart.title).toBeGreaterThan(0);
+    expect(Math.abs(chart.canvasWidth - chart.svgWidth), chart.title).toBeLessThan(
+      2,
+    );
+  }
 });
 
 test("prints charts with visible data at Letter and A4 widths", async ({
