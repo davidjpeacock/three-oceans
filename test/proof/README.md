@@ -5,8 +5,8 @@ financial rules from `doc/METHODOLOGY.md` and checks the engine against
 closed-form identities, exhaustive finite domains, independent reference
 calculations, invariants, and negative controls.
 
-The frozen corpus and `test/parity/` remain in CI through Phase 4. They answer a
-different question:
+The frozen corpus and `test/parity/` remain in CI through Phase 5 as a
+regression bridge. They answer a different question:
 
 | Layer | Question | Evidence |
 | :--- | :--- | :--- |

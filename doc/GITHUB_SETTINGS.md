@@ -20,16 +20,18 @@ Target `main` with an active ruleset:
     second technical reviewer joins.
   - Code Owner review: optional until there is a second maintainer.
 - **Require status checks to pass:** enabled.
-  - Required check: **`CI gate`**.
+  - Required checks: **`CI gate`** and **`Proof suite (no corpus)`** (both the
+    Node 22 and 24 matrix entries).
   - Require branches to be up to date before merging.
 - **Require conversation resolution:** enabled.
 - **Require linear history:** enabled.
 - **Require signed commits:** optional.
 
-`CI gate` is the job name in `.github/workflows/ci.yml`. It installs, typechecks,
+`CI gate` is the main job in `.github/workflows/ci.yml`. It installs, typechecks,
 lints, runs the full suite under three timezones, and builds on Node 22 and 24.
-There are no path filters, so the check cannot remain “Expected” for a docs-only
-PR.
+`Proof suite (no corpus)` is the parallel proof job; it runs `npm run test:proof`
+and does not depend on the frozen corpus. There are no path filters, so the
+checks cannot remain “Expected” for a docs-only PR.
 
 ## 2. Tag ruleset for releases
 
@@ -58,7 +60,7 @@ Recommended loop:
 1. Create a short-lived branch.
 2. Open a PR.
 3. Self-review the diff and the test evidence.
-4. Let `CI gate` pass.
+4. Let `CI gate` and `Proof suite (no corpus)` pass.
 5. Rebase-merge or squash-merge explicitly.
 
 ## 4. Pages settings

@@ -46,7 +46,8 @@ persistence workflow are in place:
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
-- frozen 325-case parity corpus from v0.8.2 (bridge through Phase 4);
+- frozen 325-case parity corpus from v0.8.2 (regression bridge through Phase 5,
+  removed in Phase 6);
 - specification, property, mathematical proof, parity, and timezone tests;
 - independent proof references, full-domain checks, and financial-rule negative
   controls in `test/proof/`;
@@ -127,7 +128,7 @@ three-oceans/
 ├── vite.config.ts
 ├── vitest.proof.config.ts
 ├── playwright.config.ts
-├── corpus/                 # parity bridge through Phase 4
+├── corpus/                 # parity bridge through Phase 5, removed in Phase 6
 ├── doc/
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
