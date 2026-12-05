@@ -139,7 +139,8 @@ the cleanup step before launch.
   `parityExclusions`; their inputs and outputs stay untouched.
 - The extractor and old `.gs` sources are gone. Provenance is repository history
   and the committed corpus. Before cleanup deletes the legacy tags, record the
-  `sheets-final` commit SHA; the tag is not a permanent reference.
+  `sheets-final` commit SHA with `git rev-parse sheets-final^{commit}`; the tag
+  is not a permanent reference.
 - The proof suite is independent and green without the corpus. After cleanup,
   the proof suite is the numeric gate and the parity harness is removed.
 
