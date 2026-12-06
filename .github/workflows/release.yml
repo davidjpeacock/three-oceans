@@ -3,13 +3,18 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to verify (for example v0.9.0)
+        required: true
+      dry_run:
+        description: Verify only; skip the Pages deploy and release creation
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   verify:
@@ -21,7 +26,9 @@ jobs:
 
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
 
       - name: Require a public repository
         if: github.event.repository.private
@@ -30,16 +37,18 @@ jobs:
           exit 1
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Check the tag matches the package version
+        env:
+          RELEASE_REF: ${{ inputs.tag || github.ref_name }}
         run: |
           package_version=$(node -p "require('./package.json').version")
-          if [ "v${package_version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match package version v${package_version}."
+          if [ "v${package_version}" != "${RELEASE_REF}" ]; then
+            echo "::error::Tag ${RELEASE_REF} does not match package version v${package_version}."
             exit 1
           fi
 
@@ -73,6 +82,12 @@ jobs:
       - name: License audit
         run: npm run verify:licenses
 
+      - name: Build the Pages artifact
+        run: npm run build
+
+      - name: Artifact verification
+        run: npm run verify:artifacts
+
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
@@ -86,12 +101,8 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
-
-      - name: Build the Pages artifact
-        run: npm run build
-
-      - name: Artifact verification
-        run: npm run verify:artifacts
+        env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
@@ -111,6 +122,7 @@ jobs:
   deploy:
     name: Deploy Pages
     needs: verify
+    if: github.event_name == 'push' || inputs.dry_run == false
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -118,6 +130,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
 
     steps:
       - name: Deploy to GitHub Pages
@@ -127,6 +142,7 @@ jobs:
   release:
     name: Create GitHub Release
     needs: [verify, deploy]
+    if: github.event_name == 'push' || inputs.dry_run == false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -140,17 +156,24 @@ jobs:
           path: dist
 
       - name: Package the build artifact
+        env:
+          RELEASE_REF: ${{ inputs.tag || github.ref_name }}
         run: |
           cd dist
-          zip -r "../three-oceans-${GITHUB_REF_NAME}.zip" .
+          zip -r "../three-oceans-${RELEASE_REF}.zip" .
 
       # The release job has no checkout step, so `gh` cannot infer the
       # repository from a working tree. `--repo` is required.
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_REF: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" "three-oceans-${GITHUB_REF_NAME}.zip" \
+          if gh release view "${RELEASE_REF}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::notice::Release ${RELEASE_REF} already exists; skipping creation."
+            exit 0
+          fi
+          gh release create "${RELEASE_REF}" "three-oceans-${RELEASE_REF}.zip" \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "Three Oceans ${GITHUB_REF_NAME}" \
+            --title "Three Oceans ${RELEASE_REF}" \
             --generate-notes

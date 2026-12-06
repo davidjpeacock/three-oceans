@@ -16,19 +16,15 @@ jobs:
   ci:
     name: CI gate
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [22, 24]
 
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install
@@ -40,39 +36,43 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit tests
+      - name: Full suite (America/Toronto)
         run: npm test
+        env:
+          TZ: America/Toronto
 
-      - name: Timezone gate (UTC)
+      - name: Full suite (UTC)
         run: npm test
         env:
           TZ: UTC
 
-      - name: Timezone gate (Asia/Tokyo)
+      - name: Full suite (Asia/Tokyo)
         run: npm test
         env:
           TZ: Asia/Tokyo
 
+      - name: License audit
+        run: npm run verify:licenses
+
       - name: Build
         run: npm run build
+
+      - name: Artifact verification
+        run: npm run verify:artifacts
 
   proof:
     name: Proof suite
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [22, 24]
 
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install
@@ -89,12 +89,12 @@ jobs:
 
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install
@@ -113,30 +113,3 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
-
-  verification:
-    name: Verification (licenses, artifacts)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install
-        run: npm ci
-
-      - name: License audit
-        run: npm run verify:licenses
-
-      - name: Build
-        run: npm run build
-
-      - name: Artifact verification
-        run: npm run verify:artifacts

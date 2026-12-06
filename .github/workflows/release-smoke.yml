@@ -1,0 +1,92 @@
+name: Release smoke
+
+# Exercises the release plumbing without publishing anything: it builds the
+# site, creates a draft release on a disposable `smoke-*` tag, checks the asset
+# upload, then deletes the release and its tag. The tag deliberately avoids the
+# `v*` ruleset, which restricts updates and deletions. Pages is not touched;
+# rehearse that with `release.yml` and `dry_run: false`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-smoke
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload the build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  smoke:
+    name: Draft release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SMOKE_TAG: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Download the build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Package the build artifact
+        run: |
+          cd dist
+          zip -r "../three-oceans-${SMOKE_TAG}.zip" .
+
+      - name: Create a draft release
+        run: |
+          gh release create "${SMOKE_TAG}" "three-oceans-${SMOKE_TAG}.zip" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Release smoke ${SMOKE_TAG}" \
+            --draft \
+            --generate-notes
+
+      - name: Verify the draft release and its asset
+        run: |
+          gh release view "${SMOKE_TAG}" --repo "${GITHUB_REPOSITORY}" \
+            --json isDraft,assets > smoke-release.json
+          test "$(jq -r .isDraft smoke-release.json)" = "true" \
+            || { echo "::error::The smoke release is not a draft."; exit 1; }
+          test "$(jq -r '.assets[].name' smoke-release.json)" = "three-oceans-${SMOKE_TAG}.zip" \
+            || { echo "::error::The release asset is missing."; exit 1; }
+          echo "Draft release, asset upload, and release permissions verified."
+
+      - name: Delete the draft release and its tag
+        if: always()
+        run: |
+          gh release delete "${SMOKE_TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --cleanup-tag \
+            --yes || true

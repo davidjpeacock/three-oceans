@@ -15,8 +15,8 @@ npm run test:proof    # the dedicated proof gate
 npm test              # the full unit, component, specification, property, and proof suite
 ```
 
-CI runs `npm run test:proof` on Node 22 and 24 in a separate job. `npm test`
-also includes the proof tests with the rest of the non-E2E suite.
+CI runs `npm run test:proof` on Node 26 in a separate job, so the numeric gate
+has its own check. `npm test` also runs these tests with the rest of the suite.
 
 ## Independence
 
