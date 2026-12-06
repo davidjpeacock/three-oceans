@@ -4,8 +4,9 @@
  *
  * Proves the repository no longer carries spreadsheet product code or
  * spreadsheet vocabulary, and that no `.gs` file was added after the recorded
- * pre-web base commit. The historical base commit can be supplied with
- * `SHEETS_FINAL_SHA`; otherwise the script resolves the `sheets-final` tag.
+ * pre-web base commit. The historical base commit is supplied with
+ * `SHEETS_FINAL_SHA`; before the legacy tags are deleted, the script also
+ * accepts the `sheets-final` tag as a local fallback.
  *
  * Run with `npm run verify:legacy`.
  */

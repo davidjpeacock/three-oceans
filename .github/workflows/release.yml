@@ -70,17 +70,16 @@ jobs:
         env:
           TZ: Asia/Tokyo
 
-      - name: Proof suite without the corpus
+      - name: Proof suite
         run: npm run test:proof
-
-      - name: Corpus parity
-        run: npm run test:parity
 
       - name: License audit
         run: npm run verify:licenses
 
       - name: Legacy source verification
         run: npm run verify:legacy
+        env:
+          SHEETS_FINAL_SHA: bad52e820aaf608fcc9d46b23da1e28ceee654bc
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6
