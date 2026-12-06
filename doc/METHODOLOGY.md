@@ -36,6 +36,11 @@ timezone.
     proportional.
 - Zero-balance loans are ignored before the simulation. This avoids a
   zero-balance cascade and keeps the simulation finite.
+- **Timeline alignment:** a unified timeline period inside a debt series carries
+  that series' payment, principal, interest, and ending balance. After the
+  series' final row, those flow components are zero; remaining debt is zero and
+  cumulative interest stays at its final total. The accelerated and
+  minimums-only series are aligned independently.
 
 ## 2. Accumulation
 
