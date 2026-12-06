@@ -152,6 +152,8 @@ jobs:
           cd dist
           zip -r "../three-oceans-${GITHUB_REF_NAME}.zip" .
 
+      # The release job has no checkout step, so `gh` cannot infer the
+      # repository from a working tree. `--repo` is required.
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
