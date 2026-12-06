@@ -19,27 +19,26 @@ runs in the browser.
   notices. Do not add a duplicate `COPYING` file.
 - Version: **`0.9.0`** is the approved web release. The maintainer tags
   `v0.9.0` and retains it. Do not reintroduce `1.0.0` placeholders.
-- Hosting: **`https://three-oceans.ca/`**; `www.three-oceans.ca` redirects to the
-  apex. The repository becomes public before the release is tagged. The footer
-  links to the GitHub repository, so the site must not be deployed before that
-  release makes the repository public.
+- Hosting: **`https://three-oceans.ca/`**, live with HTTPS; `www.three-oceans.ca`
+  redirects to the apex. The repository is public and the footer links to it.
+  The site was not deployed until the repository became public, and that order
+  still holds for any future hosting move.
 - Educational/personal modelling only — never present outputs as financial,
   tax, or legal advice.
 
 ## Release state
 
-The v0.9.0 web app is feature-complete and the source-tree cleanup is done. The
-remaining work is the public launch:
-
-1. **Launch.** Make the repository public, configure GitHub Pages and the custom
-   domain, tag `v0.9.0`, let the tag-triggered workflow deploy, and verify the
-   live site.
+**v0.9.0 is released and live at `https://three-oceans.ca/`** with enforced
+HTTPS and the `www` redirect. The repository is public, the tag `v0.9.0` is
+retained, and the release asset `three-oceans-v0.9.0.zip` matches the deployed
+`dist/`.
 
 The proof suite is the released numeric gate. The legacy provenance tags are
 gone; the recorded base commit still guards against new spreadsheet sources.
 
 The maintainer performs merges, repository-visibility changes, Pages/DNS
-configuration, tag creation, and tag deletion. Agents never merge.
+configuration, tag creation, and tag deletion. Agents never merge. The release
+runbook and release history are in [doc/RELEASING.md](doc/RELEASING.md).
 
 The repository contains:
 
@@ -324,20 +323,25 @@ changes, record it with a regression test and update the relevant doc.
   a focusable surface back inside the hidden canvas.
 - Do not disable axe rules to make an accessibility test pass; fix the surface
   instead. If a rule needs hiding data, stop and reduce scope explicitly.
-- The footer's **Source code** link points at the GitHub repository; do not
-  deploy the site while that repository is private. Do not add a duplicate
-  `COPYING` file or revert to `GPL-3.0-or-later`.
+- The footer's **Source code** link points at the GitHub repository, which is
+  public. Do not deploy the site from a private repository. Do not add a
+  duplicate `COPYING` file or revert to `GPL-3.0-or-later`.
 - Do not reintroduce `.tab` or spreadsheet vocabulary in `src/`; the legacy
   `\btab\b` / `\bsheet\b` checks must stay clean.
-- The release version is `0.9.0`. The maintainer performs the release, tag
-  cleanup, and deployment.
+- The release version is `0.9.0`; `v0.9.0` is published and retained. The
+  maintainer performs merges, tags, and deployment.
 
 ## Release sequence
 
-1. **Cleanup (complete).** The legacy provenance tags are removed and the
+1. **Cleanup (complete).** The legacy provenance tags were removed and the
    release workflow is proof-only.
-2. **Launch.** Make the repository public, configure Pages and the custom
-   domain, tag `v0.9.0`, deploy, and verify the live site.
+2. **Launch (complete, 2026-12-06).** The repository is public, Pages and the
+   custom domain are configured, `v0.9.0` is tagged on the clean tree, and the
+   site is live at `https://three-oceans.ca/`.
+
+Future releases use a new patch tag on `main`; the tag-triggered workflow runs
+the proof-only gate, deploys Pages, and creates the GitHub Release. Do not move
+or delete a published tag.
 
 When adding a UI or IO layer, keep the model purity rule intact and update this
 file if the architecture changes.

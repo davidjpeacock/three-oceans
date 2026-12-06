@@ -3,8 +3,9 @@
 This is the maintainer runbook for versioning, verifying, and publishing the
 static web app at `https://three-oceans.ca/`.
 
-The release gate is proof-only. The cleanup is complete and the legacy
-provenance tags were removed; the proof suite is the released numeric gate.
+`v0.9.0` went live on 2026-12-06. The release gate is proof-only. The cleanup is
+complete and the legacy provenance tags were removed; the proof suite is the
+released numeric gate.
 
 The maintainer performs merging, repository-visibility changes, Pages/DNS
 configuration, tag creation, and tag deletion. Agents never merge or deploy.
@@ -52,28 +53,27 @@ Do not tag or deploy until the change is merged.
 
 ## 3. Repository and Actions settings
 
-Before tagging:
+Configured for the live v0.9.0 site; keep these settings for future releases:
 
-- **Repository visibility:** make the repository public. The footer links to it,
-  and the release workflow refuses to deploy while it is private. If the account
-  is on a plan that supports Pages for private repositories, you may prepare the
-  settings earlier, but do not deploy until the repository is public.
+- **Repository visibility:** public since 2026-12-06. The footer links to it, and
+  the release workflow refuses to deploy from a private repository.
 - **Pages source:** **Settings → Pages → Build and deployment → Source: GitHub
   Actions.** Do not use “Deploy from a branch.”
 - **Environment:** **Settings → Environments → `github-pages` → Deployment
-  branches and tags.** Allow `main` and the `v*` tag pattern, or “All branches
-  and tags.”
+  branches and tags.** `main` and the `v*` tag pattern are allowed.
 - **Actions permissions:** the release workflow requests `contents: write`,
   `pages: write`, and `id-token: write` at job level. No repository secret,
   OAuth client, or Google credential is needed.
-- **Tag ruleset:** allow creating `v0.9.0`; keep updates and deletions
-  restricted.
-- **Branch ruleset:** require the CI checks described in
+- **Tag ruleset:** the `v*` ruleset restricts updates and deletions; `v0.9.0` is
+  retained.
+- **Branch ruleset:** the `main` ruleset requires the CI checks described in
   [GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
 
 ## 4. Custom domain and DNS
 
-Canonical domain: `three-oceans.ca`. `www.three-oceans.ca` redirects to the apex.
+Configured and live for v0.9.0: `three-oceans.ca` with enforced HTTPS and
+`www.three-oceans.ca` redirecting to the apex. The steps below remain the
+reference for a domain or DNS change.
 
 With GitHub Actions publishing, GitHub does not use a `CNAME` file to configure
 the domain. The committed `public/CNAME` is a repository record and ships in
@@ -164,6 +164,15 @@ The tag-triggered release workflow:
    `three-oceans-v0.9.0.zip`.
 
 No Google account, OAuth client, refresh token, or secret is involved.
+
+### Release history
+
+- **v0.9.0 (2026-12-06):** first public release. The tag workflow verified the
+  tree and deployed Pages, but the final release job failed because
+  `gh release create` ran without a checkout and could not infer the
+  repository. The release was completed manually from the deployed `dist/`, and
+  PR #42 added `--repo "${GITHUB_REPOSITORY}"` so later tags create their
+  release automatically. The tag was never moved or deleted.
 
 ## 6. Post-release verification
 

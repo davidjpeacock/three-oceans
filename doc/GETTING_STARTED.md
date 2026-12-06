@@ -68,10 +68,10 @@ the built site when the maintainer tags a release.
 
 ## Hosting
 
-The canonical deployment target is `https://three-oceans.ca/`, with
-`www.three-oceans.ca` redirecting to the apex. The build uses `base: "/"` and
-`public/CNAME` names the custom domain. The maintainer configures Pages and DNS
-before tagging the release; see [RELEASING.md](RELEASING.md).
+The site is live at `https://three-oceans.ca/`, with `www.three-oceans.ca`
+redirecting to the apex and HTTPS enforced. The build uses `base: "/"` and
+`public/CNAME` names the custom domain. See [RELEASING.md](RELEASING.md) for the
+release and DNS runbook.
 
 ## Troubleshooting
 

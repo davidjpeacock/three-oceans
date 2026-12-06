@@ -8,8 +8,8 @@ Canadian retirement and debt-payoff modelling, in your browser.
 retirement income, portfolio accumulation, and debt payoff. It runs entirely in
 the browser: no account, no backend, no upload, no analytics.
 
-The production site is published from a tag-triggered GitHub Pages workflow at
-`https://three-oceans.ca/`.
+The production site is live at **https://three-oceans.ca/**. It is published
+from a tag-triggered GitHub Pages workflow; `v0.9.0` is the current release.
 
 ---
 
@@ -44,8 +44,8 @@ not a portable save format; JSON remains the durable file.
 
 ## Project status
 
-The v0.9.0 web app is feature-complete. Release-candidate verification and the
-source-tree cleanup are complete; the public launch remains.
+**v0.9.0 is released and live at https://three-oceans.ca/.** Release-candidate
+verification, the source-tree cleanup, and the public launch are complete.
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
@@ -75,7 +75,9 @@ source-tree cleanup are complete; the public launch remains.
   in the build.
 
 The tag-triggered Pages workflow publishes `dist/` to `https://three-oceans.ca/`
-when the release is tagged.
+when a release is tagged. The [v0.9.0
+release](https://github.com/davidjpeacock/three-oceans/releases/tag/v0.9.0) ships
+the matching `three-oceans-v0.9.0.zip`.
 
 ---
 
