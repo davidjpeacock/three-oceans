@@ -303,7 +303,9 @@ changes, record it with a regression test and update the relevant doc.
   body sticky column staying below it; do not reintroduce per-row header
   `top` offsets without testing vertical scroll bleed.
 - Chart expansion is a native `<dialog>`; preserve Escape/backdrop/close
-  behaviour and focus restoration when changing `ChartFrame`.
+  behaviour and focus restoration when changing `ChartFrame`. Keep the dialog
+  chart wrapper at 100% height so the Recharts container fills the dialog; an
+  auto-height `.screen-only` wrapper collapses the chart.
 - Print layout depends on the `.screen-only` / `.print-only` split. Keep the
   report’s data and break rules intact; do not hide data or shrink below 7pt to
   make it fit. The optional registry `print` priority is presentation metadata:

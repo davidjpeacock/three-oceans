@@ -211,6 +211,10 @@
   min-height: 18rem;
 }
 
+.dialogCanvas :global(.screen-only) {
+  height: 100%;
+}
+
 .rotateHint {
   display: none;
   margin: 0;

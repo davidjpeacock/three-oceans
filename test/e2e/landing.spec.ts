@@ -164,6 +164,40 @@ test("expands a chart into a dialog and restores focus", async ({ page }) => {
   await expect(expand).toBeFocused();
 });
 
+test("renders the chart inside every expanded dialog", async ({ page }) => {
+  await page.goto("/");
+
+  const expandButtons = page.getByRole("button", { name: /^Expand chart:/ });
+  const count = await expandButtons.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    await expandButtons.nth(index).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const metrics = await dialog.evaluate((element) => {
+      const canvas = element.querySelector('div[aria-hidden="true"]');
+      const svg = [...element.querySelectorAll("svg.recharts-surface")].find(
+        (candidate) => candidate.getBoundingClientRect().width > 0,
+      );
+      return {
+        canvasHeight: canvas?.getBoundingClientRect().height ?? 0,
+        svgWidth: svg?.getBoundingClientRect().width ?? 0,
+        svgHeight: svg?.getBoundingClientRect().height ?? 0,
+      };
+    });
+
+    expect(metrics.svgWidth).toBeGreaterThan(0);
+    expect(metrics.svgHeight).toBeGreaterThan(0);
+    expect(metrics.svgHeight / metrics.canvasHeight).toBeGreaterThan(0.8);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+  }
+});
+
 test("gives the income chart a full-width results panel", async ({ page }) => {
   await page.goto("/");
 
