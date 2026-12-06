@@ -20,8 +20,8 @@ Target `main` with an active ruleset:
     second technical reviewer joins.
   - Code Owner review: optional until there is a second maintainer.
 - **Require status checks to pass:** enabled.
-  - Required checks: **`CI gate`** and **`Proof suite (no corpus)`** (both the
-    Node 22 and 24 matrix entries), **`End-to-end (built site)`**, and
+  - Required checks: **`CI gate`** and **`Proof suite`** (both the Node 22 and
+    24 matrix entries), **`End-to-end (built site)`**, and
     **`Verification (licenses, artifacts, legacy)`**.
   - The proof, e2e, and verification jobs run on pull requests only; they do
     not run on pushes to `main`. `CI gate` still runs the proof tests as part
@@ -33,9 +33,9 @@ Target `main` with an active ruleset:
 
 `CI gate` is the main job in `.github/workflows/ci.yml`. It installs, typechecks,
 lints, runs the full suite under three timezones, and builds on Node 22 and 24.
-`Proof suite (no corpus)` is the parallel proof job; it runs `npm run test:proof`
-and does not depend on the frozen corpus. `End-to-end (built site)` runs the
-Playwright suite against the built site, and
+`Proof suite` is the parallel proof job; it runs `npm run test:proof` and the
+mathematical proof suite is the released numeric gate. `End-to-end (built site)`
+runs the Playwright suite against the built site, and
 `Verification (licenses, artifacts, legacy)` runs the license audit, legacy
 source check, build, and artifact check. The proof, e2e, and verification jobs
 are pull-request checks; `CI gate` still includes the proof tests on `main`.
@@ -52,8 +52,8 @@ Create a tag ruleset targeting `v*`:
 - **Restrict deletions:** enabled.
 
 This prevents a published release tag from moving or disappearing. The legacy
-`sheets-final` tag is provenance and is not a release tag; do not reuse it for a
-web release. Cleanup deletes it after recording its commit SHA.
+provenance tags were removed during cleanup; `v0.9.0` is the release tag and is
+retained.
 
 ## 3. Pull request and merge settings
 
@@ -69,7 +69,7 @@ Recommended loop:
 1. Create a short-lived branch.
 2. Open a PR.
 3. Self-review the diff and the test evidence.
-4. Let `CI gate`, `Proof suite (no corpus)`, `End-to-end (built site)`, and
+4. Let `CI gate`, `Proof suite`, `End-to-end (built site)`, and
    `Verification (licenses, artifacts, legacy)` pass.
 5. The maintainer rebase-merges or squash-merges explicitly. Agents never
    merge.

@@ -11,10 +11,8 @@ runs in the browser.
 
 > **SCOPE: carry-forward only.** This repository carries the existing financial
 > functionality forward. Do not add, remove, or alter financial behaviour. The
-> proof suite is the correctness gate; the frozen parity corpus is the
-> release-candidate bridge until the cleanup step. The only permitted deltas are
-> those recorded in `corpus/known-deviations.json` and the modelling decisions
-> in the external release plan.
+> proof suite is the correctness gate. The only permitted deltas are the
+> modelling decisions in the external release plan.
 
 - License: **GPL-3.0-only**. `LICENSE` carries the full license text, `NOTICE`
   carries ownership, and `THIRD_PARTY_NOTICES.md` carries dependency and font
@@ -30,18 +28,15 @@ runs in the browser.
 
 ## Release state
 
-The v0.9.0 web app is feature-complete. The remaining work is a three-step
-release sequence:
+The v0.9.0 web app is feature-complete and the source-tree cleanup is done. The
+remaining work is the public launch:
 
-1. **Release preparation and candidate verification.** Finish CI, custom-domain
-   configuration, the release workflow, and the candidate gate. The corpus and
-   parity suite are present and are the regression bridge for this gate.
-2. **Cleanup.** Remove the corpus and parity harness, remove the remaining
-   corpus references, and delete the legacy provenance tags after recording the
-   base commit SHA. The release workflow becomes proof-only.
-3. **Launch.** Make the repository public, configure GitHub Pages and the custom
+1. **Launch.** Make the repository public, configure GitHub Pages and the custom
    domain, tag `v0.9.0`, let the tag-triggered workflow deploy, and verify the
    live site.
+
+The proof suite is the released numeric gate. The legacy provenance tags are
+gone; the recorded base commit still guards against new spreadsheet sources.
 
 The maintainer performs merges, repository-visibility changes, Pages/DNS
 configuration, tag creation, and tag deletion. Agents never merge.
@@ -49,10 +44,9 @@ configuration, tag creation, and tag deletion. Agents never merge.
 The repository contains:
 
 - a pure TypeScript model;
-- the frozen parity corpus used for release-candidate verification;
-- specification, property, proof, parity, unit, component, and e2e tests;
+- specification, property, proof, unit, component, and e2e tests;
 - independent tax, LIF/CRA, debt, rollover, projection, and drawdown references;
-- a proof suite that runs without the corpus (`npm run test:proof`);
+- a proof suite that is the numeric gate (`npm run test:proof`);
 - the unified results view: summary cards, overview chart, desktop tables,
   mobile cards, detail charts, debt panel, assumptions stamp, and print grid;
 - the form, sample gallery, autosave, and canonical JSON file workflow;
@@ -79,11 +73,9 @@ src/
 test/
   specification # hand-calculated financial correctness
   property      # generated-input invariants (fast-check)
-  parity        # frozen corpus comparison, removed in cleanup
   unit          # engine and component units
   e2e           # Playwright against the built site
 scripts/        # license, artifact, and legacy verification; legal generation
-corpus/         # release-candidate bridge, removed in cleanup
 public/         # static files copied into dist/ (CNAME)
 LICENSE         # full GPL-3.0-only text
 NOTICE          # project ownership and license identifier
@@ -125,24 +117,18 @@ This is enforced by ESLint and by the time-determinism test.
   account allocates nothing. `Proportional` / `Any` is the explicit “no target”
   choice that spreads funds.
 
-## The release-candidate parity corpus
+## The numeric gate and legacy guard
 
-`corpus/` is the numeric contract captured from the prior engine. It is retained
-through the candidate-verification step as the regression bridge and removed in
-the cleanup step before launch.
+The proof suite is the released numeric gate. It derives each rule from
+`doc/METHODOLOGY.md`; see `test/proof/README.md`. `npm test` runs the proof tests
+with the rest of the non-E2E suites, and `npm run test:proof` runs the dedicated
+proof gate.
 
-- Run it with `npm test` or `npm run test:parity` while it is present.
-- A mismatch is a stop condition. Fix the engine, not the corpus.
-- Never regenerate or re-bless existing values.
-- Genuine old bugs and deliberate changes go in `corpus/known-deviations.json`.
-  Cases that cannot be compared because of a recorded extractor artifact go in
-  `parityExclusions`; their inputs and outputs stay untouched.
-- The extractor and old `.gs` sources are gone. Provenance is repository history
-  and the committed corpus. Before cleanup deletes the legacy tags, record the
-  `sheets-final` commit SHA with `git rev-parse sheets-final^{commit}`; the tag
-  is not a permanent reference.
-- The proof suite is independent and green without the corpus. After cleanup,
-  the proof suite is the numeric gate and the parity harness is removed.
+`npm run verify:legacy` proves that no spreadsheet product code or vocabulary
+remains and that no `.gs` file was added after the recorded base commit. CI
+supplies `SHEETS_FINAL_SHA` (`bad52e820aaf608fcc9d46b23da1e28ceee654bc`); local
+runs must set it after the legacy tags are deleted. Never add `.gs` files or
+spreadsheet vocabulary to `src/`.
 
 ## Testing
 
@@ -150,15 +136,14 @@ the cleanup step before launch.
 npm ci
 npm run typecheck
 npm run lint
-npm test                 # unit + component + specification + property + proof + parity
+npm test                 # unit + component + specification + property + proof
 npm run test:unit
 npm run test:specification
 npm run test:property
 npm run test:proof
-npm run test:parity
 npm run build
 npm run verify:artifacts # requires a built dist/
-npm run verify:legacy    # source-history and legacy vocabulary checks
+npm run verify:legacy    # source-history and legacy checks (set SHEETS_FINAL_SHA)
 npm run verify:licenses  # dependency license allowlist
 npm run test:e2e         # Playwright; install browsers first
 ```
@@ -181,8 +166,6 @@ Testing layers:
 - **Proof** derives every financial rule from the documented rule itself:
   closed forms, finite domains, independent references, invariants, and
   negative controls. See `test/proof/README.md`.
-- **Parity** proves numeric equivalence with the frozen candidate corpus while
-  it is present.
 - **Unit** covers small contracts and component behavior.
 - **E2E** covers the built site, gallery and sample navigation, form validation,
   round-trip export/import, mobile cards, frozen table scrolling, chart dialog
@@ -247,9 +230,9 @@ changes, record it with a regression test and update the relevant doc.
   to the apex. `base` is `/`, `public/CNAME` names the custom domain, and
   Playwright uses the root URL. Do not hard-code a repository-path base in new
   links.
-- Money is represented as JS numbers; the corpus fixes the expected precision
-  while it is present. Do not introduce a second money representation without a
-  corpus plan.
+- Money is represented as JS numbers; the specification and proof suites fix
+  the expected precision. Do not introduce a second money representation
+  without a precision plan.
 - Preserve `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and
   the GPL headers.
 
@@ -288,8 +271,7 @@ changes, record it with a regression test and update the relevant doc.
    `schema/scenario.ts`, defaults/migration, validation, and docs together.
 2. Keep model math inside `model/` and rendering inside `ui/`.
 3. Add or update specification/property tests for policy changes.
-4. While the parity corpus is present, run it. A mismatch blocks the change.
-   After cleanup, the proof suite is the numeric gate.
+4. The proof suite is the numeric gate. A proof failure blocks the change.
 5. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:proof`,
    `npm run build`, `npm run verify:artifacts`, `npm run verify:legacy`, and
    `npm run test:e2e`.
@@ -298,8 +280,8 @@ changes, record it with a regression test and update the relevant doc.
    field, rule, output, legal surface, or release step changes.
 8. Keep `src/model/version.ts`, `package.json`, `package-lock.json`, and
    `DISCLAIMER.md` on `0.9.0`. Do not reintroduce `1.0.0`.
-9. Do not delete tags. The maintainer deletes legacy provenance tags during
-   cleanup; `v0.9.0` is retained.
+9. Do not delete tags. The legacy provenance tags are removed by the maintainer
+   during cleanup; `v0.9.0` is retained.
 10. Follow the commit conventions above: imperative subject, meaningful type,
     no `chore` prefix, structured body.
 11. Open a pull request; never push directly to `main`.
@@ -308,14 +290,11 @@ changes, record it with a regression test and update the relevant doc.
 
 - `import.meta.dirname` is used in tests; keep Node 20.19+ compatibility.
 - Vitest runs tests under jsdom by default. Use
-  `// @vitest-environment node` for filesystem/parity tests.
+  `// @vitest-environment node` for filesystem tests.
 - Do not add `Date` usage to `src/model/`; pass `today`.
-- `corpus/digests.json` is compact JSON and should not be reformatted.
-- The `boundary-debt-targeted-missing` case is excluded for a documented
-  extractor artifact. Do not “fix” the engine to reproduce it.
-- The legacy `sheets-final` tag is temporary provenance, not a live branch. Do
-  not resurrect it. Cleanup records its commit SHA and deletes it with the
-  legacy `v0.8.x` tags; `v0.9.0` is retained.
+- The legacy base commit is `bad52e820aaf608fcc9d46b23da1e28ceee654bc` (the
+  peeled pre-web commit). CI supplies it as `SHEETS_FINAL_SHA`; local runs must
+  set it. Do not resurrect the legacy tags.
 - The font files in `src/assets/fonts/` are self-hosted assets. Keep the
   matching license text and do not add a runtime font CDN.
 - Table sticky behaviour depends on the `thead` being the sticky unit and the
@@ -346,13 +325,9 @@ changes, record it with a regression test and update the relevant doc.
 
 ## Release sequence
 
-1. **Release preparation and candidate verification.** CI, custom-domain
-   configuration, the release workflow, and the full candidate gate with the
-   corpus and parity suite. No tag or deployment.
-2. **Cleanup.** Remove the corpus, parity harness, corpus references, and legacy
-   provenance tags after recording the base commit SHA. The release workflow
-   becomes proof-only.
-3. **Launch.** Make the repository public, configure Pages and the custom
+1. **Cleanup (complete).** The legacy provenance tags are removed and the
+   release workflow is proof-only.
+2. **Launch.** Make the repository public, configure Pages and the custom
    domain, tag `v0.9.0`, deploy, and verify the live site.
 
 When adding a UI or IO layer, keep the model purity rule intact and update this

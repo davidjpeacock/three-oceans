@@ -3,15 +3,8 @@
 This is the maintainer runbook for versioning, verifying, and publishing the
 static web app at `https://threeoceans.ca/`.
 
-The release has three steps:
-
-1. **Release preparation and candidate verification.** CI, custom-domain
-   configuration, the release workflow, and the full candidate gate with the
-   frozen parity corpus still present.
-2. **Cleanup.** Remove the corpus, parity harness, and legacy provenance tags.
-   The release workflow becomes proof-only.
-3. **Launch.** Make the repository public, configure Pages and DNS, tag
-   `v0.9.0`, deploy, and verify the live site.
+The release gate is proof-only. The cleanup is complete and the legacy
+provenance tags were removed; the proof suite is the released numeric gate.
 
 The maintainer performs merging, repository-visibility changes, Pages/DNS
 configuration, tag creation, and tag deletion. Agents never merge or deploy.
@@ -31,9 +24,9 @@ Keep these in step. The assumptions stamp uses `ENGINE_VERSION`. `LICENSE` and
 
 The release is `0.9.0`, tagged `v0.9.0`. Do not reintroduce `1.0.0`.
 
-## 2. Release-candidate gate
+## 2. Release gate
 
-Run with the parity corpus present:
+Run the full gate before tagging:
 
 ```bash
 npm ci
@@ -43,60 +36,21 @@ npm test
 TZ=UTC npm test
 TZ=Asia/Tokyo npm test
 npm run test:proof
-npm run test:parity
 npm run verify:licenses
 npm run build
 npm run verify:artifacts
-npm run verify:legacy
+SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npm run test:e2e
 ```
 
 Open the pull request and let CI pass. Pull-request CI runs the full suite on
 Node 22 and 24, the proof job, the built-site e2e job, and the
-license/artifact/legacy verification job.
+license/artifact/legacy verification job. The release workflow repeats the gate
+against the tag.
 
-Record the candidate evidence before cleanup:
+Do not tag or deploy until the change is merged.
 
-- the candidate commit SHA;
-- the green CI run URL;
-- the parity result;
-- a sorted checksum of `dist/`.
-
-Example:
-
-```bash
-find dist -type f -print0 | sort -z | xargs -0 sha256sum > candidate-dist.sha256
-```
-
-Do not tag or deploy at this stage.
-
-## 3. Cleanup
-
-After the candidate evidence is recorded:
-
-1. Remove `corpus/`, `test/parity/`, corpus-input tests, known deviations, and
-   every remaining corpus reference from the docs, scripts, CI, and release
-   workflow.
-2. Remove the parity step and `test:parity` from the release gate. The proof
-   suite becomes the released numeric gate.
-3. Record the `sheets-final` commit SHA with
-   `git rev-parse sheets-final^{commit}` and set `SHEETS_FINAL_SHA` in CI and
-   the release workflow. `verify:legacy` uses that commit value after the tag is
-   deleted.
-4. Rebuild `dist/` and compare its checksum with the candidate checksum. The
-   cleanup changes only tests, docs, CI, and tags; the production artifact must
-   be identical. A difference is a stop condition.
-5. Delete the legacy tags locally and remotely: `sheets-final`, `v0.8.0`,
-   `v0.8.1`, and `v0.8.2`. Temporarily relax the tag ruleset’s deletion
-   restriction, delete the tags, then re-enable it. Confirm `v0.9.0` does not
-   exist yet.
-6. Re-run the full suite without parity under three timezones, the proof suite,
-   build, `verify:artifacts`, `verify:legacy`, and e2e.
-
-The tagged release is built from the clean tree. The corpus and parity harness
-must not be present in the `v0.9.0` tree.
-
-## 4. Repository and Actions settings
+## 3. Repository and Actions settings
 
 Before tagging:
 
@@ -117,7 +71,7 @@ Before tagging:
 - **Branch ruleset:** require the CI checks described in
   [GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
 
-## 5. Custom domain and DNS
+## 4. Custom domain and DNS
 
 Canonical domain: `threeoceans.ca`. `www.threeoceans.ca` redirects to the apex.
 
@@ -125,7 +79,7 @@ With GitHub Actions publishing, GitHub does not use a `CNAME` file to configure
 the domain. The committed `public/CNAME` is a repository record and ships in
 `dist/`, but the **Custom domain** field in Pages settings is authoritative.
 
-### 5.1 Verify the domain (recommended)
+### 4.1 Verify the domain (recommended)
 
 This prevents another GitHub Pages site from claiming the domain.
 
@@ -136,14 +90,14 @@ This prevents another GitHub Pages site from claiming the domain.
    `_github-pages-challenge-davidjpeacock` unless GitHub shows a different name.
 4. Wait for DNS propagation, then click **Verify**.
 
-### 5.2 Add the custom domain in the repository
+### 4.2 Add the custom domain in the repository
 
 **Settings → Pages → Custom domain → `threeoceans.ca` → Save.**
 
 Enter the apex, not `www`, and do not include `https://`. GitHub may show “DNS
 check in progress”; that is expected.
 
-### 5.3 DNS records
+### 4.3 DNS records
 
 | Type | Name | Value |
 | :--- | :--- | :--- |
@@ -176,7 +130,7 @@ dig www.threeoceans.ca +nostats +nocomments +nocmd
 
 When GitHub sees the records, **Settings → Pages** shows “DNS check successful.”
 
-### 5.4 HTTPS
+### 4.4 HTTPS
 
 After the DNS check succeeds, enable **Settings → Pages → Enforce HTTPS**.
 
@@ -187,7 +141,7 @@ certificate authority, or a Cloudflare proxy.
 
 Once enforced, `http://threeoceans.ca/` redirects to HTTPS.
 
-## 6. Tagging and release workflow
+## 5. Tagging and release workflow
 
 On the merged clean `main` commit:
 
@@ -211,7 +165,7 @@ The tag-triggered release workflow:
 
 No Google account, OAuth client, refresh token, or secret is involved.
 
-## 7. Post-release verification
+## 6. Post-release verification
 
 ```bash
 curl -I http://threeoceans.ca/           # 301 -> https://threeoceans.ca/
@@ -231,10 +185,10 @@ Also confirm:
 - `git tag` and `git ls-remote --tags origin` show only `v0.9.0`;
 - no `.gs` file was added after the recorded `SHEETS_FINAL_SHA`;
 - the proof suite is green in the release run;
-- the tagged tree contains no corpus or parity harness;
+- the tagged tree is built from the clean, proof-only release commit;
 - the site makes zero third-party requests.
 
-## 8. Clean-clone reproduction
+## 7. Clean-clone reproduction
 
 ```bash
 git clone https://github.com/davidjpeacock/three-oceans.git
@@ -249,13 +203,13 @@ TZ=UTC npm test
 TZ=Asia/Tokyo npm test
 npm run build
 npm run verify:artifacts
-SHEETS_FINAL_SHA=<recorded-sha> npm run verify:legacy
+SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npx playwright install chromium
 npm run test:e2e
 npm run verify:licenses
 ```
 
-## 9. Rollback
+## 8. Rollback
 
 For a bad web release:
 
@@ -265,10 +219,10 @@ For a bad web release:
 4. If Pages serves a broken artifact, redeploy the previous successful release
    artifact or rerun the previous tag’s workflow.
 
-Do not move or delete a published `v*` tag. Legacy provenance tags are deleted
-only during cleanup, after the candidate evidence and base SHA are recorded.
+Do not move or delete a published `v*` tag. The legacy provenance tags were
+deleted during cleanup; `v0.9.0` is retained.
 
-## 10. Release notes
+## 9. Release notes
 
 Use GitHub’s generated notes from the merged PRs and commits. Structured commit
 subjects make the generated notes useful without a separate changelog.

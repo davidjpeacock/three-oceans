@@ -1,32 +1,22 @@
 # Mathematical proof suite
 
-This directory is the mathematical replacement for corpus-as-oracle. It derives
-financial rules from `doc/METHODOLOGY.md` and checks the engine against
-closed-form identities, exhaustive finite domains, independent reference
-calculations, invariants, and negative controls.
+This directory is the mathematical correctness gate. It derives financial rules
+from `doc/METHODOLOGY.md` and checks the engine against closed-form identities,
+exhaustive finite domains, independent reference calculations, invariants, and
+negative controls.
 
-The candidate corpus and `test/parity/` remain as a release-candidate bridge
-until cleanup. They answer a different question:
-
-| Layer | Question | Evidence |
-| :--- | :--- | :--- |
-| Candidate corpus | Does the engine still produce the frozen candidate numbers? | Frozen labelled values and row digests |
-| Proof suite | Does the engine obey the documented rule? | Closed forms, domains, references, invariants |
-
-Parity detects change. Proof explains correctness. The proof suite must pass
-with the candidate corpus excluded; the corpus remains a redundant candidate
-bridge until cleanup.
+The proof suite is the released numeric gate. It explains correctness from the
+documented rule rather than comparing frozen outputs.
 
 ## Running
 
 ```bash
-npm run test:proof    # all non-corpus tests, including this directory
-npm test              # the normal suite, including parity while present
+npm run test:proof    # the dedicated proof gate
+npm test              # the full unit, component, specification, property, and proof suite
 ```
 
-`vitest.proof.config.ts` excludes `test/parity/**` and the corpus-coupled
-`test/unit/corpus-inputs.test.ts` while the candidate bridge is present. CI runs
-`npm run test:proof` on Node 22 and 24 in a separate job.
+CI runs `npm run test:proof` on Node 22 and 24 in a separate job. `npm test`
+also includes the proof tests with the rest of the non-E2E suite.
 
 ## Independence
 
@@ -66,7 +56,6 @@ looser generated-input helper's blanket `0.05` allowance.
 | Iterative money sums up to 360 months | `1e-6` | Accumulated rounding |
 | Tax totals from bracket intervals | `1e-7` | Many interval additions |
 | Bisection target net | `1e-4` | 40–60 iteration solve |
-| Candidate corpus canonicalisation (parity only) | 6 decimals | Not a proof tolerance |
 
 Every check combines the absolute tolerance with `1e-12 × max(1, |actual|,
 |expected|)` so large balances cannot hide a relative error and near-zero
@@ -116,9 +105,6 @@ change makes a predicate weaker, the corresponding control should fail.
 
 - A proof failure is a stop condition. Determine whether the rule document, the
   engine, or the reference is wrong before changing anything.
-- Never re-bless candidate corpus values or weaken a proof tolerance to make a
-  test pass.
-- A genuine old bug is recorded in `corpus/known-deviations.json` with a
-  regression test, not silently matched.
-- Do not remove `corpus/` or `test/parity/` before candidate verification is
-  recorded and the cleanup step begins.
+- Never weaken a proof tolerance to make a test pass.
+- The proof suite is the released numeric gate; do not reintroduce a frozen
+  golden-output oracle.

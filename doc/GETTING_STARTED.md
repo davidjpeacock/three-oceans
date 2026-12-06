@@ -19,11 +19,11 @@ Other commands:
 ```bash
 npm run build          # production bundle in dist/
 npm run preview        # serve the production bundle locally
-npm test               # full test suite, including parity
-npm run test:proof     # mathematical proof suite without the corpus
+npm test               # full unit, component, specification, property, and proof suite
+npm run test:proof     # mathematical proof suite
 npm run test:e2e       # Playwright against the built site
 npm run verify:artifacts # checks the built dist/ artifact
-npm run verify:legacy    # source-history and legacy vocabulary checks
+SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npm run verify:licenses  # dependency license allowlist
 npm run typecheck
 npm run lint

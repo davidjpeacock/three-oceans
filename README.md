@@ -44,15 +44,13 @@ not a portable save format; JSON remains the durable file.
 
 ## Project status
 
-The v0.9.0 web app is feature-complete. Release-candidate verification, the
-source-tree cleanup, and the public launch remain.
+The v0.9.0 web app is feature-complete. Release-candidate verification and the
+source-tree cleanup are complete; the public launch remains.
 
 - pure TypeScript model for projection, debt, drawdown, tax, and timeline;
 - v1 scenario schema with explicit account types and validation;
-- specification, property, mathematical proof, parity, unit, component, and
-  timezone tests;
-- a frozen parity corpus used to verify the release candidate; it is removed in
-  the cleanup step before launch and is never shipped in the built site;
+- specification, property, mathematical proof, unit, component, and timezone
+  tests;
 - independent proof references, full-domain checks, and financial-rule negative
   controls in `test/proof/`;
 - column registry for desktop, mobile, and print, including print priorities
@@ -88,15 +86,14 @@ Requires Node 20.19+ for development.
 ```bash
 npm ci
 npm run dev       # local Vite server
-npm test          # unit + specification + property + proof + parity
-npm run test:proof # proof suite without the corpus
-npm run test:parity # frozen candidate corpus comparison
+npm test          # unit + specification + property + proof
+npm run test:proof # mathematical proof suite
 npm run typecheck
 npm run lint
 npm run verify:licenses # dependency license allowlist
 npm run build     # production bundle in dist/
 npm run verify:artifacts # checks the built dist/ artifact
-npm run verify:legacy    # source-history and legacy vocabulary checks
+SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npm run preview   # preview the production bundle
 npx playwright install chromium
 npm run test:e2e  # built-site, accessibility, keyboard, and print tests
@@ -123,7 +120,7 @@ The built site uses the root base path and targets the custom domain.
 - **[User Guide](doc/USER_GUIDE.md)** — scenario fields, results, and validation.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — financial rules and
   sequencing.
-- **[Testing](doc/TESTING.md)** — specification, property, proof, parity, timezone, and e2e layers.
+- **[Testing](doc/TESTING.md)** — specification, property, proof, unit, timezone, and e2e layers.
 - **[Proof suite](test/proof/README.md)** — independence, tolerances, and the rule-coverage matrix.
 - **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL license.
 - **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
@@ -156,7 +153,6 @@ three-oceans/
 ├── vitest.proof.config.ts
 ├── playwright.config.ts
 ├── .github/workflows/      # PR CI and tag-triggered Pages release
-├── corpus/                 # candidate bridge; removed in cleanup before launch
 ├── doc/
 ├── public/CNAME            # custom-domain record for threeoceans.ca
 ├── scripts/                # license, artifact, and legacy verification
@@ -173,7 +169,6 @@ three-oceans/
     ├── specification/
     ├── property/
     ├── proof/
-    ├── parity/
     ├── unit/
     └── e2e/
 ```

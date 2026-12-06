@@ -145,7 +145,6 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 The rules above are checked at several levels: hand-calculated specification
 tests, generated-input property invariants, and the mathematical proof suite in
 `test/proof/`. The proof suite derives expected values from this document rather
-than from frozen outputs, and runs independently of the candidate corpus through
-`npm run test:proof`. See [TESTING.md](TESTING.md) and
-[`test/proof/README.md`](../test/proof/README.md) for the coverage matrix and
-tolerance policy.
+than from frozen outputs and is the released numeric gate. See
+[TESTING.md](TESTING.md) and [`test/proof/README.md`](../test/proof/README.md)
+for the coverage matrix and tolerance policy.

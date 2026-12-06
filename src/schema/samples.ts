@@ -10,7 +10,7 @@ export type SampleScenario = {
 const UPDATED_AT = "2026-12-03T15:04:05-05:00";
 
 /**
- * Gallery samples are synthetic starting points, not parity fixtures. Every
+ * Gallery samples are synthetic starting points, not regression fixtures. Every
  * entry is parsed through the canonical schema at module load so a bad sample
  * fails immediately. The model is single-person in v1: there are no couples,
  * joint accounts, or second birthdates to model.
