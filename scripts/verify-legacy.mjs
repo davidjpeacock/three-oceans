@@ -4,9 +4,8 @@
  *
  * Proves the repository no longer carries spreadsheet product code or
  * spreadsheet vocabulary, and that no `.gs` file was added after the recorded
- * pre-web base commit. The historical base commit is supplied with
- * `SHEETS_FINAL_SHA`; before the legacy tags are deleted, the script also
- * accepts the `sheets-final` tag as a local fallback.
+ * pre-web base commit. The historical base commit must be supplied with
+ * `SHEETS_FINAL_SHA`; CI sets it to the recorded pre-web commit.
  *
  * Run with `npm run verify:legacy`.
  */
@@ -55,16 +54,9 @@ if (inside.status !== 0 || inside.stdout.trim() !== "true") {
   fail("run this command inside the git working tree");
 }
 
-const configuredSha = process.env.SHEETS_FINAL_SHA?.trim();
-let baseSha = configuredSha;
+const baseSha = process.env.SHEETS_FINAL_SHA?.trim();
 if (!baseSha) {
-  const tag = git(["rev-parse", "--verify", "sheets-final^{commit}"]);
-  if (tag.status === 0) baseSha = tag.stdout.trim();
-}
-if (!baseSha) {
-  fail(
-    "set SHEETS_FINAL_SHA to the recorded pre-web commit; the sheets-final tag is unavailable",
-  );
+  fail("set SHEETS_FINAL_SHA to the recorded pre-web commit");
 }
 
 const ancestor = git(["merge-base", "--is-ancestor", baseSha, "HEAD"]);

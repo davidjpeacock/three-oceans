@@ -1,7 +1,7 @@
 # Testing Three Oceans
 
-Three Oceans has a pure TypeScript engine and a frozen candidate corpus. The
-test strategy has five automated layers plus an end-to-end layer.
+Three Oceans has a pure TypeScript engine. The test strategy has four automated
+layers plus an end-to-end layer.
 
 ## Quick start
 
@@ -12,15 +12,14 @@ npm test
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm test` | Run everything: unit, component, specification, property, proof, parity |
+| `npm test` | Run everything: unit, component, specification, property, and proof |
 | `npm run test:unit` | Engine and component units |
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
-| `npm run test:proof` | Mathematical proof suite without the corpus |
-| `npm run test:parity` | Frozen candidate corpus comparison |
+| `npm run test:proof` | Mathematical proof suite |
 | `npm run test:e2e` | Playwright against the app; install browsers first |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
-| `npm run verify:legacy` | Source-history and legacy vocabulary checks |
+| `npm run verify:legacy` | Source-history and legacy checks (requires `SHEETS_FINAL_SHA`) |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint, including model purity rules |
@@ -99,52 +98,20 @@ rule from `doc/METHODOLOGY.md` rather than from frozen output:
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see
 `test/proof/README.md` for the independence argument, tolerance table, and
-rule-coverage matrix. It must pass with the corpus excluded:
+rule-coverage matrix. Run it with:
 
 ```bash
 npm run test:proof
 ```
 
 CI runs that command on Node 22 and 24 in a separate job. The normal `npm test`
-still runs parity while the candidate corpus is present.
+also includes the proof tests with the rest of the non-E2E suite.
 
-## 4. Candidate parity corpus
-
-`corpus/` is the frozen numeric bridge used for release-candidate verification.
-It is removed in the cleanup step before launch, once the candidate evidence is
-recorded.
-
-- Seven full cases with labelled rows.
-- 318 digest cases with full inputs and one 16-hex SHA-256 per row.
-- Outputs keyed by stable column ids, never row or column positions.
-- Numbers canonicalised to six fixed decimal places before hashing.
-- Digest cases store their column-id sets, so new output columns do not
-  invalidate old hashes.
-
-The parity suite in `test/parity/` compares projection, debt, drawdown, and
-column-registry coverage. All comparable cases must match. A mismatch is a stop
-condition: fix the engine, not the corpus.
-
-`corpus/known-deviations.json` records old bugs and deliberate changes. Cases
-that cannot be compared because of a recorded extractor artifact are listed in
-`parityExclusions`; their frozen inputs and outputs remain unchanged. The
-`boundary-debt-targeted-missing` case is the current example.
-
-There is no regeneration command. The extractor was deleted with the `.gs`
-engine. New cases may only be added by a reviewed commit; existing values are
-never re-blessed.
-
-The proof suite replaces the corpus as the primary oracle with closed-form
-identities, exhaustive finite-domain enumeration, independent reference
-calculations, and mutation/negative controls. It is independent and green
-without the corpus. Cleanup deletes the corpus, the parity harness, and the
-remaining corpus references after candidate verification is recorded.
-
-## 5. Unit and component tests
+## 4. Unit and component tests
 
 `test/unit/` covers small engine contracts and registry behaviour:
-projection identities, debt rollover, timeline merging, column ids and filters,
-and corpus structure. Component tests live beside the UI:
+projection identities, debt rollover, timeline merging, and column ids and
+filters. Component tests live beside the UI:
 
 - `src/App.test.tsx` covers the default sample landing, the sample menu, saved
   plan restore, header and history navigation, JSON import, and the file
@@ -172,7 +139,7 @@ and corpus structure. Component tests live beside the UI:
 As later UI lands, component tests belong here or beside the components, using
 React Testing Library.
 
-## 6. End-to-end
+## 5. End-to-end
 
 `test/e2e/` is configured with Playwright. It covers:
 
@@ -205,16 +172,16 @@ React Testing Library.
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
 
-## 7. Release sequence
+## 6. Release sequence
 
-- **Release preparation and candidate verification.** Add the built-site e2e
-  and verification CI jobs, configure the custom domain, add the tag-triggered
-  release workflow, and run the full gate with the corpus and parity suite.
-- **Cleanup.** Remove the corpus and parity harness, remove the remaining
-  corpus references, and delete the legacy provenance tags. The release
-  workflow becomes proof-only.
-- **Launch.** Make the repository public, configure Pages and the custom
-  domain, tag `v0.9.0`, deploy, and verify the live site.
+The release gate is proof-only. The tag-triggered workflow runs typecheck, lint,
+the full suite under three timezones, the proof suite, license/artifact/legacy
+checks, e2e, and the build, then deploys Pages.
+
+1. **Cleanup (complete).** The legacy provenance tags are removed. The release
+   workflow is proof-only.
+2. **Launch.** Make the repository public, configure Pages and the custom
+   domain, tag `v0.9.0`, deploy, and verify the live site.
 
 ## Model purity and time
 
@@ -228,8 +195,8 @@ e2e tests.
 ## Reviewing tests
 
 - Never bless a changed number without understanding it.
-- A specification or property failure is evidence; a corpus failure is a stop
-  condition.
+- A specification, property, or proof failure is evidence; investigate before
+  changing a number.
 - Prefer engine entry points for characterization-style tests and internal
   helpers only when the helper is the unit under test.
 - Keep scenario fixtures synthetic; never commit personal financial data.
