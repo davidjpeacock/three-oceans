@@ -13,6 +13,10 @@ import { App } from "./App";
 
 const NOW = "2026-12-03T15:04:05.000Z";
 
+// Import reads the file through an async `text()`/FileReader path, which can
+// exceed the 1 s default wait under CI load.
+const IMPORT_TIMEOUT = 5000;
+
 function renderApp() {
   return render(<App today="2026-12-03" now={() => NOW} />);
 }
@@ -23,7 +27,7 @@ function openSamplesMenu() {
 
 describe("App", () => {
   beforeEach(() => {
-    localStorage.clear();
+    window.localStorage.clear();
     window.history.replaceState(null, "", "/");
   });
 
@@ -179,11 +183,13 @@ describe("App", () => {
 
     fireEvent.change(input, { target: { files: [file] } });
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("heading", { level: 1, name: "Build your plan" }),
-      ).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "Build your plan" },
+        { timeout: IMPORT_TIMEOUT },
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("Plan imported")).toBeInTheDocument();
     expect(screen.getByText(/Loaded from file/)).toBeInTheDocument();
   });
@@ -199,11 +205,13 @@ describe("App", () => {
     });
     fireEvent.change(input, { target: { files: [file] } });
 
-    await waitFor(() => {
-      expect(
-        screen.getByText("This file is not valid JSON"),
-      ).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText(
+        "This file is not valid JSON",
+        {},
+        { timeout: IMPORT_TIMEOUT },
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 1,
