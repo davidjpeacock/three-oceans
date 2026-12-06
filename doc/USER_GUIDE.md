@@ -4,9 +4,9 @@ This is the reference for the scenario fields, the plan builder, and the results
 view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
-The v1 model is single-person: one birthdate, one province, and one set of
-accounts, debts, and pensions. It does not model couples, joint accounts, or a
-second income.
+The model is single-person: one birthdate, one province, and one set of accounts,
+debts, and pensions. It does not model couples, joint accounts, or a second
+income.
 
 ## Starting a plan
 
@@ -14,8 +14,8 @@ The app opens on the **Public-sector pension** sample results, so the summary
 cards, timeline, and charts are visible immediately. The header is the main
 navigation:
 
-- **Samples** opens the sample menu: switch between samples, return to your
-  saved plan, or browse all samples.
+- **Samples** opens the sample menu: switch between samples, return to your saved
+  plan, or browse all samples.
 - **Back to results** appears on the sample chooser when there is a current
   sample or saved plan to return to.
 - **View results** appears in the editor; it is not a permanent header tab.
@@ -25,7 +25,7 @@ navigation:
 - **Customize this sample** turns the sample you are viewing into an editable
   draft.
 
-If a valid saved draft exists, the app opens on that plan’s results instead. If
+If a valid saved draft exists, the app opens on that plan's results instead. If
 the saved draft has validation errors, it opens in the editor. Browser
 back/forward moves between these views; it does not undo individual field edits.
 
@@ -54,7 +54,7 @@ errors, not silent defaults.
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Horizon** | Length and unit (`Years` or `Months`) for the pre-retirement projection. The projection auto-extends to the drawdown opening month. |
-| **Desired after-tax income** | Annual after-tax target in today’s dollars. The drawdown engine indexes it over time. |
+| **Desired after-tax income** | Annual after-tax target in today's dollars. The drawdown engine indexes it over time. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
 | **OAS base at 65** | Annual OAS at age 65; adjusted for start age and the age-75 increase. |
@@ -65,7 +65,7 @@ errors, not silent defaults.
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return.
 
-**Account type is required and is the account’s legal identity:**
+**Account type is required and is the account's legal identity:**
 
 | Type | Retirement question | Enters drawdown |
 | :--- | :--- | :--- |
@@ -74,12 +74,11 @@ balance, a monthly contribution, and an annual return.
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
-| `Non-Registered` | Not asked in v1 | Never; projection-only |
+| `Non-Registered` | Not asked | Never; projection-only |
 
-The type is never inferred from the account name or vehicle. A TFSA marked
-“not retirement” contributes to net worth during the pre-retirement projection
-but has no drawdown columns. Non-Registered drawdown is a future modelling
-feature.
+The type is never inferred from the account name or vehicle. A TFSA marked "not
+retirement" contributes to net worth during the pre-retirement projection but
+has no drawdown columns. Non-Registered accounts do not enter drawdown.
 
 ### Dated contributions and withdrawals
 
@@ -99,8 +98,8 @@ appear in the first projection row.
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Dated amount, optionally targeted at a specific loan. |
 
-Debt is shown in a separate panel and chart. It is not merged into the
-net-worth line.
+Debt is shown in a separate panel and chart. It is not merged into the net-worth
+line.
 
 ## Pensions
 
@@ -140,31 +139,31 @@ data table remains in the original card.
 ### Print report
 
 **Print report** in the results header opens the browser print dialog. The
-browser chooses the destination: a printer, or a virtual “Save as PDF” /
-“Print to file” option where the browser offers one. Three Oceans does not
-generate a report file itself; JSON remains the durable save. The browser may
-add its own date, page title/URL, and page number outside the report; turn off
+browser chooses the destination: a printer, or a virtual "Save as PDF" /
+"Print to file" option where the browser offers one. Three Oceans does not
+generate a report file itself; JSON remains the durable save. The browser may add
+its own date, page title/URL, and page number outside the report; turn off
 **Headers and footers** in the print dialog if you want only the Three Oceans
 report.
 
 The printed report includes the report masthead, summary cards, assumptions
 stamp, overview and detail charts, the print-grid tables, the debt panel, the
-footer legal line, the disclaimer, and the source URL. Screen navigation,
-expand controls, and the chart data-table disclosures are omitted; the print
-grid replaces the screen tables and mobile cards. The results arrangement
-carries into print: the overview and income charts use the full report width,
-while the tax, composition, and debt charts are two-up to save paper. The
-full-width charts are sized for the paper rather than the device, so printing
-from a phone still fills the report card. Chart cards, summary cards, and the
-assumptions stamp stay on one page where possible, table headers repeat, and
-rows are not split. The print columns keep totals and drop component columns so
-the grid fits Letter and A4; printed text stays at roughly 7pt or larger.
+footer legal line, the disclaimer, and the source URL. Screen navigation, expand
+controls, and the chart data-table disclosures are omitted; the print grid
+replaces the screen tables and mobile cards. The results arrangement carries into
+print: the overview and income charts use the full report width, while the tax,
+composition, and debt charts are two-up to save paper. The full-width charts are
+sized for the paper rather than the device, so printing from a phone still fills
+the report card. Chart cards, summary cards, and the assumptions stamp stay on
+one page where possible, table headers repeat, and rows are not split. The print
+columns keep totals and drop component columns so the grid fits Letter and A4;
+printed text stays at roughly 7pt or larger.
 
 ### Mobile and print
 
 Desktop shows the full column set. Mobile shows a card per period with period,
-age, net worth, after-tax income, and other primary columns. Print uses the
-print column priority (totals kept, component columns dropped) and includes the
+age, net worth, after-tax income, and other primary columns. Print uses the print
+column priority (totals kept, component columns dropped) and includes the
 assumptions stamp, charts, tables, disclaimer, and page-break rules.
 
 ### Keyboard and accessibility
@@ -181,25 +180,25 @@ assumptions stamp, charts, tables, disclaimer, and page-break rules.
   keyboard reachable.
 - Required fields are announced, and each field points assistive technology at
   its hint and error text. The visual charts are hidden from assistive
-  technology; each chart’s data table is the accessible alternative.
+  technology; each chart's data table is the accessible alternative.
 
 ## Saving and sharing
 
 - **JSON is canonical.** Inputs only; results are recomputed. The file is
   re-importable and version-stamped.
 - **Print** is a report, not a portable save format.
-- **Local autosave** is a convenience cache, not a backup. The status strip
-  shows when the draft was last autosaved and when it was last saved to a file.
+- **Local autosave** is a convenience cache, not a backup. The status strip shows
+  when the draft was last autosaved and when it was last saved to a file.
 - **Import errors** distinguish malformed JSON, an unsupported schema version,
   and field validation problems. A failed import does not change the current
   plan.
-- URL-encoded scenarios are not part of v1; financial data does not belong in
+- URL-encoded scenarios are not supported; financial data does not belong in
   browser history or an email thread by accident.
 
 A JSON download is the durable save. Clearing site data, private browsing, or a
 profile reset can remove the autosave without warning. The browser may offer a
-best-effort warning when leaving with an unsaved draft, but mobile browsers
-often suppress that prompt.
+best-effort warning when leaving with an unsaved draft, but mobile browsers often
+suppress that prompt.
 
 ## Validation
 
@@ -218,7 +217,7 @@ Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
 - **License** and **Third-party notices** links;
-- a **Source code** link to the project’s GitHub repository;
+- a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
 
 The license, disclaimer, and third-party notice pages are generated from the
