@@ -175,6 +175,10 @@ The tag-triggered release workflow in `.github/workflows/release.yml`:
   the cleanup outcome in its summary. If cleanup fails, delete the `smoke-*` tag
   by hand; the `v*` ruleset does not cover it.
 
+The dispatch path checks out the tag's tree, so the tag must carry the current
+toolchain files. `v0.9.0` predates `.nvmrc` and fails at **Set up Node**; tags
+created after the Node 26 change are the first that can be dispatched.
+
 A new workflow file cannot be dispatched until it exists on the default branch,
 so `Release smoke` gets its first run after the change merges.
 
