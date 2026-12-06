@@ -55,7 +55,7 @@ Open the URL Vite prints. The dev server uses the root base path.
 
 ```bash
 npm test                  # unit, component, specification, property, and proof
-npm run test:proof        # mathematical proof suite
+npm run test:proof        # proof gate (all non-E2E suites)
 npm run typecheck
 npm run lint
 npm run build             # production bundle in dist/

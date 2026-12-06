@@ -1,15 +1,12 @@
 # GitHub Repository Settings
 
 This document records the repository settings that enforce the development and
-release workflow. It is maintainer-facing. The settings below are in place for
-the live v0.9.0 site.
+release workflow. It is maintainer-facing.
 
 The CI workflow can fail a pull request, but it cannot prevent a direct push or
 an administrator bypass. Those rules must be configured in GitHub.
 
 ## 1. Branch ruleset for `main`
-
-The `main` ruleset is active. Keep these settings:
 
 - **Bypass list:** empty.
 - **Restrict deletions:** enabled.
@@ -21,12 +18,12 @@ The `main` ruleset is active. Keep these settings:
     second technical reviewer joins.
   - Code Owner review: optional until there is a second maintainer.
 - **Require status checks to pass:** enabled.
-  - Required checks: **`CI gate`** and **`Proof suite`** (both the Node 22 and
-    24 matrix entries), **`End-to-end (built site)`**, and
+  - Required checks: **`CI gate`** and **`Proof suite`** (both the Node 22 and 24
+    matrix entries), **`End-to-end (built site)`**, and
     **`Verification (licenses, artifacts, legacy)`**.
-  - The proof, e2e, and verification jobs run on pull requests only; they do
-    not run on pushes to `main`. `CI gate` still runs the proof tests as part
-    of `npm test` on `main`.
+  - The proof, e2e, and verification jobs run on pull requests only; they do not
+    run on pushes to `main`. `CI gate` still runs the proof tests as part of
+    `npm test` on `main`.
   - Require branches to be up to date before merging.
 - **Require conversation resolution:** enabled.
 - **Require linear history:** enabled.
@@ -34,27 +31,22 @@ The `main` ruleset is active. Keep these settings:
 
 `CI gate` is the main job in `.github/workflows/ci.yml`. It installs, typechecks,
 lints, runs the full suite under three timezones, and builds on Node 22 and 24.
-`Proof suite` is the parallel proof job; it runs `npm run test:proof` and the
-mathematical proof suite is the released numeric gate. `End-to-end (built site)`
-runs the Playwright suite against the built site, and
-`Verification (licenses, artifacts, legacy)` runs the license audit, legacy
-source check, build, and artifact check. The proof, e2e, and verification jobs
-are pull-request checks; `CI gate` still includes the proof tests on `main`.
-There are no path filters, so the checks cannot remain “Expected” for a
-docs-only PR.
+`Proof suite` runs `npm run test:proof` and is the numeric gate.
+`End-to-end (built site)` runs Playwright against the built site.
+`Verification (licenses, artifacts, legacy)` runs the license audit, the
+source-history check, the build, and the artifact check. There are no path
+filters, so the checks cannot remain "Expected" for a docs-only pull request.
 
 ## 2. Tag ruleset for releases
 
-The `v*` tag ruleset is active:
+The `v*` tag ruleset:
 
 - **Enforcement status:** active.
 - **Bypass list:** empty.
 - **Restrict updates:** enabled.
 - **Restrict deletions:** enabled.
 
-This prevents a published release tag from moving or disappearing. The legacy
-provenance tags were removed during cleanup; `v0.9.0` is the release tag and is
-retained.
+This prevents a published release tag from moving or disappearing.
 
 ## 3. Pull request and merge settings
 
@@ -63,41 +55,23 @@ retained.
 - Allow squash merging: enabled.
 - Allow rebase merging: enabled.
 - Allow merge commits: disabled.
-- Keep PR titles meaningful; release notes use generated notes.
-
-Recommended loop:
-
-1. Create a short-lived branch.
-2. Open a PR.
-3. Self-review the diff and the test evidence.
-4. Let `CI gate`, `Proof suite`, `End-to-end (built site)`, and
-   `Verification (licenses, artifacts, legacy)` pass.
-5. The maintainer rebase-merges or squash-merges explicitly. Agents never
-   merge.
+- Keep pull request titles meaningful; release notes use generated notes.
 
 ## 4. Pages settings
 
-Configured for the live v0.9.0 site:
-
-- **Repository visibility:** public. The footer links to the repository, and the
-  release workflow refuses to deploy from a private repository.
+- **Repository visibility:** public. The release workflow refuses to deploy from
+  a private repository.
 - **Source:** GitHub Actions, not a branch.
 - **Environment:** `github-pages`; `main` and the `v*` tag pattern are allowed
   under **Deployment branches and tags**.
-- **Artifact:** the `dist/` directory produced by `npm run build`, including the
+- **Artifact:** the `dist/` directory from `npm run build`, including the
   generated legal pages, canonical legal file copies, and `CNAME`.
 - **Custom domain:** `three-oceans.ca`, with `www.three-oceans.ca` redirecting to
   the apex. Enter the apex in **Settings → Pages → Custom domain**.
-- **CNAME file:** with GitHub Actions publishing, GitHub ignores the committed
-  `CNAME` for domain configuration. `public/CNAME` is a repository record and
-  ships in `dist/`; the Pages setting is authoritative.
-- **DNS:** apex `A` records `185.199.108.153`–`185.199.111.153`, optional
-  `AAAA` records, and a `www` `CNAME` to `davidjpeacock.github.io`. See
-  [RELEASING.md](RELEASING.md) for the full DNS and HTTPS sequence.
 - **HTTPS:** enforced.
 
-No Google credentials, OAuth client, refresh token, or repository secret is
-needed. If a secret appears, treat it as a regression in the architecture.
+DNS, HTTPS provisioning, and the Pages runbook are in
+[RELEASING.md](RELEASING.md).
 
 ## 5. Actions settings
 
@@ -106,12 +80,14 @@ needed. If a secret appears, treat it as a regression in the architecture.
 - Pull-request CI uses `contents: read`; the release workflow requests
   `contents: write`, `pages: write`, and `id-token: write` only in the jobs that
   need them.
-- Disable “Allow GitHub Actions to create and approve pull requests.”
+- Disable "Allow GitHub Actions to create and approve pull requests."
+- No repository secret is configured. If one appears, treat it as an architecture
+  regression.
 
 ## 6. Accepted operational limits
 
-- No per-PR preview deployment on GitHub Pages. If previews become important,
-  move to Cloudflare Pages without changing the build artifact.
+- No per-pull-request preview deployment on GitHub Pages. If previews become
+  important, move to Cloudflare Pages without changing the build artifact.
 - No usage analytics or access-log product analytics. Do not add tracking to a
   financial tool.
 - GitHub Pages has no server-side code; all calculation is client-side.

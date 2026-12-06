@@ -1,7 +1,7 @@
 # Testing Three Oceans
 
-Three Oceans has a pure TypeScript engine. The test strategy has four automated
-layers plus an end-to-end layer.
+Three Oceans has a pure TypeScript engine. The strategy has four automated layers
+plus an end-to-end layer, and one of those layers is the numeric gate.
 
 ## Quick start
 
@@ -12,36 +12,42 @@ npm test
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm test` | Run everything: unit, component, specification, property, and proof |
+| `npm test` | Everything: unit, component, specification, property, and proof |
 | `npm run test:unit` | Engine and component units |
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
-| `npm run test:proof` | Mathematical proof suite |
-| `npm run test:e2e` | Playwright against the app; install browsers first |
+| `npm run test:proof` | Non-E2E suites in a dedicated job; includes the proof gate |
+| `npm run test:e2e` | Playwright against the built site; install browsers first |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
-| `npm run verify:legacy` | Source-history and legacy checks (requires `SHEETS_FINAL_SHA`) |
+| `npm run verify:legacy` | Source-history and vocabulary checks; requires `SHEETS_FINAL_SHA` |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run typecheck` | TypeScript strict check |
-| `npm run lint` | ESLint, including model purity rules |
+| `npm run lint` | ESLint, including the model purity rules |
 | `npm run build` | Production bundle |
+
+For the source-history check, supply the recorded base commit:
+
+```bash
+SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
+```
 
 CI runs on Node 22 and 24 and repeats the full suite under
 `TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI also runs
-the separate proof, built-site e2e, and verification jobs; main pushes run the
-`CI gate`, which includes the proof tests through `npm test`. The tag-triggered
-release workflow runs the full gate against the release tag.
+the separate proof, built-site e2e, and verification jobs; the release workflow
+runs the full gate against a tag. See [RELEASING.md](RELEASING.md) for the
+release gate.
 
 ## 1. Specification tests
 
 `test/specification/` asserts hand-calculated correctness:
 
-- 2026 federal/provincial tax totals, marginal-rate changes, federal and
-  Manitoba BPA phaseouts, Ontario surtax/health premium, and Quebec abatement;
+- 2026 federal/provincial tax totals, marginal-rate changes, federal and Manitoba
+  BPA phaseouts, Ontario surtax/health premium, and Quebec abatement;
 - OAS clawback threshold and cap behaviour;
 - LIF maximums and CRA minimums at age and jurisdiction boundaries;
 - parser and date behaviour, including rejection of invalid dates;
-- debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess
-  lump sums, and cascading overpayment;
+- debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess lump
+  sums, and cascading overpayment;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
 - time determinism and clock-boundary fixtures.
@@ -73,8 +79,8 @@ changing an invariant.
 
 ## 3. Mathematical proof suite
 
-`test/proof/` is the mathematical correctness gate. It derives each financial
-rule from `doc/METHODOLOGY.md` rather than from frozen output:
+`test/proof/` is the numeric gate. It derives each financial rule from
+`doc/METHODOLOGY.md` rather than from recorded outputs:
 
 - **Tax:** closed-form bracket integration, continuity and marginal rates, BPA
   phaseouts, surtax, abatement, health premium, OAS clawback, and the gross-up
@@ -104,40 +110,40 @@ rule-coverage matrix. Run it with:
 npm run test:proof
 ```
 
-CI runs that command on Node 22 and 24 in a separate job. The normal `npm test`
-also includes the proof tests with the rest of the non-E2E suite.
+CI runs that command on Node 22 and 24 in a separate job. The command executes
+the same non-E2E suites as `npm test`, so the proof result keeps its own CI
+signal.
 
 ## 4. Unit and component tests
 
-`test/unit/` covers small engine contracts and registry behaviour:
-projection identities, debt rollover, timeline merging, and column ids and
-filters. Component tests live beside the UI:
+`test/unit/` covers small engine contracts and registry behaviour: projection
+identities, debt rollover, timeline merging, and column ids and filters.
+Component tests live beside the UI:
 
 - `src/App.test.tsx` covers the default sample landing, the sample menu, saved
   plan restore, header and history navigation, JSON import, and the file
   indicator;
-- `src/ui/form/draft.test.ts` covers sample round-trips, draft parsing,
-  required values, account type switching, and referential cleanup;
+- `src/ui/form/draft.test.ts` covers sample round-trips, draft parsing, required
+  values, account type switching, and referential cleanup;
 - `src/ui/form/ScenarioForm.test.tsx` covers blur validation, the required
-  account type, conditional TFSA fields, warnings, and error summaries;
+  account type, conditional TFSA fields, warnings, error summaries, required
+  announcements, and the TFSA checkbox hint;
 - `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
   failed writes, malformed saves, and JSON import errors;
 - `src/io/print.test.ts` covers the browser print-dialog call;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-  fallbacks, the print masthead, mobile periods, and the “only filled sections”
+  fallbacks, the print masthead, mobile periods, and the "only filled sections"
   rule;
 - `test/unit/timeline.test.ts` covers the print column priority (totals kept,
   component columns dropped);
-- `src/ui/form/ScenarioForm.test.tsx` covers required announcements and the
-  TFSA checkbox hint in addition to validation behaviour;
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
   disclaimer link, version and copyright text, the print source line, and the
   withheld source link;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
   the page manifest, and byte-for-byte artifact copies.
 
-As later UI lands, component tests belong here or beside the components, using
-React Testing Library.
+Component tests use React Testing Library and belong here or beside the component
+they cover.
 
 ## 5. End-to-end
 
@@ -171,17 +177,6 @@ React Testing Library.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
-
-## 6. Release sequence
-
-The release gate is proof-only. The tag-triggered workflow runs typecheck, lint,
-the full suite under three timezones, the proof suite, license/artifact/legacy
-checks, e2e, and the build, then deploys Pages.
-
-1. **Cleanup (complete).** The legacy provenance tags are removed. The release
-   workflow is proof-only.
-2. **Launch.** Make the repository public, configure Pages and the custom
-   domain, tag `v0.9.0`, deploy, and verify the live site.
 
 ## Model purity and time
 
