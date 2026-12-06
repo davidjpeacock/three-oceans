@@ -19,7 +19,7 @@ runs in the browser.
   notices. Do not add a duplicate `COPYING` file.
 - Version: **`0.9.0`** is the approved web release. The maintainer tags
   `v0.9.0` and retains it. Do not reintroduce `1.0.0` placeholders.
-- Hosting: **`https://threeoceans.ca/`**; `www.threeoceans.ca` redirects to the
+- Hosting: **`https://three-oceans.ca/`**; `www.three-oceans.ca` redirects to the
   apex. The repository becomes public before the release is tagged. The footer
   links to the GitHub repository, so the site must not be deployed before that
   release makes the repository public.
@@ -232,7 +232,7 @@ changes, record it with a regression test and update the relevant doc.
   in-site links from `import.meta.env.BASE_URL`; keep the full canonical
   `LICENSE`, `NOTICE`, `DISCLAIMER.md`, and `THIRD_PARTY_NOTICES.md` in the
   artifact. The footer's **Source code** link points at the GitHub repository.
-- **Hosting:** canonical URL is `https://threeoceans.ca/`, with `www` redirecting
+- **Hosting:** canonical URL is `https://three-oceans.ca/`, with `www` redirecting
   to the apex. `base` is `/`, `public/CNAME` names the custom domain, and
   Playwright uses the root URL. Do not hard-code a repository-path base in new
   links.

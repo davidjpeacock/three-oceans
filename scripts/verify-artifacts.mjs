@@ -58,8 +58,8 @@ if (problems.length > 0) {
 }
 
 const cname = readFileSync(join(dist, "CNAME"), "utf8").trim();
-if (cname !== "threeoceans.ca") {
-  problems.push(`dist/CNAME is ${JSON.stringify(cname)}; expected "threeoceans.ca"`);
+if (cname !== "three-oceans.ca") {
+  problems.push(`dist/CNAME is ${JSON.stringify(cname)}; expected "three-oceans.ca"`);
 }
 
 const indexHtml = readFileSync(join(dist, "index.html"), "utf8");

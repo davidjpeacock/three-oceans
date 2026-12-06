@@ -1,7 +1,7 @@
 # Releasing Three Oceans
 
 This is the maintainer runbook for versioning, verifying, and publishing the
-static web app at `https://threeoceans.ca/`.
+static web app at `https://three-oceans.ca/`.
 
 The release gate is proof-only. The cleanup is complete and the legacy
 provenance tags were removed; the proof suite is the released numeric gate.
@@ -73,7 +73,7 @@ Before tagging:
 
 ## 4. Custom domain and DNS
 
-Canonical domain: `threeoceans.ca`. `www.threeoceans.ca` redirects to the apex.
+Canonical domain: `three-oceans.ca`. `www.three-oceans.ca` redirects to the apex.
 
 With GitHub Actions publishing, GitHub does not use a `CNAME` file to configure
 the domain. The committed `public/CNAME` is a repository record and ships in
@@ -85,14 +85,14 @@ This prevents another GitHub Pages site from claiming the domain.
 
 1. Personal account: **Settings → Pages → Add a domain**. Organization:
    **Organization settings → Pages → Add a domain**.
-2. Enter `threeoceans.ca`.
+2. Enter `three-oceans.ca`.
 3. Add the TXT record GitHub displays, named
    `_github-pages-challenge-davidjpeacock` unless GitHub shows a different name.
 4. Wait for DNS propagation, then click **Verify**.
 
 ### 4.2 Add the custom domain in the repository
 
-**Settings → Pages → Custom domain → `threeoceans.ca` → Save.**
+**Settings → Pages → Custom domain → `three-oceans.ca` → Save.**
 
 Enter the apex, not `www`, and do not include `https://`. GitHub may show “DNS
 check in progress”; that is expected.
@@ -123,9 +123,9 @@ check in progress”; that is expected.
 Verify:
 
 ```bash
-dig threeoceans.ca +noall +answer -t A
-dig threeoceans.ca +noall +answer -t AAAA
-dig www.threeoceans.ca +nostats +nocomments +nocmd
+dig three-oceans.ca +noall +answer -t A
+dig three-oceans.ca +noall +answer -t AAAA
+dig www.three-oceans.ca +nostats +nocomments +nocmd
 ```
 
 When GitHub sees the records, **Settings → Pages** shows “DNS check successful.”
@@ -139,7 +139,7 @@ the certificate. Do not remove and re-add the custom domain repeatedly. If it
 stays unavailable, check for conflicting records, a CAA record that blocks the
 certificate authority, or a Cloudflare proxy.
 
-Once enforced, `http://threeoceans.ca/` redirects to HTTPS.
+Once enforced, `http://three-oceans.ca/` redirects to HTTPS.
 
 ## 5. Tagging and release workflow
 
@@ -168,12 +168,12 @@ No Google account, OAuth client, refresh token, or secret is involved.
 ## 6. Post-release verification
 
 ```bash
-curl -I http://threeoceans.ca/           # 301 -> https://threeoceans.ca/
-curl -I https://threeoceans.ca/          # 200
-curl -I https://www.threeoceans.ca/      # 301 -> https://threeoceans.ca/
-curl -I https://www.threeoceans.ca/legal/license.html
-# 301 -> https://threeoceans.ca/legal/license.html
-curl -I https://threeoceans.ca/legal/license.html
+curl -I http://three-oceans.ca/           # 301 -> https://three-oceans.ca/
+curl -I https://three-oceans.ca/          # 200
+curl -I https://www.three-oceans.ca/      # 301 -> https://three-oceans.ca/
+curl -I https://www.three-oceans.ca/legal/license.html
+# 301 -> https://three-oceans.ca/legal/license.html
+curl -I https://three-oceans.ca/legal/license.html
 # 200
 ```
 
