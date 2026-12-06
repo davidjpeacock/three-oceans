@@ -27,7 +27,6 @@
     "scripts",
     "test/setup.ts",
     "test/e2e",
-    "test/parity",
     "test/proof",
     "test/property",
     "test/specification",

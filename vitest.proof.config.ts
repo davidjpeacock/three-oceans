@@ -2,9 +2,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
- * The proof gate. It runs every non-corpus test so the proof suite can be shown
- * to pass without the frozen candidate corpus. The normal `npm test` still runs
- * parity through `vite.config.ts` while the candidate bridge is present.
+ * The proof gate. It runs the non-E2E suites in a dedicated job so the
+ * mathematical proof suite has its own signal alongside the full `npm test`
+ * gate.
  */
 export default defineConfig({
   plugins: [react()],
@@ -19,12 +19,7 @@ export default defineConfig({
       "test/proof/**/*.test.ts",
       "test/unit/**/*.test.ts",
     ],
-    exclude: [
-      "**/node_modules/**",
-      "**/dist/**",
-      "test/parity/**",
-      "test/unit/corpus-inputs.test.ts",
-    ],
+    exclude: ["**/node_modules/**", "**/dist/**"],
     css: true,
   },
 });
