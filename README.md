@@ -4,12 +4,12 @@
 
 Canadian retirement and debt-payoff modelling, in your browser.
 
-**Three Oceans** is an open-source, client-side modelling tool for Canadian
-retirement income, portfolio accumulation, and debt payoff. It runs entirely in
-the browser: no account, no backend, no upload, no analytics.
+**Three Oceans** is an open-source, client-side modeller for Canadian retirement
+income, portfolio accumulation, and debt payoff. It runs entirely in the browser:
+no account, no backend, no upload, no analytics.
 
-The production site is live at **https://three-oceans.ca/**. It is published
-from a tag-triggered GitHub Pages workflow; `v0.9.0` is the current release.
+The production site is **https://three-oceans.ca/**. Releases are tagged `v*`
+and published from a tag-triggered GitHub Pages workflow.
 
 ---
 
@@ -38,70 +38,34 @@ from a tag-triggered GitHub Pages workflow; `v0.9.0` is the current release.
 
 The model is educational and informational only. It is not financial, tax, or
 legal advice. Read [DISCLAIMER.md](DISCLAIMER.md). The print report is a report,
-not a portable save format; JSON remains the durable file.
+not a portable save format; JSON is the durable file.
 
 ---
 
-## Project status
+## Run it locally
 
-**v0.9.0 is released and live at https://three-oceans.ca/.** Release-candidate
-verification, the source-tree cleanup, and the public launch are complete.
-
-- pure TypeScript model for projection, debt, drawdown, tax, and timeline;
-- v1 scenario schema with explicit account types and validation;
-- specification, property, mathematical proof, unit, component, and timezone
-  tests;
-- independent proof references, full-domain checks, and financial-rule negative
-  controls in `test/proof/`;
-- column registry for desktop, mobile, and print, including print priorities
-  that keep totals and drop component columns;
-- results view with summary cards, an overview chart, desktop tables, mobile
-  cards, detail charts, a debt panel, and an assumptions stamp; the income chart
-  is a full-width panel with tax/composition side by side beneath it;
-- frozen table headers and first columns, plus expandable chart dialogs;
-- a browser print report with page-break rules and Letter/A4 coverage, including
-  fixed-size print copies for every chart card so desktop and mobile printing
-  fill the report card;
-- axe checks on the form, results view, gallery, chart tables, and dialog, plus
-  keyboard paths and contrast/focus fixes;
-- sample gallery, collapsible plan form, inline validation, warnings, local
-  autosave, and JSON import/export;
-- default sample results on first load, with header sample switching, saved-plan
-  restore, and browser-history view navigation;
-- a debt-only sample with debt-focused summary and payoff surfaces;
-- the self-hosted Mulish typeface under the SIL Open Font License;
-- one shared site footer on every view, readable license, disclaimer, and
-  third-party notice pages, a GitHub source link, and the canonical legal files
-  in the build.
-
-The tag-triggered Pages workflow publishes `dist/` to `https://three-oceans.ca/`
-when a release is tagged. The [v0.9.0
-release](https://github.com/davidjpeacock/three-oceans/releases/tag/v0.9.0) ships
-the matching `three-oceans-v0.9.0.zip`.
-
----
-
-## Quick start
-
-Requires Node 20.19+ for development.
+Requires Node 20.19+ and npm.
 
 ```bash
 npm ci
-npm run dev       # local Vite server
-npm test          # unit + specification + property + proof
-npm run test:proof # mathematical proof suite
-npm run typecheck
-npm run lint
-npm run verify:licenses # dependency license allowlist
-npm run build     # production bundle in dist/
-npm run verify:artifacts # checks the built dist/ artifact
-SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
-npm run preview   # preview the production bundle
-npx playwright install chromium
-npm run test:e2e  # built-site, accessibility, keyboard, and print tests
+npm run dev
 ```
 
-The built site uses the root base path and targets the custom domain.
+Open the URL Vite prints. The dev server uses the root base path.
+
+```bash
+npm test                  # unit, component, specification, property, and proof
+npm run test:proof        # mathematical proof suite
+npm run typecheck
+npm run lint
+npm run build             # production bundle in dist/
+npm run preview           # serve the production bundle
+npx playwright install chromium
+npm run test:e2e          # built-site, accessibility, keyboard, and print tests
+```
+
+The full command reference, including the license, artifact, and source-history
+checks, is in [doc/TESTING.md](doc/TESTING.md).
 
 ---
 
@@ -118,24 +82,31 @@ The built site uses the root base path and targets the custom domain.
 
 ## Documentation
 
-- **[Getting Started](doc/GETTING_STARTED.md)** — run the app locally and build it.
-- **[User Guide](doc/USER_GUIDE.md)** — scenario fields, results, and validation.
+- **[AGENTS.md](AGENTS.md)** — architecture, invariants, and the rules for
+  changing this repository.
+- **[User Guide](doc/USER_GUIDE.md)** — scenario fields, results, print, and
+  validation.
 - **[Methodology & Assumptions](doc/METHODOLOGY.md)** — financial rules and
   sequencing.
-- **[Testing](doc/TESTING.md)** — specification, property, proof, unit, timezone, and e2e layers.
-- **[Proof suite](test/proof/README.md)** — independence, tolerances, and the rule-coverage matrix.
-- **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL license.
-- **[Releasing](doc/RELEASING.md)** — versioning, tags, build, and Pages deployment.
-- **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check policy.
+- **[Testing](doc/TESTING.md)** — the test layers, every command, and the proof
+  gate.
+- **[Proof suite](test/proof/README.md)** — independence, tolerances, and the
+  rule-coverage matrix.
+- **[Releasing](doc/RELEASING.md)** — versioning, tags, build, DNS, and Pages
+  deployment.
+- **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check
+  policy.
+- **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL
+  license.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
 - **[License](LICENSE)** — the full GPL-3.0-only text.
 - **[Notice](NOTICE)** — project ownership and SPDX identifier.
 - **[Third-party notices](THIRD_PARTY_NOTICES.md)** — dependencies, fonts, and
   licenses.
 
-The running app shows the same disclaimer, license, and notice links in its shared
-footer. The build writes readable copies of those pages under `legal/` and copies
-the canonical files into `dist/`.
+The running app shows the same disclaimer, license, and notice links in its
+shared footer. The build writes readable copies of those pages under `legal/`
+and copies the canonical files into `dist/`.
 
 ---
 
@@ -154,14 +125,14 @@ three-oceans/
 ├── vite.config.ts
 ├── vitest.proof.config.ts
 ├── playwright.config.ts
-├── .github/workflows/      # PR CI and tag-triggered Pages release
+├── .github/workflows/      # CI and the tag-triggered Pages release
 ├── doc/
 ├── public/CNAME            # custom-domain record for three-oceans.ca
-├── scripts/                # license, artifact, and legacy verification
+├── scripts/                # license, artifact, source-history, and legal checks
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
-│   ├── io/                 # local storage, JSON import/export
+│   ├── io/                 # local storage, JSON import/export, print
 │   ├── ui/                 # shell, footer, form, gallery, results, charts
 │   ├── assets/fonts/       # self-hosted Mulish WOFF2 + OFL license
 │   ├── fonts.css           # @font-face declaration
@@ -175,12 +146,30 @@ three-oceans/
     └── e2e/
 ```
 
-`src/ui/` holds the gallery, form, results view, and timeline surfaces.
-`src/io/` holds the versioned autosave envelope and canonical JSON handling.
-`src/assets/fonts/` holds the self-hosted Mulish WOFF2 and its OFL license.
-`scripts/` holds the license, artifact, and legacy verification commands plus
-the build-time legal page generator. The canonical legal text stays at the
-repository root; `dist/` receives generated pages and byte-identical copies.
+`src/model/` holds the engine and the column registry. `src/schema/` owns the
+scenario shape and migration. `src/io/` holds the autosave envelope, canonical
+JSON handling, and the print call. `src/ui/` holds the gallery, form, results
+view, and timeline surfaces. The canonical legal text stays at the repository
+root; `dist/` receives generated pages and byte-identical copies.
+
+---
+
+## Troubleshooting
+
+| Symptom | Check |
+| :--- | :--- |
+| `npm ci` fails | Use Node 20.19+; CI uses Node 22 and 24. |
+| The page is blank | Run `npm run build` and inspect the Vite error output. |
+| Imported JSON is rejected | Validation errors are field-specific; fix the named field. |
+| A scenario disappeared | `localStorage` is not a backup. Import the last JSON file. |
+| E2E tests cannot find a browser | Run `npx playwright install chromium` first. |
+
+---
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md). Work on a short-lived branch from `main`, commit in
+focused steps, and open a pull request for CI to verify. The maintainer merges.
 
 ---
 
