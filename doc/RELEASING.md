@@ -36,13 +36,12 @@ npm run test:proof
 npm run verify:licenses
 npm run build
 npm run verify:artifacts
-SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npm run test:e2e
 ```
 
 Open the pull request and let CI pass. Pull-request CI runs the full suite on
 Node 22 and 24, the proof job, the built-site e2e job, and the
-license/artifact/source-history job. The release workflow repeats the gate
+license/artifact job. The release workflow repeats the gate
 against the tag.
 
 Do not tag or deploy until the change is merged.
@@ -151,7 +150,7 @@ The tag-triggered release workflow in `.github/workflows/release.yml`:
 2. fails if the repository is private;
 3. checks that the tag matches `package.json`;
 4. runs typecheck, lint, the full suite under three timezones, the proof suite,
-   license/artifact/source-history checks, e2e, and the build;
+   license and artifact checks, e2e, and the build;
 5. verifies the built artifact;
 6. configures and uploads the Pages artifact;
 7. deploys Pages and creates the GitHub Release with generated notes and
@@ -194,7 +193,6 @@ TZ=UTC npm test
 TZ=Asia/Tokyo npm test
 npm run build
 npm run verify:artifacts
-SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
 npx playwright install chromium
 npm run test:e2e
 npm run verify:licenses

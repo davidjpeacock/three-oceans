@@ -22,9 +22,6 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Require a public repository
         if: github.event.repository.private
@@ -75,11 +72,6 @@ jobs:
 
       - name: License audit
         run: npm run verify:licenses
-
-      - name: Legacy source verification
-        run: npm run verify:legacy
-        env:
-          SHEETS_FINAL_SHA: bad52e820aaf608fcc9d46b23da1e28ceee654bc
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6

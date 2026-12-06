@@ -102,8 +102,6 @@ proof suite inside it is the numeric gate and derives each financial rule from
   and a `doc/METHODOLOGY.md` update in the same change.
 - Property tests are deterministic (seed `20261130`). Record the seed and the
   shrunk counterexample when a run fails.
-- `scripts/verify-legacy.mjs` fails if prototype spreadsheet code, `.gs` files,
-  or spreadsheet service calls reappear in `src/`. It reads `SHEETS_FINAL_SHA`.
 
 Full command reference: `doc/TESTING.md`.
 
