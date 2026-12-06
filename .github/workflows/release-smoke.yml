@@ -52,8 +52,19 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SMOKE_TAG: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+      ASSET: three-oceans-smoke-${{ github.run_id }}-${{ github.run_attempt }}.zip
 
     steps:
+      - name: Announce the smoke run
+        run: |
+          {
+            echo "### Release smoke"
+            echo
+            echo "- Tag: \`${SMOKE_TAG}\`"
+            echo "- Asset: \`${ASSET}\`"
+            echo "- Creating a draft release, verifying the asset, then deleting both."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Download the build artifact
         uses: actions/download-artifact@v8
         with:
@@ -63,11 +74,11 @@ jobs:
       - name: Package the build artifact
         run: |
           cd dist
-          zip -r "../three-oceans-${SMOKE_TAG}.zip" .
+          zip -r "../${ASSET}" .
 
       - name: Create a draft release
         run: |
-          gh release create "${SMOKE_TAG}" "three-oceans-${SMOKE_TAG}.zip" \
+          gh release create "${SMOKE_TAG}" "${ASSET}" \
             --repo "${GITHUB_REPOSITORY}" \
             --title "Release smoke ${SMOKE_TAG}" \
             --draft \
@@ -79,14 +90,24 @@ jobs:
             --json isDraft,assets > smoke-release.json
           test "$(jq -r .isDraft smoke-release.json)" = "true" \
             || { echo "::error::The smoke release is not a draft."; exit 1; }
-          test "$(jq -r '.assets[].name' smoke-release.json)" = "three-oceans-${SMOKE_TAG}.zip" \
+          test "$(jq -r '.assets[].name' smoke-release.json)" = "${ASSET}" \
             || { echo "::error::The release asset is missing."; exit 1; }
           echo "Draft release, asset upload, and release permissions verified."
+          echo "- Verified a draft release carrying \`${ASSET}\`." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Delete the draft release and its tag
         if: always()
         run: |
-          gh release delete "${SMOKE_TAG}" \
+          if ! gh release view "${SMOKE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "- No draft release was created; nothing to delete." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release delete "${SMOKE_TAG}" \
             --repo "${GITHUB_REPOSITORY}" \
             --cleanup-tag \
-            --yes || true
+            --yes; then
+            echo "- Deleted the draft release and its tag." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Could not delete ${SMOKE_TAG}. Remove the release and tag by hand."
+            echo "- **Cleanup failed.** Delete \`${SMOKE_TAG}\` and its tag by hand." >> "$GITHUB_STEP_SUMMARY"
+          fi
