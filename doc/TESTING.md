@@ -149,8 +149,8 @@ React Testing Library.
 - building a scenario from empty through the form;
 - header navigation between results and the editor, including browser history;
 - frozen table headers and first columns while scrolling;
-- chart expansion, dialog close behaviour, focus restoration, and the mobile
-  portrait hint;
+- chart expansion, rendered chart content, dialog close behaviour, focus
+  restoration, and the mobile portrait hint;
 - axe scans of the results view (with chart data tables open), each expanded
   chart dialog, the populated form, the validation summary, and the gallery;
 - keyboard paths for the skip link, sample menu, chart dialog, validation
