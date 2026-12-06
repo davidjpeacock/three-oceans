@@ -1,14 +1,15 @@
 # GitHub Repository Settings
 
 This document records the repository settings that enforce the development and
-release workflow. It is maintainer-facing.
+release workflow. It is maintainer-facing. The settings below are in place for
+the live v0.9.0 site.
 
 The CI workflow can fail a pull request, but it cannot prevent a direct push or
 an administrator bypass. Those rules must be configured in GitHub.
 
 ## 1. Branch ruleset for `main`
 
-Target `main` with an active ruleset:
+The `main` ruleset is active. Keep these settings:
 
 - **Bypass list:** empty.
 - **Restrict deletions:** enabled.
@@ -44,7 +45,7 @@ docs-only PR.
 
 ## 2. Tag ruleset for releases
 
-Create a tag ruleset targeting `v*`:
+The `v*` tag ruleset is active:
 
 - **Enforcement status:** active.
 - **Bypass list:** empty.
@@ -76,13 +77,13 @@ Recommended loop:
 
 ## 4. Pages settings
 
-Before tagging the release:
+Configured for the live v0.9.0 site:
 
 - **Repository visibility:** public. The footer links to the repository, and the
-  release workflow refuses to deploy while it is private.
+  release workflow refuses to deploy from a private repository.
 - **Source:** GitHub Actions, not a branch.
-- **Environment:** `github-pages`; allow `main` and the `v*` tag pattern under
-  **Deployment branches and tags**, or allow all branches and tags.
+- **Environment:** `github-pages`; `main` and the `v*` tag pattern are allowed
+  under **Deployment branches and tags**.
 - **Artifact:** the `dist/` directory produced by `npm run build`, including the
   generated legal pages, canonical legal file copies, and `CNAME`.
 - **Custom domain:** `three-oceans.ca`, with `www.three-oceans.ca` redirecting to
@@ -93,7 +94,7 @@ Before tagging the release:
 - **DNS:** apex `A` records `185.199.108.153`–`185.199.111.153`, optional
   `AAAA` records, and a `www` `CNAME` to `davidjpeacock.github.io`. See
   [RELEASING.md](RELEASING.md) for the full DNS and HTTPS sequence.
-- **HTTPS:** enforced after the DNS check succeeds.
+- **HTTPS:** enforced.
 
 No Google credentials, OAuth client, refresh token, or repository secret is
 needed. If a secret appears, treat it as a regression in the architecture.
