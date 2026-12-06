@@ -102,12 +102,18 @@ jobs:
             echo "- No draft release was created; nothing to delete." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if gh release delete "${SMOKE_TAG}" \
+          if ! gh release delete "${SMOKE_TAG}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --cleanup-tag \
             --yes; then
+            echo "::error::Could not delete the draft release ${SMOKE_TAG}."
+            echo "- **Cleanup failed.** Delete the release \`${SMOKE_TAG}\` by hand." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # A draft release publishes its tag only when published, so there is
+          # usually no tag to remove. Delete it only if one exists.
+          if gh api "repos/${GITHUB_REPOSITORY}/git/refs/tags/${SMOKE_TAG}" >/dev/null 2>&1; then
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${SMOKE_TAG}"
             echo "- Deleted the draft release and its tag." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::Could not delete ${SMOKE_TAG}. Remove the release and tag by hand."
-            echo "- **Cleanup failed.** Delete \`${SMOKE_TAG}\` and its tag by hand." >> "$GITHUB_STEP_SUMMARY"
+            echo "- Deleted the draft release; it had no published tag." >> "$GITHUB_STEP_SUMMARY"
           fi

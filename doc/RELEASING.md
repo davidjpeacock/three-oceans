@@ -169,11 +169,12 @@ The tag-triggered release workflow in `.github/workflows/release.yml`:
   is left untouched.
 - **Release plumbing.** Run the `Release smoke` workflow. It builds the site,
   creates a draft release on a disposable `smoke-*` tag, checks the asset
-  upload, then deletes the release and its tag. It exercises the `gh release`
-  command, token scope, and artifact hand-off without publishing anything, and
-  it does not touch Pages. The run page records the tag, the verified asset, and
-  the cleanup outcome in its summary. If cleanup fails, delete the `smoke-*` tag
-  by hand; the `v*` ruleset does not cover it.
+  upload, then deletes the release and any tag it created. A draft release does
+  not publish its tag, so there is usually no tag to remove. It exercises the
+  `gh release` command, token scope, and artifact hand-off without publishing
+  anything, and it does not touch Pages. The run page records the tag, the
+  verified asset, and the cleanup outcome in its summary. If cleanup fails, the
+  step fails and the summary names what to delete by hand.
 
 The dispatch path checks out the tag's tree, so the tag must carry the current
 toolchain files. `v0.9.0` predates `.nvmrc` and fails at **Set up Node**; tags
