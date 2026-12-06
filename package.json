@@ -20,7 +20,6 @@
     "test:specification": "vitest run test/specification",
     "test:property": "vitest run test/property",
     "test:proof": "vitest run --config vitest.proof.config.ts",
-    "test:parity": "vitest run test/parity",
     "test:e2e": "playwright test",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "verify:legacy": "node scripts/verify-legacy.mjs",
