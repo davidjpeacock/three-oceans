@@ -75,9 +75,10 @@ DNS, HTTPS provisioning, and the Pages runbook are in
 
 - Allow GitHub Actions and the pinned first-party actions used by the workflows.
 - Default workflow permissions: read repository contents.
-- Pull-request CI uses `contents: read`; the release workflow requests
+- Pull-request CI uses `contents: read`. The release workflow requests
   `contents: write`, `pages: write`, and `id-token: write` only in the jobs that
-  need them.
+  need them. The release smoke workflow requests `contents: write` only in the
+  job that creates the draft release.
 - Disable "Allow GitHub Actions to create and approve pull requests."
 - No repository secret is configured. If one appears, treat it as an architecture
   regression.

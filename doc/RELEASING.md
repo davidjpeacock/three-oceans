@@ -29,7 +29,7 @@ Run the full gate before tagging:
 npm ci
 npm run typecheck
 npm run lint
-npm test
+TZ=America/Toronto npm test
 TZ=UTC npm test
 TZ=Asia/Tokyo npm test
 npm run test:proof
@@ -57,8 +57,9 @@ The release depends on these settings; the full record is in
 - **Environment:** **Settings → Environments → `github-pages` → Deployment
   branches and tags.** `main` and the `v*` tag pattern are allowed.
 - **Actions permissions:** the release workflow requests `contents: write`,
-  `pages: write`, and `id-token: write` at job level. It uses OIDC; no repository
-  secret is configured.
+  `pages: write`, and `id-token: write` at job level and uses OIDC. The release
+  smoke workflow requests `contents: write` for its draft release job. No
+  repository secret is configured.
 - **Tag ruleset:** the `v*` ruleset restricts updates and deletions.
 
 ## 4. Custom domain and DNS
@@ -214,7 +215,7 @@ git checkout "v${VERSION}"
 npm ci
 npm run typecheck
 npm run lint
-npm test
+TZ=America/Toronto npm test
 npm run test:proof
 TZ=UTC npm test
 TZ=Asia/Tokyo npm test
