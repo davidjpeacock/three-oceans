@@ -93,7 +93,8 @@ always recomputed. Version and migration rules live in `doc/RELEASING.md` and
 ## 5. Testing gate
 
 `npm test` is the gate: unit, component, specification, property, and proof.
-`npm run test:proof` is the numeric gate and derives each financial rule from
+`npm run test:proof` runs the same non-E2E suites in a dedicated CI job; the
+proof suite inside it is the numeric gate and derives each financial rule from
 `doc/METHODOLOGY.md`. Both must pass before a change is proposed.
 
 - Never weaken an invariant, tolerance, or assertion to make a test pass.

@@ -3,12 +3,8 @@
 This is the maintainer runbook for versioning, verifying, and publishing the
 static web app at `https://three-oceans.ca/`.
 
-`v0.9.0` went live on 2026-12-06. The release gate is proof-only. The cleanup is
-complete and the legacy provenance tags were removed; the proof suite is the
-released numeric gate.
-
 The maintainer performs merging, repository-visibility changes, Pages/DNS
-configuration, tag creation, and tag deletion. Agents never merge or deploy.
+configuration, and tag creation. Agents never merge or deploy.
 
 ## 1. Version locations
 
@@ -18,12 +14,12 @@ The project version is declared in:
 - `package-lock.json` (root package version and lockfile)
 - `src/model/version.ts` (`ENGINE_VERSION`)
 - `DISCLAIMER.md`
-- `README.md` and `AGENTS.md` when they state a version
 
 Keep these in step. The assumptions stamp uses `ENGINE_VERSION`. `LICENSE` and
 `NOTICE` do not carry a release version.
 
-The release is `0.9.0`, tagged `v0.9.0`. Do not reintroduce `1.0.0`.
+The current version is `0.9.0`, tagged `v0.9.0`. This document is the only place
+the release number is stated; update it when the version changes.
 
 ## 2. Release gate
 
@@ -46,34 +42,32 @@ npm run test:e2e
 
 Open the pull request and let CI pass. Pull-request CI runs the full suite on
 Node 22 and 24, the proof job, the built-site e2e job, and the
-license/artifact/legacy verification job. The release workflow repeats the gate
+license/artifact/source-history job. The release workflow repeats the gate
 against the tag.
 
 Do not tag or deploy until the change is merged.
 
 ## 3. Repository and Actions settings
 
-Configured for the live v0.9.0 site; keep these settings for future releases:
+The release depends on these settings; the full record is in
+[GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
 
-- **Repository visibility:** public since 2026-12-06. The footer links to it, and
-  the release workflow refuses to deploy from a private repository.
+- **Repository visibility:** public. The footer links to the repository, and the
+  release workflow refuses to deploy from a private repository.
 - **Pages source:** **Settings → Pages → Build and deployment → Source: GitHub
-  Actions.** Do not use “Deploy from a branch.”
+  Actions.** Do not use "Deploy from a branch."
 - **Environment:** **Settings → Environments → `github-pages` → Deployment
   branches and tags.** `main` and the `v*` tag pattern are allowed.
 - **Actions permissions:** the release workflow requests `contents: write`,
-  `pages: write`, and `id-token: write` at job level. No repository secret,
-  OAuth client, or Google credential is needed.
-- **Tag ruleset:** the `v*` ruleset restricts updates and deletions; `v0.9.0` is
-  retained.
-- **Branch ruleset:** the `main` ruleset requires the CI checks described in
-  [GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
+  `pages: write`, and `id-token: write` at job level. It uses OIDC; no repository
+  secret is configured.
+- **Tag ruleset:** the `v*` ruleset restricts updates and deletions.
 
 ## 4. Custom domain and DNS
 
-Configured and live for v0.9.0: `three-oceans.ca` with enforced HTTPS and
-`www.three-oceans.ca` redirecting to the apex. The steps below remain the
-reference for a domain or DNS change.
+`three-oceans.ca` is live with enforced HTTPS and `www.three-oceans.ca`
+redirecting to the apex. The steps below remain the reference for a domain or DNS
+change.
 
 With GitHub Actions publishing, GitHub does not use a `CNAME` file to configure
 the domain. The committed `public/CNAME` is a repository record and ships in
@@ -94,8 +88,8 @@ This prevents another GitHub Pages site from claiming the domain.
 
 **Settings → Pages → Custom domain → `three-oceans.ca` → Save.**
 
-Enter the apex, not `www`, and do not include `https://`. GitHub may show “DNS
-check in progress”; that is expected.
+Enter the apex, not `www`, and do not include `https://`. GitHub may show "DNS
+check in progress"; that is expected.
 
 ### 4.3 DNS records
 
@@ -117,7 +111,7 @@ check in progress”; that is expected.
 - Remove conflicting A, AAAA, or CNAME records at `@` and `www`. Do not use
   wildcard DNS.
 - If using Cloudflare, set these records to **DNS only** during setup. Proxying
-  can interfere with GitHub’s certificate and redirects.
+  can interfere with GitHub's certificate and redirects.
 - A lower TTL during setup makes changes propagate faster.
 
 Verify:
@@ -128,7 +122,7 @@ dig three-oceans.ca +noall +answer -t AAAA
 dig www.three-oceans.ca +nostats +nocomments +nocmd
 ```
 
-When GitHub sees the records, **Settings → Pages** shows “DNS check successful.”
+When GitHub sees the records, **Settings → Pages** shows "DNS check successful."
 
 ### 4.4 HTTPS
 
@@ -143,36 +137,25 @@ Once enforced, `http://three-oceans.ca/` redirects to HTTPS.
 
 ## 5. Tagging and release workflow
 
-On the merged clean `main` commit:
+On the merged `main` commit:
 
 ```bash
-VERSION=0.9.0
+VERSION=$(node -p "require('./package.json').version")
 git tag "v${VERSION}"
 git push origin "v${VERSION}"
 ```
 
-The tag-triggered release workflow:
+The tag-triggered release workflow in `.github/workflows/release.yml`:
 
 1. checks out the tag with full history and tags;
 2. fails if the repository is private;
-3. checks that the tag matches `package.json` (`v0.9.0` ↔ `0.9.0`);
+3. checks that the tag matches `package.json`;
 4. runs typecheck, lint, the full suite under three timezones, the proof suite,
-   license/artifact/legacy checks, and e2e;
-5. builds `dist/`;
-6. uploads and deploys the Pages artifact;
-7. creates the GitHub Release with generated notes and
-   `three-oceans-v0.9.0.zip`.
-
-No Google account, OAuth client, refresh token, or secret is involved.
-
-### Release history
-
-- **v0.9.0 (2026-12-06):** first public release. The tag workflow verified the
-  tree and deployed Pages, but the final release job failed because
-  `gh release create` ran without a checkout and could not infer the
-  repository. The release was completed manually from the deployed `dist/`, and
-  PR #42 added `--repo "${GITHUB_REPOSITORY}"` so later tags create their
-  release automatically. The tag was never moved or deleted.
+   license/artifact/source-history checks, e2e, and the build;
+5. verifies the built artifact;
+6. configures and uploads the Pages artifact;
+7. deploys Pages and creates the GitHub Release with generated notes and
+   `three-oceans-v<version>.zip`.
 
 ## 6. Post-release verification
 
@@ -191,18 +174,17 @@ Also confirm:
 - the footer **Source code** link resolves to the public repository;
 - the legal pages and JSON export/import work;
 - the GitHub Release asset is present;
-- `git tag` and `git ls-remote --tags origin` show only `v0.9.0`;
-- no `.gs` file was added after the recorded `SHEETS_FINAL_SHA`;
+- `git tag` and `git ls-remote --tags origin` list the published tags;
 - the proof suite is green in the release run;
-- the tagged tree is built from the clean, proof-only release commit;
 - the site makes zero third-party requests.
 
 ## 7. Clean-clone reproduction
 
 ```bash
+VERSION=0.9.0
 git clone https://github.com/davidjpeacock/three-oceans.git
 cd three-oceans
-git checkout v0.9.0
+git checkout "v${VERSION}"
 npm ci
 npm run typecheck
 npm run lint
@@ -218,6 +200,8 @@ npm run test:e2e
 npm run verify:licenses
 ```
 
+Set `VERSION` to the tag under test.
+
 ## 8. Rollback
 
 For a bad web release:
@@ -226,14 +210,13 @@ For a bad web release:
 2. Re-run verification.
 3. Publish a new patch tag.
 4. If Pages serves a broken artifact, redeploy the previous successful release
-   artifact or rerun the previous tag’s workflow.
+   artifact or rerun the previous tag's workflow.
 
-Do not move or delete a published `v*` tag. The legacy provenance tags were
-deleted during cleanup; `v0.9.0` is retained.
+Do not move or delete a published `v*` tag.
 
 ## 9. Release notes
 
-Use GitHub’s generated notes from the merged PRs and commits. Structured commit
+Use GitHub's generated notes from the merged PRs and commits. Structured commit
 subjects make the generated notes useful without a separate changelog.
 
 Include:
