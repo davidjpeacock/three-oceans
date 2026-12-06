@@ -9,7 +9,7 @@ retirement income, portfolio accumulation, and debt payoff. It runs entirely in
 the browser: no account, no backend, no upload, no analytics.
 
 The production site is published from a tag-triggered GitHub Pages workflow at
-`https://threeoceans.ca/`.
+`https://three-oceans.ca/`.
 
 ---
 
@@ -74,7 +74,7 @@ source-tree cleanup are complete; the public launch remains.
   third-party notice pages, a GitHub source link, and the canonical legal files
   in the build.
 
-The tag-triggered Pages workflow publishes `dist/` to `https://threeoceans.ca/`
+The tag-triggered Pages workflow publishes `dist/` to `https://three-oceans.ca/`
 when the release is tagged.
 
 ---
@@ -154,7 +154,7 @@ three-oceans/
 ├── playwright.config.ts
 ├── .github/workflows/      # PR CI and tag-triggered Pages release
 ├── doc/
-├── public/CNAME            # custom-domain record for threeoceans.ca
+├── public/CNAME            # custom-domain record for three-oceans.ca
 ├── scripts/                # license, artifact, and legacy verification
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock

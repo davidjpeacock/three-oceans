@@ -85,7 +85,7 @@ Before tagging the release:
   **Deployment branches and tags**, or allow all branches and tags.
 - **Artifact:** the `dist/` directory produced by `npm run build`, including the
   generated legal pages, canonical legal file copies, and `CNAME`.
-- **Custom domain:** `threeoceans.ca`, with `www.threeoceans.ca` redirecting to
+- **Custom domain:** `three-oceans.ca`, with `www.three-oceans.ca` redirecting to
   the apex. Enter the apex in **Settings → Pages → Custom domain**.
 - **CNAME file:** with GitHub Actions publishing, GitHub ignores the committed
   `CNAME` for domain configuration. `public/CNAME` is a repository record and
