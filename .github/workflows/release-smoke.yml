@@ -2,9 +2,9 @@ name: Release smoke
 
 # Exercises the release plumbing without publishing anything: it builds the
 # site, creates a draft release on a disposable `smoke-*` tag, checks the asset
-# upload, then deletes the release and its tag. The tag deliberately avoids the
-# `v*` ruleset, which restricts updates and deletions. Pages is not touched;
-# rehearse that with `release.yml` and `dry_run: false`.
+# upload, then deletes the draft release and any tag it created. The tag
+# deliberately avoids the `v*` ruleset, which restricts updates and deletions.
+# Pages is not touched; rehearse that with `release.yml` and `dry_run: false`.
 on:
   workflow_dispatch:
 

@@ -27,8 +27,8 @@ npm test
 ## CI policy
 
 Node 26 runs every job; `.nvmrc` is the single version declaration and the
-workflows read it. Installs, typechecks, and lints run once per job, and a pull
-request builds the site once.
+workflows read it. Each job installs once. A pull request builds the site twice:
+once in `CI gate`, once for the e2e web server.
 
 | Event | Jobs | Purpose |
 | :--- | :--- | :--- |
@@ -39,7 +39,8 @@ request builds the site once.
 | Dispatch (`release-smoke.yml`) | `build` → draft release, assert, delete | Prove the release plumbing |
 
 `CI gate` repeats the full suite under `TZ=America/Toronto`, `TZ=UTC`, and
-`TZ=Asia/Tokyo`, then audits licenses, builds, and verifies the artifact.
+`TZ=Asia/Tokyo`, then audits licenses, builds, and verifies the artifact. The
+explicit `Typecheck` step runs before the build, which runs `tsc` again.
 `Proof suite` runs `npm run test:proof` and is the numeric gate.
 `End-to-end (built site)` runs Playwright against the built site.
 
@@ -121,9 +122,9 @@ rule-coverage matrix. Run it with:
 npm run test:proof
 ```
 
-CI runs that command on Node 26 in its own job. It executes the 123 proof tests
-and nothing else, so a proof failure has its own signal while `npm test` remains
-the full gate.
+CI runs that command on Node 26 in its own job. It executes the proof suite and
+nothing else, so a proof failure has its own signal while `npm test` remains the
+full gate.
 
 ## 4. Unit and component tests
 

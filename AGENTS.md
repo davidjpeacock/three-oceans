@@ -164,7 +164,9 @@ changed.
 
 ## 10. Gotchas
 
-- Vitest runs under jsdom. Filesystem tests need `// @vitest-environment node`.
+- Vitest runs under jsdom, and `test/setup.ts` installs jsdom's `Storage` on the
+  global because Node 26 shadows `localStorage` and `sessionStorage`. Filesystem
+  tests need `// @vitest-environment node`.
 - `import.meta.dirname` is used in tests. The Node floor is 26; `.nvmrc` and
   `engines` carry it.
 - The timeline table's sticky unit is the `<thead>`; the body's first column must
