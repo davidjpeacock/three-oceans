@@ -57,7 +57,7 @@ jobs:
         run: npm run build
 
   proof:
-    name: Proof suite (no corpus)
+    name: Proof suite
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     strategy:
@@ -78,7 +78,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Proof tests without the corpus
+      - name: Proof tests
         run: npm run test:proof
 
   e2e:
@@ -140,6 +140,8 @@ jobs:
 
       - name: Legacy source verification
         run: npm run verify:legacy
+        env:
+          SHEETS_FINAL_SHA: bad52e820aaf608fcc9d46b23da1e28ceee654bc
 
       - name: Build
         run: npm run build
