@@ -157,5 +157,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" "three-oceans-${GITHUB_REF_NAME}.zip" \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "Three Oceans ${GITHUB_REF_NAME}" \
             --generate-notes
