@@ -60,8 +60,8 @@ source-tree cleanup are complete; the public launch remains.
   is a full-width panel with tax/composition side by side beneath it;
 - frozen table headers and first columns, plus expandable chart dialogs;
 - a browser print report with page-break rules and Letter/A4 coverage, including
-  fixed-size print copies for the full-width charts so mobile printing fills the
-  report card;
+  fixed-size print copies for every chart card so desktop and mobile printing
+  fill the report card;
 - axe checks on the form, results view, gallery, chart tables, and dialog, plus
   keyboard paths and contrast/focus fixes;
 - sample gallery, collapsible plan form, inline validation, warnings, local

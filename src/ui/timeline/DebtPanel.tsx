@@ -108,7 +108,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
         })),
       }}
     >
-      <ChartCanvas defaultHeight={280}>
+      <ChartCanvas defaultHeight={280} printWidth={300}>
         <LineChart
           data={points}
           accessibilityLayer={false}
@@ -185,7 +185,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
         })),
       }}
     >
-      <ChartCanvas defaultHeight={280}>
+      <ChartCanvas defaultHeight={280} printWidth={300}>
         <LineChart
           data={points}
           accessibilityLayer={false}
