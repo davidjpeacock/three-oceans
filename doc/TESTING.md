@@ -16,7 +16,7 @@ npm test
 | `npm run test:unit` | Engine and component units |
 | `npm run test:specification` | Hand-calculated financial correctness |
 | `npm run test:property` | Generated-input invariants with fast-check |
-| `npm run test:proof` | Non-E2E suites in a dedicated job; includes the proof gate |
+| `npm run test:proof` | The proof suite alone; the numeric gate |
 | `npm run test:e2e` | Playwright against the built site; install browsers first |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
@@ -24,11 +24,29 @@ npm test
 | `npm run lint` | ESLint, including the model purity rules |
 | `npm run build` | Production bundle |
 
-CI runs on Node 22 and 24 and repeats the full suite under
-`TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI also runs
-the separate proof, built-site e2e, and verification jobs; the release workflow
-runs the full gate against a tag. See [RELEASING.md](RELEASING.md) for the
-release gate.
+## CI policy
+
+Node 26 runs every job; `.nvmrc` is the single version declaration and the
+workflows read it. Installs, typechecks, and lints run once per job, and a pull
+request builds the site once.
+
+| Event | Jobs | Purpose |
+| :--- | :--- | :--- |
+| Pull request | `CI gate`, `Proof suite`, `End-to-end (built site)` | Required checks |
+| Push to `main` | `CI gate` | Merge gate, including the build and artifact checks |
+| Tag `v*` | `verify` → `deploy` → `release` | Publish Pages and the GitHub Release |
+| Dispatch (`release.yml`) | `verify` on a chosen tag; deploy and release unless `dry_run` | Rehearse or re-release |
+| Dispatch (`release-smoke.yml`) | `build` → draft release, assert, delete | Prove the release plumbing |
+
+`CI gate` repeats the full suite under `TZ=America/Toronto`, `TZ=UTC`, and
+`TZ=Asia/Tokyo`, then audits licenses, builds, and verifies the artifact.
+`Proof suite` runs `npm run test:proof` and is the numeric gate.
+`End-to-end (built site)` runs Playwright against the built site.
+
+The tag run builds `dist/` once, verifies that artifact, and serves the same
+directory to Playwright (`PLAYWRIGHT_SKIP_BUILD`), so the e2e pass covers what
+gets published. The pull-request e2e job builds through the web server instead.
+See [RELEASING.md](RELEASING.md) for the release gate and the rehearsal paths.
 
 ## 1. Specification tests
 
@@ -103,9 +121,9 @@ rule-coverage matrix. Run it with:
 npm run test:proof
 ```
 
-CI runs that command on Node 22 and 24 in a separate job. The command executes
-the same non-E2E suites as `npm test`, so the proof result keeps its own CI
-signal.
+CI runs that command on Node 26 in its own job. It executes the 123 proof tests
+and nothing else, so a proof failure has its own signal while `npm test` remains
+the full gate.
 
 ## 4. Unit and component tests
 

@@ -93,9 +93,10 @@ always recomputed. Version and migration rules live in `doc/RELEASING.md` and
 ## 5. Testing gate
 
 `npm test` is the gate: unit, component, specification, property, and proof.
-`npm run test:proof` runs the same non-E2E suites in a dedicated CI job; the
-proof suite inside it is the numeric gate and derives each financial rule from
-`doc/METHODOLOGY.md`. Both must pass before a change is proposed.
+`npm run test:proof` runs the proof suite alone in its own CI job; it is the
+numeric gate and derives each financial rule from `doc/METHODOLOGY.md`. Both
+must pass before a change is proposed. `doc/TESTING.md` owns the CI policy: what
+runs on pull requests, on `main`, and on tags.
 
 - Never weaken an invariant, tolerance, or assertion to make a test pass.
 - A changed number needs an explanation; a policy change needs a regression test
@@ -164,7 +165,8 @@ changed.
 ## 10. Gotchas
 
 - Vitest runs under jsdom. Filesystem tests need `// @vitest-environment node`.
-- `import.meta.dirname` is used in tests; keep Node 20.19+ compatibility.
+- `import.meta.dirname` is used in tests. The Node floor is 26; `.nvmrc` and
+  `engines` carry it.
 - The timeline table's sticky unit is the `<thead>`; the body's first column must
   stay below it in stacking order. Test vertical scroll bleed.
 - Chart expansion is a native `<dialog>`; keep Escape, backdrop close, and focus

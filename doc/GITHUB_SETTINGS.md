@@ -18,24 +18,22 @@ an administrator bypass. Those rules must be configured in GitHub.
     second technical reviewer joins.
   - Code Owner review: optional until there is a second maintainer.
 - **Require status checks to pass:** enabled.
-  - Required checks: **`CI gate`** and **`Proof suite`** (both the Node 22 and 24
-    matrix entries), **`End-to-end (built site)`**, and
-    **`Verification (licenses, artifacts)`**.
-  - The proof, e2e, and verification jobs run on pull requests only; they do not
-    run on pushes to `main`. `CI gate` still runs the proof tests as part of
-    `npm test` on `main`.
+  - Required checks: **`CI gate`**, **`Proof suite`**, and
+    **`End-to-end (built site)`**.
+  - The proof and e2e jobs run on pull requests only; they do not run on pushes
+    to `main`. `CI gate` runs on both and includes the proof tests as part of
+    `npm test`.
   - Require branches to be up to date before merging.
 - **Require conversation resolution:** enabled.
 - **Require linear history:** enabled.
 - **Require signed commits:** optional.
 
 `CI gate` is the main job in `.github/workflows/ci.yml`. It installs, typechecks,
-lints, runs the full suite under three timezones, and builds on Node 22 and 24.
-`Proof suite` runs `npm run test:proof` and is the numeric gate.
-`End-to-end (built site)` runs Playwright against the built site.
-`Verification (licenses, artifacts)` runs the license audit, the build, and the
-artifact check. There are no path
-filters, so the checks cannot remain "Expected" for a docs-only pull request.
+lints, runs the full suite under three timezones, audits licenses, builds, and
+verifies the artifact on Node 26. `Proof suite` runs `npm run test:proof` and is
+the numeric gate. `End-to-end (built site)` runs Playwright against the built
+site. There are no path filters, so the checks cannot remain "Expected" for a
+docs-only pull request.
 
 ## 2. Tag ruleset for releases
 

@@ -44,7 +44,7 @@ not a portable save format; JSON is the durable file.
 
 ## Run it locally
 
-Requires Node 20.19+ and npm.
+Requires Node 26 (active LTS) and npm. `.nvmrc` carries the version; CI reads it.
 
 ```bash
 npm ci
@@ -55,7 +55,7 @@ Open the URL Vite prints. The dev server uses the root base path.
 
 ```bash
 npm test                  # unit, component, specification, property, and proof
-npm run test:proof        # proof gate (all non-E2E suites)
+npm run test:proof        # the proof suite; the numeric gate
 npm run typecheck
 npm run lint
 npm run build             # production bundle in dist/
@@ -123,9 +123,8 @@ three-oceans/
 ├── index.html
 ├── package.json
 ├── vite.config.ts
-├── vitest.proof.config.ts
 ├── playwright.config.ts
-├── .github/workflows/      # CI and the tag-triggered Pages release
+├── .github/workflows/      # CI, release, and release-smoke workflows
 ├── doc/
 ├── public/CNAME            # custom-domain record for three-oceans.ca
 ├── scripts/                # license, artifact, and legal checks
@@ -158,7 +157,7 @@ root; `dist/` receives generated pages and byte-identical copies.
 
 | Symptom | Check |
 | :--- | :--- |
-| `npm ci` fails | Use Node 20.19+; CI uses Node 22 and 24. |
+| `npm ci` fails | Use Node 26 (`nvm use`); CI reads `.nvmrc`. |
 | The page is blank | Run `npm run build` and inspect the Vite error output. |
 | Imported JSON is rejected | Validation errors are field-specific; fix the named field. |
 | A scenario disappeared | `localStorage` is not a backup. Import the last JSON file. |

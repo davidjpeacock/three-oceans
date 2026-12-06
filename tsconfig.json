@@ -32,7 +32,6 @@
     "test/specification",
     "test/unit",
     "vite.config.ts",
-    "vitest.proof.config.ts",
     "playwright.config.ts"
   ]
 }

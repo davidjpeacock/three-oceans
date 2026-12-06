@@ -5,7 +5,7 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=26.0.0"
   },
   "description": "A static, client-side Canadian retirement and debt-payoff modeller.",
   "scripts": {
@@ -19,7 +19,7 @@
     "test:unit": "vitest run test/unit",
     "test:specification": "vitest run test/specification",
     "test:property": "vitest run test/property",
-    "test:proof": "vitest run --config vitest.proof.config.ts",
+    "test:proof": "vitest run test/proof",
     "test:e2e": "playwright test",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "verify:licenses": "node scripts/verify-licenses.mjs"
@@ -37,7 +37,7 @@
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^24.10.1",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

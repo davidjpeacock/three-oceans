@@ -39,10 +39,9 @@ npm run verify:artifacts
 npm run test:e2e
 ```
 
-Open the pull request and let CI pass. Pull-request CI runs the full suite on
-Node 22 and 24, the proof job, the built-site e2e job, and the
-license/artifact job. The release workflow repeats the gate
-against the tag.
+Open the pull request and let CI pass. Pull-request CI runs the three jobs
+described in [TESTING.md](TESTING.md) on Node 26, and the release workflow
+repeats the gate against the tag.
 
 Do not tag or deploy until the change is merged.
 
@@ -146,15 +145,37 @@ git push origin "v${VERSION}"
 
 The tag-triggered release workflow in `.github/workflows/release.yml`:
 
-1. checks out the tag with full history and tags;
+1. checks out the tag;
 2. fails if the repository is private;
 3. checks that the tag matches `package.json`;
 4. runs typecheck, lint, the full suite under three timezones, the proof suite,
-   license and artifact checks, e2e, and the build;
-5. verifies the built artifact;
-6. configures and uploads the Pages artifact;
-7. deploys Pages and creates the GitHub Release with generated notes and
+   and the license audit;
+5. builds `dist/` once and verifies the artifact;
+6. runs e2e against that same artifact;
+7. configures and uploads the Pages artifact;
+8. deploys Pages and creates the GitHub Release with generated notes and
    `three-oceans-v<version>.zip`.
+
+### 5.1 Rehearsing without a tag
+
+`release.yml` also accepts `workflow_dispatch` with a `tag` input and a
+`dry_run` flag that defaults to `true`.
+
+- **Verify only.** Dispatch a released tag with the default flag; the gate runs
+  against that tag and nothing is published.
+- **Re-release.** Dispatch the current tag with `dry_run: false` to redeploy
+  Pages and create the release if it does not exist. Dispatch only the tag that
+  is published: an older tag would roll the live site back. An existing release
+  is left untouched.
+- **Release plumbing.** Run the `Release smoke` workflow. It builds the site,
+  creates a draft release on a disposable `smoke-*` tag, checks the asset
+  upload, then deletes the release and its tag. It exercises the `gh release`
+  command, token scope, and artifact hand-off without publishing anything, and
+  it does not touch Pages. If cleanup fails, delete the `smoke-*` tag by hand;
+  the `v*` ruleset does not cover it.
+
+A new workflow file cannot be dispatched until it exists on the default branch,
+so `Release smoke` gets its first run after the change merges.
 
 ## 6. Post-release verification
 
