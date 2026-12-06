@@ -14,20 +14,10 @@ export function ChartCanvas({
   children,
 }: {
   readonly defaultHeight: number;
-  readonly printWidth?: number;
+  readonly printWidth: number;
   readonly children: ReactElement;
 }) {
   const height = useChartHeight(defaultHeight);
-  const screenChart = (
-    <ResponsiveContainer width="100%" height={height}>
-      {children}
-    </ResponsiveContainer>
-  );
-
-  if (printWidth === undefined) {
-    return screenChart;
-  }
-
   const printHeight = typeof height === "number" ? height : defaultHeight;
   const printChart = cloneElement(
     children as ReactElement<ChartElementProps>,
@@ -36,7 +26,11 @@ export function ChartCanvas({
 
   return (
     <>
-      <div className="screen-only">{screenChart}</div>
+      <div className="screen-only">
+        <ResponsiveContainer width="100%" height={height}>
+          {children}
+        </ResponsiveContainer>
+      </div>
       <div
         className="print-only"
         style={{ width: printWidth, marginInline: "auto" }}

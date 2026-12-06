@@ -164,8 +164,8 @@ React Testing Library.
   desktop, and stacked detail charts on mobile;
 - the printed report at Letter and A4: visible report surfaces, white print
   surfaces, hidden screen chrome and chart disclosures, the print-grid width and
-  7pt floor, full-width chart fill from desktop and mobile viewports, and
-  generated Letter/A4 PDFs;
+  7pt floor, a fixed-size print copy for every chart card, full-width chart fill
+  from desktop and mobile viewports, and generated Letter/A4 PDFs;
 - the shared footer on every view, every legal page, unchanged canonical legal
   file copies, and no third-party requests.
 

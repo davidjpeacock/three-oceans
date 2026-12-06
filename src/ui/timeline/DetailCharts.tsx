@@ -234,7 +234,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310}>
+      <ChartCanvas defaultHeight={310} printWidth={300}>
         <LineChart
           data={data}
           accessibilityLayer={false}
@@ -354,7 +354,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310}>
+      <ChartCanvas defaultHeight={310} printWidth={300}>
         <AreaChart
           data={data}
           accessibilityLayer={false}

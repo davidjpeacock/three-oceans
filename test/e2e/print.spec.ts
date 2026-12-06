@@ -158,6 +158,55 @@ test("fills each printed chart card at a desktop viewport", async ({
   }
 });
 
+test("uses a fixed-size print copy for every chart from desktop and mobile", async ({
+  page,
+}) => {
+  const sources = [
+    { name: "desktop", width: 1440, height: 1000 },
+    { name: "mobile", width: 390, height: 844 },
+  ];
+
+  for (const source of sources) {
+    for (const [paper, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+      await page.setViewportSize({
+        width: source.width,
+        height: source.height,
+      });
+      await page.goto("/");
+      await page.emulateMedia({ media: "print" });
+      await page.setViewportSize({ width, height: 1000 });
+
+      const charts = await page.locator("figure").evaluateAll((figures) =>
+        figures.map((figure) => {
+          const canvas = figure.querySelector("div[aria-hidden=true]");
+          const printSvg = figure.querySelector(
+            ".print-only svg.recharts-surface",
+          );
+          const canvasWidth = canvas?.getBoundingClientRect().width ?? 0;
+          const printWidth = printSvg?.getBoundingClientRect().width ?? 0;
+          return {
+            title: figure.querySelector("h3")?.textContent ?? "chart",
+            canvasWidth,
+            printWidth,
+          };
+        }),
+      );
+
+      expect(charts.length, `${source.name}/${paper}`).toBeGreaterThan(0);
+      for (const chart of charts) {
+        const label = `${source.name}/${paper}/${chart.title}`;
+        expect(chart.printWidth, label).toBeGreaterThan(0);
+        expect(chart.printWidth, label).toBeLessThanOrEqual(
+          chart.canvasWidth + 1,
+        );
+        expect(chart.printWidth / chart.canvasWidth, label).toBeGreaterThan(
+          0.9,
+        );
+      }
+    }
+  }
+});
+
 test("keeps print charts filling their cards from a mobile viewport", async ({
   page,
 }) => {

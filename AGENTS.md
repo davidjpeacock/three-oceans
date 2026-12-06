@@ -199,17 +199,19 @@ changes, record it with a regression test and update the relevant doc.
   it keeps its card height, expands into the dialog, and retains its accessible
   data-table fallback. The visual canvas stays `aria-hidden`, so the Recharts
   accessibility layer is disabled; the data table is the accessible view.
-  Full-width charts may pass a `printWidth` to `ChartCanvas`; the screen chart
-  stays responsive and a fixed-size print copy fills the paper card.
+  Every chart passes a `printWidth` to `ChartCanvas`; the screen chart stays
+  responsive and a fixed-size print copy fills the paper card. Full-width
+  charts use 640; the two-up tax/composition and debt charts use 300.
 - **Print:** the **Print report** action opens the browser print dialog through
   `printReport()`; the app does not generate a report file. Print the masthead,
   summary, assumptions, charts, debt panel, print grid, footer legal line,
   disclaimer, and source URL. Hide screen chrome, expand controls, chart data
   disclosures, and screen tables. The overview and income charts are full-width
   panels on screen and paper; the tax, composition, and debt charts are two-up,
-  stacking on narrow screens. Full-width print charts use the optional
-  `ChartCanvas` print width because the print/PDF pass does not reliably
-  remeasure Recharts from a phone or desktop viewport. Use
+  stacking on narrow screens. Every print chart uses the `ChartCanvas` print
+  width because the print/PDF pass does not reliably remeasure Recharts from a
+  phone or desktop viewport; full-width charts use 640 and two-up charts use
+  300. Use
   `@page { size: auto; margin: 12mm; }`, repeat table headers, avoid splitting
   chart/summary cards and the assumptions stamp, and keep printed text at
   roughly 7pt or larger. Keep the Letter/A4 PDF smoke test; do not add manual
@@ -307,8 +309,9 @@ changes, record it with a regression test and update the relevant doc.
   make it fit. The optional registry `print` priority is presentation metadata:
   keep totals and drop only component columns.
 - The print/PDF pass does not reliably remeasure Recharts when the same chart
-  moves from a phone or desktop viewport to paper. Full-width print charts must
-  use the `ChartCanvas` `printWidth` copy; do not reintroduce `max-width`
+  moves from a phone or desktop viewport to paper. Every print chart must use
+  the `ChartCanvas` `printWidth` copy—640 for full-width charts and 300 for the
+  two-up tax/composition and debt charts; do not reintroduce `max-width`
   overrides on the Recharts wrapper or add manual PDF rendering.
 - Recharts’ accessibility layer stays disabled because the visual chart is
   `aria-hidden`; the chart data table is the accessible alternative. Do not add
