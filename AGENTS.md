@@ -116,6 +116,10 @@ This is enforced by ESLint and by the time-determinism test.
 - **Debt rollover is strict.** An explicit rollover target that matches no
   account allocates nothing. `Proportional` / `Any` is the explicit “no target”
   choice that spreads funds.
+- **Debt flows stop at payoff.** Timeline rows after a debt series’ final row
+  carry zero payment, principal, and interest; only remaining debt (zero) and
+  cumulative interest (final total) carry forward. Accelerated and
+  minimums-only series stop independently.
 
 ## The numeric gate and legacy guard
 

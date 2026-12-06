@@ -143,6 +143,33 @@ function baselineRemainingAt(debt: DebtModel, ym: string): number {
     : 0;
 }
 
+function isAfterFinalRow(
+  rows: readonly { readonly ym: string }[],
+  ym: string,
+): boolean {
+  const last = rows[rows.length - 1];
+  return last !== undefined && ym > last.ym;
+}
+
+function isCarryForwardDebtValue(key: string): boolean {
+  return key.endsWith(".remainingDebt") || key.endsWith(".cumulativeInterest");
+}
+
+/**
+ * Copy a debt row into a timeline row. Once a series has ended, only the
+ * remaining balance and cumulative interest carry forward; payment, principal,
+ * interest, and ending balances stop at the final row.
+ */
+function assignDebtValues(
+  values: Record<string, OutputValue>,
+  rowValues: Readonly<Record<string, OutputValue>>,
+  afterEnd: boolean,
+): void {
+  for (const [key, value] of Object.entries(rowValues)) {
+    values[key] = afterEnd && !isCarryForwardDebtValue(key) ? 0 : value;
+  }
+}
+
 function addDebtValues(
   values: Record<string, OutputValue>,
   debt: DebtModel,
@@ -152,11 +179,15 @@ function addDebtValues(
   if (!hasDebt) return;
   const row = debtRowAtOrBefore(debt, ym);
   if (row) {
-    Object.assign(values, row.values);
+    assignDebtValues(values, row.values, isAfterFinalRow(debt.rows, ym));
   }
   const baselineRow = baselineRowAtOrBefore(debt, ym);
   if (baselineRow) {
-    Object.assign(values, baselineRow.values);
+    assignDebtValues(
+      values,
+      baselineRow.values,
+      isAfterFinalRow(debt.baselineRows, ym),
+    );
   }
   values["debt.total.remainingDebt"] = row
     ? integerValue(row.values["debt.total.remainingDebt"])

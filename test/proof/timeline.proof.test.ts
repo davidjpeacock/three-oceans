@@ -258,6 +258,9 @@ describe("timeline proof: source conservation", () => {
       );
     });
 
+    const lastDebtYm = model.debt.rows.at(-1)?.ym ?? null;
+    const lastBaselineYm = model.debt.baselineRows.at(-1)?.ym ?? null;
+
     model.timeline.rows.forEach((row) => {
       const period =
         row.resolution === "monthly"
@@ -266,11 +269,81 @@ describe("timeline proof: source conservation", () => {
       const source = [...model.debt.rows]
         .reverse()
         .find((entry) => entry.ym <= period);
+      const baselineSource = [...model.debt.baselineRows]
+        .reverse()
+        .find((entry) => entry.ym <= period);
+      const acceleratedAfterEnd = lastDebtYm !== null && period > lastDebtYm;
+      const baselineAfterEnd =
+        lastBaselineYm !== null && period > lastBaselineYm;
+
       assertProofClose(
         numeric(row.values["debt.total.remainingDebt"]),
         source ? numeric(source.values["debt.total.remainingDebt"]) : 0,
         `timeline debt ${period}`,
       );
+      assertProofClose(
+        numeric(row.values["debt.total.cumulativeInterest"]),
+        source ? numeric(source.values["debt.total.cumulativeInterest"]) : 0,
+        `timeline debt interest ${period}`,
+      );
+      assertProofClose(
+        numeric(row.values["debtBaseline.total.remainingDebt"]),
+        baselineSource
+          ? numeric(baselineSource.values["debtBaseline.total.remainingDebt"])
+          : 0,
+        `timeline baseline debt ${period}`,
+      );
+      assertProofClose(
+        numeric(row.values["debtBaseline.total.cumulativeInterest"]),
+        baselineSource
+          ? numeric(
+              baselineSource.values["debtBaseline.total.cumulativeInterest"],
+            )
+          : 0,
+        `timeline baseline debt interest ${period}`,
+      );
+
+      const acceleratedKeys = [
+        "debt.total.payment",
+        "debt.total.principal",
+        "debt.total.interest",
+        ...model.debt.sim.loans.flatMap((loan) =>
+          ["paid", "principal", "interest", "endBalance"].map(
+            (field) => `debt.${loan.id}.${field}`,
+          ),
+        ),
+      ];
+      for (const key of acceleratedKeys) {
+        const expected =
+          source && !acceleratedAfterEnd ? numeric(source.values[key]) : 0;
+        assertProofClose(
+          numeric(row.values[key]),
+          expected,
+          `timeline ${key} ${period}`,
+        );
+      }
+
+      const baselineKeys = [
+        "debtBaseline.total.payment",
+        "debtBaseline.total.principal",
+        "debtBaseline.total.interest",
+        ...model.debt.sim.loans.flatMap((loan) =>
+          ["paid", "principal", "interest", "endBalance"].map(
+            (field) => `debtBaseline.${loan.id}.${field}`,
+          ),
+        ),
+      ];
+      for (const key of baselineKeys) {
+        const expected =
+          baselineSource && !baselineAfterEnd
+            ? numeric(baselineSource.values[key])
+            : 0;
+        assertProofClose(
+          numeric(row.values[key]),
+          expected,
+          `timeline ${key} ${period}`,
+        );
+      }
     });
   });
 

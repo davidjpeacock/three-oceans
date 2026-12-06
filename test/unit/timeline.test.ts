@@ -92,6 +92,10 @@ function timeline(input: Scenario) {
   return { debt, projection, drawdown, result: buildTimeline({ scenario: input, projection, drawdown, debt }) };
 }
 
+function numeric(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
 describe("unified timeline", () => {
   it("switches from monthly accumulation to annual drawdown at retirement", () => {
     const { result } = timeline(scenario());
@@ -159,6 +163,75 @@ describe("unified timeline", () => {
     expect(result.rows[0]?.values["debt.total.remainingDebt"]).toBeGreaterThan(
       0,
     );
+  });
+
+  it("stops debt flows after payoff while keeping cumulative interest", () => {
+    const { result, debt } = timeline(
+      scenario({
+        loans: [loan("l_1", { rate: 0.12 })],
+        monthlyTopUp: 500,
+      }),
+    );
+
+    const payoff = result.markers.debtFree?.ym;
+    expect(payoff).toBeDefined();
+    const finalInterest = numeric(
+      debt.rows[debt.rows.length - 1]?.values[
+        "debt.total.cumulativeInterest"
+      ],
+    );
+    expect(finalInterest).toBeGreaterThan(0);
+
+    const afterPayoff = result.rows.filter((row) => {
+      const period =
+        row.resolution === "monthly"
+          ? String(row.key)
+          : `${numeric(row.values["timeline.year"])}-12`;
+      return payoff !== undefined && period > payoff;
+    });
+    expect(afterPayoff.length).toBeGreaterThan(0);
+
+    for (const row of afterPayoff) {
+      expect(row.values["debt.l_1.paid"]).toBe(0);
+      expect(row.values["debt.l_1.principal"]).toBe(0);
+      expect(row.values["debt.l_1.interest"]).toBe(0);
+      expect(row.values["debt.l_1.endBalance"]).toBe(0);
+      expect(row.values["debt.total.payment"]).toBe(0);
+      expect(row.values["debt.total.principal"]).toBe(0);
+      expect(row.values["debt.total.interest"]).toBe(0);
+      expect(row.values["debt.total.remainingDebt"]).toBe(0);
+      expect(row.values["debt.total.cumulativeInterest"]).toBe(finalInterest);
+    }
+  });
+
+  it("stops accelerated flows while the minimums-only series continues", () => {
+    const { result, debt } = timeline(
+      scenario({
+        loans: [loan("l_1")],
+        monthlyTopUp: 500,
+      }),
+    );
+
+    expect(result.markers.debtFree?.ym).toBe("2026-03");
+    expect(debt.baselineRows[debt.baselineRows.length - 1]?.ym).toBe(
+      "2026-11",
+    );
+
+    const april = result.rows.find((row) => row.key === "2026-04");
+    expect(april).toBeDefined();
+    expect(april?.values["debt.l_1.paid"]).toBe(0);
+    expect(april?.values["debt.total.payment"]).toBe(0);
+    expect(april?.values["debtBaseline.l_1.paid"]).toBe(100);
+    expect(april?.values["debtBaseline.total.payment"]).toBe(100);
+    expect(
+      april?.values["debtBaseline.total.remainingDebt"],
+    ).toBeGreaterThan(0);
+
+    const december = result.rows.find((row) => row.key === "2026-12");
+    expect(december).toBeDefined();
+    expect(december?.values["debtBaseline.l_1.paid"]).toBe(0);
+    expect(december?.values["debtBaseline.total.payment"]).toBe(0);
+    expect(december?.values["debtBaseline.total.remainingDebt"]).toBe(0);
   });
 });
 
