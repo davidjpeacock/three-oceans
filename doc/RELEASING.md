@@ -171,8 +171,9 @@ The tag-triggered release workflow in `.github/workflows/release.yml`:
   creates a draft release on a disposable `smoke-*` tag, checks the asset
   upload, then deletes the release and its tag. It exercises the `gh release`
   command, token scope, and artifact hand-off without publishing anything, and
-  it does not touch Pages. If cleanup fails, delete the `smoke-*` tag by hand;
-  the `v*` ruleset does not cover it.
+  it does not touch Pages. The run page records the tag, the verified asset, and
+  the cleanup outcome in its summary. If cleanup fails, delete the `smoke-*` tag
+  by hand; the `v*` ruleset does not cover it.
 
 A new workflow file cannot be dispatched until it exists on the default branch,
 so `Release smoke` gets its first run after the change merges.
