@@ -19,17 +19,10 @@ npm test
 | `npm run test:proof` | Non-E2E suites in a dedicated job; includes the proof gate |
 | `npm run test:e2e` | Playwright against the built site; install browsers first |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
-| `npm run verify:legacy` | Source-history and vocabulary checks; requires `SHEETS_FINAL_SHA` |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint, including the model purity rules |
 | `npm run build` | Production bundle |
-
-For the source-history check, supply the recorded base commit:
-
-```bash
-SHEETS_FINAL_SHA=bad52e820aaf608fcc9d46b23da1e28ceee654bc npm run verify:legacy
-```
 
 CI runs on Node 22 and 24 and repeats the full suite under
 `TZ=America/Toronto`, `TZ=UTC`, and `TZ=Asia/Tokyo`. Pull-request CI also runs

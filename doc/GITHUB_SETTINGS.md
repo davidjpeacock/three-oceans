@@ -20,7 +20,7 @@ an administrator bypass. Those rules must be configured in GitHub.
 - **Require status checks to pass:** enabled.
   - Required checks: **`CI gate`** and **`Proof suite`** (both the Node 22 and 24
     matrix entries), **`End-to-end (built site)`**, and
-    **`Verification (licenses, artifacts, legacy)`**.
+    **`Verification (licenses, artifacts)`**.
   - The proof, e2e, and verification jobs run on pull requests only; they do not
     run on pushes to `main`. `CI gate` still runs the proof tests as part of
     `npm test` on `main`.
@@ -33,8 +33,8 @@ an administrator bypass. Those rules must be configured in GitHub.
 lints, runs the full suite under three timezones, and builds on Node 22 and 24.
 `Proof suite` runs `npm run test:proof` and is the numeric gate.
 `End-to-end (built site)` runs Playwright against the built site.
-`Verification (licenses, artifacts, legacy)` runs the license audit, the
-source-history check, the build, and the artifact check. There are no path
+`Verification (licenses, artifacts)` runs the license audit, the build, and the
+artifact check. There are no path
 filters, so the checks cannot remain "Expected" for a docs-only pull request.
 
 ## 2. Tag ruleset for releases

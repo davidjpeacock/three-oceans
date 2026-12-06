@@ -64,8 +64,8 @@ npx playwright install chromium
 npm run test:e2e          # built-site, accessibility, keyboard, and print tests
 ```
 
-The full command reference, including the license, artifact, and source-history
-checks, is in [doc/TESTING.md](doc/TESTING.md).
+The full command reference, including the license and artifact checks, is in
+[doc/TESTING.md](doc/TESTING.md).
 
 ---
 
@@ -128,7 +128,7 @@ three-oceans/
 ├── .github/workflows/      # CI and the tag-triggered Pages release
 ├── doc/
 ├── public/CNAME            # custom-domain record for three-oceans.ca
-├── scripts/                # license, artifact, source-history, and legal checks
+├── scripts/                # license, artifact, and legal checks
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
 │   ├── schema/             # Zod scenario, defaults, migration, samples
