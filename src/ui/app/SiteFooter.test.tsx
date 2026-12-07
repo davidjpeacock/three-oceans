@@ -1,12 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ENGINE_VERSION } from "../../model/version";
+import { renderWithI18n } from "../i18n/test-support";
 import { SiteFooter } from "./SiteFooter";
 
 describe("SiteFooter", () => {
   it("renders one contentinfo landmark with the educational disclaimer", () => {
-    render(<SiteFooter baseUrl="/" />);
+    renderWithI18n(<SiteFooter baseUrl="/" />);
 
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveTextContent("Educational modelling only");
@@ -14,7 +15,7 @@ describe("SiteFooter", () => {
   });
 
   it("resolves in-site links from the site base path", () => {
-    render(<SiteFooter baseUrl="/" />);
+    renderWithI18n(<SiteFooter baseUrl="/" />);
 
     const legal = screen.getByRole("navigation", { name: "Legal" });
     expect(within(legal).getByRole("link", { name: "License" })).toHaveAttribute(
@@ -33,7 +34,7 @@ describe("SiteFooter", () => {
   });
 
   it("keeps a nested base path and tolerates a missing trailing slash", () => {
-    render(<SiteFooter baseUrl="/three-oceans" />);
+    renderWithI18n(<SiteFooter baseUrl="/three-oceans" />);
 
     expect(screen.getByRole("link", { name: "License" })).toHaveAttribute(
       "href",
@@ -48,7 +49,7 @@ describe("SiteFooter", () => {
   });
 
   it("renders the GitHub source link when a source URL exists", () => {
-    const { rerender } = render(<SiteFooter baseUrl="/" />);
+    const { rerender } = renderWithI18n(<SiteFooter baseUrl="/" />);
 
     expect(
       screen.queryByRole("link", { name: "Source code" }),
@@ -73,7 +74,7 @@ describe("SiteFooter", () => {
   });
 
   it("states the app version, engine version, copyright, and license", () => {
-    render(<SiteFooter baseUrl="/" version="1.2.3" />);
+    renderWithI18n(<SiteFooter baseUrl="/" version="1.2.3" />);
 
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveTextContent("Three Oceans v1.2.3");

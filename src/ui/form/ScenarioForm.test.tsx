@@ -1,12 +1,9 @@
-import {
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { useMemo, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { renderWithI18n } from "../i18n/test-support";
 import { ScenarioForm } from "./ScenarioForm";
 import {
   createBlankDraft,
@@ -55,7 +52,7 @@ function blankWithIdentity(): PlanDraft {
 
 describe("ScenarioForm", () => {
   it("shows an inline date error when the field is left blank", () => {
-    render(<Harness initial={createBlankDraft(NOW)} />);
+    renderWithI18n(<Harness initial={createBlankDraft(NOW)} />);
 
     const input = screen.getByLabelText("Birth date");
     fireEvent.blur(input);
@@ -65,7 +62,7 @@ describe("ScenarioForm", () => {
   });
 
   it("announces the required identity fields", () => {
-    render(<Harness initial={createBlankDraft(NOW)} />);
+    renderWithI18n(<Harness initial={createBlankDraft(NOW)} />);
 
     expect(screen.getByLabelText("Birth date")).toBeRequired();
     expect(screen.getByLabelText("Province of residence")).toBeRequired();
@@ -77,7 +74,7 @@ describe("ScenarioForm", () => {
   it("links the TFSA retirement checkbox to its hint", () => {
     const draft = blankWithIdentity();
     draft.accounts = [{ ...newAccountDraft("a_1"), type: "TFSA" }];
-    render(<Harness initial={draft} />);
+    renderWithI18n(<Harness initial={draft} />);
 
     expect(
       screen.getByLabelText("This TFSA is earmarked for retirement"),
@@ -89,7 +86,7 @@ describe("ScenarioForm", () => {
   it("requires an account type and keeps the TFSA question conditional", () => {
     const draft = blankWithIdentity();
     draft.accounts = [newAccountDraft("a_1")];
-    render(<Harness initial={draft} />);
+    renderWithI18n(<Harness initial={draft} />);
 
     const type = screen.getByLabelText("Account type");
     fireEvent.blur(type);
@@ -108,7 +105,7 @@ describe("ScenarioForm", () => {
 
   it("blocks the results view and focuses the error summary", () => {
     const onViewResults = vi.fn();
-    render(
+    renderWithI18n(
       <Harness
         initial={createBlankDraft(NOW)}
         onViewResults={onViewResults}
@@ -127,7 +124,7 @@ describe("ScenarioForm", () => {
 
   it("calls the results callback for a valid plan", () => {
     const onViewResults = vi.fn();
-    render(
+    renderWithI18n(
       <Harness
         initial={draftFromScenario(SAMPLE_SCENARIO)}
         onViewResults={onViewResults}
@@ -144,7 +141,7 @@ describe("ScenarioForm", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
     draft.identity.planEndAge = draft.identity.planStartAge;
 
-    render(<Harness initial={draft} />);
+    renderWithI18n(<Harness initial={draft} />);
 
     expect(
       screen.getByRole("heading", { name: /warnings \(1\)/i }),
@@ -157,7 +154,7 @@ describe("ScenarioForm", () => {
   });
 
   it("uses the month picker help for dated cash flows", () => {
-    render(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
     expect(
       screen.getByText(
@@ -171,7 +168,7 @@ describe("ScenarioForm", () => {
   });
 
   it("adds and removes an empty account without leaving a stale reference", () => {
-    render(<Harness initial={blankWithIdentity()} />);
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
 
     expect(screen.getByText(/No accounts yet\. Add an RRSP/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add account" }));

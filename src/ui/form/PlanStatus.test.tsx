@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createBlankDraft } from "./draft";
+import { renderWithI18n } from "../i18n/test-support";
 import { PlanStatus } from "./PlanStatus";
 
 const NOW = "2026-12-03T15:04:05.000Z";
@@ -9,7 +10,7 @@ const NOW = "2026-12-03T15:04:05.000Z";
 describe("PlanStatus", () => {
   it("names the next field instead of only counting errors", () => {
     const draft = createBlankDraft(NOW);
-    render(
+    renderWithI18n(
       <PlanStatus
         autosave={{ status: "idle" }}
         lastFile={null}

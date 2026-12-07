@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { renderWithI18n } from "../i18n/test-support";
 import { AppShell } from "./AppShell";
 
 describe("AppShell", () => {
   it("toggles the More actions panel and returns focus on Escape", () => {
-    render(
+    renderWithI18n(
       <AppShell actions={<button type="button">Download JSON</button>}>
         <p>Content</p>
       </AppShell>,

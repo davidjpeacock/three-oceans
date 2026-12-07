@@ -39,9 +39,11 @@ import {
   type PlanDraft,
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
-import { formatMoney, formatTimestamp } from "./ui/format";
+import type { Formatters } from "./ui/format";
+import { useFormatters, useMessages } from "./ui/i18n/context";
 import { I18nProvider } from "./ui/i18n/provider";
 import { DEFAULT_LOCALE, type Locale } from "./ui/i18n/locale";
+import type { Messages } from "./ui/i18n/messages";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
@@ -179,43 +181,41 @@ function loadInitialWorkspace(): InitialWorkspace {
   };
 }
 
-function planDescription(scenario: Scenario): string {
+function planDescription(
+  scenario: Scenario,
+  messages: Messages,
+  format: Formatters,
+): string {
+  const copy = messages.app.description;
   if (isDebtOnlyScenario(scenario)) {
     const total = scenario.debts.loans.reduce(
       (sum, loan) => sum + loan.balance,
       0,
     );
-    return `${scenario.you.province} · ${scenario.debts.loans.length} ${
-      scenario.debts.loans.length === 1 ? "loan" : "loans"
-    } · ${formatMoney(total)} · ${scenario.debts.strategy}.`;
+    return copy.debtOnly(
+      scenario.you.province,
+      copy.loans(scenario.debts.loans.length),
+      format.money(total),
+      scenario.debts.strategy,
+    );
   }
 
   const parts = [
     scenario.you.province,
-    `retirement at ${scenario.you.planStartAge}`,
-    `plan to age ${scenario.you.planEndAge}`,
-    `${scenario.accounts.length} ${
-      scenario.accounts.length === 1 ? "account" : "accounts"
-    }`,
+    copy.retirementAt(scenario.you.planStartAge),
+    copy.planToAge(scenario.you.planEndAge),
+    copy.accounts(scenario.accounts.length),
   ];
 
   if (scenario.debts.loans.length > 0) {
-    parts.push(
-      `${scenario.debts.loans.length} ${
-        scenario.debts.loans.length === 1 ? "loan" : "loans"
-      }`,
-    );
+    parts.push(copy.loans(scenario.debts.loans.length));
   }
 
   if (scenario.pensions.length > 0) {
-    parts.push(
-      `${scenario.pensions.length} DB ${
-        scenario.pensions.length === 1 ? "pension" : "pensions"
-      }`,
-    );
+    parts.push(copy.pensions(scenario.pensions.length));
   }
 
-  return `${parts.join(" · ")}.`;
+  return copy.summary(parts);
 }
 
 type AppProps = {
@@ -225,6 +225,8 @@ type AppProps = {
 };
 
 function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
+  const messages = useMessages();
+  const format = useFormatters();
   const currentToday = today ?? localToday();
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
   const [view, setView] = useState<AppView>(initial.view);
@@ -393,9 +395,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
 
   function confirmReplace(): boolean {
     if (!draft) return true;
-    return window.confirm(
-      "Replace the current plan with this starting point? Download a copy first if you need it.",
-    );
+    return window.confirm(messages.notices.replaceConfirm);
   }
 
   function showSample(sample: SampleScenario): void {
@@ -413,8 +413,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setActiveSampleId(null);
     setNotice({
       tone: "info",
-      title: "Sample copied into your plan",
-      message: `You are now working with a copy of “${sample.name}”. Edit the fields or download the JSON when ready.`,
+      title: messages.notices.sampleCopiedTitle,
+      message: messages.notices.sampleCopied(sample.name),
     });
     navigate("editor", null);
   }
@@ -429,9 +429,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setActiveSampleId(null);
     setNotice({
       tone: "info",
-      title: "Empty plan started",
-      message:
-        "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
+      title: messages.notices.emptyStartedTitle,
+      message: messages.notices.emptyStarted,
     });
     navigate("editor", null);
   }
@@ -448,11 +447,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }
 
   function discardSaved(): void {
-    if (
-      !window.confirm(
-        "Discard the saved draft? This removes it from this browser; a downloaded JSON file is not affected.",
-      )
-    ) {
+    if (!window.confirm(messages.notices.discardConfirm)) {
       return;
     }
 
@@ -464,8 +459,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setActiveSampleId(null);
     setNotice({
       tone: "info",
-      title: "Saved draft discarded",
-      message: "This browser no longer holds a saved draft.",
+      title: messages.notices.discardedTitle,
+      message: messages.notices.discarded,
     });
     navigate("results", null);
   }
@@ -474,9 +469,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     if (file.size > 2_000_000) {
       setNotice({
         tone: "error",
-        title: "That file is too large",
-        message:
-          "Three Oceans scenario files are small JSON documents. Check that you selected the right file.",
+        title: messages.notices.tooLargeTitle,
+        message: messages.notices.tooLarge,
       });
       return;
     }
@@ -487,8 +481,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     } catch {
       setNotice({
         tone: "error",
-        title: "The file could not be read",
-        message: "Try selecting the file again, or download a fresh copy.",
+        title: messages.notices.unreadableTitle,
+        message: messages.notices.unreadable,
       });
       return;
     }
@@ -499,16 +493,16 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         tone: "error",
         title:
           result.kind === "json"
-            ? "This file is not valid JSON"
+            ? messages.notices.invalidJsonTitle
             : result.kind === "migration"
-              ? "This scenario could not be imported"
-              : "This scenario has fields that need attention",
+              ? messages.notices.migrationTitle
+              : messages.notices.fieldsAttentionTitle,
         message:
           result.kind === "json"
-            ? "Choose a JSON file exported from Three Oceans. Your current plan was not changed."
+            ? messages.notices.invalidJson
             : result.kind === "migration"
-              ? `${result.message} Your current plan was not changed.`
-              : "The file was not imported. Fix the named fields and try again. Your current plan was not changed.",
+              ? messages.notices.migrationMessage(result.message)
+              : messages.notices.fieldsAttention,
         problems: result.problems,
       });
       return;
@@ -525,13 +519,11 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setActiveSampleId(null);
     setNotice({
       tone: "success",
-      title: "Plan imported",
+      title: messages.notices.importedTitle,
       message:
         result.warnings.length > 0
-          ? `The file was loaded. ${result.warnings.length} ${
-              result.warnings.length === 1 ? "warning is" : "warnings are"
-            } listed in the plan form.`
-          : "The file was loaded and is ready to edit.",
+          ? messages.notices.importedWarnings(result.warnings.length)
+          : messages.notices.importedReady,
     });
     navigate("editor", null);
   }
@@ -540,9 +532,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     if (!savedScenario) {
       setNotice({
         tone: "error",
-        title: "This plan is not ready to export",
-        message:
-          "Customize a sample or fix the fields listed in the form before downloading the JSON file.",
+        title: messages.notices.exportNotReadyTitle,
+        message: messages.notices.exportNotReady,
       });
       return;
     }
@@ -553,9 +544,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     } catch {
       setNotice({
         tone: "error",
-        title: "The download could not be created",
-        message:
-          "This browser blocked the download. Try again, or use a different browser.",
+        title: messages.notices.downloadFailedTitle,
+        message: messages.notices.downloadFailed,
       });
     }
   }
@@ -577,13 +567,13 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         tone={storageIssue.kind === "corrupt" ? "error" : "warning"}
         title={
           storageIssue.kind === "corrupt"
-            ? "Saved draft could not be read"
-            : "Autosave is unavailable"
+            ? messages.notices.corruptTitle
+            : messages.notices.autosaveUnavailableTitle
         }
         actions={
           storageIssue.kind === "corrupt" ? (
             <Button small variant="secondary" onClick={discardSaved}>
-              Discard saved draft
+              {messages.notices.discardSavedDraft}
             </Button>
           ) : undefined
         }
@@ -599,7 +589,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         title={notice.title}
         actions={
           <Button small variant="quiet" onClick={() => setNotice(null)}>
-            Dismiss
+            {messages.app.dismiss}
           </Button>
         }
       >
@@ -615,7 +605,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
               </li>
             ))}
             {notice.problems.length > 8 ? (
-              <li>And {notice.problems.length - 8} more.</li>
+              <li>{messages.app.andMore(notice.problems.length - 8)}</li>
             ) : null}
           </ul>
         ) : null}
@@ -633,9 +623,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     draft && evaluation
       ? {
           savedAt:
-            autosave.status === "saved"
-              ? formatTimestamp(autosave.at)
-              : null,
+            autosave.status === "saved" ? format.timestamp(autosave.at) : null,
           scenario: evaluation.scenario,
           errorCount: evaluation.errors.length,
         }
@@ -675,19 +663,19 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
           resultSample
             ? resultSample.name
             : isDebtOnlyScenario(resultScenario)
-              ? "Your debt payoff plan"
-              : "Your retirement plan"
+              ? messages.app.debtOnlyTitle
+              : messages.app.retirementTitle
         }
         description={
           resultSample
             ? resultSample.description
-            : planDescription(resultScenario)
+            : planDescription(resultScenario, messages, format)
         }
         badge={
           resultSample ? (
-            <Badge tone="sample">Sample plan</Badge>
+            <Badge tone="sample">{messages.app.samplePlan}</Badge>
           ) : (
-            <Badge tone="saved">Saved plan</Badge>
+            <Badge tone="saved">{messages.app.savedPlan}</Badge>
           )
         }
         isSample={resultSample !== null}
@@ -698,9 +686,11 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                 variant="primary"
                 onClick={() => customizeSample(resultSample)}
               >
-                Make it yours
+                {messages.app.makeItYours}
               </Button>
-              <Button onClick={startBlank}>Start from scratch</Button>
+              <Button onClick={startBlank}>
+                {messages.app.startFromScratch}
+              </Button>
             </>
           ) : (
             <Button
@@ -710,7 +700,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                 navigate("editor", null);
               }}
             >
-              Edit plan
+              {messages.app.editPlan}
             </Button>
           )
         }
@@ -731,13 +721,11 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
               onImport={importFile}
               exportDisabled={resultSample !== null}
               exportHint={
-                resultSample
-                  ? "Customize this sample before downloading it."
-                  : undefined
+                resultSample ? messages.app.customizeExportHint : undefined
               }
             />
             <Button small onClick={printReport}>
-              Print report
+              {messages.app.printReport}
             </Button>
             {resultSample ? (
               <Button
@@ -746,7 +734,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                 className="header-primary-action"
                 onClick={() => customizeSample(resultSample)}
               >
-                Customize this sample
+                {messages.app.customizeSample}
               </Button>
             ) : (
               <Button
@@ -758,7 +746,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                   navigate("editor", null);
                 }}
               >
-                Edit plan
+                {messages.app.editPlan}
               </Button>
             )}
           </>

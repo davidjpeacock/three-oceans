@@ -1,4 +1,5 @@
 import { ENGINE_VERSION } from "../../model/version";
+import { useMessages } from "../i18n/context";
 
 import styles from "./SiteFooter.module.css";
 
@@ -43,6 +44,7 @@ export function SiteFooter({
   sourceUrl,
   version = ENGINE_VERSION,
 }: SiteFooterProps = {}) {
+  const messages = useMessages();
   const legal = (page: string) => withBase(baseUrl, `legal/${page}`);
 
   return (
@@ -50,36 +52,40 @@ export function SiteFooter({
       <div className={styles.inner}>
         <div className={styles.top}>
           <p className={styles.disclaimer}>
-            Educational modelling only. Not financial, tax, or legal advice.{" "}
-            <a href={legal("disclaimer.html")}>Read the full disclaimer</a>.
+            {messages.footer.disclaimer}{" "}
+            <a href={legal("disclaimer.html")}>
+              {messages.footer.readDisclaimer}
+            </a>
+            .
           </p>
 
           <div className={styles.links}>
             <a className={styles.modelLink} href={withBase(baseUrl, "about.html")}>
-              What the model does
+              {messages.footer.model}
             </a>
-            <nav className={styles.legalNav} aria-label="Legal">
-              <a href={legal("license.html")}>License</a>
+            <nav className={styles.legalNav} aria-label={messages.footer.legalNav}>
+              <a href={legal("license.html")}>{messages.footer.license}</a>
               <a href={legal("third-party-notices.html")}>
-                Third-party notices
+                {messages.footer.thirdParty}
               </a>
             </nav>
 
             {sourceUrl ? (
               <a className={styles.source} href={sourceUrl} rel="noreferrer">
                 <GitHubMark />
-                <span>Source code</span>
+                <span>{messages.footer.source}</span>
               </a>
             ) : null}
           </div>
         </div>
 
         <p className={styles.meta}>
-          Three Oceans v{version} · engine {ENGINE_VERSION} · © 2026 David
-          Peacock and Melanie Burns · GPL-3.0-only
+          {messages.footer.meta(version, ENGINE_VERSION)}
         </p>
         {sourceUrl ? (
-          <p className={styles.printSource}>Source code: {sourceUrl}</p>
+          <p className={styles.printSource}>
+            {messages.footer.printSource(sourceUrl)}
+          </p>
         ) : null}
       </div>
     </footer>
