@@ -97,6 +97,41 @@
   align-items: center;
 }
 
+.actionsWrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.moreToggle {
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.68rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.moreToggle:hover,
+.moreToggle[aria-expanded="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.moreChevron {
+  font-size: 0.62rem;
+  opacity: 0.65;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -127,27 +162,79 @@
 
 @media (max-width: 860px) {
   .topbar {
-    flex-wrap: wrap;
-    gap: 0.65rem 1rem;
-    padding-inline: 1rem;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    transition: transform 180ms ease;
   }
 
-  .end {
-    flex: 1 1 100%;
-    margin-left: 0;
+  .topbar[data-hidden="true"] {
+    transform: translateY(-100%);
   }
 
-  .actions {
-    justify-content: flex-start;
+  .brand {
+    gap: 0.4rem;
+  }
+
+  .brandTagline {
+    display: none;
+  }
+
+  .brandName {
+    font-size: 1rem;
+  }
+
+  .mark {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .primaryNavSlot {
-    flex-basis: 100%;
-    order: 3;
+    flex: 1 1 auto;
+    min-width: 0;
+    order: 0;
+  }
+
+  .end {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .moreToggle {
+    display: inline-flex;
+  }
+
+  .actions {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 1rem;
+    z-index: 40;
+    display: none;
+    width: min(18rem, calc(100vw - 2rem));
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow:
+      0 1px 0 rgba(23, 22, 20, 0.03),
+      0 18px 42px rgba(23, 22, 20, 0.16);
+  }
+
+  .actionsWrap[data-open="true"] .actions {
+    display: flex;
   }
 
   .main {
     width: min(100% - 2rem, 1320px);
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition: none;
   }
 }
 

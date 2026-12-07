@@ -15,15 +15,20 @@ cards, timeline, and charts are visible immediately. The header is the main
 navigation:
 
 - **Samples** opens the sample menu: switch between samples, return to your saved
-  plan, or browse all samples.
+  plan, browse all samples, or start a new plan on a phone.
 - **Back to results** appears on the sample chooser when there is a current
   sample or saved plan to return to.
 - **View results** appears in the editor; it is not a permanent header tab.
 - **Edit plan** appears on saved-plan results. A sample preview offers
-  **Customize this sample** instead.
-- **New plan** starts a blank plan.
-- **Customize this sample** turns the sample you are viewing into an editable
-  draft.
+  **Customize this sample** on desktop and **Make it yours** in the mobile hero.
+- **New plan** starts a blank plan. On a phone it sits inside the **Samples**
+  menu.
+- **More** appears on a phone and holds Download, Import, Print, and the editor's
+  View results action.
+
+On a phone the header is one compact row. It scrolls out of view as you read
+down the results and returns when you scroll up, move focus into it, or open a
+menu. It stays sticky on desktop. Section links land below the header.
 
 If a valid saved draft exists, the app opens on that plan's results instead. If
 the saved draft has validation errors, it opens in the editor. Browser
@@ -167,9 +172,11 @@ printed text stays at roughly 7pt or larger.
 
 On a phone, the results hero opens with the plan-at-a-glance cover and the
 primary **Make it yours** and **Start from scratch** actions, so the model's
-numbers appear before the explanation. Desktop keeps the existing hero and
-header action. Desktop shows the full column set; mobile shows a card per period
-with period, age, net worth, after-tax income, and other primary columns. Print
+numbers appear before the explanation. The header collapses to one row and hides
+while scrolling down; it returns on scroll up or when focused. Desktop keeps the
+existing hero, sticky header, and header action. Desktop shows the full column
+set; mobile shows a card per period with period, age, net worth, after-tax
+income, and other primary columns. Print
 uses the print column priority (totals kept, component columns dropped) and
 includes the assumptions stamp, charts, tables, disclaimer, and page-break
 rules.
@@ -180,6 +187,8 @@ rules.
   summary instead of only scrolling.
 - The **Samples** menu opens with Enter or Space, closes with Escape, and returns
   focus to the menu button.
+- On a phone, **More** opens the secondary actions with Enter or Space and closes
+  with Escape. Moving focus into the header reveals it if it was hidden.
 - **Expand** opens the chart dialog; Escape, the close button, or a backdrop
   click closes it and restores focus to the chart card.
 - The validation summary receives focus after a blocked **View results** action.

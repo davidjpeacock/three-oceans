@@ -146,9 +146,21 @@
   background: var(--line);
 }
 
+.mobileOnly {
+  display: none;
+}
+
 @media (max-width: 860px) {
   .nav {
-    flex-basis: 100%;
-    order: 3;
+    flex-basis: auto;
+    order: 0;
+  }
+
+  .newPlan {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: block;
   }
 }
