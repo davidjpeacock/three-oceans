@@ -135,3 +135,31 @@ test("hides the debt controls when there is only one loan", async ({ page }) => 
     page.getByRole("group", { name: "Chart view" }),
   ).toHaveCount(0);
 });
+
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 900 },
+  { name: "mobile", width: 390, height: 844 },
+]) {
+  test(`keeps the assumptions rule clear of the debt charts on ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto("/");
+
+    const gap = await page.evaluate(() => {
+      const debt = document.querySelector("#debt");
+      const assumptions = document.querySelector("#assumptions");
+      if (!debt || !assumptions) return null;
+      return (
+        assumptions.getBoundingClientRect().top -
+        debt.getBoundingClientRect().bottom
+      );
+    });
+
+    expect(gap).not.toBeNull();
+    expect(gap).toBeGreaterThan(16);
+  });
+}

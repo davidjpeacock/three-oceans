@@ -378,7 +378,7 @@ export function ResultsView({
           </div>
         ) : null}
 
-        <div id="assumptions" tabIndex={-1}>
+        <div id="assumptions" className={styles.section} tabIndex={-1}>
           <AssumptionsStamp view={view} />
         </div>
     </AppShell>
