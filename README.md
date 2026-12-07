@@ -176,7 +176,9 @@ root; `dist/` receives generated pages and byte-identical copies.
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md). Work on a short-lived branch from `main`, commit in
-focused steps, and open a pull request for CI to verify. The maintainer merges.
+focused steps, and push the branch. Do not open a pull request until the
+maintainer has reviewed and tested the branch locally and explicitly asked you
+to.
 
 ---
 

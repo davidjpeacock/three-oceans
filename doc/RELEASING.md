@@ -39,9 +39,10 @@ exact version such as `1.2.3` instead of `patch` when needed. `version:check`
 also rejects hardcoded `engineVersion` literals in `src/` and `test/`; those
 assertions must use `ENGINE_VERSION`.
 
-Both commands require a clean working tree. Commit the bump on a branch, open a
-pull request, and let CI pass. `version:check` runs in CI and in the release
-workflow, so drift fails before a tag can publish.
+Both commands require a clean working tree. Commit the bump on a branch and push
+it. The maintainer reviews and tests the branch locally; open the pull request
+only after the maintainer explicitly instructs you to. `version:check` runs in CI
+and in the release workflow, so drift fails before a tag can publish.
 
 Merge the bump to `main` before creating the tag in
 [section 5.2](#52-tag-the-merged-commit). The tag workflow verifies the version;
@@ -66,9 +67,9 @@ npm run verify:artifacts
 npm run test:e2e
 ```
 
-Open the pull request and let CI pass. Pull-request CI runs the three jobs
-described in [TESTING.md](TESTING.md) on Node 26, and the release workflow
-repeats the gate against the tag.
+After the maintainer instructs you to, open the pull request and let CI pass.
+Pull-request CI runs the three jobs described in [TESTING.md](TESTING.md) on
+Node 26, and the release workflow repeats the gate against the tag.
 
 Do not tag or deploy until the change is merged.
 
@@ -196,10 +197,13 @@ git push -u origin HEAD
 
 `version:bump` updates `package.json`, `package-lock.json`,
 `src/model/version.ts`, and `DISCLAIMER.md`. Do not edit any other file for the
-bump. If `version:check` fails, fix the bump before opening the pull request.
+bump. If `version:check` fails, fix the bump before the maintainer's local
+review. Open the pull request only after the maintainer explicitly instructs you
+to.
 
-Open the pull request against `main` and merge it after CI passes. Do not create
-the release tag from the release branch; tag the merged `main` commit in 5.2.
+After that instruction, open the pull request against `main`; the maintainer
+merges it after CI passes. Do not create the release tag from the release branch;
+tag the merged `main` commit in 5.2.
 
 ### 5.2 Tag the merged commit
 

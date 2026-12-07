@@ -116,15 +116,21 @@ Full command reference: `doc/TESTING.md`.
   delete a published tag.
 - The release gate, Pages configuration, DNS, and rollback are in
   `doc/RELEASING.md`.
-- Only the maintainer merges pull requests, changes repository visibility,
-  configures Pages or DNS, and creates or deletes tags.
+- Only the maintainer authorizes and merges pull requests, changes repository
+  visibility, configures Pages or DNS, and creates or deletes tags. Agents open a
+  pull request only after the maintainer explicitly instructs them to.
 - Agents never merge, never deploy, and never push to `main`.
 
 ## 7. Git workflow
 
 - Start every change on a short-lived branch from `main`.
 - Stack focused commits as the work progresses; do not wait until the end.
-- Open a pull request when the branch is ready and let CI pass.
+- Push commits to the working branch. Stacking and pushing are expected.
+- Stop after pushing. Do not open a pull request until the maintainer has
+  reviewed and tested the branch locally and explicitly instructed you to open
+  one. A green local test run is not approval.
+- When the maintainer instructs you to open the pull request, open it against
+  `main` and let CI pass.
 - Do not push directly to `main`, including for documentation or a one-line fix.
 - Leave the merge to the maintainer.
 
@@ -191,4 +197,6 @@ changed.
    and `ChartCanvas`.
 4. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. Run
    `npm run test:e2e` when UI or the built site changed.
-5. Update the owning document, then open a pull request.
+5. Update the owning document, push the branch, and stop for the maintainer's
+   local review. Open a pull request only after the maintainer explicitly
+   instructs you to.
