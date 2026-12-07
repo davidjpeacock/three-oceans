@@ -56,7 +56,7 @@ test("prints the report without screen chrome", async ({ page }) => {
     "Source code: https://github.com/davidjpeacock/three-oceans",
   );
   await expect(
-    footer.getByRole("link", { name: "What the model does" }),
+    footer.getByRole("button", { name: "What the model does" }),
   ).toBeHidden();
 
   await expect(

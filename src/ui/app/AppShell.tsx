@@ -25,6 +25,7 @@ type AppShellProps = {
   readonly skipHref?: string;
   readonly skipLabel?: string;
   readonly onHome?: (() => void) | undefined;
+  readonly onOpenAbout?: (() => void) | undefined;
   readonly children: ReactNode;
 };
 
@@ -70,6 +71,7 @@ export function AppShell({
   skipHref = "#main-content",
   skipLabel,
   onHome,
+  onOpenAbout,
   children,
 }: AppShellProps) {
   const messages = useMessages();
@@ -259,7 +261,10 @@ export function AppShell({
         {children}
       </main>
 
-      <SiteFooter sourceUrl="https://github.com/davidjpeacock/three-oceans" />
+      <SiteFooter
+        sourceUrl="https://github.com/davidjpeacock/three-oceans"
+        onOpenAbout={onOpenAbout}
+      />
     </div>
   );
 }

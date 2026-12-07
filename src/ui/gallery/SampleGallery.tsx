@@ -23,6 +23,7 @@ type SampleGalleryProps = {
   readonly saved: SavedPlanSummary | null;
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
+  readonly onOpenAbout?: (() => void) | undefined;
   readonly onContinue: () => void;
   readonly onDiscardSaved: () => void;
   readonly onOpenSample: (sample: SampleScenario) => void;
@@ -168,6 +169,7 @@ export function SampleGallery({
   saved,
   notice,
   primaryNav,
+  onOpenAbout,
   onContinue,
   onDiscardSaved,
   onOpenSample,
@@ -184,6 +186,7 @@ export function SampleGallery({
       skipHref="#start"
       skipLabel={copy.skipStart}
       primaryNav={primaryNav}
+      onOpenAbout={onOpenAbout}
       actions={
         <FileActions
           onExport={onExport}

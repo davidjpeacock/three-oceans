@@ -11,7 +11,7 @@ test.describe("first run", () => {
     const note = page.getByRole("region", { name: /New here/ });
     await expect(note).toBeVisible();
     await expect(
-      note.getByRole("link", { name: "What the model does" }),
+      note.getByRole("button", { name: "What the model does" }),
     ).toBeVisible();
 
     await note.getByRole("button", { name: "Dismiss introduction" }).click();
@@ -68,19 +68,28 @@ test.describe("first run", () => {
     await expect(page.getByText(/Next:/)).toContainText("Birth date");
   });
 
-  test("links the note to the model scope page", async ({ page }) => {
+  test("opens the model scope from the note and returns to the plan", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page
       .getByRole("region", { name: /New here/ })
-      .getByRole("link", { name: "What the model does" })
+      .getByRole("button", { name: "What the model does" })
       .click();
 
-    await expect(page).toHaveURL(/\/about\.html$/);
     await expect(
       page.getByRole("heading", {
         level: 1,
         name: "What Three Oceans does — and doesn't do",
       }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "What it does not model" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
     ).toBeVisible();
   });
 });

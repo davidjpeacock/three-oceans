@@ -29,6 +29,7 @@ import type {
 } from "./ui/app/planStatus";
 import { ViewNav } from "./ui/app/ViewNav";
 import type { AppView, ViewHistoryState } from "./ui/app/view";
+import { AboutView } from "./ui/about/AboutView";
 import { SampleGallery } from "./ui/gallery/SampleGallery";
 import { FirstRunNote } from "./ui/results/FirstRunNote";
 import { ResultsView } from "./ui/results/ResultsView";
@@ -100,13 +101,6 @@ function localToday(): string {
 
 function systemNow(): string {
   return new Date().toISOString();
-}
-
-function aboutPageHref(): string {
-  const base = import.meta.env.BASE_URL.endsWith("/")
-    ? import.meta.env.BASE_URL
-    : `${import.meta.env.BASE_URL}/`;
-  return `${base}about.html`;
 }
 
 async function readFileText(file: File): Promise<string> {
@@ -271,6 +265,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }, [locale, messages]);
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
   const [view, setView] = useState<AppView>(initial.view);
+  const [aboutReturnView, setAboutReturnView] =
+    useState<AppView>("results");
   const [activeSampleId, setActiveSampleId] = useState<string | null>(
     initial.activeSampleId,
   );
@@ -386,7 +382,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         !state ||
         (state.view !== "gallery" &&
           state.view !== "editor" &&
-          state.view !== "results")
+          state.view !== "results" &&
+          state.view !== "about")
       ) {
         return;
       }
@@ -437,6 +434,15 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       "",
       window.location.pathname + window.location.search,
     );
+  }
+
+  function openAbout(): void {
+    if (renderedView !== "about") setAboutReturnView(renderedView);
+    navigate("about", activeSampleId);
+  }
+
+  function closeAbout(): void {
+    navigate(aboutReturnView, activeSampleId);
   }
 
   function changeDraft(next: PlanDraft): void {
@@ -813,6 +819,16 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     />
   );
 
+  if (renderedView === "about") {
+    return (
+      <AboutView
+        primaryNav={primaryNav}
+        onHome={goHome}
+        onBack={closeAbout}
+      />
+    );
+  }
+
   if (renderedView === "results") {
     return (
       <ResultsView
@@ -857,13 +873,14 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         firstRunNote={
           !orientationDismissed && resultSample !== null && draft === null ? (
             <FirstRunNote
-              aboutHref={aboutPageHref()}
+              onOpenAbout={openAbout}
               onDismiss={dismissOrientation}
             />
           ) : undefined
         }
         notice={notices}
         primaryNav={primaryNav}
+        onOpenAbout={openAbout}
         actions={
           <>
             <FileActions
@@ -916,6 +933,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         lastFile={lastFile}
         notice={notices}
         primaryNav={primaryNav}
+        onOpenAbout={openAbout}
         focusIdentity={focusIdentity}
         onFocusIdentityHandled={() => setFocusIdentity(false)}
         onDraftChange={changeDraft}
@@ -936,6 +954,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       saved={saved}
       notice={notices}
       primaryNav={primaryNav}
+      onOpenAbout={openAbout}
       onContinue={continueSaved}
       onDiscardSaved={discardSaved}
       onOpenSample={showSample}

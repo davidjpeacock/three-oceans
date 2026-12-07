@@ -95,6 +95,81 @@ export const en = {
     dismiss: "Dismiss",
     dismissAria: "Dismiss introduction",
   },
+  about: {
+    title: "What Three Oceans does — and doesn't do",
+    summary:
+      "A Canadian retirement and debt-payoff model that runs in your browser. Educational modelling, not financial, tax, or legal advice.",
+    intro: [
+      "Three Oceans is a single-person Canadian retirement and debt-payoff model.",
+      "It computes in your browser, stores nothing on a server, and makes no network request.",
+      "This page lists what the model leaves out and what the words on the results screen mean.",
+    ],
+    scopeHeading: "What it does not model",
+    scope: [
+      "Single-individual model; no spousal income splitting or survivor benefits.",
+      "Drawdown covers registered retirement accounts, TFSAs, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are a future modelling feature.",
+      "Ontario Health Premium thresholds are nominal and not inflation-indexed.",
+      "Global RRSP/LIRA conversion ages; no partial conversions or per-account maturity dates. Split accounts if different dates are required.",
+      "LIRA unlocking is modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
+      "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion.",
+      "LIF maximum schedules and CRA factors use fixed tables; verify against the applicable jurisdiction.",
+      "Age credit, pension income credit, and provincial low-income reductions are not modelled, making tax estimates slightly conservative.",
+    ],
+    glossaryHeading: "Words on the results screen",
+    glossary: [
+      {
+        term: "RRSP / RRIF",
+        definition:
+          "A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum.",
+      },
+      {
+        term: "LIRA / LIF",
+        definition:
+          "A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and maximums set by the jurisdiction.",
+      },
+      {
+        term: "TFSA",
+        definition:
+          "A tax-free savings account. Contributions and withdrawals are not taxable income.",
+      },
+      {
+        term: "Non-Registered",
+        definition:
+          "A taxable account. It is projected before retirement but is not part of the drawdown in v1.",
+      },
+      {
+        term: "DB pension",
+        definition:
+          "A defined-benefit pension that pays a set annual benefit, with optional bridge and indexing.",
+      },
+      {
+        term: "Drawdown",
+        definition:
+          "The retirement years when the plan spends portfolio and pension income.",
+      },
+      {
+        term: "After-tax target",
+        definition:
+          "The annual spending target after income tax. The model compares it with projected after-tax income in the first drawdown year.",
+      },
+      {
+        term: "OAS clawback",
+        definition:
+          "The reduction of Old Age Security benefits when income exceeds the annual threshold.",
+      },
+      {
+        term: "Net worth",
+        definition:
+          "The projected portfolio balance shown in the overview chart. Debt is tracked separately.",
+      },
+      {
+        term: "Projection",
+        definition:
+          "The pre-retirement growth path before drawdown begins.",
+      },
+    ],
+    back: "Back",
+  },
   planStatus: {
     notAutosaved: "Not autosaved yet.",
     saving: "Saving in this browser…",

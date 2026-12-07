@@ -1,5 +1,5 @@
-import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { ENGINE_VERSION } from "../../model/version";
 import { renderWithI18n } from "../i18n/test-support";
@@ -15,7 +15,8 @@ describe("SiteFooter", () => {
   });
 
   it("resolves in-site links from the site base path", () => {
-    renderWithI18n(<SiteFooter baseUrl="/" />);
+    const onOpenAbout = vi.fn();
+    renderWithI18n(<SiteFooter baseUrl="/" onOpenAbout={onOpenAbout} />);
 
     const legal = screen.getByRole("navigation", { name: "Legal" });
     expect(within(legal).getByRole("link", { name: "License" })).toHaveAttribute(
@@ -32,9 +33,9 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Read the full disclaimer" }),
     ).toHaveAttribute("href", "/legal/disclaimer.html");
-    expect(
-      screen.getByRole("link", { name: "What the model does" }),
-    ).toHaveAttribute("href", "/about.html");
+
+    fireEvent.click(screen.getByRole("button", { name: "What the model does" }));
+    expect(onOpenAbout).toHaveBeenCalledOnce();
   });
 
   it("keeps a nested base path and tolerates a missing trailing slash", () => {
@@ -47,9 +48,6 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Read the full disclaimer" }),
     ).toHaveAttribute("href", "/three-oceans/legal/disclaimer.html");
-    expect(
-      screen.getByRole("link", { name: "What the model does" }),
-    ).toHaveAttribute("href", "/three-oceans/about.html");
   });
 
   it("renders the GitHub source link when a source URL exists", () => {

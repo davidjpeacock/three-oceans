@@ -63,6 +63,15 @@
   text-underline-offset: 0.18em;
 }
 
+.modelLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .legalNav a:hover,
 .modelLink:hover {
   color: var(--accent);
