@@ -13,15 +13,14 @@ income.
 The header has an **EN / FR** control. The first visit follows the browser's
 preferred language; a choice is remembered in this browser. Switching language
 translates the shell, form, validation, results, charts, mobile cards, print
-report, and sample gallery. It does not change the plan, its numbers, or the
-exported JSON.
+report, the sample gallery, and the **What the model does** screen. It does not
+change the plan, its numbers, or the exported JSON.
 
 French money, percent, month, and timestamp formats come from `Intl` with
 `fr-CA`, for example `2 386 632 $`, `4,56 %`, and `févr. 2026`. The document
 `lang`, title, and description follow the active language. The generated legal
-and model-scope pages stay in English and say so; the footer repeats that in the
-active language. The glossary and translation review rules are in
-[I18N.md](I18N.md).
+pages stay in English and say so; the footer repeats that in the active language.
+The glossary and translation review rules are in [I18N.md](I18N.md).
 
 ## Starting a plan
 
@@ -326,15 +325,15 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
-- **What the model does**, a link to the public scope page and glossary;
+- **What the model does**, which opens the in-app scope screen and glossary;
 - **License**, **Notice**, and **Third-party notices** links;
 - a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
 
-The model scope page is generated from `METHODOLOGY.md` section 6 and the
-glossary in this guide when the site is built. The license, notice, disclaimer,
-and third-party notice pages are generated from the canonical files at the
-repository root. The build also
+The **What the model does** screen summarizes `METHODOLOGY.md` section 6 and the
+glossary in this guide, and follows the active language like the rest of the app.
+The license, notice, disclaimer, and third-party notice pages are generated from
+the canonical files at the repository root. The build also
 copies `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and the
 Mulish OFL into the served artifact, so the legal text is available without
 JavaScript and can be downloaded exactly as it exists in the repository.
