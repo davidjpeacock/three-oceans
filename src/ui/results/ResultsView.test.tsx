@@ -8,6 +8,7 @@ import { renderWithI18n } from "../i18n/test-support";
 import { ResultsView } from "./ResultsView";
 
 const TODAY = "2026-12-03";
+const strategyChange = vi.fn();
 
 function renderSample() {
   renderWithI18n(
@@ -16,6 +17,7 @@ function renderSample() {
       today={TODAY}
       title="The pension plan"
       description="A synthetic plan."
+      onStrategyChange={strategyChange}
     />,
   );
 }
@@ -57,6 +59,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={SAMPLE_SCENARIO}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="The pension plan"
         description="A synthetic plan."
         isSample
@@ -89,6 +92,7 @@ describe("ResultsView", () => {
         today="2026-12-07"
         title="Already retired"
         description="A synthetic retired plan."
+        onStrategyChange={strategyChange}
       />,
     );
 
@@ -107,6 +111,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={SAMPLE_SCENARIO}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="The pension plan"
         description="A synthetic plan."
         isSample
@@ -169,6 +174,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="No debt"
         description="A plan without debt."
       />,
@@ -192,6 +198,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="No pension"
         description="A plan without a DB pension."
       />,
@@ -228,6 +235,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="Projection only"
         description="No retirement accounts."
       />,
@@ -273,6 +281,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="Debt only"
         description="A plan with debt and no investments."
       />,
@@ -315,6 +324,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="No government benefits"
         description="Registered savings only."
       />,
@@ -374,6 +384,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={shortfall.scenario}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title={shortfall.name}
         description={shortfall.description}
       />,
@@ -402,6 +413,7 @@ describe("ResultsView", () => {
       <ResultsView
         scenario={SAMPLE_SCENARIO}
         today={TODAY}
+        onStrategyChange={strategyChange}
         title="Le régime de retraite"
         description="Un plan synthétique."
       />,

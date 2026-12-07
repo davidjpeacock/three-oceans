@@ -502,7 +502,6 @@ export const en = {
     minimumPayment: "Minimum",
     payoffDate: "Payoff",
     strategyLabel: "Payoff strategy",
-    strategyLocked: "Customize this sample to change the strategy.",
     viewLabel: "Chart view",
     viewTotal: "Total",
     viewByLoan: "By loan",

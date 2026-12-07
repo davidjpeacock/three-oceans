@@ -18,14 +18,6 @@ test("shows per-loan payoff detail and switches the debt charts by loan", async 
   ).toBeVisible();
   await expect(table.getByRole("rowheader", { name: "Car loan" })).toBeVisible();
 
-  const strategy = page.getByRole("group", { name: "Payoff strategy" });
-  await expect(
-    strategy.getByRole("button", { name: "Snowball" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByText("Customize this sample to change the strategy."),
-  ).toBeVisible();
-
   await page.getByRole("button", { name: "By loan", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "By loan", exact: true }),
@@ -50,21 +42,26 @@ test("shows per-loan payoff detail and switches the debt charts by loan", async 
   ).toBeVisible();
 });
 
-test("persists a payoff strategy change made from the loan card", async ({
+test("copies a sample when its payoff strategy changes and keeps both views in sync", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Samples", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
-  await page.getByRole("button", { name: "Customize this sample" }).click();
-  await page.getByRole("button", { name: "View results" }).first().click();
 
   const strategy = page.getByRole("group", { name: "Payoff strategy" });
   const snowball = strategy.getByRole("button", { name: "Snowball" });
   await expect(snowball).toBeEnabled();
   await snowball.click();
   await expect(snowball).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 
   await page.getByRole("button", { name: "Edit plan" }).click();
   await expect(page.getByLabel("Repayment strategy")).toHaveValue("Snowball");
+
+  await page.getByLabel("Repayment strategy").selectOption("Avalanche");
+  await page.getByRole("button", { name: "View results" }).first().click();
+  await expect(
+    strategy.getByRole("button", { name: "Avalanche" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
