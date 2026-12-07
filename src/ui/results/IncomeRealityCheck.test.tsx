@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import type { CapacityReport } from "../../model/capacity";
 import { createEmptyScenario } from "../../schema/defaults";
-import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import { buildScenarioView } from "./buildView";
 import { IncomeRealityCheck } from "./IncomeRealityCheck";
+import { shortfallStatus } from "./shortfallStatus";
 
 const TODAY = "2026-12-03";
 
@@ -67,8 +69,72 @@ function customScenario({
 
 function renderFor(scenario: Scenario) {
   const view = buildScenarioView(scenario, TODAY);
-  return render(<IncomeRealityCheck view={view} />);
+  return { view, ...render(<IncomeRealityCheck view={view} />) };
 }
+
+function reportStub(
+  count: number,
+  overrides: Partial<CapacityReport> = {},
+): CapacityReport {
+  const shortfalls = Array.from({ length: count }, (_, index) => ({
+    year: 2066 + index,
+    age: 91 + index,
+    shortfall: 10_462,
+  }));
+
+  return {
+    planEndAge: 92,
+    hasTarget: true,
+    targetIncome: 52_000,
+    sustainableIncome: 51_242,
+    targetGap: 758,
+    meetsTarget: count === 0,
+    shortfalls,
+    firstShortfall: shortfalls[0] ?? null,
+    endingBalance: 0,
+    contributions: {
+      currentMonthly: 2_500,
+      requiredMonthly: 2_587,
+      extraMonthly: 87,
+      reachable: true,
+      hasContributions: true,
+    },
+    returns: {
+      requiredDelta: 0.0016,
+      reachable: true,
+      hasReturns: true,
+    },
+    ...overrides,
+  };
+}
+
+describe("shortfallStatus", () => {
+  it("names the count and denominator for a partial shortfall", () => {
+    expect(shortfallStatus(reportStub(2), 27)).toBe(
+      "The $52,000 target is not met in 2 of 27 drawdown years; the first is at age 91. The portfolio ends at $0 in today's dollars.",
+    );
+  });
+
+  it("uses the singular form without a denominator", () => {
+    expect(shortfallStatus(reportStub(1), 27)).toBe(
+      "The $52,000 target is not met in 1 of the drawdown years, at age 91. The portfolio ends at $0 in today's dollars.",
+    );
+  });
+
+  it("drops the first-age clause when every year fails", () => {
+    const sentence = shortfallStatus(reportStub(27), 27);
+    expect(sentence).toBe(
+      "The $52,000 target is not met in any of the 27 drawdown years. The portfolio ends at $0 in today's dollars.",
+    );
+    expect(sentence).not.toMatch(/first/);
+  });
+
+  it("handles a single drawdown year", () => {
+    expect(shortfallStatus(reportStub(1), 1)).toBe(
+      "The $52,000 target is not met in the drawdown year, at age 91. The portfolio ends at $0 in today's dollars.",
+    );
+  });
+});
 
 describe("IncomeRealityCheck", () => {
   it("reports a met target and shows the assumption-driven detail", () => {
@@ -91,17 +157,40 @@ describe("IncomeRealityCheck", () => {
   });
 
   it("reports the shortfall years and the contribution fallback", () => {
-    renderFor(
+    const { view } = renderFor(
       customScenario({ balance: 100_000, target: 50_000, annualReturn: 0.03 }),
     );
+    const report = view.capacity;
+    if (!report) throw new Error("missing capacity report");
 
-    expect(screen.getByText(/target is not met in/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/first shortfall is at age/i),
-    ).toBeInTheDocument();
+    const expected =
+      report.shortfalls.length === view.annualRows.length
+        ? new RegExp(
+            `not met in any of the ${view.annualRows.length} drawdown years`,
+          )
+        : new RegExp(
+            `not met in ${report.shortfalls.length} of ${view.annualRows.length} drawdown years`,
+          );
+    expect(screen.getByText(expected)).toBeInTheDocument();
     expect(
       screen.getAllByText(/Contributions alone cannot close the gap/i).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("names the count and denominator for the late starter sample", () => {
+    const late = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "late-starter",
+    );
+    if (!late) throw new Error("missing late starter sample");
+
+    const view = buildScenarioView(late.scenario, TODAY);
+    render(<IncomeRealityCheck view={view} />);
+
+    expect(
+      screen.getByText(
+        /not met in 2 of 27 drawdown years; the first is at age 91/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("invites a target when none is set", () => {
