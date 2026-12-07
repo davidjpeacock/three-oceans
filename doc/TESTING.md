@@ -156,6 +156,8 @@ Component tests live beside the UI:
   return;
 - `src/ui/form/PlanStatus.test.tsx` covers naming the next field;
 - `src/ui/results/cover.test.ts` covers the mobile headline selection;
+- `src/ui/timeline/TimelineCards.test.tsx` covers collapsed and expanded card
+  detail, independent cards, and the exclusion of summary duplicates;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
   the page manifest, and byte-for-byte artifact copies;
 - `test/unit/about.test.ts` covers the section extractor and the generated model
@@ -190,6 +192,8 @@ they cover.
   the mobile New plan entry, and anchor clearance;
 - the first-run note, dismissal persistence, storage-unavailable fallback, the
   model scope page and glossary, and Start from scratch focusing Birth date;
+- mobile timeline cards expanded into account, flow, income, tax, and debt
+  detail, including per-card collapse and no horizontal overflow;
 - header height stays within the mobile chrome budget;
 - the results chart layout: income full width, tax/composition side by side on
   desktop, and stacked detail charts on mobile;

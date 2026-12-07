@@ -185,7 +185,11 @@ numbers appear before the explanation. The header collapses to one row and hides
 while scrolling down; it returns on scroll up or when focused. Desktop keeps the
 existing hero, sticky header, and header action. Desktop shows the full column
 set; mobile shows a card per period with period, age, net worth, after-tax
-income, and other primary columns. Print
+income, and other primary columns. Each mobile card has **View accounts and
+debts**, which opens that period's account balances and flows, government and
+DB pension income, gross, tax, net income, and debt balances, payments,
+principal, and interest. The detail is collapsed by default and rendered only
+while open. Print
 uses the print column priority (totals kept, component columns dropped) and
 includes the assumptions stamp, charts, tables, disclaimer, and page-break
 rules.
@@ -198,6 +202,8 @@ rules.
   focus to the menu button.
 - On a phone, **More** opens the secondary actions with Enter or Space and closes
   with Escape. Moving focus into the header reveals it if it was hidden.
+- **View accounts and debts** on a timeline card is a disclosure button. It
+  reports its expanded state and controls the detail region below the card.
 - **Expand** opens the chart dialog; Escape, the close button, or a backdrop
   click closes it and restores focus to the chart card.
 - The validation summary receives focus after a blocked **View results** action.

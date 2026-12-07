@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type { Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
@@ -17,16 +19,60 @@ function valueColumns(
   });
 }
 
+function detailColumns(
+  view: ScenarioView,
+  section: MobilePeriod["section"],
+  periods: readonly MobilePeriod[],
+  shown: ReadonlySet<string>,
+): readonly Column[] {
+  return columnsForView(view, section, "desktop").filter((column) => {
+    if (HEADER_COLUMNS.has(column.id)) return false;
+    if (shown.has(column.id)) return false;
+    if (column.group === "Chart series") return false;
+    return periods.some((period) => period.values[column.id] !== undefined);
+  });
+}
+
+type DetailGroup = {
+  readonly name: string;
+  readonly columns: readonly Column[];
+};
+
+function groupsForPeriod(
+  period: MobilePeriod,
+  columns: readonly Column[],
+): DetailGroup[] {
+  const groups = new Map<string, Column[]>();
+
+  columns.forEach((column) => {
+    const value = period.values[column.id];
+    if (value === undefined || value === "") return;
+    const existing = groups.get(column.group);
+    if (existing) existing.push(column);
+    else groups.set(column.group, [column]);
+  });
+
+  return [...groups].map(([name, groupColumns]) => ({
+    name,
+    columns: groupColumns,
+  }));
+}
+
 function PeriodCard({
   period,
   columns,
+  detailPool,
 }: {
   readonly period: MobilePeriod;
   readonly columns: readonly Column[];
+  readonly detailPool: readonly Column[];
 }) {
+  const [open, setOpen] = useState(false);
   const visible = columns.filter(
     (column) => period.values[column.id] !== undefined,
   );
+  const groups = groupsForPeriod(period, detailPool);
+  const detailId = `${period.key}-detail`;
 
   return (
     <article
@@ -49,6 +95,54 @@ function PeriodCard({
           ))}
         </dl>
       ) : null}
+
+      {groups.length > 0 ? (
+        <>
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-controls={detailId}
+            aria-label={`${
+              open ? "Hide" : "View"
+            } accounts and debts for ${period.year}`}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? "Hide details" : "View accounts and debts"}
+            <span className={styles.chevron} aria-hidden="true">
+              {open ? "−" : "+"}
+            </span>
+          </button>
+
+          {open ? (
+            <div
+              id={detailId}
+              className={styles.detail}
+              role="region"
+              aria-label={`Accounts and debts for ${period.year}`}
+            >
+              <p className={styles.detailIntro}>
+                Accounts, flows, tax, and debt for {period.year}.
+              </p>
+              {groups.map((group) => (
+                <section key={group.name} className={styles.detailGroup}>
+                  <h4 className={styles.detailHeading}>{group.name}</h4>
+                  <dl className={styles.detailList}>
+                    {group.columns.map((column) => (
+                      <div key={column.id} className={styles.detailRow}>
+                        <dt>{column.label}</dt>
+                        <dd data-format={column.format}>
+                          {formatValue(period.values[column.id], column.format)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </article>
   );
 }
@@ -61,6 +155,18 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
   const drawdown = periods.filter((period) => period.section === "drawdown");
   const accumulationColumns = valueColumns(view, "accumulation", accumulation);
   const drawdownColumns = valueColumns(view, "drawdown", drawdown);
+  const accumulationDetail = detailColumns(
+    view,
+    "accumulation",
+    accumulation,
+    new Set(accumulationColumns.map((column) => column.id)),
+  );
+  const drawdownDetail = detailColumns(
+    view,
+    "drawdown",
+    drawdown,
+    new Set(drawdownColumns.map((column) => column.id)),
+  );
 
   if (periods.length === 0) return null;
 
@@ -79,6 +185,7 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
                 key={period.key}
                 period={period}
                 columns={accumulationColumns}
+                detailPool={accumulationDetail}
               />
             ))}
           </div>
@@ -111,6 +218,7 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
                 key={period.key}
                 period={period}
                 columns={drawdownColumns}
+                detailPool={drawdownDetail}
               />
             ))}
           </div>
