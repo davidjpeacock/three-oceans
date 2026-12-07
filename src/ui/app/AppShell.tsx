@@ -210,7 +210,6 @@ export function AppShell({
         ) : null}
 
         <div className={styles.end}>
-          <LanguageSwitch />
           {badge ? <div className={styles.badgeSlot}>{badge}</div> : null}
           {actions ? (
             <div
@@ -239,6 +238,7 @@ export function AppShell({
               </div>
             </div>
           ) : null}
+          <LanguageSwitch />
         </div>
       </header>
 

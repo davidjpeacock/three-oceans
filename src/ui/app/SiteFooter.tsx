@@ -51,13 +51,18 @@ export function SiteFooter({
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.top}>
-          <p className={styles.disclaimer}>
-            {messages.footer.disclaimer}{" "}
-            <a href={legal("disclaimer.html")}>
-              {messages.footer.readDisclaimer}
-            </a>
-            .
-          </p>
+          <div className={styles.lede}>
+            <p className={styles.disclaimer}>
+              {messages.footer.disclaimer}{" "}
+              <a href={legal("disclaimer.html")}>
+                {messages.footer.readDisclaimer}
+              </a>
+              .
+            </p>
+            <p className={styles.meta}>
+              {messages.footer.meta(version, ENGINE_VERSION)}
+            </p>
+          </div>
 
           <div className={styles.links}>
             <a className={styles.modelLink} href={withBase(baseUrl, "about.html")}>
@@ -80,9 +85,6 @@ export function SiteFooter({
           </div>
         </div>
 
-        <p className={styles.meta}>
-          {messages.footer.meta(version, ENGINE_VERSION)}
-        </p>
         {sourceUrl ? (
           <p className={styles.printSource}>
             {messages.footer.printSource(sourceUrl)}

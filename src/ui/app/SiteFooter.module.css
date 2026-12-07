@@ -16,11 +16,16 @@
 }
 
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  align-items: start;
+  gap: 0.75rem 2.5rem;
+}
+
+.lede {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
 .disclaimer {
@@ -40,7 +45,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  align-content: start;
   gap: 0.35rem 1.1rem;
+  text-align: right;
 }
 
 .legalNav {
@@ -91,6 +99,15 @@
   .inner {
     width: min(100% - 2rem, 1320px);
   }
+
+  .top {
+    grid-template-columns: 1fr;
+  }
+
+  .links {
+    justify-content: flex-start;
+    text-align: left;
+  }
 }
 
 @media print {
@@ -106,6 +123,24 @@
   .inner {
     width: 100%;
     padding-block: 0;
+  }
+
+  .top {
+    display: block;
+  }
+
+  .lede {
+    display: block;
+  }
+
+  .meta {
+    margin-top: 0.25rem;
+  }
+
+  .links {
+    justify-content: flex-start;
+    margin-top: 0.5rem;
+    text-align: left;
   }
 
   .legalNav a,
