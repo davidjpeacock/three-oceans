@@ -2,12 +2,13 @@ import type { Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import {
   addMonths,
-  firstDrawdownYear,
   monthLabel,
   monthsBetween,
   yearMonth,
 } from "./dates";
-import { parseLocalDate, projectionStartMonth } from "./parse";
+import { entersDrawdown } from "./inclusion";
+import { projectionStartMonth } from "./parse";
+import { planSchedule } from "./schedule";
 
 export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
@@ -44,6 +45,12 @@ export type ProjectionMonth = {
   readonly row: MonthlyOutputRow;
 };
 
+export type OpeningBalanceSource =
+  | "today"
+  | "drawdown"
+  | "horizon-end"
+  | "none";
+
 export type ProjectionResult = {
   readonly empty: boolean;
   readonly months: readonly ProjectionMonth[];
@@ -52,12 +59,19 @@ export type ProjectionResult = {
   /** Balances by account id, aligned with `months`. */
   readonly accountBalances: ReadonlyMap<string, readonly number[]>;
   readonly ymIndex: ReadonlyMap<string, number>;
-  /** Balances at the drawdown opening month (the first January, or the last month). */
+  /**
+   * Balances used to open drawdown: today's start balances for a retired plan,
+   * the drawdown January, or the last projected month when the horizon ends
+   * first.
+   */
   readonly openingBalances: Readonly<Record<string, number>>;
+  readonly openingBalanceSource: OpeningBalanceSource;
   readonly firstDrawdownYear: number;
   readonly monthsToDrawdown: number;
   readonly matchingJanIndex: number;
   readonly totalMonths: number;
+  /** True when the person's age on `today` has reached `planStartAge`. */
+  readonly retired: boolean;
 };
 
 export function projectionBalanceAt(
@@ -88,23 +102,9 @@ export function buildProjection(
 ): ProjectionResult {
   const accounts = scenario.accounts;
   const startMonth = projectionStartMonth(today);
-  const birthDate = parseLocalDate(scenario.you.birthDate);
-  if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
-  }
-
-  const drawdownYear = firstDrawdownYear(
-    birthDate,
-    scenario.you.planStartAge,
-  );
-  const monthsToDrawdown = Math.max(
-    0,
-    monthsBetween(startMonth, yearMonth(drawdownYear, 1)),
-  );
-  const totalMonths = Math.max(
-    projectionMonthCount(scenario),
-    monthsToDrawdown + 1,
-  );
+  const schedule = planSchedule(scenario, today);
+  const hasDrawdown =
+    scenario.accounts.some(entersDrawdown) || scenario.pensions.length > 0;
 
   if (accounts.length === 0) {
     return {
@@ -115,12 +115,50 @@ export function buildProjection(
       accountBalances: new Map(),
       ymIndex: new Map(),
       openingBalances: {},
-      firstDrawdownYear: drawdownYear,
-      monthsToDrawdown,
+      openingBalanceSource: "none",
+      firstDrawdownYear: schedule.firstDrawdownYear,
+      monthsToDrawdown: 0,
       matchingJanIndex: -1,
       totalMonths: 0,
+      retired: schedule.retired,
     };
   }
+
+  if (schedule.retired && hasDrawdown) {
+    return {
+      empty: false,
+      months: [],
+      rows: [],
+      scalars: {
+        "projection.empty": false,
+        "projection.totalMonths": 0,
+        "projection.monthsToDrawdown": 0,
+        "projection.firstDrawdownYear": schedule.firstDrawdownYear,
+        "projection.matchingJanIndex": -1,
+      },
+      accountBalances: new Map(
+        accounts.map((account) => [account.id, []]),
+      ),
+      ymIndex: new Map(),
+      openingBalances: Object.fromEntries(
+        accounts.map((account) => [account.id, account.startBalance]),
+      ),
+      openingBalanceSource: "today",
+      firstDrawdownYear: schedule.firstDrawdownYear,
+      monthsToDrawdown: 0,
+      matchingJanIndex: -1,
+      totalMonths: 0,
+      retired: true,
+    };
+  }
+
+  const drawdownYear = schedule.firstDrawdownYear;
+  const monthsToDrawdown = hasDrawdown
+    ? Math.max(0, monthsBetween(startMonth, yearMonth(drawdownYear, 1)))
+    : 0;
+  const totalMonths = hasDrawdown
+    ? Math.max(projectionMonthCount(scenario), monthsToDrawdown + 1)
+    : projectionMonthCount(scenario);
 
   const lumpByYm = new Map<string, Map<string, number>>();
   scenario.events.forEach((event) => {
@@ -222,8 +260,15 @@ export function buildProjection(
     (month) => month.ym === `${drawdownYear}-01`,
   );
   const openingMonthIndex =
-    matchingJanIndex >= 0 ? matchingJanIndex : Math.max(0, months.length - 1);
+    hasDrawdown && matchingJanIndex >= 0
+      ? matchingJanIndex
+      : Math.max(0, months.length - 1);
   const openingBalances = months[openingMonthIndex]?.balances ?? {};
+  const openingBalanceSource: OpeningBalanceSource = hasDrawdown
+    ? matchingJanIndex >= 0
+      ? "drawdown"
+      : "horizon-end"
+    : "horizon-end";
   const ymIndex = new Map(months.map((month, index) => [month.ym, index]));
 
   return {
@@ -240,9 +285,11 @@ export function buildProjection(
     accountBalances,
     ymIndex,
     openingBalances,
+    openingBalanceSource,
     firstDrawdownYear: drawdownYear,
     monthsToDrawdown,
     matchingJanIndex,
     totalMonths,
+    retired: schedule.retired,
   };
 }

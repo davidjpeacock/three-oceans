@@ -64,6 +64,42 @@ describe("timeline proof: period coverage", () => {
     );
   });
 
+  it("starts a retired plan with annual drawdown and no monthly rows", () => {
+    const model = buildModel(
+      baseScenario({
+        birthDate: "1948-03-10",
+        planStartAge: 65,
+        planEndAge: 80,
+        accounts: [account("a_1", "RRIF", { startBalance: 100_000 })],
+      }),
+    );
+    const monthly = model.timeline.rows.filter(
+      (row) => row.resolution === "monthly",
+    );
+    const annual = model.timeline.rows.filter(
+      (row) => row.resolution === "annual",
+    );
+
+    expect(model.projection.months).toHaveLength(0);
+    expect(model.timeline.retired).toBe(true);
+    expect(monthly).toHaveLength(0);
+    expect(annual.map((row) => row.key)).toEqual(["2027", "2028", "2029"]);
+    expect(model.timeline.markers.retirement).toMatchObject({
+      year: 2027,
+      age: 78,
+    });
+    expect(model.timeline.markers.planEnd).toMatchObject({
+      year: 2029,
+      age: 80,
+    });
+    expect(model.timeline.summary.retirementBalance).toBe(100_000);
+    expect(model.timeline.overviewSeries[0]).toMatchObject({
+      year: 2027,
+      age: 78,
+      netWorth: 100_000,
+    });
+  });
+
   it("keeps every projection month when there is no drawdown", () => {
     const model = buildModel(
       baseScenario({

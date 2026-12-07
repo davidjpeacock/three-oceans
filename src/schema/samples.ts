@@ -367,6 +367,64 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       events: [],
     }),
   },
+  {
+    id: "already-retired",
+    name: "Already retired",
+    description:
+      "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 1,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD", locale: "en-CA" },
+      you: {
+        birthDate: "1948-03-10",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 65,
+        planEndAge: 95,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 62000,
+        cpp: { baseAt65: 14200, startAge: 65 },
+        oas: { baseAt65: 8600, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_rrif",
+          name: "RRIF",
+          type: "RRIF",
+          vehicle: "Balanced",
+          startBalance: 480000,
+          monthlyContribution: 0,
+          annualReturn: 0.045,
+        },
+        {
+          id: "a_tfsa",
+          name: "TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "VGRO",
+          startBalance: 90000,
+          monthlyContribution: 0,
+          annualReturn: 0.05,
+        },
+      ],
+      debts: {
+        loans: [],
+        strategy: "Avalanche",
+        monthlyTopUp: 0,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
 ];
 
 /**

@@ -20,6 +20,7 @@ import {
 import { assertProofClose } from "./tolerance";
 
 const NO_EXTENSION = {
+  birthDate: "2020-06-15",
   planStartAge: 50,
   planEndAge: 55,
 } as const;
@@ -261,28 +262,55 @@ describe("projection proof: horizon and opening balances", () => {
     );
   });
 
-  it("falls back to the last month when no drawdown January is in range", () => {
+  it("uses the last projected month for a projection-only horizon", () => {
     const projection = buildProjection(
       baseScenario({
-        planStartAge: 50,
-        planEndAge: 55,
+        birthDate: "1970-06-15",
+        planStartAge: 65,
+        planEndAge: 70,
         horizon: { length: 3, unit: "Months" },
-        accounts: [account("a_1", "RRSP", { startBalance: 1_000 })],
+        accounts: [
+          account("a_1", "Non-Registered", {
+            startBalance: 1_000,
+            monthlyContribution: 0,
+            annualReturn: 0.12,
+          }),
+        ],
       }),
       TODAY,
     );
-    expect(projection.matchingJanIndex).toBe(
-      projection.months.findIndex((month) => month.ym.endsWith("-01")),
-    );
-    const expected =
-      projection.matchingJanIndex >= 0
-        ? projection.months[projection.matchingJanIndex]?.balances.a_1
-        : projection.months[projection.months.length - 1]?.balances.a_1;
+    expect(projection.retired).toBe(false);
+    expect(projection.months).toHaveLength(3);
+    expect(projection.matchingJanIndex).toBe(-1);
+    expect(projection.openingBalanceSource).toBe("horizon-end");
     assertProofClose(
       projection.openingBalances.a_1 ?? 0,
-      expected ?? 0,
-      "opening fallback",
+      compoundBalance(1_000, 0, 0.12, 3),
+      "projection-only horizon end",
     );
+  });
+
+  it("opens a retired drawdown plan at today's balances", () => {
+    const projection = buildProjection(
+      baseScenario({
+        birthDate: "1970-06-15",
+        planStartAge: 50,
+        planEndAge: 70,
+        horizon: { length: 3, unit: "Months" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 1_000,
+            monthlyContribution: 100,
+            annualReturn: 0.12,
+          }),
+        ],
+      }),
+      TODAY,
+    );
+    expect(projection.retired).toBe(true);
+    expect(projection.months).toEqual([]);
+    expect(projection.openingBalanceSource).toBe("today");
+    expect(projection.openingBalances.a_1).toBe(1_000);
   });
 });
 

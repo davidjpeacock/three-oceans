@@ -80,7 +80,7 @@ const youSchema = z
     birthDate: dateSchema,
     province: z.enum(PROVINCE_CODES),
     lifJurisdiction: z.enum(LIF_JURISDICTIONS),
-    planStartAge: z.number().int().min(50).max(75),
+    planStartAge: z.number().int().min(50).max(109),
     planEndAge: z.number().int().min(55).max(110),
     rrspConversionAge: z.number().int().min(50).max(71),
     liraConversionAge: z.number().int().min(50).max(71),

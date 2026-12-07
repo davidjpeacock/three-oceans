@@ -395,6 +395,7 @@ const CONTROLS: MutationControl[] = [
     rule: "effective monthly return",
     check: (mutate) => {
       const scenario = baseScenario({
+        birthDate: "1990-06-15",
         planStartAge: 50,
         planEndAge: 55,
         horizon: { length: 1, unit: "Months" },
@@ -421,6 +422,7 @@ const CONTROLS: MutationControl[] = [
     rule: "start-of-month contribution timing",
     check: (mutate) => {
       const scenario = baseScenario({
+        birthDate: "1990-06-15",
         planStartAge: 50,
         planEndAge: 55,
         horizon: { length: 1, unit: "Months" },
@@ -448,6 +450,7 @@ const CONTROLS: MutationControl[] = [
     rule: "projection zero floor",
     check: (mutate) => {
       const scenario = baseScenario({
+        birthDate: "1990-06-15",
         planStartAge: 50,
         planEndAge: 55,
         horizon: { length: 1, unit: "Months" },

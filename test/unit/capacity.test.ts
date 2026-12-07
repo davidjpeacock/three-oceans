@@ -90,6 +90,17 @@ describe("capacity report", () => {
     expect(report.endingBalance).toBeGreaterThan(0);
   });
 
+  it("reports capacity for an already-retired plan", () => {
+    const report = buildCapacityReport(sample("Already retired"), TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.hasTarget).toBe(true);
+    expect(report.targetIncome).toBeGreaterThan(0);
+    expect(report.sustainableIncome).toBeGreaterThanOrEqual(0);
+    expect(report.endingBalance).toBeGreaterThanOrEqual(0);
+  });
+
   it("reports every shortfall year for a plan that runs short", () => {
     const report = buildCapacityReport(
       sample("LIRA across a job change"),

@@ -80,6 +80,38 @@ describe("scenario schema", () => {
     scenario.you.birthDate = "2025-02-29";
     expect(scenarioSchema.safeParse(scenario).success).toBe(false);
   });
+
+  it("accepts plan start ages above 75 up to 109", () => {
+    const scenario = baseScenario();
+    for (const planStartAge of [76, 95, 96, 109]) {
+      scenario.you.planStartAge = planStartAge;
+      scenario.you.planEndAge = 110;
+      expect(
+        scenarioSchema.safeParse(scenario).success,
+        `planStartAge ${planStartAge}`,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects a plan start age of 110", () => {
+    const scenario = baseScenario();
+    scenario.you.planStartAge = 110;
+    scenario.you.planEndAge = 110;
+    expect(scenarioSchema.safeParse(scenario).success).toBe(false);
+  });
+
+  it("warns when the plan starts at or after the plan end age", () => {
+    const scenario = baseScenario();
+    scenario.you.planStartAge = 109;
+    scenario.you.planEndAge = 109;
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: "you.planEndAge" }),
+      ]),
+    );
+  });
 });
 
 describe("drawdown inclusion", () => {
