@@ -13,6 +13,7 @@ import { Button } from "../app/Button";
 import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
+import { useMessages } from "../i18n/context";
 import { PlanStatus } from "./PlanStatus";
 import {
   fieldId,
@@ -36,31 +37,6 @@ import {
   type PlanDraft,
 } from "./draft";
 import styles from "./ScenarioForm.module.css";
-
-const PROVINCE_NAMES: Readonly<Record<ProvinceCode, string>> = {
-  AB: "Alberta",
-  BC: "British Columbia",
-  MB: "Manitoba",
-  NB: "New Brunswick",
-  NL: "Newfoundland and Labrador",
-  NS: "Nova Scotia",
-  NT: "Northwest Territories",
-  NU: "Nunavut",
-  ON: "Ontario",
-  PE: "Prince Edward Island",
-  QC: "Quebec",
-  SK: "Saskatchewan",
-  YT: "Yukon",
-};
-
-const ACCOUNT_TYPE_HINTS: Readonly<Record<AccountType, string>> = {
-  RRSP: "Registered retirement savings plan.",
-  RRIF: "Registered retirement income fund.",
-  LIRA: "Locked-in retirement account.",
-  LIF: "Life income fund.",
-  TFSA: "Tax-free savings account.",
-  "Non-Registered": "Taxable account. Projection-only in v1.",
-};
 
 type ScenarioFormProps = {
   readonly draft: PlanDraft;
@@ -405,6 +381,8 @@ export function ScenarioForm({
   onExport,
   onImport,
 }: ScenarioFormProps) {
+  const messages = useMessages();
+  const copy = messages.form;
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [attempted, setAttempted] = useState(false);
   const [open, setOpen] = useState<Record<FormSectionId, boolean>>({
@@ -525,19 +503,13 @@ export function ScenarioForm({
     if (result.removedEvents > 0 || result.rolloverReset) {
       const linked = [
         result.removedEvents > 0
-          ? `${result.removedEvents} linked ${
-              result.removedEvents === 1 ? "dated amount" : "dated amounts"
-            }`
+          ? copy.linkedDated(result.removedEvents)
           : "",
-        result.rolloverReset ? "the debt rollover target" : "",
+        result.rolloverReset ? copy.rolloverTarget : "",
       ]
         .filter(Boolean)
-        .join(" and ");
-      if (
-        !window.confirm(
-          `Removing this account also removes ${linked}. Continue?`,
-        )
-      ) {
+        .join(copy.joinAnd);
+      if (!window.confirm(copy.removeAccountConfirm(linked))) {
         return;
       }
     }
@@ -560,14 +532,7 @@ export function ScenarioForm({
     const targeted = draft.debts.lumpSums.filter(
       (lumpSum) => lumpSum.target === loan.id,
     ).length;
-    if (
-      targeted > 0 &&
-      !window.confirm(
-        `Removing this loan clears ${targeted} lump-sum ${
-          targeted === 1 ? "target" : "targets"
-        }. Continue?`,
-      )
-    ) {
+    if (targeted > 0 && !window.confirm(copy.removeLoanConfirm(targeted))) {
       return;
     }
     update(removeLoanFromDraft(draft, loan.id));
@@ -658,18 +623,18 @@ export function ScenarioForm({
     label: string;
     count?: string;
   }> = [
-    { id: "identity", label: "You" },
-    { id: "assumptions", label: "Assumptions" },
+    { id: "identity", label: copy.nav.you },
+    { id: "assumptions", label: copy.nav.assumptions },
     {
       id: "accounts",
-      label: "Accounts",
+      label: copy.nav.accounts,
       count: draft.accounts.length > 0 ? String(draft.accounts.length) : "",
     },
     ...(hasDebts
       ? [
           {
             id: "debts" as const,
-            label: "Debts",
+            label: copy.nav.debts,
             count: String(
               draft.debts.loans.length + draft.debts.lumpSums.length,
             ),
@@ -680,7 +645,7 @@ export function ScenarioForm({
       ? [
           {
             id: "pensions" as const,
-            label: "Pensions",
+            label: copy.nav.pensions,
             count: String(draft.pensions.length),
           },
         ]
@@ -689,7 +654,7 @@ export function ScenarioForm({
       ? [
           {
             id: "events" as const,
-            label: "Dated amounts",
+            label: copy.nav.datedAmounts,
             count: String(draft.events.length),
           },
         ]
@@ -703,7 +668,7 @@ export function ScenarioForm({
   return (
     <AppShell
       skipHref="#plan-form"
-      skipLabel="Skip to the plan form"
+      skipLabel={copy.skipToForm}
       primaryNav={primaryNav}
       actions={
         <>
@@ -712,38 +677,29 @@ export function ScenarioForm({
             onImport={onImport}
             exportDisabled={evaluation.errors.length > 0}
             exportHint={
-              evaluation.errors.length > 0
-                ? "Fix the validation errors before downloading the plan."
-                : undefined
+              evaluation.errors.length > 0 ? copy.exportHint : undefined
             }
           />
           <Button small variant="primary" onClick={handleViewResults}>
-            View results
+            {copy.viewResults}
           </Button>
         </>
       }
     >
       <section className={styles.hero} aria-labelledby="page-title">
-        <p className={styles.eyebrow}>Plan builder</p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h1 id="page-title" className={styles.title}>
-          Build your plan
+          {copy.title}
         </h1>
-        <p className={styles.lede}>
-          Enter only the parts of your plan that apply to you. Fields are
-          validated as you leave them; warnings point at assumptions that may
-          need a second look.
-        </p>
+        <p className={styles.lede}>{copy.lede}</p>
         <div className={styles.heroMeta}>
           <ul>
-            <li>{today} today</li>
-            <li>{draft.identity.province || "Province not set"}</li>
-            <li>
-              {draft.accounts.length}{" "}
-              {draft.accounts.length === 1 ? "account" : "accounts"}
-            </li>
+            <li>{copy.today(today)}</li>
+            <li>{draft.identity.province || copy.provinceNotSet}</li>
+            <li>{copy.accountCount(draft.accounts.length)}</li>
           </ul>
           <Button small variant="quiet" onClick={onBackToGallery}>
-            Back to samples
+            {copy.backToSamples}
           </Button>
         </div>
       </section>
@@ -760,7 +716,7 @@ export function ScenarioForm({
       />
 
       <SectionNav
-        label="Plan form sections"
+        label={copy.navLabel}
         screenOnly
         items={navSections.map((section) => ({
           href: `#${section.id}`,
@@ -780,9 +736,7 @@ export function ScenarioForm({
           tabIndex={-1}
         >
           <h2 id="form-errors-heading">
-            Fix {visibleErrors.length}{" "}
-            {visibleErrors.length === 1 ? "field" : "fields"} before viewing
-            results
+            {copy.errorsHeading(visibleErrors.length)}
           </h2>
           <ul>
             {visibleErrors.map((error) => (
@@ -809,12 +763,9 @@ export function ScenarioForm({
           aria-labelledby="form-warnings-heading"
         >
           <h2 id="form-warnings-heading">
-            Warnings ({evaluation.warnings.length})
+            {copy.warningsHeading(evaluation.warnings.length)}
           </h2>
-          <p>
-            These do not block the projection, but review them before relying
-            on the results.
-          </p>
+          <p>{copy.warningsIntro}</p>
           <ul>
             {evaluation.warnings.map((warning) => (
               <li key={`${warning.path}-${warning.message}`}>
@@ -846,11 +797,12 @@ export function ScenarioForm({
       >
         <FormSection
           id="identity"
-          title="You"
-          description="Birthdate, province, and the ages that set the shape of the plan. There is no default birthdate or province."
-          summary={`${draft.identity.province || "Province not set"} · retirement at ${
-            draft.identity.planStartAge || "—"
-          }`}
+          title={copy.sections.identity.title}
+          description={copy.sections.identity.description}
+          summary={copy.sections.identity.summary(
+            draft.identity.province || copy.provinceNotSet,
+            draft.identity.planStartAge || "—",
+          )}
           open={open.identity}
           onToggle={() =>
             setOpen((previous) => ({ ...previous, identity: !previous.identity }))
@@ -859,7 +811,7 @@ export function ScenarioForm({
           <div className={styles.row}>
             <TextField
               path="you.birthDate"
-              label="Birth date"
+              label={copy.fields.birthDate}
               required
               type="date"
               min="1920-01-01"
@@ -868,17 +820,17 @@ export function ScenarioForm({
               onChange={(value) => updateIdentity({ birthDate: value })}
               onBlur={() => markTouched("you.birthDate")}
               error={errorFor("you.birthDate")}
-              hint="YYYY-MM-DD. Drives age turns, drawdown start, and CRA minimums."
+              hint={copy.hints.birthDate}
             />
             <SelectField
               path="you.province"
-              label="Province of residence"
+              label={copy.fields.province}
               required
               value={draft.identity.province}
-              placeholder="Choose a province"
+              placeholder={copy.placeholders.province}
               options={PROVINCE_CODES.map((code) => ({
                 value: code,
-                label: `${PROVINCE_NAMES[code]} (${code})`,
+                label: `${messages.provinces[code]} (${code})`,
               }))}
               onChange={(value) => {
                 const province = value as ProvinceCode;
@@ -892,34 +844,34 @@ export function ScenarioForm({
               }}
               onBlur={() => markTouched("you.province")}
               error={errorFor("you.province")}
-              hint="Selects the tax rules."
+              hint={copy.hints.province}
             />
           </div>
 
           <div className={styles.row}>
             <SelectField
               path="you.lifJurisdiction"
-              label="LIF jurisdiction"
+              label={copy.fields.lifJurisdiction}
               required
               value={draft.identity.lifJurisdiction}
-              placeholder="Choose a jurisdiction"
+              placeholder={copy.placeholders.jurisdiction}
               options={LIF_JURISDICTIONS.map((code) => ({
                 value: code,
                 label:
                   code === "FED"
-                    ? "Federal (FED)"
-                    : `${PROVINCE_NAMES[code]} (${code})`,
+                    ? copy.federal
+                    : `${messages.provinces[code]} (${code})`,
               }))}
               onChange={(value) =>
                 updateIdentity({ lifJurisdiction: value as LifJurisdiction })
               }
               onBlur={() => markTouched("you.lifJurisdiction")}
               error={errorFor("you.lifJurisdiction")}
-              hint="Can be federal even when residence is provincial."
+              hint={copy.hints.lifJurisdiction}
             />
             <TextField
               path="you.liraUnlockPercent"
-              label="LIRA unlock at conversion (%)"
+              label={copy.fields.liraUnlock}
               value={draft.identity.liraUnlockPercent}
               inputMode="decimal"
               onChange={(value) =>
@@ -927,25 +879,25 @@ export function ScenarioForm({
               }
               onBlur={() => markTouched("you.liraUnlockPercent")}
               error={errorFor("you.liraUnlockPercent")}
-              hint="Capped by jurisdiction and conversion age."
+              hint={copy.hints.liraUnlock}
             />
           </div>
 
           <div className={styles.row}>
             <TextField
               path="you.planStartAge"
-              label="Retirement age (plan start)"
+              label={copy.fields.planStartAge}
               required
               value={draft.identity.planStartAge}
               inputMode="numeric"
               onChange={(value) => updateIdentity({ planStartAge: value })}
               onBlur={() => markTouched("you.planStartAge")}
               error={errorFor("you.planStartAge")}
-              hint="50–109. Once your age today reaches this value, drawdown starts January 1 of next year."
+              hint={copy.hints.planStartAge}
             />
             <TextField
               path="you.planEndAge"
-              label="Plan end age"
+              label={copy.fields.planEndAge}
               required
               value={draft.identity.planEndAge}
               inputMode="numeric"
@@ -959,7 +911,7 @@ export function ScenarioForm({
             {hasRrsp ? (
               <TextField
                 path="you.rrspConversionAge"
-                label="RRSP conversion age"
+                label={copy.fields.rrspConversionAge}
                 required
                 value={draft.identity.rrspConversionAge}
                 inputMode="numeric"
@@ -968,13 +920,13 @@ export function ScenarioForm({
                 }
                 onBlur={() => markTouched("you.rrspConversionAge")}
                 error={errorFor("you.rrspConversionAge")}
-                hint="Age at which RRSPs are treated as RRIF income."
+                hint={copy.hints.rrspConversion}
               />
             ) : null}
             {showLiraTiming ? (
               <TextField
                 path="you.liraConversionAge"
-                label="LIRA conversion age"
+                label={copy.fields.liraConversionAge}
                 required
                 value={draft.identity.liraConversionAge}
                 inputMode="numeric"
@@ -983,7 +935,7 @@ export function ScenarioForm({
                 }
                 onBlur={() => markTouched("you.liraConversionAge")}
                 error={errorFor("you.liraConversionAge")}
-                hint="Age at which LIRAs mature into LIF/RRSP treatment."
+                hint={copy.hints.liraConversion}
               />
             ) : null}
           </div>
@@ -991,9 +943,12 @@ export function ScenarioForm({
 
         <FormSection
           id="assumptions"
-          title="Assumptions"
-          description="Inflation, the pre-retirement horizon, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars."
-          summary={`${draft.assumptions.inflationRate || "—"}% inflation · target ${draft.assumptions.desiredAfterTaxIncome || "—"}`}
+          title={copy.sections.assumptions.title}
+          description={copy.sections.assumptions.description}
+          summary={copy.sections.assumptions.summary(
+            draft.assumptions.inflationRate || "—",
+            draft.assumptions.desiredAfterTaxIncome || "—",
+          )}
           open={open.assumptions}
           onToggle={() =>
             setOpen((previous) => ({
@@ -1005,7 +960,7 @@ export function ScenarioForm({
           <div className={styles.row}>
             <TextField
               path="assumptions.inflationRate"
-              label="Inflation rate (%)"
+              label={copy.fields.inflationRate}
               required
               value={draft.assumptions.inflationRate}
               inputMode="decimal"
@@ -1014,11 +969,11 @@ export function ScenarioForm({
               }
               onBlur={() => markTouched("assumptions.inflationRate")}
               error={errorFor("assumptions.inflationRate")}
-              hint="Indexes brackets, benefits, targets, and the OAS threshold."
+              hint={copy.hints.inflation}
             />
             <TextField
               path="assumptions.desiredAfterTaxIncome"
-              label="Desired after-tax income (annual)"
+              label={copy.fields.desiredIncome}
               required
               value={draft.assumptions.desiredAfterTaxIncome}
               inputMode="decimal"
@@ -1029,14 +984,14 @@ export function ScenarioForm({
                 markTouched("assumptions.desiredAfterTaxIncome")
               }
               error={errorFor("assumptions.desiredAfterTaxIncome")}
-              hint="Today's dollars. Use 0 if there is no target."
+              hint={copy.hints.desiredIncome}
             />
           </div>
 
           <div className={styles.row}>
             <TextField
               path="assumptions.horizon.length"
-              label="Pre-retirement horizon"
+              label={copy.fields.horizon}
               required
               value={draft.assumptions.horizonLength}
               inputMode="numeric"
@@ -1048,11 +1003,11 @@ export function ScenarioForm({
             />
             <SelectField
               path="assumptions.horizon.unit"
-              label="Horizon unit"
+              label={copy.fields.horizonUnit}
               value={draft.assumptions.horizonUnit}
               options={[
-                { value: "Years", label: "Years" },
-                { value: "Months", label: "Months" },
+                { value: "Years", label: copy.options.years },
+                { value: "Months", label: copy.options.months },
               ]}
               onChange={(value) =>
                 updateAssumptions({
@@ -1061,14 +1016,14 @@ export function ScenarioForm({
               }
               onBlur={() => markTouched("assumptions.horizon.unit")}
               error={errorFor("assumptions.horizon.unit")}
-              hint="Used for projection-only plans; a drawdown plan runs to the drawdown start."
+              hint={copy.hints.horizon}
             />
           </div>
 
           <div className={styles.row}>
             <TextField
               path="assumptions.cpp.baseAt65"
-              label="CPP/QPP at 65 (annual)"
+              label={copy.fields.cppAt65}
               value={draft.assumptions.cppBaseAt65}
               inputMode="decimal"
               onChange={(value) =>
@@ -1079,7 +1034,7 @@ export function ScenarioForm({
             />
             <TextField
               path="assumptions.cpp.startAge"
-              label="CPP/QPP start age"
+              label={copy.fields.cppStartAge}
               required
               value={draft.assumptions.cppStartAge}
               inputMode="numeric"
@@ -1094,7 +1049,7 @@ export function ScenarioForm({
           <div className={styles.row}>
             <TextField
               path="assumptions.oas.baseAt65"
-              label="OAS at 65 (annual)"
+              label={copy.fields.oasAt65}
               value={draft.assumptions.oasBaseAt65}
               inputMode="decimal"
               onChange={(value) =>
@@ -1105,7 +1060,7 @@ export function ScenarioForm({
             />
             <TextField
               path="assumptions.oas.startAge"
-              label="OAS start age"
+              label={copy.fields.oasStartAge}
               required
               value={draft.assumptions.oasStartAge}
               inputMode="numeric"
@@ -1120,15 +1075,9 @@ export function ScenarioForm({
 
         <FormSection
           id="accounts"
-          title="Accounts"
-          description="Each account has a legal type. The type is never inferred from its name or vehicle."
-          summary={
-            draft.accounts.length > 0
-              ? `${draft.accounts.length} ${
-                  draft.accounts.length === 1 ? "account" : "accounts"
-                }`
-              : "No accounts yet"
-          }
+          title={copy.sections.accounts.title}
+          description={copy.sections.accounts.description}
+          summary={copy.sections.accounts.summary(draft.accounts.length)}
           open={open.accounts}
           onToggle={() =>
             setOpen((previous) => ({ ...previous, accounts: !previous.accounts }))
@@ -1137,30 +1086,29 @@ export function ScenarioForm({
           {draft.accounts.length === 0 ? (
             <div className={styles.empty}>
               <p>
-                No accounts yet. Add an RRSP, TFSA, LIRA, LIF, RRIF, or taxable
-                account to start the projection.
+                {copy.emptyAccounts}
               </p>
             </div>
           ) : null}
 
           <div className={styles.items}>
             {draft.accounts.map((account, index) => {
-              const title = account.name.trim() || `Account ${index + 1}`;
+              const title = account.name.trim() || copy.item.account(index + 1);
               return (
                 <article key={`${account.id}-${index}`} className={styles.item}>
                   <ItemHeader
                     title={title}
-                    badge={account.type || "Type required"}
+                    badge={account.type || copy.typeRequired}
                     onRemove={() => removeAccount(index)}
-                    removeLabel={`Remove account ${title}`}
+                    removeLabel={copy.buttons.removeAccount(title)}
                   />
                   <div className={styles.row}>
                     <SelectField
                       path={`accounts.${index}.type`}
-                      label="Account type"
+                      label={copy.fields.accountType}
                       required
                       value={account.type}
-                      placeholder="Choose a type"
+                      placeholder={copy.placeholders.accountType}
                       options={ACCOUNT_TYPES.map((type) => ({
                         value: type,
                         label: type,
@@ -1177,13 +1125,13 @@ export function ScenarioForm({
                       error={errorFor(`accounts.${index}.type`)}
                       hint={
                         account.type
-                          ? ACCOUNT_TYPE_HINTS[account.type]
-                          : "This is the account's legal identity, not a label."
+                          ? copy.accountTypeHints[account.type]
+                          : copy.accountLegalHint
                       }
                     />
                     <TextField
                       path={`accounts.${index}.name`}
-                      label="Account name"
+                      label={copy.fields.accountName}
                       required
                       value={account.name}
                       onChange={(value) =>
@@ -1197,18 +1145,18 @@ export function ScenarioForm({
                   <div className={styles.row}>
                     <TextField
                       path={`accounts.${index}.vehicle`}
-                      label="Vehicle or product (optional)"
+                      label={copy.fields.vehicle}
                       value={account.vehicle}
                       onChange={(value) =>
                         updateAccount(index, { vehicle: value })
                       }
                       onBlur={() => markTouched(`accounts.${index}.vehicle`)}
                       error={errorFor(`accounts.${index}.vehicle`)}
-                      hint="For display and debt-rollover matching; no tax meaning."
+                      hint={copy.hints.vehicle}
                     />
                     <TextField
                       path={`accounts.${index}.startBalance`}
-                      label="Starting balance"
+                      label={copy.fields.startBalance}
                       required
                       value={account.startBalance}
                       inputMode="decimal"
@@ -1225,7 +1173,7 @@ export function ScenarioForm({
                   <div className={styles.row}>
                     <TextField
                       path={`accounts.${index}.monthlyContribution`}
-                      label="Monthly contribution"
+                      label={copy.fields.monthlyContribution}
                       value={account.monthlyContribution}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1241,11 +1189,11 @@ export function ScenarioForm({
                       error={errorFor(
                         `accounts.${index}.monthlyContribution`,
                       )}
-                      hint="Modelled monthly until retirement; drawdown applies growth and withdrawals."
+                      hint={copy.hints.monthlyContribution}
                     />
                     <TextField
                       path={`accounts.${index}.annualReturn`}
-                      label="Annual return (%)"
+                      label={copy.fields.annualReturn}
                       required
                       value={account.annualReturn}
                       inputMode="decimal"
@@ -1262,12 +1210,12 @@ export function ScenarioForm({
                   {account.type === "TFSA" ? (
                     <CheckboxField
                       path={`accounts.${index}.retirement`}
-                      label="This TFSA is earmarked for retirement"
+                      label={copy.fields.tfsaRetirement}
                       checked={account.retirement}
                       onChange={(checked) =>
                         updateAccount(index, { retirement: checked })
                       }
-                      hint="Retirement intent is separate from the account's legal type."
+                      hint={copy.hints.tfsaRetirement}
                     />
                   ) : null}
 
@@ -1284,27 +1232,25 @@ export function ScenarioForm({
           </div>
 
           <div className={styles.addRow}>
-            <Button onClick={addAccount}>Add account</Button>
+            <Button onClick={addAccount}>{copy.buttons.addAccount}</Button>
           </div>
         </FormSection>
 
         {(!hasDebts || !hasPensions || !hasEvents) ? (
-          <aside className={styles.modules} aria-label="Add another part of your plan">
+          <aside className={styles.modules} aria-label={copy.modules.label}>
             <div>
-              <p className={styles.modulesTitle}>Add another part of your plan</p>
-              <p className={styles.modulesCopy}>
-                Only the parts you add appear in the plan and results.
-              </p>
+              <p className={styles.modulesTitle}>{copy.modules.title}</p>
+              <p className={styles.modulesCopy}>{copy.modules.copy}</p>
             </div>
             <div className={styles.moduleActions}>
               {!hasDebts ? (
                 <Button small onClick={addLoan}>
-                  Add debt
+                  {copy.buttons.addDebt}
                 </Button>
               ) : null}
               {!hasPensions ? (
                 <Button small onClick={addPension}>
-                  Add defined-benefit pension
+                  {copy.buttons.addDefinedBenefit}
                 </Button>
               ) : null}
               {!hasEvents ? (
@@ -1313,14 +1259,12 @@ export function ScenarioForm({
                   onClick={addEvent}
                   disabled={draft.accounts.length === 0}
                 >
-                  Add a dated amount
+                  {copy.buttons.addDatedAmount}
                 </Button>
               ) : null}
             </div>
             {!hasEvents && draft.accounts.length === 0 ? (
-              <p className={styles.moduleHint}>
-                Add an account before adding a dated amount.
-              </p>
+              <p className={styles.moduleHint}>{copy.modules.hint}</p>
             ) : null}
           </aside>
         ) : null}
@@ -1328,11 +1272,12 @@ export function ScenarioForm({
         {hasDebts ? (
           <FormSection
             id="debts"
-            title="Debts"
-            description="Loans, a repayment strategy, and optional lump sums. Debt is shown on its own panel, never merged into net worth."
-            summary={`${draft.debts.loans.length} ${
-              draft.debts.loans.length === 1 ? "loan" : "loans"
-            } · ${draft.debts.strategy}`}
+            title={copy.sections.debts.title}
+            description={copy.sections.debts.description}
+            summary={copy.sections.debts.summary(
+              draft.debts.loans.length,
+              draft.debts.strategy,
+            )}
             open={open.debts}
             onToggle={() =>
               setOpen((previous) => ({ ...previous, debts: !previous.debts }))
@@ -1341,11 +1286,11 @@ export function ScenarioForm({
             <div className={styles.row}>
               <SelectField
                 path="debts.strategy"
-                label="Repayment strategy"
+                label={copy.fields.debtStrategy}
                 value={draft.debts.strategy}
                 options={[
-                  { value: "Avalanche", label: "Avalanche — highest rate first" },
-                  { value: "Snowball", label: "Snowball — smallest balance first" },
+                  { value: "Avalanche", label: copy.options.avalanche },
+                  { value: "Snowball", label: copy.options.snowball },
                 ]}
                 onChange={(value) =>
                   updateDebts({
@@ -1357,7 +1302,7 @@ export function ScenarioForm({
               />
               <TextField
                 path="debts.monthlyTopUp"
-                label="Monthly top-up"
+                label={copy.fields.monthlyTopUp}
                 value={draft.debts.monthlyTopUp}
                 inputMode="decimal"
                 onChange={(value) =>
@@ -1365,13 +1310,13 @@ export function ScenarioForm({
                 }
                 onBlur={() => markTouched("debts.monthlyTopUp")}
                 error={errorFor("debts.monthlyTopUp")}
-                hint="Extra payment added to the debt pool."
+                hint={copy.hints.monthlyTopUp}
               />
             </div>
 
             <CheckboxField
               path="debts.rollover.enabled"
-              label="Roll freed payments into investments once debts are paid"
+              label={copy.fields.rolloverEnabled}
               checked={draft.debts.rollover.enabled}
               onChange={(checked) =>
                 updateDebts({
@@ -1384,12 +1329,12 @@ export function ScenarioForm({
               <div className={styles.row}>
                 <SelectField
                   path="debts.rollover.account"
-                  label="Rollover target"
+                  label={copy.fields.rolloverTarget}
                   value={draft.debts.rollover.account}
                   options={[
                     {
                       value: "Proportional",
-                      label: "Proportional — spread across accounts",
+                      label: copy.options.proportional,
                     },
                     ...draft.accounts.map((account) => ({
                       value: account.id,
@@ -1403,7 +1348,7 @@ export function ScenarioForm({
                       ? [
                           {
                             value: draft.debts.rollover.account,
-                            label: `Unknown account (${draft.debts.rollover.account})`,
+                            label: copy.unknownAccount(draft.debts.rollover.account),
                           },
                         ]
                       : []),
@@ -1415,11 +1360,11 @@ export function ScenarioForm({
                   }
                   onBlur={() => markTouched("debts.rollover.account")}
                   error={errorFor("debts.rollover.account")}
-                  hint="An explicit target that matches no account allocates nothing."
+                  hint={copy.hints.rolloverTarget}
                 />
                 <TextField
                   path="debts.rollover.vehicle"
-                  label="Rollover vehicle match"
+                  label={copy.fields.rolloverVehicle}
                   value={draft.debts.rollover.vehicle}
                   onChange={(value) =>
                     updateDebts({
@@ -1428,30 +1373,30 @@ export function ScenarioForm({
                   }
                   onBlur={() => markTouched("debts.rollover.vehicle")}
                   error={errorFor("debts.rollover.vehicle")}
-                  hint="Use “Any” to match any vehicle."
+                  hint={copy.hints.rolloverVehicle}
                 />
               </div>
             ) : null}
 
-            <h3 className={styles.subheading}>Loans</h3>
+            <h3 className={styles.subheading}>{copy.loans}</h3>
             {draft.debts.loans.length === 0 ? (
-              <p className={styles.inlineNote}>No loans added yet.</p>
+              <p className={styles.inlineNote}>{copy.noLoans}</p>
             ) : null}
             <div className={styles.items}>
               {draft.debts.loans.map((loan, index) => {
-                const title = loan.name.trim() || `Loan ${index + 1}`;
+                const title = loan.name.trim() || copy.item.loan(index + 1);
                 return (
                   <article key={`${loan.id}-${index}`} className={styles.item}>
                     <ItemHeader
                       title={title}
                       badge="Loan"
                       onRemove={() => removeLoan(index)}
-                      removeLabel={`Remove loan ${title}`}
+                      removeLabel={copy.buttons.removeLoan(title)}
                     />
                     <div className={styles.row}>
                       <TextField
                         path={`debts.loans.${index}.name`}
-                        label="Loan name"
+                        label={copy.fields.loanName}
                         required
                         value={loan.name}
                         onChange={(value) =>
@@ -1464,7 +1409,7 @@ export function ScenarioForm({
                       />
                       <TextField
                         path={`debts.loans.${index}.balance`}
-                        label="Balance"
+                        label={copy.fields.balance}
                         required
                         value={loan.balance}
                         inputMode="decimal"
@@ -1480,7 +1425,7 @@ export function ScenarioForm({
                     <div className={styles.row}>
                       <TextField
                         path={`debts.loans.${index}.minPayment`}
-                        label="Minimum monthly payment"
+                        label={copy.fields.minPayment}
                         value={loan.minPayment}
                         inputMode="decimal"
                         onChange={(value) =>
@@ -1493,7 +1438,7 @@ export function ScenarioForm({
                       />
                       <TextField
                         path={`debts.loans.${index}.rate`}
-                        label="Interest rate (%)"
+                        label={copy.fields.loanRate}
                         required
                         value={loan.rate}
                         inputMode="decimal"
@@ -1511,19 +1456,19 @@ export function ScenarioForm({
               })}
             </div>
             <div className={styles.addRow}>
-              <Button onClick={addLoan}>Add loan</Button>
+              <Button onClick={addLoan}>{copy.buttons.addLoan}</Button>
             </div>
 
-            <h3 className={styles.subheading}>Lump sums</h3>
+            <h3 className={styles.subheading}>{copy.lumpSums}</h3>
             {draft.debts.lumpSums.length === 0 ? (
-              <p className={styles.inlineNote}>No lump sums added yet.</p>
+              <p className={styles.inlineNote}>{copy.noLumpSums}</p>
             ) : null}
             <div className={styles.items}>
               {draft.debts.lumpSums.map((lumpSum, index) => (
                 <article key={`${lumpSum.id}-${index}`} className={styles.item}>
                   <ItemHeader
-                    title={`Lump sum ${index + 1}`}
-                    badge={lumpSum.date || "Date required"}
+                    title={copy.item.lumpSum(index + 1)}
+                    badge={lumpSum.date || copy.dateRequired}
                     onRemove={() =>
                       updateDebts({
                         lumpSums: draft.debts.lumpSums.filter(
@@ -1531,12 +1476,12 @@ export function ScenarioForm({
                         ),
                       })
                     }
-                    removeLabel={`Remove lump sum ${index + 1}`}
+                    removeLabel={copy.buttons.removeLumpSum(index + 1)}
                   />
                   <div className={styles.row}>
                     <MonthField
                       path={`debts.lumpSums.${index}.date`}
-                      label="Month"
+                      label={copy.fields.month}
                       required
                       value={lumpSum.date}
                       onChange={(value) =>
@@ -1546,11 +1491,11 @@ export function ScenarioForm({
                         markTouched(`debts.lumpSums.${index}.date`)
                       }
                       error={errorFor(`debts.lumpSums.${index}.date`)}
-                      hint="YYYY-MM. Applied in the selected month; days are not modelled."
+                      hint={copy.hints.month}
                     />
                     <TextField
                       path={`debts.lumpSums.${index}.amount`}
-                      label="Amount"
+                      label={copy.fields.amount}
                       required
                       value={lumpSum.amount}
                       inputMode="decimal"
@@ -1565,10 +1510,10 @@ export function ScenarioForm({
                   </div>
                   <SelectField
                     path={`debts.lumpSums.${index}.target`}
-                    label="Apply to"
+                    label={copy.fields.applyTo}
                     value={lumpSum.target ?? ""}
                     options={[
-                      { value: "", label: "All debts" },
+                      { value: "", label: copy.options.allDebts },
                       ...draft.debts.loans.map((loan) => ({
                         value: loan.id,
                         label: loan.name.trim() || loan.id,
@@ -1580,7 +1525,7 @@ export function ScenarioForm({
                         ? [
                             {
                               value: lumpSum.target,
-                              label: `Unknown loan (${lumpSum.target})`,
+                              label: copy.unknownLoan(lumpSum.target),
                             },
                           ]
                         : []),
@@ -1599,7 +1544,7 @@ export function ScenarioForm({
               ))}
             </div>
             <div className={styles.addRow}>
-              <Button onClick={addLumpSum}>Add lump sum</Button>
+              <Button onClick={addLumpSum}>{copy.buttons.addLumpSum}</Button>
             </div>
           </FormSection>
         ) : null}
@@ -1607,11 +1552,9 @@ export function ScenarioForm({
         {hasPensions ? (
           <FormSection
             id="pensions"
-            title="Defined-benefit pensions"
-            description="Defined-benefit income, including an optional bridge benefit and CPI indexing."
-            summary={`${draft.pensions.length} ${
-              draft.pensions.length === 1 ? "pension" : "pensions"
-            }`}
+            title={copy.sections.pensions.title}
+            description={copy.sections.pensions.description}
+            summary={copy.sections.pensions.summary(draft.pensions.length)}
             open={open.pensions}
             onToggle={() =>
               setOpen((previous) => ({
@@ -1623,12 +1566,12 @@ export function ScenarioForm({
             <div className={styles.items}>
               {draft.pensions.map((pension, index) => {
                 const title =
-                  pension.name.trim() || `Pension ${index + 1}`;
+                  pension.name.trim() || copy.item.pension(index + 1);
                 return (
                   <article key={`${pension.id}-${index}`} className={styles.item}>
                     <ItemHeader
                       title={title}
-                      badge="Defined benefit"
+                      badge={copy.definedBenefit}
                       onRemove={() =>
                         update({
                           ...draft,
@@ -1637,12 +1580,12 @@ export function ScenarioForm({
                           ),
                         })
                       }
-                      removeLabel={`Remove pension ${title}`}
+                      removeLabel={copy.buttons.removePension(title)}
                     />
                     <div className={styles.row}>
                       <TextField
                         path={`pensions.${index}.name`}
-                        label="Pension name"
+                        label={copy.fields.pensionName}
                         required
                         value={pension.name}
                         onChange={(value) =>
@@ -1655,7 +1598,7 @@ export function ScenarioForm({
                       />
                       <TextField
                         path={`pensions.${index}.startAge`}
-                        label="Start age"
+                        label={copy.fields.pensionStartAge}
                         required
                         value={pension.startAge}
                         inputMode="numeric"
@@ -1671,7 +1614,7 @@ export function ScenarioForm({
                     <div className={styles.row}>
                       <TextField
                         path={`pensions.${index}.annualBenefit`}
-                        label="Annual benefit"
+                        label={copy.fields.annualBenefit}
                         required
                         value={pension.annualBenefit}
                         inputMode="decimal"
@@ -1685,7 +1628,7 @@ export function ScenarioForm({
                       />
                       <TextField
                         path={`pensions.${index}.bridgeTo65`}
-                        label="Bridge to 65 (annual)"
+                        label={copy.fields.bridge}
                         value={pension.bridgeTo65}
                         inputMode="decimal"
                         onChange={(value) =>
@@ -1699,7 +1642,7 @@ export function ScenarioForm({
                     </div>
                     <TextField
                       path={`pensions.${index}.indexingShare`}
-                      label="Indexing share of CPI (%)"
+                      label={copy.fields.indexingShare}
                       required
                       value={pension.indexingShare}
                       inputMode="decimal"
@@ -1716,7 +1659,7 @@ export function ScenarioForm({
               })}
             </div>
             <div className={styles.addRow}>
-              <Button onClick={addPension}>Add pension</Button>
+              <Button onClick={addPension}>{copy.buttons.addPension}</Button>
             </div>
           </FormSection>
         ) : null}
@@ -1724,11 +1667,9 @@ export function ScenarioForm({
         {hasEvents ? (
           <FormSection
             id="events"
-            title="Dated contributions & withdrawals"
-            description="Positive amounts add to the account; negative amounts withdraw."
-            summary={`${draft.events.length} ${
-              draft.events.length === 1 ? "dated amount" : "dated amounts"
-            }`}
+            title={copy.sections.events.title}
+            description={copy.sections.events.description}
+            summary={copy.sections.events.summary(draft.events.length)}
             open={open.events}
             onToggle={() =>
               setOpen((previous) => ({ ...previous, events: !previous.events }))
@@ -1738,8 +1679,8 @@ export function ScenarioForm({
               {draft.events.map((event, index) => (
                 <article key={`${event.id}-${index}`} className={styles.item}>
                   <ItemHeader
-                    title={`Dated amount ${index + 1}`}
-                    badge={event.date || "Date required"}
+                    title={copy.item.datedAmount(index + 1)}
+                    badge={event.date || copy.dateRequired}
                     onRemove={() =>
                       update({
                         ...draft,
@@ -1748,12 +1689,12 @@ export function ScenarioForm({
                         ),
                       })
                     }
-                    removeLabel={`Remove dated amount ${index + 1}`}
+                    removeLabel={copy.buttons.removeDatedAmount(index + 1)}
                   />
                   <div className={styles.row}>
                     <MonthField
                       path={`events.${index}.date`}
-                      label="Month"
+                      label={copy.fields.month}
                       required
                       value={event.date}
                       onChange={(value) =>
@@ -1763,11 +1704,11 @@ export function ScenarioForm({
                         markTouched(`events.${index}.date`)
                       }
                       error={errorFor(`events.${index}.date`)}
-                      hint="YYYY-MM. Applied in the selected month; days are not modelled."
+                      hint={copy.hints.month}
                     />
                     <TextField
                       path={`events.${index}.amount`}
-                      label="Amount"
+                      label={copy.fields.amount}
                       required
                       value={event.amount}
                       inputMode="decimal"
@@ -1778,14 +1719,14 @@ export function ScenarioForm({
                         markTouched(`events.${index}.amount`)
                       }
                       error={errorFor(`events.${index}.amount`)}
-                      hint="Positive adds; negative withdraws."
+                      hint={copy.hints.eventAmount}
                     />
                   </div>
                   <SelectField
                     path={`events.${index}.account`}
-                    label="Account"
+                    label={copy.fields.account}
                     value={event.account}
-                    placeholder="Choose an account"
+                    placeholder={copy.placeholders.account}
                     options={draft.accounts.map((account) => ({
                       value: account.id,
                       label: account.name.trim() || account.id,
@@ -1797,7 +1738,7 @@ export function ScenarioForm({
                       markTouched(`events.${index}.account`)
                     }
                     error={errorFor(`events.${index}.account`)}
-                    hint="Choose the account this amount belongs to."
+                    hint={copy.hints.eventAccount}
                   />
                 </article>
               ))}

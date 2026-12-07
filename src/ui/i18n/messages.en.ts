@@ -134,6 +134,285 @@ export const en = {
     autosaveUnavailableTitle: "Autosave is unavailable",
     discardSavedDraft: "Discard saved draft",
   },
+  provinces: {
+    AB: "Alberta",
+    BC: "British Columbia",
+    MB: "Manitoba",
+    NB: "New Brunswick",
+    NL: "Newfoundland and Labrador",
+    NS: "Nova Scotia",
+    NT: "Northwest Territories",
+    NU: "Nunavut",
+    ON: "Ontario",
+    PE: "Prince Edward Island",
+    QC: "Quebec",
+    SK: "Saskatchewan",
+    YT: "Yukon",
+  },
+  form: {
+    skipToForm: "Skip to the plan form",
+    exportHint: "Fix the validation errors before downloading the plan.",
+    viewResults: "View results",
+    eyebrow: "Plan builder",
+    title: "Build your plan",
+    lede:
+      "Enter only the parts of your plan that apply to you. Fields are validated as you leave them; warnings point at assumptions that may need a second look.",
+    today: (date: string) => `${date} today`,
+    provinceNotSet: "Province not set",
+    accountCount: (count: number) =>
+      `${count} ${count === 1 ? "account" : "accounts"}`,
+    backToSamples: "Back to samples",
+    navLabel: "Plan form sections",
+    errorsHeading: (count: number) =>
+      `Fix ${count} ${count === 1 ? "field" : "fields"} before viewing results`,
+    warningsHeading: (count: number) => `Warnings (${count})`,
+    warningsIntro:
+      "These do not block the projection, but review them before relying on the results.",
+    nav: {
+      you: "You",
+      assumptions: "Assumptions",
+      accounts: "Accounts",
+      debts: "Debts",
+      pensions: "Pensions",
+      datedAmounts: "Dated amounts",
+    },
+    sections: {
+      identity: {
+        title: "You",
+        description:
+          "Birthdate, province, and the ages that set the shape of the plan. There is no default birthdate or province.",
+        summary: (province: string, age: string) =>
+          `${province} · retirement at ${age}`,
+      },
+      assumptions: {
+        title: "Assumptions",
+        description:
+          "Inflation, the pre-retirement horizon, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars.",
+        summary: (inflation: string, target: string) =>
+          `${inflation}% inflation · target ${target}`,
+      },
+      accounts: {
+        title: "Accounts",
+        description:
+          "Each account has a legal type. The type is never inferred from its name or vehicle.",
+        summary: (count: number) =>
+          count > 0
+            ? `${count} ${count === 1 ? "account" : "accounts"}`
+            : "No accounts yet",
+      },
+      debts: {
+        title: "Debts",
+        description:
+          "Loans, a repayment strategy, and optional lump sums. Debt is shown on its own panel, never merged into net worth.",
+        summary: (count: number, strategy: string) =>
+          `${count} ${count === 1 ? "loan" : "loans"} · ${strategy}`,
+      },
+      pensions: {
+        title: "Defined-benefit pensions",
+        description:
+          "Defined-benefit income, including an optional bridge benefit and CPI indexing.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "pension" : "pensions"}`,
+      },
+      events: {
+        title: "Dated contributions & withdrawals",
+        description:
+          "Positive amounts add to the account; negative amounts withdraw.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "dated amount" : "dated amounts"}`,
+      },
+    },
+    fields: {
+      birthDate: "Birth date",
+      province: "Province of residence",
+      lifJurisdiction: "LIF jurisdiction",
+      liraUnlock: "LIRA unlock at conversion (%)",
+      planStartAge: "Retirement age (plan start)",
+      planEndAge: "Plan end age",
+      rrspConversionAge: "RRSP conversion age",
+      liraConversionAge: "LIRA conversion age",
+      inflationRate: "Inflation rate (%)",
+      desiredIncome: "Desired after-tax income (annual)",
+      horizon: "Pre-retirement horizon",
+      horizonUnit: "Horizon unit",
+      cppAt65: "CPP/QPP at 65 (annual)",
+      cppStartAge: "CPP/QPP start age",
+      oasAt65: "OAS at 65 (annual)",
+      oasStartAge: "OAS start age",
+      accountType: "Account type",
+      accountName: "Account name",
+      vehicle: "Vehicle or product (optional)",
+      startBalance: "Starting balance",
+      monthlyContribution: "Monthly contribution",
+      annualReturn: "Annual return (%)",
+      tfsaRetirement: "This TFSA is earmarked for retirement",
+      debtStrategy: "Repayment strategy",
+      monthlyTopUp: "Monthly top-up",
+      rolloverEnabled:
+        "Roll freed payments into investments once debts are paid",
+      rolloverTarget: "Rollover target",
+      rolloverVehicle: "Rollover vehicle match",
+      loanName: "Loan name",
+      balance: "Balance",
+      minPayment: "Minimum monthly payment",
+      loanRate: "Interest rate (%)",
+      month: "Month",
+      amount: "Amount",
+      applyTo: "Apply to",
+      pensionName: "Pension name",
+      pensionStartAge: "Start age",
+      annualBenefit: "Annual benefit",
+      bridge: "Bridge to 65 (annual)",
+      indexingShare: "Indexing share of CPI (%)",
+      account: "Account",
+    },
+    hints: {
+      birthDate:
+        "YYYY-MM-DD. Drives age turns, drawdown start, and CRA minimums.",
+      province: "Selects the tax rules.",
+      lifJurisdiction:
+        "Can be federal even when residence is provincial.",
+      liraUnlock: "Capped by jurisdiction and conversion age.",
+      planStartAge:
+        "50–109. Once your age today reaches this value, drawdown starts January 1 of next year.",
+      rrspConversion: "Age at which RRSPs are treated as RRIF income.",
+      liraConversion: "Age at which LIRAs mature into LIF/RRSP treatment.",
+      inflation:
+        "Indexes brackets, benefits, targets, and the OAS threshold.",
+      desiredIncome: "Today's dollars. Use 0 if there is no target.",
+      horizon:
+        "Used for projection-only plans; a drawdown plan runs to the drawdown start.",
+      vehicle:
+        "For display and debt-rollover matching; no tax meaning.",
+      monthlyContribution:
+        "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
+      tfsaRetirement:
+        "Retirement intent is separate from the account's legal type.",
+      monthlyTopUp: "Extra payment added to the debt pool.",
+      rolloverTarget:
+        "An explicit target that matches no account allocates nothing.",
+      rolloverVehicle: "Use “Any” to match any vehicle.",
+      month: "YYYY-MM. Applied in the selected month; days are not modelled.",
+      eventAmount: "Positive adds; negative withdraws.",
+      eventAccount: "Choose the account this amount belongs to.",
+    },
+    placeholders: {
+      province: "Choose a province",
+      jurisdiction: "Choose a jurisdiction",
+      accountType: "Choose a type",
+      account: "Choose an account",
+    },
+    options: {
+      avalanche: "Avalanche — highest rate first",
+      snowball: "Snowball — smallest balance first",
+      proportional: "Proportional — spread across accounts",
+      allDebts: "All debts",
+      years: "Years",
+      months: "Months",
+    },
+    buttons: {
+      addAccount: "Add account",
+      addLoan: "Add loan",
+      addLumpSum: "Add lump sum",
+      addPension: "Add pension",
+      addDebt: "Add debt",
+      addDefinedBenefit: "Add defined-benefit pension",
+      addDatedAmount: "Add a dated amount",
+      removeAccount: (title: string) => `Remove account ${title}`,
+      removeLoan: (title: string) => `Remove loan ${title}`,
+      removeLumpSum: (index: number) => `Remove lump sum ${index}`,
+      removePension: (title: string) => `Remove pension ${title}`,
+      removeDatedAmount: (index: number) => `Remove dated amount ${index}`,
+    },
+    loans: "Loans",
+    lumpSums: "Lump sums",
+    noLoans: "No loans added yet.",
+    noLumpSums: "No lump sums added yet.",
+    emptyAccounts:
+      "No accounts yet. Add an RRSP, TFSA, LIRA, LIF, RRIF, or taxable account to start the projection.",
+    accountLegalHint: "This is the account's legal identity, not a label.",
+    accountTypeHints: {
+      RRSP: "Registered retirement savings plan.",
+      RRIF: "Registered retirement income fund.",
+      LIRA: "Locked-in retirement account.",
+      LIF: "Life income fund.",
+      TFSA: "Tax-free savings account.",
+      "Non-Registered": "Taxable account. Projection-only in v1.",
+    },
+    typeRequired: "Type required",
+    dateRequired: "Date required",
+    definedBenefit: "Defined benefit",
+    federal: "Federal (FED)",
+    modules: {
+      label: "Add another part of your plan",
+      title: "Add another part of your plan",
+      copy: "Only the parts you add appear in the plan and results.",
+      hint: "Add an account before adding a dated amount.",
+    },
+    unknownAccount: (id: string) => `Unknown account (${id})`,
+    unknownLoan: (id: string) => `Unknown loan (${id})`,
+    removeAccountConfirm: (linked: string) =>
+      `Removing this account also removes ${linked}. Continue?`,
+    removeLoanConfirm: (targets: number) =>
+      `Removing this loan clears ${targets} lump-sum ${
+        targets === 1 ? "target" : "targets"
+      }. Continue?`,
+    linkedDated: (count: number) =>
+      `${count} linked ${count === 1 ? "dated amount" : "dated amounts"}`,
+    rolloverTarget: "the debt rollover target",
+    joinAnd: " and ",
+    item: {
+      account: (index: number) => `Account ${index}`,
+      loan: (index: number) => `Loan ${index}`,
+      lumpSum: (index: number) => `Lump sum ${index}`,
+      pension: (index: number) => `Pension ${index}`,
+      datedAmount: (index: number) => `Dated amount ${index}`,
+      field: "Field",
+      plan: "Plan",
+    },
+  },
+  gallery: {
+    skipStart: "Skip to the start options",
+    exportHint: "Start or continue a plan before downloading a file.",
+    eyebrow: "Three Oceans",
+    title: "Start with a plan, not a blank page.",
+    lede:
+      "Build a Canadian retirement and debt-payoff plan in your browser. Choose a sample to explore, continue a saved draft, or start from scratch. Nothing is uploaded.",
+    startFromScratch: "Start from scratch",
+    browseSamples: "Browse samples",
+    sampleScenarios: "Sample scenarios",
+    tryStartingPoint: "Try a starting point",
+    samplesIntro:
+      "These are synthetic, single-person examples. They show different mixes of registered savings, debt, pensions, and locked-in plans.",
+    fromScratch: "From scratch",
+    buildYourOwn: "Build your own plan",
+    emptyIntro:
+      "Start with an empty plan and add only the parts that apply to you. The form will ask for your birthdate and province before it can project anything.",
+    startEmpty: "Start an empty plan",
+    backToSamples: "Back to samples",
+    preview: "Preview this sample",
+    autosave: "Autosave",
+    continueSaved: "Continue your saved plan",
+    continuePlanning: "Continue planning",
+    discardSaved: "Discard saved draft",
+    savedInBrowser: (at: string) => `Saved in this browser ${at}`,
+    savedPlan: (province: string, age: number, accounts: string) =>
+      `${province} · plan to age ${age} · ${accounts}`,
+    draftErrors: (count: number) =>
+      `The saved draft has ${count} ${
+        count === 1 ? "field" : "fields"
+      } that still need attention.`,
+    accounts: (count: number) =>
+      `${count} ${count === 1 ? "account" : "accounts"}`,
+    debts: (count: number) => `${count} ${count === 1 ? "debt" : "debts"}`,
+    pensions: (count: number) =>
+      `${count} DB ${count === 1 ? "pension" : "pensions"}`,
+    noAccounts: "No accounts yet",
+    debtPayoffFocus: "debt payoff focus",
+    retirementAt: (age: number) => `retirement at ${age}`,
+    topUp: (amount: string) => `${amount}/mo top-up`,
+    birth: (month: string) => `${month} birth`,
+  },
   footer: {
     disclaimer:
       "Educational modelling only. Not financial, tax, or legal advice.",
