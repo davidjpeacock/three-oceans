@@ -1,11 +1,8 @@
 import type { CapacityReport } from "../../model/capacity";
 import { formatMoney, formatPercent } from "../format";
 import type { ScenarioView } from "./buildView";
+import { shortfallStatus } from "./shortfallStatus";
 import styles from "./IncomeRealityCheck.module.css";
-
-function yearCount(count: number): string {
-  return `${count} ${count === 1 ? "year" : "years"}`;
-}
 
 function contributionCopy(report: CapacityReport): string {
   if (report.meetsTarget) {
@@ -78,7 +75,13 @@ function DetailBody({
   );
 }
 
-function Status({ report }: { readonly report: CapacityReport }) {
+function Status({
+  report,
+  drawdownYears,
+}: {
+  readonly report: CapacityReport;
+  readonly drawdownYears: number;
+}) {
   if (!report.hasTarget) {
     return (
       <p className={styles.note}>
@@ -97,14 +100,9 @@ function Status({ report }: { readonly report: CapacityReport }) {
     );
   }
 
-  const first = report.firstShortfall;
   return (
     <p className={`${styles.status} ${styles.short}`}>
-      The {formatMoney(report.targetIncome)} target is not met in{" "}
-      {yearCount(report.shortfalls.length)}
-      {first ? `; the first shortfall is at age ${Math.round(first.age)}` : ""}.
-      The portfolio ends at {formatMoney(report.endingBalance)} in today&apos;s
-      dollars.
+      {shortfallStatus(report, drawdownYears)}
     </p>
   );
 }
@@ -137,7 +135,7 @@ export function IncomeRealityCheck({
         tax, in today&apos;s dollars, through age {report.planEndAge}.
       </p>
 
-      <Status report={report} />
+      <Status report={report} drawdownYears={view.annualRows.length} />
 
       {report.hasTarget ? (
         <>
