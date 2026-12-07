@@ -109,19 +109,18 @@ The full command reference, including the license and artifact checks, is in
   license.
 - **[Language and glossary](doc/I18N.md)** — locale policy, message catalogue,
   French terminology, and translation review.
-- **[Model scope and glossary](doc/USER_GUIDE.md#glossary)** — the public
-  model-scope page is generated from `doc/METHODOLOGY.md` section 6 and this
-  glossary.
+- **[Model scope and glossary](doc/USER_GUIDE.md#glossary)** — the in-app
+  **What the model does** screen, and the glossary behind it.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
 - **[License](LICENSE)** — the full GPL-3.0-only text.
 - **[Notice](NOTICE)** — project ownership and SPDX identifier.
 - **[Third-party notices](THIRD_PARTY_NOTICES.md)** — dependencies, fonts, and
   licenses.
 
-The running app shows the model-scope, disclaimer, license, notice, and
-third-party notice links in its shared footer. The build writes `about.html`,
-readable copies of the legal pages under `legal/`, and the canonical files into
-`dist/`.
+The running app opens **What the model does** as a translated screen, and shows
+the disclaimer, license, notice, and third-party notice links in its shared
+footer. The build writes readable copies of the legal pages under `legal/` and
+the canonical files into `dist/`.
 
 ---
 

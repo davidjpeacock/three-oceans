@@ -161,10 +161,12 @@ Component tests live beside the UI:
 - `test/unit/timeline.test.ts` covers the print column priority (totals kept,
   component columns dropped);
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
-  disclaimer and model-scope links, version and copyright text, the print source
-  line, and the withheld source link;
+  disclaimer link, the model-scope action, version and copyright text, the print
+  source line, and the withheld source link;
 - `src/ui/app/AppShell.test.tsx` covers the More disclosure state and Escape
   return;
+- `src/ui/about/AboutView.test.tsx` covers the model-scope screen in both
+  locales, the glossary, focus on open, and the back control;
 - `src/ui/form/PlanStatus.test.tsx` covers naming the next field;
 - `src/ui/results/cover.test.ts` covers the mobile headline selection;
 - `src/ui/timeline/TimelineCards.test.tsx` covers collapsed and expanded card
@@ -172,9 +174,7 @@ Component tests live beside the UI:
 - `test/unit/version.test.ts` covers the single-source version check and the
   synchronized lockfile, engine constant, and disclaimer;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
-  the page manifest, and byte-for-byte artifact copies;
-- `test/unit/about.test.ts` covers the section extractor and the generated model
-  scope page.
+  the page manifest, and byte-for-byte artifact copies.
 
 Component tests use React Testing Library and belong here or beside the component
 they cover.
@@ -204,7 +204,7 @@ they cover.
   auto-hiding header at portrait and landscape widths, including the More panel,
   the mobile New plan entry, and anchor clearance;
 - the first-run note, dismissal persistence, storage-unavailable fallback, the
-  model scope page and glossary, and Start from scratch focusing Birth date;
+  in-app model scope and glossary, and Start from scratch focusing Birth date;
 - mobile timeline cards expanded into account, flow, income, tax, and debt
   detail, including per-card collapse and no horizontal overflow;
 - header height stays within the mobile chrome budget;
@@ -214,9 +214,9 @@ they cover.
   surfaces, hidden screen chrome and chart disclosures, the print-grid width and
   7pt floor, a fixed-size print copy for every chart card, full-width chart fill
   from desktop and mobile viewports, and generated Letter/A4 PDFs;
-- the shared footer on every view, every legal page, the generated model scope
-  page and its print layout, unchanged canonical legal file copies, and no
-  third-party requests.
+- the shared footer on every view, every legal page, the in-app model scope and
+  its print layout, unchanged canonical legal file copies, and no third-party
+  requests.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.

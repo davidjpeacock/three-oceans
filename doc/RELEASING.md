@@ -292,15 +292,13 @@ curl -I https://www.three-oceans.ca/legal/license.html
 # 301 -> https://three-oceans.ca/legal/license.html
 curl -I https://three-oceans.ca/legal/license.html
 # 200
-curl -I https://three-oceans.ca/about.html
-# 200
 ```
 
 Also confirm:
 
 - the footer **Source code** link resolves to the public repository;
-- the footer **What the model does** link opens the scope page and glossary;
-- the legal pages, model scope page, and JSON export/import work;
+- the footer **What the model does** action opens the scope screen and glossary;
+- the legal pages and JSON export/import work;
 - the GitHub Release asset is present;
 - `git tag` and `git ls-remote --tags origin` list the published tags;
 - the proof suite is green in the release run;
