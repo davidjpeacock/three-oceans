@@ -18,9 +18,13 @@ test("shows per-loan payoff detail and switches the debt charts by loan", async 
   ).toBeVisible();
   await expect(table.getByRole("rowheader", { name: "Car loan" })).toBeVisible();
 
-  const creditRow = table.getByRole("row", { name: /Credit card/ });
-  const creditCells = creditRow.getByRole("cell");
-  await expect(creditCells.last()).toHaveText("1");
+  const strategy = page.getByRole("group", { name: "Payoff strategy" });
+  await expect(
+    strategy.getByRole("button", { name: "Snowball" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText("Customize this sample to change the strategy."),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "By loan", exact: true }).click();
   await expect(
@@ -44,4 +48,23 @@ test("shows per-loan payoff detail and switches the debt charts by loan", async 
   await expect(
     chartTable.getByRole("columnheader", { name: "Total" }),
   ).toBeVisible();
+});
+
+test("persists a payoff strategy change made from the loan card", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Debt payoff only/ }).click();
+  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await page.getByRole("button", { name: "View results" }).first().click();
+
+  const strategy = page.getByRole("group", { name: "Payoff strategy" });
+  const snowball = strategy.getByRole("button", { name: "Snowball" });
+  await expect(snowball).toBeEnabled();
+  await snowball.click();
+  await expect(snowball).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Edit plan" }).click();
+  await expect(page.getByLabel("Repayment strategy")).toHaveValue("Snowball");
 });

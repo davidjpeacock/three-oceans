@@ -86,12 +86,84 @@
   background: var(--surface);
 }
 
-.loans h3 {
-  margin: 0 0 0.7rem;
+.loansHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.loansHeader h3 {
+  margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+.strategyControl {
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+}
+
+.strategyLabel {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.strategySwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.strategyButton {
+  min-height: 1.55rem;
+  padding: 0.18rem 0.62rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.strategyButton:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.strategyButton[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.strategyButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.strategyButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.strategyHint {
+  max-width: 15rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: right;
 }
 
 .tableScroll {
@@ -242,6 +314,18 @@
 @media (max-width: 620px) {
   .loans {
     padding: 0.9rem 0.8rem;
+  }
+
+  .loansHeader {
+    flex-wrap: wrap;
+  }
+
+  .strategyControl {
+    justify-items: start;
+  }
+
+  .strategyHint {
+    text-align: left;
   }
 }
 

@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { DebtStrategy } from "../../model/debt";
 import type { Scenario } from "../../schema/scenario";
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIO } from "../../schema/samples";
@@ -10,9 +11,14 @@ import { DebtPanel } from "./DebtPanel";
 
 const TODAY = "2026-12-03";
 
-function renderPanel(scenario: Scenario = SAMPLE_SCENARIO) {
+function renderPanel(
+  scenario: Scenario = SAMPLE_SCENARIO,
+  onStrategyChange?: (strategy: DebtStrategy) => void,
+) {
   const view = buildScenarioView(scenario, TODAY);
-  renderWithI18n(<DebtPanel view={view} />);
+  renderWithI18n(
+    <DebtPanel view={view} onStrategyChange={onStrategyChange} />,
+  );
   return view;
 }
 
@@ -37,7 +43,7 @@ function duplicateNameScenario(): Scenario {
 }
 
 describe("DebtPanel", () => {
-  it("lists each loan with payoff, interest, and order", () => {
+  it("lists each loan with payoff and interest", () => {
     const view = renderPanel();
     const table = screen.getByRole("table", {
       name: /Each loan's starting balance/i,
@@ -50,18 +56,50 @@ describe("DebtPanel", () => {
       "Minimum",
       "Payoff",
       "Interest paid",
-      "Order",
     ]) {
       expect(
         within(table).getByRole("columnheader", { name: header }),
       ).toBeInTheDocument();
     }
+    expect(
+      within(table).queryByRole("columnheader", { name: "Order" }),
+    ).not.toBeInTheDocument();
 
     for (const loan of view.timeline.debtLoans) {
       expect(
         within(table).getByRole("rowheader", { name: loan.name }),
       ).toBeInTheDocument();
     }
+  });
+
+  it("changes the payoff strategy from the loan card", () => {
+    const onStrategyChange = vi.fn();
+    renderPanel(SAMPLE_SCENARIO, onStrategyChange);
+    const group = screen.getByRole("group", { name: "Payoff strategy" });
+
+    expect(
+      within(group).getByRole("button", { name: "Avalanche" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(
+      within(group).getByRole("button", { name: "Snowball" }),
+    );
+
+    expect(onStrategyChange).toHaveBeenCalledWith("Snowball");
+  });
+
+  it("locks the payoff strategy on a sample", () => {
+    renderPanel();
+    const group = screen.getByRole("group", { name: "Payoff strategy" });
+
+    expect(
+      within(group).getByRole("button", { name: "Avalanche" }),
+    ).toBeDisabled();
+    expect(
+      within(group).getByRole("button", { name: "Snowball" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("Customize this sample to change the strategy."),
+    ).toBeInTheDocument();
   });
 
   it("switches both charts to per-loan series and tables", () => {
@@ -132,6 +170,9 @@ describe("DebtPanel", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("columnheader", { name: "Prêt" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Stratégie de remboursement" }),
     ).toBeInTheDocument();
   });
 });
