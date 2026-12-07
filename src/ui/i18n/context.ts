@@ -8,6 +8,7 @@ export type I18nValue = {
   readonly locale: Locale;
   readonly messages: Messages;
   readonly format: Formatters;
+  readonly setLocale: (locale: Locale) => void;
 };
 
 export const I18nContext = createContext<I18nValue | null>(null);

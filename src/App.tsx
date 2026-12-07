@@ -40,11 +40,12 @@ import {
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
 import type { Formatters } from "./ui/format";
-import { useFormatters, useMessages } from "./ui/i18n/context";
+import { useFormatters, useLocale, useMessages } from "./ui/i18n/context";
 import { problemDetail } from "./ui/i18n/problems";
 import { I18nProvider } from "./ui/i18n/provider";
-import { DEFAULT_LOCALE, type Locale } from "./ui/i18n/locale";
+import { type Locale, resolveLocale } from "./ui/i18n/locale";
 import type { Messages } from "./ui/i18n/messages";
+import { readStoredLocale, writeStoredLocale } from "./ui/i18n/preference";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
@@ -244,8 +245,18 @@ type AppProps = {
 
 function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   const messages = useMessages();
+  const locale = useLocale();
   const format = useFormatters();
   const currentToday = today ?? localToday();
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = locale;
+    document.title = messages.meta.title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", messages.meta.description);
+  }, [locale, messages]);
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
   const [view, setView] = useState<AppView>(initial.view);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(
@@ -827,10 +838,24 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
 export function App({
   today,
   now = systemNow,
-  locale = DEFAULT_LOCALE,
+  locale: forcedLocale,
 }: AppProps = {}) {
+  const [locale, setLocale] = useState<Locale>(
+    () =>
+      forcedLocale ??
+      readStoredLocale() ??
+      resolveLocale(
+        typeof navigator === "undefined" ? undefined : navigator.languages,
+      ),
+  );
+
+  function changeLocale(next: Locale): void {
+    setLocale(next);
+    writeStoredLocale(next);
+  }
+
   return (
-    <I18nProvider locale={locale}>
+    <I18nProvider locale={locale} onLocaleChange={changeLocale}>
       <AppWorkspace today={today} now={now} />
     </I18nProvider>
   );

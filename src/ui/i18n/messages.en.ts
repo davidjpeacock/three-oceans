@@ -1,6 +1,17 @@
 import { COLUMN_MESSAGES_EN } from "./columns";
 
 export const en = {
+  meta: {
+    title: "Three Oceans — Canadian Retirement & Debt Wayfinder",
+    description:
+      "Three Oceans models Canadian retirement income and debt payoff in your browser. Nothing is uploaded.",
+  },
+  language: {
+    label: "Language",
+    english: "English",
+    french: "Français",
+    changed: (language: string) => `Language changed to ${language}.`,
+  },
   common: {
     age: (age: number) => `Age ${Math.round(age)}`,
     today: "today",

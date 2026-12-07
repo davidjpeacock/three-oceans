@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { useMessages } from "../i18n/context";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteFooter } from "./SiteFooter";
 import { useMediaQuery } from "./useMediaQuery";
 import styles from "./AppShell.module.css";
@@ -209,6 +210,7 @@ export function AppShell({
         ) : null}
 
         <div className={styles.end}>
+          <LanguageSwitch />
           {badge ? <div className={styles.badgeSlot}>{badge}</div> : null}
           {actions ? (
             <div
