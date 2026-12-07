@@ -8,8 +8,12 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const VERSION_PATTERN =
@@ -38,6 +42,51 @@ export function readDeclaredVersion(root = process.cwd()): string {
     );
   }
   return version;
+}
+
+const HARDCODED_ENGINE_VERSION = /engineVersion:\s*["'`]/;
+
+/**
+ * Engine version expectations in tests must come from `ENGINE_VERSION`, not a
+ * copied release number. Scan the source and test trees for the property with
+ * a string literal so the next bump cannot leave a stale assertion behind.
+ */
+export function findHardcodedEngineVersions(
+  root = process.cwd(),
+): string[] {
+  const problems: string[] = [];
+
+  function scan(directory: string): void {
+    let entries;
+    try {
+      entries = readdirSync(directory, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      if (entry.name === "node_modules" || entry.name === "dist") continue;
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) {
+        scan(path);
+        continue;
+      }
+      if (!/\.(?:ts|tsx)$/.test(entry.name)) continue;
+
+      const lines = readFileSync(path, "utf8").split("\n");
+      lines.forEach((line, index) => {
+        if (HARDCODED_ENGINE_VERSION.test(line)) {
+          problems.push(
+            `${relative(root, path)}:${index + 1} hardcodes engineVersion; use ENGINE_VERSION.`,
+          );
+        }
+      });
+    }
+  }
+
+  scan(join(root, "src"));
+  scan(join(root, "test"));
+  return problems;
 }
 
 export function checkVersion(root = process.cwd()): string[] {
@@ -84,6 +133,7 @@ export function checkVersion(root = process.cwd()): string[] {
     problems.push(`DISCLAIMER.md must contain \`v${version}\`.`);
   }
 
+  problems.push(...findHardcodedEngineVersions(root));
   return problems;
 }
 

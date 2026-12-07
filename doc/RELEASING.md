@@ -35,7 +35,9 @@ git diff --stat
 `version:bump` runs `npm version --no-git-tag-version`, which updates
 `package.json` and `package-lock.json` without creating a commit or tag. It then
 rewrites `src/model/version.ts` and `DISCLAIMER.md`. Pass `minor`, `major`, or an
-exact version such as `1.2.3` instead of `patch` when needed.
+exact version such as `1.2.3` instead of `patch` when needed. `version:check`
+also rejects hardcoded `engineVersion` literals in `src/` and `test/`; those
+assertions must use `ENGINE_VERSION`.
 
 Both commands require a clean working tree. Commit the bump on a branch, open a
 pull request, and let CI pass. `version:check` runs in CI and in the release

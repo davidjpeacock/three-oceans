@@ -9,6 +9,7 @@ import { buildDebtModel } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { buildProjection } from "../../src/model/projection";
 import { buildTimeline } from "../../src/model/timeline";
+import { ENGINE_VERSION } from "../../src/model/version";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Account, Loan, Scenario } from "../../src/schema/scenario";
 
@@ -129,7 +130,7 @@ describe("unified timeline", () => {
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
-      engineVersion: "0.9.0",
+      engineVersion: ENGINE_VERSION,
       schemaVersion: 1,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
