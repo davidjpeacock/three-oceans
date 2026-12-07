@@ -108,8 +108,10 @@ Full command reference: `doc/TESTING.md`.
 
 ## 6. Versioning and release
 
-- The version lives in `package.json`, `package-lock.json`,
-  `src/model/version.ts`, and `DISCLAIMER.md`. Keep them in step.
+- `package.json` is the single source of truth for the version.
+  `npm run version:bump -- <patch|minor|major|x.y.z>` updates the lockfile,
+  `src/model/version.ts`, and `DISCLAIMER.md`; `npm run version:check` is the CI
+  gate. Do not hand-edit the derived copies.
 - Tags are `v`-prefixed (`v0.9.0`) and must match `package.json`. Never move or
   delete a published tag.
 - The release gate, Pages configuration, DNS, and rollback are in

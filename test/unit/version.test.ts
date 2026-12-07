@@ -1,10 +1,18 @@
 // @vitest-environment node
 
-import { readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { checkVersion, syncVersionFiles } from "../../scripts/version";
 import { ENGINE_VERSION } from "../../src/model/version";
 
 const root = process.cwd();
@@ -31,5 +39,32 @@ describe("project version", () => {
 
   it("stamps the release version in the disclaimer", () => {
     expect(readText("DISCLAIMER.md")).toContain(`\`v${ENGINE_VERSION}\``);
+  });
+
+  it("reports no drift between package.json and the derived files", () => {
+    expect(checkVersion()).toEqual([]);
+  });
+
+  it("rewrites the version constant and the disclaimer", () => {
+    const root = mkdtempSync(join(tmpdir(), "three-oceans-version-"));
+    try {
+      mkdirSync(join(root, "src/model"), { recursive: true });
+      writeFileSync(
+        join(root, "src/model/version.ts"),
+        'export const ENGINE_VERSION = "9.9.9";\n',
+      );
+      writeFileSync(join(root, "DISCLAIMER.md"), "(`v9.9.9`)\n");
+
+      syncVersionFiles("1.2.3", root);
+
+      expect(
+        readFileSync(join(root, "src/model/version.ts"), "utf8"),
+      ).toContain('export const ENGINE_VERSION = "1.2.3";');
+      expect(readFileSync(join(root, "DISCLAIMER.md"), "utf8")).toContain(
+        "`v1.2.3`",
+      );
+    } finally {
+      rmSync(root, { force: true, recursive: true });
+    }
   });
 });

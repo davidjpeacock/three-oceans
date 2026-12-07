@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
+import { ENGINE_VERSION } from "../../src/model/version";
+
 const root = process.cwd();
 
 const CANONICAL_FILES: ReadonlyArray<readonly [served: string, source: string]> =
@@ -21,7 +23,7 @@ test("opens every legal page from the shared footer", async ({ page }) => {
   await expect(footer).toHaveCount(1);
   await expect(footer).toContainText("Educational modelling only");
   await expect(footer).toContainText("GPL-3.0-only");
-  await expect(footer).toContainText("engine 0.9.0");
+  await expect(footer).toContainText(`engine ${ENGINE_VERSION}`);
   await expect(
     footer.getByRole("link", { name: "Source code" }),
   ).toHaveAttribute(
