@@ -493,21 +493,40 @@ export const en = {
     minimumsBalance: "Minimums-only balance",
     atPayoff: "At the payoff date",
     loans: "Loans",
-    loanMeta: (balance: string, rate: string) => `${balance} at ${rate}`,
-    minimum: (amount: string) => `${amount} minimum`,
+    loanTableCaption:
+      "Each loan's starting balance, minimum payment, payoff date, interest paid, and payoff order.",
+    loanTableAria: "Loan payoff breakdown",
+    loanName: "Loan",
+    startingBalance: "Starting balance",
+    rate: "Rate",
+    minimumPayment: "Minimum",
+    payoffDate: "Payoff",
+    payoffOrder: "Order",
+    viewLabel: "Chart view",
+    viewTotal: "Total",
+    viewByLoan: "By loan",
+    totalSeries: "Total",
+    duplicateLoanName: (name: string, index: number) => `${name} (${index})`,
     remainingTitle: "Remaining debt",
     remainingDescription:
       "The payoff path against a minimums-only baseline.",
+    remainingByLoanDescription:
+      "Each loan's remaining balance under the selected strategy, with the aggregate line for comparison.",
     withTopUp: "With top-up",
     minimumsOnly: "Minimums only",
     remainingCaption:
       "Remaining debt by month, with and without the top-up.",
+    remainingByLoanCaption:
+      "Remaining debt by loan and month, with the aggregate total.",
     interestTitle: "Cumulative interest",
     interestDescription:
       "The cost of carrying the balances until they reach zero.",
+    interestByLoanDescription:
+      "Interest paid by each loan over the payoff path, with the aggregate total.",
     interestLegend: "Interest paid",
     interestCaption: "Cumulative interest by month.",
-    minimumsOnlyValue: (amount: string) => `Minimums only: ${amount}`,
+    interestByLoanCaption:
+      "Cumulative interest by loan and month, with the aggregate total.",
     cumulativeInterest: "Cumulative interest",
     remaining: "Remaining",
     interest: "Interest",

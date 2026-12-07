@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -8,11 +9,11 @@ import {
   type TooltipContentProps,
 } from "recharts";
 
-import type { DebtChartPoint } from "../../model/timeline";
+import type { DebtLoanSummary } from "../../model/timeline";
 import type { ScenarioView } from "../results/buildView";
 import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
-import { ChartFrame } from "./ChartFrame";
+import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import {
   chartAxis,
   chartColors,
@@ -20,7 +21,34 @@ import {
 } from "./chartTheme";
 import styles from "./DebtPanel.module.css";
 
-type DebtPoint = DebtChartPoint & { readonly t: number };
+type ChartMode = "total" | "loans";
+
+type DebtChartRow = {
+  readonly t: number;
+  readonly ym: string;
+  readonly remainingDebt: number;
+  readonly baselineRemainingDebt: number;
+  readonly cumulativeInterest: number;
+  readonly [key: string]: string | number;
+};
+
+type LoanSeries = {
+  readonly loanId: string;
+  readonly label: string;
+  readonly color: string;
+  readonly dashed: boolean;
+  readonly remainingKey: string;
+  readonly interestKey: string;
+};
+
+/**
+ * Loan colours skip the total's debt red so the aggregate line never shares a
+ * colour with a component series. Alternating dashes keep the lines readable
+ * when the palette wraps or the reader cannot rely on colour.
+ */
+const LOAN_COLORS = chartColors.series.filter(
+  (color) => color !== chartColors.debt,
+);
 
 function pointTime(ym: string): number {
   const year = Number(ym.slice(0, 4));
@@ -28,91 +56,187 @@ function pointTime(ym: string): number {
   return year + (month - 1) / 12;
 }
 
-function buildPoints(view: ScenarioView): DebtPoint[] {
-  return view.timeline.debtSeries.map((point) => ({
-    ...point,
-    t: pointTime(point.ym),
+function buildPoints(view: ScenarioView): DebtChartRow[] {
+  return view.timeline.debtSeries.map((point) => {
+    const row: Record<string, string | number> = {
+      t: pointTime(point.ym),
+      ym: point.ym,
+      remainingDebt: point.remainingDebt,
+      baselineRemainingDebt: point.baselineRemainingDebt,
+      cumulativeInterest: point.cumulativeInterest,
+    };
+    point.loans.forEach((loan) => {
+      row[`loanRemaining_${loan.loanId}`] = loan.remainingDebt;
+      row[`loanInterest_${loan.loanId}`] = loan.cumulativeInterest;
+    });
+    return row as DebtChartRow;
+  });
+}
+
+function loanDisplayNames(
+  loans: readonly DebtLoanSummary[],
+  duplicate: (name: string, index: number) => string,
+): ReadonlyMap<string, string> {
+  const totals = new Map<string, number>();
+  loans.forEach((loan) => {
+    totals.set(loan.name, (totals.get(loan.name) ?? 0) + 1);
+  });
+
+  const seen = new Map<string, number>();
+  const names = new Map<string, string>();
+  loans.forEach((loan) => {
+    if ((totals.get(loan.name) ?? 0) <= 1) {
+      names.set(loan.loanId, loan.name);
+      return;
+    }
+    const index = (seen.get(loan.name) ?? 0) + 1;
+    seen.set(loan.name, index);
+    names.set(loan.loanId, duplicate(loan.name, index));
+  });
+  return names;
+}
+
+function buildLoanSeries(
+  loans: readonly DebtLoanSummary[],
+  names: ReadonlyMap<string, string>,
+): LoanSeries[] {
+  return loans.map((loan, index) => ({
+    loanId: loan.loanId,
+    label: names.get(loan.loanId) ?? loan.name,
+    color: LOAN_COLORS[index % LOAN_COLORS.length] ?? chartColors.debt,
+    dashed: index % 2 === 1,
+    remainingKey: `loanRemaining_${loan.loanId}`,
+    interestKey: `loanInterest_${loan.loanId}`,
   }));
 }
 
-function DebtTooltip({
-  active,
-  payload,
-}: TooltipContentProps) {
-  const messages = useMessages();
+function DebtTooltip({ active, payload }: TooltipContentProps) {
   const format = useFormatters();
-  const point = payload?.[0]?.payload as DebtPoint | undefined;
-  if (!active || !point) return null;
+  const point = payload?.[0]?.payload as DebtChartRow | undefined;
+  if (!active || !point || !payload) return null;
 
   return (
     <div className={styles.tooltip}>
       <p className={styles.tooltipLabel}>{format.yearMonth(point.ym)}</p>
-      <p className={styles.tooltipValue}>{format.money(point.remainingDebt)}</p>
-      <p className={styles.tooltipSub}>
-        {messages.debt.minimumsOnlyValue(
-          format.money(point.baselineRemainingDebt),
-        )}
-      </p>
+      {payload.map((entry) => {
+        const value =
+          typeof entry.value === "number"
+            ? entry.value
+            : Number(entry.value) || 0;
+        return (
+          <p key={String(entry.dataKey)} className={styles.tooltipRow}>
+            <span className={styles.tooltipName}>
+              <span
+                className={styles.tooltipSwatch}
+                style={entry.color ? { backgroundColor: entry.color } : undefined}
+                aria-hidden="true"
+              />
+              {String(entry.name ?? entry.dataKey)}
+            </span>
+            <span className={styles.tooltipValue}>
+              {format.money(value)}
+            </span>
+          </p>
+        );
+      })}
     </div>
   );
 }
 
-function InterestTooltip({
-  active,
-  payload,
-}: TooltipContentProps) {
-  const messages = useMessages();
-  const format = useFormatters();
-  const point = payload?.[0]?.payload as DebtPoint | undefined;
-  if (!active || !point) return null;
-
-  return (
-    <div className={styles.tooltip}>
-      <p className={styles.tooltipLabel}>{format.yearMonth(point.ym)}</p>
-      <p className={styles.tooltipValue}>
-        {format.money(point.cumulativeInterest)}
-      </p>
-      <p className={styles.tooltipSub}>{messages.debt.cumulativeInterest}</p>
-    </div>
-  );
+function loanLegend(loans: readonly LoanSeries[]): ChartLegendItem[] {
+  return loans.map((loan) => ({
+    label: loan.label,
+    color: loan.color,
+    dashed: loan.dashed,
+  }));
 }
 
-function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) {
+function DebtPayoffChart({
+  points,
+  loans,
+  mode,
+}: {
+  readonly points: readonly DebtChartRow[];
+  readonly loans: readonly LoanSeries[];
+  readonly mode: ChartMode;
+}) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
   if (points.length === 0) return null;
 
+  const legend: ChartLegendItem[] =
+    mode === "total"
+      ? [
+          { label: copy.withTopUp, color: chartColors.debt },
+          {
+            label: copy.minimumsOnly,
+            color: chartColors.baseline,
+            dashed: true,
+          },
+        ]
+      : [
+          { label: copy.totalSeries, color: chartColors.debt },
+          ...loanLegend(loans),
+        ];
+
+  const columns =
+    mode === "total"
+      ? [
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          { key: "remainingDebt", label: copy.remaining, format: "money" as const },
+          {
+            key: "baselineRemainingDebt",
+            label: copy.minimumsOnly,
+            format: "money" as const,
+          },
+        ]
+      : [
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          ...loans.map((loan) => ({
+            key: loan.remainingKey,
+            label: loan.label,
+            format: "money" as const,
+          })),
+          {
+            key: "remainingDebt",
+            label: copy.totalSeries,
+            format: "money" as const,
+          },
+        ];
+
+  const rows = points.map((point) => {
+    const row: Record<string, string | number> = {
+      key: point.ym,
+      ym: format.yearMonth(point.ym),
+    };
+    if (mode === "total") {
+      row["remainingDebt"] = point.remainingDebt;
+      row["baselineRemainingDebt"] = point.baselineRemainingDebt;
+    } else {
+      loans.forEach((loan) => {
+        row[loan.remainingKey] = point[loan.remainingKey] ?? 0;
+      });
+      row["remainingDebt"] = point.remainingDebt;
+    }
+    return row;
+  });
+
   return (
     <ChartFrame
       eyebrow={copy.eyebrow}
       title={copy.remainingTitle}
-      description={copy.remainingDescription}
-      legend={[
-        { label: copy.withTopUp, color: chartColors.debt },
-        {
-          label: copy.minimumsOnly,
-          color: chartColors.baseline,
-          dashed: true,
-        },
-      ]}
+      description={
+        mode === "total"
+          ? copy.remainingDescription
+          : copy.remainingByLoanDescription
+      }
+      legend={legend}
       table={{
-        caption: copy.remainingCaption,
-        columns: [
-          { key: "ym", label: messages.columns.core["timeline.month"] },
-          { key: "remainingDebt", label: copy.remaining, format: "money" },
-          {
-            key: "baselineRemainingDebt",
-            label: copy.minimumsOnly,
-            format: "money",
-          },
-        ],
-        rows: points.map((point) => ({
-          key: point.ym,
-          ym: format.yearMonth(point.ym),
-          remainingDebt: point.remainingDebt,
-          baselineRemainingDebt: point.baselineRemainingDebt,
-        })),
+        caption:
+          mode === "total" ? copy.remainingCaption : copy.remainingByLoanCaption,
+        columns,
+        rows,
       }}
     >
       <ChartCanvas defaultHeight={280} printWidth={300}>
@@ -145,54 +269,137 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
             width={64}
           />
           <Tooltip content={DebtTooltip} contentStyle={chartTooltipStyle} />
-          <Line
-            type="monotone"
-            dataKey="remainingDebt"
-            name={copy.withTopUp}
-            stroke={chartColors.debt}
-            strokeWidth={2.5}
-            dot={false}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="baselineRemainingDebt"
-            name={copy.minimumsOnly}
-            stroke={chartColors.baseline}
-            strokeWidth={2}
-            strokeDasharray="5 4"
-            dot={false}
-            isAnimationActive={false}
-          />
+          {mode === "total" ? (
+            <>
+              <Line
+                type="monotone"
+                dataKey="remainingDebt"
+                name={copy.withTopUp}
+                stroke={chartColors.debt}
+                strokeWidth={2.5}
+                dot={false}
+                isAnimationActive={false}
+              />
+              <Line
+                type="monotone"
+                dataKey="baselineRemainingDebt"
+                name={copy.minimumsOnly}
+                stroke={chartColors.baseline}
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                dot={false}
+                isAnimationActive={false}
+              />
+            </>
+          ) : (
+            <>
+              {loans.map((loan) => (
+                <Line
+                  key={loan.loanId}
+                  type="monotone"
+                  dataKey={loan.remainingKey}
+                  name={loan.label}
+                  stroke={loan.color}
+                  strokeWidth={1.8}
+                  {...(loan.dashed ? { strokeDasharray: "4 3" } : {})}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              ))}
+              <Line
+                type="monotone"
+                dataKey="remainingDebt"
+                name={copy.totalSeries}
+                stroke={chartColors.debt}
+                strokeWidth={2.5}
+                dot={false}
+                isAnimationActive={false}
+              />
+            </>
+          )}
         </LineChart>
       </ChartCanvas>
     </ChartFrame>
   );
 }
 
-function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
+function InterestChart({
+  points,
+  loans,
+  mode,
+}: {
+  readonly points: readonly DebtChartRow[];
+  readonly loans: readonly LoanSeries[];
+  readonly mode: ChartMode;
+}) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
   if (points.length === 0) return null;
 
+  const legend: ChartLegendItem[] =
+    mode === "total"
+      ? [{ label: copy.interestLegend, color: chartColors.tax }]
+      : [
+          { label: copy.totalSeries, color: chartColors.tax },
+          ...loanLegend(loans),
+        ];
+
+  const columns =
+    mode === "total"
+      ? [
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          {
+            key: "cumulativeInterest",
+            label: copy.interest,
+            format: "money" as const,
+          },
+        ]
+      : [
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          ...loans.map((loan) => ({
+            key: loan.interestKey,
+            label: loan.label,
+            format: "money" as const,
+          })),
+          {
+            key: "cumulativeInterest",
+            label: copy.totalSeries,
+            format: "money" as const,
+          },
+        ];
+
+  const rows = points.map((point) => {
+    const row: Record<string, string | number> = {
+      key: point.ym,
+      ym: format.yearMonth(point.ym),
+    };
+    if (mode === "total") {
+      row["cumulativeInterest"] = point.cumulativeInterest;
+    } else {
+      loans.forEach((loan) => {
+        row[loan.interestKey] = point[loan.interestKey] ?? 0;
+      });
+      row["cumulativeInterest"] = point.cumulativeInterest;
+    }
+    return row;
+  });
+
   return (
     <ChartFrame
       eyebrow={copy.eyebrow}
       title={copy.interestTitle}
-      description={copy.interestDescription}
-      legend={[{ label: copy.interestLegend, color: chartColors.tax }]}
+      description={
+        mode === "total"
+          ? copy.interestDescription
+          : copy.interestByLoanDescription
+      }
+      legend={legend}
       table={{
-        caption: copy.interestCaption,
-        columns: [
-          { key: "ym", label: messages.columns.core["timeline.month"] },
-          { key: "cumulativeInterest", label: copy.interest, format: "money" },
-        ],
-        rows: points.map((point) => ({
-          key: point.ym,
-          ym: format.yearMonth(point.ym),
-          cumulativeInterest: point.cumulativeInterest,
-        })),
+        caption:
+          mode === "total" ? copy.interestCaption : copy.interestByLoanCaption,
+        columns,
+        rows,
       }}
     >
       <ChartCanvas defaultHeight={280} printWidth={300}>
@@ -224,19 +431,103 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={InterestTooltip} contentStyle={chartTooltipStyle} />
-          <Line
-            type="monotone"
-            dataKey="cumulativeInterest"
-            name={copy.interestLegend}
-            stroke={chartColors.tax}
-            strokeWidth={2.5}
-            dot={false}
-            isAnimationActive={false}
-          />
+          <Tooltip content={DebtTooltip} contentStyle={chartTooltipStyle} />
+          {mode === "total" ? (
+            <Line
+              type="monotone"
+              dataKey="cumulativeInterest"
+              name={copy.interestLegend}
+              stroke={chartColors.tax}
+              strokeWidth={2.5}
+              dot={false}
+              isAnimationActive={false}
+            />
+          ) : (
+            <>
+              {loans.map((loan) => (
+                <Line
+                  key={loan.loanId}
+                  type="monotone"
+                  dataKey={loan.interestKey}
+                  name={loan.label}
+                  stroke={loan.color}
+                  strokeWidth={1.8}
+                  {...(loan.dashed ? { strokeDasharray: "4 3" } : {})}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              ))}
+              <Line
+                type="monotone"
+                dataKey="cumulativeInterest"
+                name={copy.totalSeries}
+                stroke={chartColors.tax}
+                strokeWidth={2.5}
+                dot={false}
+                isAnimationActive={false}
+              />
+            </>
+          )}
         </LineChart>
       </ChartCanvas>
     </ChartFrame>
+  );
+}
+
+function LoanTable({
+  loans,
+  names,
+}: {
+  readonly loans: readonly DebtLoanSummary[];
+  readonly names: ReadonlyMap<string, string>;
+}) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.debt;
+  if (loans.length === 0) return null;
+
+  return (
+    <div className={styles.loans}>
+      <h3>{copy.loans}</h3>
+      <div
+        className={styles.tableScroll}
+        role="region"
+        aria-label={copy.loanTableAria}
+        tabIndex={0}
+      >
+        <table className={styles.loanTable}>
+          <caption>{copy.loanTableCaption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{copy.loanName}</th>
+              <th scope="col">{copy.startingBalance}</th>
+              <th scope="col">{copy.rate}</th>
+              <th scope="col">{copy.minimumPayment}</th>
+              <th scope="col">{copy.payoffDate}</th>
+              <th scope="col">{copy.interestPaid}</th>
+              <th scope="col">{copy.payoffOrder}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loans.map((loan) => (
+              <tr key={loan.loanId}>
+                <th scope="row">{names.get(loan.loanId) ?? loan.name}</th>
+                <td>{format.money(loan.startingBalance)}</td>
+                <td>{format.percent(loan.rate)}</td>
+                <td>{format.money(loan.minPayment)}</td>
+                <td>
+                  {loan.payoffYm
+                    ? format.yearMonth(loan.payoffYm)
+                    : copy.notReached}
+                </td>
+                <td>{format.money(loan.totalInterest)}</td>
+                <td>{loan.payoffOrder ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -244,12 +535,16 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
+  const [mode, setMode] = useState<ChartMode>("total");
   if (!view.hasDebt) return null;
 
   const points = buildPoints(view);
   const last = points[points.length - 1];
-  const totalStartingDebt = view.scenario.debts.loans.reduce(
-    (sum, loan) => sum + loan.balance,
+  const loans = view.timeline.debtLoans;
+  const names = loanDisplayNames(loans, copy.duplicateLoanName);
+  const loanSeries = buildLoanSeries(loans, names);
+  const totalStartingDebt = loans.reduce(
+    (sum, loan) => sum + loan.startingBalance,
     0,
   );
   const debtFree = view.timeline.summary.debtFree;
@@ -297,29 +592,34 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
         </div>
       </div>
 
-      <div className={styles.loans}>
-        <h3>{copy.loans}</h3>
-        <ul>
-          {view.scenario.debts.loans.map((loan) => (
-            <li key={loan.id}>
-              <span className={styles.loanName}>{loan.name}</span>
-              <span className={styles.loanMeta}>
-                {copy.loanMeta(
-                  format.money(loan.balance),
-                  format.percent(loan.rate),
-                )}
-              </span>
-              <span className={styles.loanMeta}>
-                {copy.minimum(format.money(loan.minPayment))}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <LoanTable loans={loans} names={names} />
+
+      <div
+        className={`${styles.viewSwitch} screen-only`}
+        role="group"
+        aria-label={copy.viewLabel}
+      >
+        <button
+          type="button"
+          className={styles.viewButton}
+          aria-pressed={mode === "total"}
+          onClick={() => setMode("total")}
+        >
+          {copy.viewTotal}
+        </button>
+        <button
+          type="button"
+          className={styles.viewButton}
+          aria-pressed={mode === "loans"}
+          onClick={() => setMode("loans")}
+        >
+          {copy.viewByLoan}
+        </button>
       </div>
 
       <div className={styles.charts}>
-        <DebtPayoffChart points={points} />
-        <InterestChart points={points} />
+        <DebtPayoffChart points={points} loans={loanSeries} mode={mode} />
+        <InterestChart points={points} loans={loanSeries} mode={mode} />
       </div>
     </section>
   );

@@ -808,21 +808,40 @@ export const fr: Messages = {
     minimumsBalance: "Solde aux minimums seulement",
     atPayoff: "À la date de remboursement",
     loans: "Prêts",
-    loanMeta: (balance: string, rate: string) => `${balance} à ${rate}`,
-    minimum: (amount: string) => `${amount} minimum`,
+    loanTableCaption:
+      "Le solde de départ, le paiement minimum, la date de remboursement, les intérêts payés et l'ordre de remboursement de chaque prêt.",
+    loanTableAria: "Détail du remboursement des prêts",
+    loanName: "Prêt",
+    startingBalance: "Solde de départ",
+    rate: "Taux",
+    minimumPayment: "Minimum",
+    payoffDate: "Remboursement",
+    payoffOrder: "Ordre",
+    viewLabel: "Vue des graphiques",
+    viewTotal: "Total",
+    viewByLoan: "Par prêt",
+    totalSeries: "Total",
+    duplicateLoanName: (name: string, index: number) => `${name} (${index})`,
     remainingTitle: "Dette restante",
     remainingDescription:
       "La trajectoire de remboursement par rapport à un scénario aux minimums seulement.",
+    remainingByLoanDescription:
+      "Le solde restant de chaque prêt selon la stratégie choisie, avec la ligne totale pour comparaison.",
     withTopUp: "Avec versement supplémentaire",
     minimumsOnly: "Minimums seulement",
     remainingCaption:
       "Dette restante par mois, avec et sans le versement supplémentaire.",
+    remainingByLoanCaption:
+      "Dette restante par prêt et par mois, avec le total.",
     interestTitle: "Intérêts cumulés",
     interestDescription:
       "Le coût de porter les soldes jusqu'à ce qu'ils atteignent zéro.",
+    interestByLoanDescription:
+      "Les intérêts payés par chaque prêt jusqu'au remboursement, avec le total.",
     interestLegend: "Intérêts payés",
     interestCaption: "Intérêts cumulés par mois.",
-    minimumsOnlyValue: (amount: string) => `Minimums seulement : ${amount}`,
+    interestByLoanCaption:
+      "Intérêts cumulés par prêt et par mois, avec le total.",
     cumulativeInterest: "Intérêts cumulés",
     remaining: "Restant",
     interest: "Intérêts",
