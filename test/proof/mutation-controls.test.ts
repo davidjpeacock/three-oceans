@@ -6,6 +6,7 @@ import {
   evaluateRolloverMatch,
   simulateDebtPayoff,
 } from "../../src/model/debt";
+import { buildCapacityReport } from "../../src/model/capacity";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { addMonths, yearMonth } from "../../src/model/dates";
 import { buildProjection } from "../../src/model/projection";
@@ -567,6 +568,51 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "capacity-bracket",
+    rule: "sustainable-income bracket",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        planStartAge: 65,
+        planEndAge: 75,
+        desiredAfterTaxIncome: 40_000,
+        inflationRate: 0,
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 300_000,
+            monthlyContribution: 0,
+            annualReturn: 0.05,
+          }),
+        ],
+      });
+      const report = buildCapacityReport(scenario, TODAY);
+      if (!report) throw new Error("missing capacity report");
+
+      // The reported capacity is feasible; one more dollar is not. A mutated
+      // bracket that tests one dollar below the capacity is still feasible.
+      const target = mutate
+        ? report.sustainableIncome - 1
+        : report.sustainableIncome + 1;
+      const projection = buildProjection(scenario, TODAY);
+      const drawdown = buildDrawdown(
+        {
+          ...scenario,
+          assumptions: {
+            ...scenario.assumptions,
+            desiredAfterTaxIncome: target,
+          },
+        },
+        TODAY,
+        projection,
+      );
+      const met = drawdown.rows.every(
+        (row) =>
+          Number(row.values["summary.netIncome"] ?? 0) + 0.5 >=
+          Number(row.values["series.targetNet"] ?? 0),
+      );
+      expect(met).toBe(false);
+    },
+  },
+  {
     id: "timeline-period-coverage",
     rule: "monthly period coverage",
     check: (mutate) => {
@@ -623,11 +669,12 @@ describe("financial-rule negative controls", () => {
         "rollover",
         "projection",
         "drawdown",
+        "capacity",
         "timeline",
         "registry",
       ]),
     );
-    expect(CONTROLS.length).toBeGreaterThanOrEqual(30);
+    expect(CONTROLS.length).toBeGreaterThanOrEqual(31);
   });
 
   for (const control of CONTROLS) {

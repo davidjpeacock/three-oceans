@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+
+import { buildCapacityReport } from "../../src/model/capacity";
+import { createEmptyScenario } from "../../src/schema/defaults";
+import { SAMPLE_SCENARIOS } from "../../src/schema/samples";
+import type { Scenario } from "../../src/schema/scenario";
+
+const TODAY = "2026-12-03";
+
+function sample(name: string): Scenario {
+  const found = SAMPLE_SCENARIOS.find((entry) => entry.name === name);
+  if (!found) throw new Error(`missing sample: ${name}`);
+  return found.scenario;
+}
+
+function baseScenario(overrides: {
+  target?: number;
+  accounts?: Scenario["accounts"];
+  pensions?: Scenario["pensions"];
+}): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: "2026-12-03T12:00:00-05:00",
+    birthDate: "1970-06-15",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+  return {
+    ...base,
+    you: {
+      ...base.you,
+      planStartAge: 65,
+      planEndAge: 75,
+    },
+    assumptions: {
+      ...base.assumptions,
+      inflationRate: 0.02,
+      desiredAfterTaxIncome: overrides.target ?? 0,
+    },
+    accounts: overrides.accounts ?? [],
+    pensions: overrides.pensions ?? [],
+  };
+}
+
+const tfsa = (
+  balance: number,
+  monthlyContribution: number,
+  annualReturn = 0.04,
+): Scenario["accounts"][number] => ({
+  id: "a_tfsa",
+  name: "Retirement TFSA",
+  type: "TFSA",
+  retirement: true,
+  startBalance: balance,
+  monthlyContribution,
+  annualReturn,
+});
+
+describe("capacity report", () => {
+  it("returns null when the plan has no drawdown", () => {
+    expect(buildCapacityReport(sample("Debt payoff only"), TODAY)).toBe(null);
+
+    const projectionOnly = baseScenario({
+      accounts: [
+        {
+          id: "a_nonreg",
+          name: "Taxable",
+          type: "Non-Registered",
+          startBalance: 250_000,
+          monthlyContribution: 0,
+          annualReturn: 0.05,
+        },
+      ],
+    });
+    expect(buildCapacityReport(projectionOnly, TODAY)).toBeNull();
+  });
+
+  it("reports a met target with no solves needed", () => {
+    const report = buildCapacityReport(sample("Public-sector pension"), TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.hasTarget).toBe(true);
+    expect(report.meetsTarget).toBe(true);
+    expect(report.shortfalls).toEqual([]);
+    expect(report.firstShortfall).toBeNull();
+    expect(report.sustainableIncome).toBeGreaterThan(report.targetIncome);
+    expect(report.targetGap).toBeLessThan(0);
+    expect(report.contributions.extraMonthly).toBe(0);
+    expect(report.returns.requiredDelta).toBe(0);
+    expect(report.endingBalance).toBeGreaterThan(0);
+  });
+
+  it("reports every shortfall year for a plan that runs short", () => {
+    const report = buildCapacityReport(
+      sample("LIRA across a job change"),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.meetsTarget).toBe(false);
+    expect(report.shortfalls.length).toBeGreaterThan(0);
+    expect(report.firstShortfall).toEqual(report.shortfalls[0]);
+    expect(report.firstShortfall?.age).toBeGreaterThanOrEqual(65);
+    expect(report.sustainableIncome).toBeLessThan(report.targetIncome);
+    expect(report.targetGap).toBeGreaterThan(0);
+    expect(report.contributions.reachable).toBe(true);
+    expect(report.contributions.extraMonthly).toBeGreaterThan(0);
+    expect(report.returns.reachable).toBe(true);
+    expect(report.returns.requiredDelta).toBeGreaterThan(0);
+    expect(report.returns.requiredDelta).toBeLessThanOrEqual(0.1);
+  });
+
+  it("still reports capacity when no target is set", () => {
+    const report = buildCapacityReport(
+      baseScenario({ accounts: [tfsa(600_000, 0)] }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.hasTarget).toBe(false);
+    expect(report.targetIncome).toBe(0);
+    expect(report.shortfalls).toEqual([]);
+    expect(report.meetsTarget).toBe(true);
+    expect(report.sustainableIncome).toBeGreaterThan(0);
+  });
+
+  it("falls back when contributions cannot be scaled", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 400_000,
+        accounts: [tfsa(50_000, 0)],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.meetsTarget).toBe(false);
+    expect(report.contributions.hasContributions).toBe(false);
+    expect(report.contributions.reachable).toBe(false);
+  });
+
+  it("falls back when contributions and returns reach their limits", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 400_000,
+        accounts: [tfsa(50_000, 100)],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.meetsTarget).toBe(false);
+    expect(report.contributions.hasContributions).toBe(true);
+    expect(report.contributions.reachable).toBe(false);
+    expect(report.returns.hasReturns).toBe(true);
+    expect(report.returns.reachable).toBe(false);
+  });
+
+  it("reports a DB-only plan without contribution or return solves", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 30_000,
+        pensions: [
+          {
+            id: "p_db",
+            name: "DB pension",
+            startAge: 65,
+            annualBenefit: 24_000,
+            bridgeTo65: 0,
+            indexingShare: 1,
+          },
+        ],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.contributions.hasContributions).toBe(false);
+    expect(report.contributions.reachable).toBe(false);
+    expect(report.returns.hasReturns).toBe(false);
+    expect(report.returns.reachable).toBe(false);
+    expect(report.sustainableIncome).toBeGreaterThan(0);
+  });
+});
