@@ -48,8 +48,6 @@ export const en = {
     notAutosaved: "Not autosaved yet.",
     saving: "Saving in this browser…",
     autosaved: (at: string) => `Autosaved in this browser ${at}`,
-    autosaveUnavailable: (message: string) =>
-      `Autosave is unavailable: ${message}`,
     lastSaved: (at: string) => `Last saved to file ${at}`,
     loaded: (at: string) => `Loaded from file ${at}`,
     notSaved: "Not saved to a file yet.",
@@ -134,11 +132,41 @@ export const en = {
     autosaveUnavailableTitle: "Autosave is unavailable",
     discardSavedDraft: "Discard saved draft",
   },
+  storage: {
+    unavailable: "Browser storage is unavailable.",
+    unavailableOrFull: "Browser storage is unavailable or full.",
+    saveUnavailable:
+      "Browser storage is unavailable or full. Download the JSON file to save this plan.",
+    invalidJson: "The saved draft is not valid JSON.",
+    damaged:
+      "The saved draft is damaged or uses an unknown storage version.",
+  },
   validation: {
     invalidType: "enter a valid value.",
     invalidValue: "choose a valid option.",
     chooseAccountType: "Choose an account type.",
     draftNotReadable: "The saved draft is not readable.",
+    problems: {
+      duplicateId: (id: string) => `Duplicate id "${id}".`,
+      unknownAccount: (id: string) => `Unknown account id "${id}".`,
+      unknownLoan: (id: string) => `Unknown loan id "${id}".`,
+      planEnd:
+        "Plan end age must be later than the plan start age.",
+      liraUnlockNoAccount:
+        "A LIRA unlock percentage has no LIRA or LIF account to apply to.",
+      liraUnlockCap: (
+        jurisdiction: string,
+        percent: number,
+        age: number,
+      ) =>
+        `${jurisdiction} permits at most ${percent}% unlocking at conversion age ${age}.`,
+      tooSmall: (minimum: string) => `must be at least ${minimum}.`,
+      tooBig: (maximum: string) => `must be at most ${maximum}.`,
+      formatDate: "Use a YYYY-MM-DD date.",
+      formatMonth: "Use a YYYY-MM month.",
+      formatTimestamp: "Use an ISO 8601 timestamp with an offset.",
+      unrecognizedKeys: (keys: string) => `Unknown fields: ${keys}.`,
+    },
     field: "Field",
     plan: "Plan",
     fields: {

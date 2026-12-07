@@ -14,6 +14,7 @@ import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
 import { useMessages } from "../i18n/context";
+import { problemDetail } from "../i18n/problems";
 import { PlanStatus } from "./PlanStatus";
 import {
   fieldId,
@@ -749,7 +750,7 @@ export function ScenarioForm({
                   }}
                 >
                   <strong>{fieldLabel(error.path, draft, messages)}</strong>:{" "}
-                  {error.message}
+                  {problemDetail(error, messages)}
                 </a>
               </li>
             ))}
@@ -777,7 +778,7 @@ export function ScenarioForm({
                   }}
                 >
                   <strong>{fieldLabel(warning.path, draft, messages)}</strong>:{" "}
-                  {warning.message}
+                  {problemDetail(warning, messages)}
                 </a>
               </li>
             ))}
