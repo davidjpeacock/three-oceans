@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { SiteFooter } from "./SiteFooter";
 import { useMediaQuery } from "./useMediaQuery";
@@ -66,9 +73,32 @@ export function AppShell({
   const mobile = useMediaQuery("(max-width: 860px)");
   const [hidden, setHidden] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [topbarHeight, setTopbarHeight] = useState(0);
   const topbarRef = useRef<HTMLElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    const topbar = topbarRef.current;
+    if (!mobile || !topbar) {
+      setTopbarHeight(0);
+      return;
+    }
+
+    const measure = () => {
+      setTopbarHeight(topbar.getBoundingClientRect().height);
+    };
+    measure();
+
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(topbar);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [mobile]);
 
   useEffect(() => {
     const topbar = topbarRef.current;
@@ -208,7 +238,20 @@ export function AppShell({
         </div>
       </header>
 
-      <main className={styles.main} id="main-content" tabIndex={-1}>
+      <main
+        className={styles.main}
+        id="main-content"
+        tabIndex={-1}
+        style={
+          mobile
+            ? ({
+                "--section-nav-top": hidden
+                  ? "0px"
+                  : `calc(${topbarHeight}px + 0.5rem)`,
+              } as CSSProperties)
+            : undefined
+        }
+      >
         {children}
       </main>
 

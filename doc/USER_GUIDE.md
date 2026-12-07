@@ -182,11 +182,13 @@ printed text stays at roughly 7pt or larger.
 On a phone, the results hero opens with the plan-at-a-glance cover and the
 primary **Make it yours** and **Start from scratch** actions, so the model's
 numbers appear before the explanation. The header collapses to one row and hides
-while scrolling down; it returns on scroll up or when focused. Desktop keeps the
-existing hero, sticky header, and header action. Desktop shows the full column
-set; mobile shows a card per period with period, age, net worth, after-tax
-income, and other primary columns. Each mobile card has **View accounts and
-debts**, which opens that period's account balances and flows, government and
+while scrolling down; it returns on scroll up or when focused. The results and
+plan-form section menus scroll with the page, pin beneath the header, and return
+to their place under the opening section when you scroll back to the top.
+Desktop keeps the existing hero, sticky header, and header action. Desktop shows
+the full column set; mobile shows a card per period with period, age, net worth,
+after-tax income, and other primary columns. Each mobile card has **View accounts
+and debts**, which opens that period's account balances and flows, government and
 DB pension income, gross, tax, net income, and debt balances, payments,
 principal, and interest. The detail is collapsed by default and rendered only
 while open. Print

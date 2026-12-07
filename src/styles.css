@@ -70,7 +70,8 @@ main [id] {
 
 @media (max-width: 860px) {
   :root {
-    --chrome-offset: 5rem;
+    /* Clears the header and the pinned section menu. */
+    --chrome-offset: 7rem;
   }
 }
 
