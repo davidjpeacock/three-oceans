@@ -35,7 +35,6 @@ const legalPages = [
   "legal/notice.html",
   "legal/disclaimer.html",
   "legal/third-party-notices.html",
-  "about.html",
 ];
 const brandAssets = [
   "favicon.ico",
@@ -110,7 +109,6 @@ const pageChecks = [
   ["legal/notice.html", "SPDX-License-Identifier"],
   ["legal/disclaimer.html", "Not Professional Advice"],
   ["legal/third-party-notices.html", "Runtime dependencies"],
-  ["about.html", "What it does not model"],
 ];
 for (const [path, needle] of pageChecks) {
   const html = readFileSync(join(dist, path), "utf8");

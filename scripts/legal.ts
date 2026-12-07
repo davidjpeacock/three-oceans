@@ -371,21 +371,14 @@ export const PAGE_STYLES = `
     }
 `;
 
-export type PageLocation = "legal" | "root";
-
-/** The shared page navigation, relative to the page's output directory. */
-export function siteNav(location: PageLocation): string {
-  const home = location === "legal" ? "../" : "./";
-  const about = location === "legal" ? "../about.html" : "about.html";
-  const legal = location === "legal" ? "" : "legal/";
-
+/** The shared page navigation for the generated legal pages. */
+export function siteNav(): string {
   return `<nav class="legal-nav" aria-label="Three Oceans pages">
-      <a href="${home}">Three Oceans</a>
-      <a href="${about}">What the model does</a>
-      <a href="${legal}license.html">License</a>
-      <a href="${legal}notice.html">Notice</a>
-      <a href="${legal}disclaimer.html">Disclaimer</a>
-      <a href="${legal}third-party-notices.html">Third-party notices</a>
+      <a href="../">Three Oceans</a>
+      <a href="license.html">License</a>
+      <a href="notice.html">Notice</a>
+      <a href="disclaimer.html">Disclaimer</a>
+      <a href="third-party-notices.html">Third-party notices</a>
     </nav>`;
 }
 
@@ -479,7 +472,7 @@ export function renderLegalPage(page: LegalPage, source: string): string {
   return renderPageShell({
     title: page.title,
     summary: page.summary,
-    nav: siteNav("legal"),
+    nav: siteNav(),
     body,
     source: `<p class="legal-source">
         Generated from <a href="../${escapeHtml(page.source)}">${escapeHtml(page.source)}</a>
