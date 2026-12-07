@@ -51,9 +51,15 @@ test("copies a sample when its payoff strategy changes and keeps both views in s
 
   const strategy = page.getByRole("group", { name: "Payoff strategy" });
   const snowball = strategy.getByRole("button", { name: "Snowball" });
+  const table = page
+    .getByRole("region", { name: "Loan payoff breakdown" })
+    .getByRole("table");
+  await expect(table.getByRole("rowheader").first()).toHaveText("Credit card");
+
   await expect(snowball).toBeEnabled();
   await snowball.click();
   await expect(snowball).toHaveAttribute("aria-pressed", "true");
+  await expect(table.getByRole("rowheader").first()).toHaveText("Car loan");
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 
   await page.getByRole("button", { name: "Edit plan" }).click();
@@ -64,4 +70,22 @@ test("copies a sample when its payoff strategy changes and keeps both views in s
   await expect(
     strategy.getByRole("button", { name: "Avalanche" }),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("hides the debt controls when there is only one loan", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Single renter with a car loan/ })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { name: /the payoff path/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Payoff strategy" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Chart view" }),
+  ).toHaveCount(0);
 });

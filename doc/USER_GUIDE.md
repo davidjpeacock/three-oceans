@@ -133,10 +133,13 @@ line. The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
 switch changes Avalanche/Snowball. Changing it while viewing a sample copies the
 sample into your plan and keeps you on the results, leaving the original sample
-intact. The remaining-debt and cumulative-interest charts can switch between a
-**Total** view and a **By loan** view; Total keeps the minimums-only baseline,
-and By loan adds a series for each loan while retaining the aggregate line. Each
-chart's data table repeats the per-loan values.
+intact. The debt-only sample is deliberately set up so Avalanche and Snowball
+clear its two loans in opposite orders. The remaining-debt and cumulative-interest
+charts can switch between a **Total** view and a **By loan** view; Total keeps the
+minimums-only baseline, and By loan adds a series for each loan while retaining
+the aggregate line. Each chart's data table repeats the per-loan values. When a
+plan has only one loan, the strategy and chart-view controls are hidden because
+they have nothing to compare.
 
 ## Pensions
 

@@ -9,6 +9,20 @@ import { scenarioSchema } from "../../src/schema/scenario";
 
 const TODAY = "2026-12-07";
 
+function payoffOrder(
+  model: ReturnType<typeof buildDebtModel>,
+): readonly string[] {
+  const order: string[] = [];
+  for (const row of model.sim.rows) {
+    for (const payment of row.perLoan) {
+      if (payment.endBalance <= 0.005 && !order.includes(payment.loanId)) {
+        order.push(payment.loanId);
+      }
+    }
+  }
+  return order;
+}
+
 describe("sample scenarios", () => {
   it("round-trips every sample through the schema", () => {
     for (const sample of SAMPLE_SCENARIOS) {
@@ -60,5 +74,28 @@ describe("sample scenarios", () => {
     expect(timeline.rows.every((row) => row.resolution === "annual")).toBe(
       true,
     );
+  });
+
+  it("keeps the multi-loan samples sensitive to the payoff strategy", () => {
+    for (const id of ["public-sector-pension", "debt-payoff-only"]) {
+      const sample = SAMPLE_SCENARIOS.find((entry) => entry.id === id);
+      if (!sample) throw new Error(`missing ${id} sample`);
+      const withStrategy = (strategy: "Avalanche" | "Snowball") =>
+        buildDebtModel(
+          {
+            ...sample.scenario,
+            debts: { ...sample.scenario.debts, strategy },
+          },
+          TODAY,
+        );
+
+      const avalanche = withStrategy("Avalanche");
+      const snowball = withStrategy("Snowball");
+
+      expect(payoffOrder(avalanche)).not.toEqual(payoffOrder(snowball));
+      expect(avalanche.totalInterestPaid).not.toBe(
+        snowball.totalInterestPaid,
+      );
+    }
   });
 });

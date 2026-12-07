@@ -5,7 +5,7 @@ export const fr: Messages = {
     "public-sector-pension": {
       name: "Rente du secteur public",
       description:
-        "Une rente à prestations déterminées, de l'épargne enregistrée, un régime immobilisé et deux dettes.",
+        "Une rente à prestations déterminées, de l'épargne enregistrée, un régime immobilisé et deux dettes qui se remboursent dans un ordre différent.",
     },
     "renter-car-loan": {
       name: "Locataire célibataire avec un prêt auto",
@@ -15,7 +15,7 @@ export const fr: Messages = {
     "debt-payoff-only": {
       name: "Remboursement de dettes seulement",
       description:
-        "Aucun placement ni rente — seulement une carte de crédit et un prêt auto, avec un plan pour les rembourser.",
+        "Aucun placement ni rente — une carte de crédit à taux élevé et un prêt auto de faible solde qui se remboursent dans un ordre différent.",
     },
     "late-starter": {
       name: "Départ tardif, épargne de rattrapage",
@@ -817,6 +817,8 @@ export const fr: Messages = {
     minimumPayment: "Minimum",
     payoffDate: "Remboursement",
     strategyLabel: "Stratégie de remboursement",
+    strategyAvalanche: "Avalanche",
+    strategySnowball: "Boule de neige",
     viewLabel: "Vue des graphiques",
     viewTotal: "Total",
     viewByLoan: "Par prêt",

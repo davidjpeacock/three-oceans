@@ -475,7 +475,51 @@ function InterestChart({
   );
 }
 
-const DEBT_STRATEGIES: readonly DebtStrategy[] = ["Avalanche", "Snowball"];
+type SegmentOption<T extends string> = {
+  readonly value: T;
+  readonly label: string;
+};
+
+function SegmentedControl<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  readonly label: string;
+  readonly value: T;
+  readonly options: readonly SegmentOption<T>[];
+  readonly onChange: (value: T) => void;
+  readonly className?: string | undefined;
+}) {
+  const labelId = useId();
+
+  return (
+    <div className={[styles.control, className].filter(Boolean).join(" ")}>
+      <span id={labelId} className={styles.controlLabel}>
+        {label}
+      </span>
+      <div
+        className={styles.segmented}
+        role="group"
+        aria-labelledby={labelId}
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={styles.segment}
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function StrategySwitch({
   strategy,
@@ -484,33 +528,44 @@ function StrategySwitch({
   readonly strategy: DebtStrategy;
   readonly onStrategyChange: (strategy: DebtStrategy) => void;
 }) {
-  const messages = useMessages();
-  const copy = messages.debt;
-  const labelId = useId();
+  const copy = useMessages().debt;
+  const options: readonly SegmentOption<DebtStrategy>[] = [
+    { value: "Avalanche", label: copy.strategyAvalanche },
+    { value: "Snowball", label: copy.strategySnowball },
+  ];
 
   return (
-    <div className={`${styles.strategyControl} screen-only`}>
-      <span id={labelId} className={styles.strategyLabel}>
-        {copy.strategyLabel}
-      </span>
-      <div
-        className={styles.strategySwitch}
-        role="group"
-        aria-labelledby={labelId}
-      >
-        {DEBT_STRATEGIES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={styles.strategyButton}
-            aria-pressed={strategy === value}
-            onClick={() => onStrategyChange(value)}
-          >
-            {value}
-          </button>
-        ))}
-      </div>
-    </div>
+    <SegmentedControl
+      className="screen-only"
+      label={copy.strategyLabel}
+      value={strategy}
+      options={options}
+      onChange={onStrategyChange}
+    />
+  );
+}
+
+function ChartViewSwitch({
+  mode,
+  onModeChange,
+}: {
+  readonly mode: ChartMode;
+  readonly onModeChange: (mode: ChartMode) => void;
+}) {
+  const copy = useMessages().debt;
+  const options: readonly SegmentOption<ChartMode>[] = [
+    { value: "total", label: copy.viewTotal },
+    { value: "loans", label: copy.viewByLoan },
+  ];
+
+  return (
+    <SegmentedControl
+      className="screen-only"
+      label={copy.viewLabel}
+      value={mode}
+      options={options}
+      onChange={onModeChange}
+    />
   );
 }
 
@@ -537,10 +592,12 @@ function LoanTable({
           <h3>{copy.loans}</h3>
           <p className={styles.loansCaption}>{copy.loanTableCaption}</p>
         </div>
-        <StrategySwitch
-          strategy={strategy}
-          onStrategyChange={onStrategyChange}
-        />
+        {loans.length > 1 ? (
+          <StrategySwitch
+            strategy={strategy}
+            onStrategyChange={onStrategyChange}
+          />
+        ) : null}
       </div>
       <div
         className={styles.tableScroll}
@@ -607,6 +664,7 @@ export function DebtPanel({
     0,
   );
   const debtFree = view.timeline.summary.debtFree;
+  const chartMode: ChartMode = loans.length > 1 ? mode : "total";
 
   return (
     <section className={styles.panel} aria-labelledby="debt-heading">
@@ -658,32 +716,22 @@ export function DebtPanel({
         onStrategyChange={onStrategyChange}
       />
 
-      <div
-        className={`${styles.viewSwitch} screen-only`}
-        role="group"
-        aria-label={copy.viewLabel}
-      >
-        <button
-          type="button"
-          className={styles.viewButton}
-          aria-pressed={mode === "total"}
-          onClick={() => setMode("total")}
-        >
-          {copy.viewTotal}
-        </button>
-        <button
-          type="button"
-          className={styles.viewButton}
-          aria-pressed={mode === "loans"}
-          onClick={() => setMode("loans")}
-        >
-          {copy.viewByLoan}
-        </button>
-      </div>
-
-      <div className={styles.charts}>
-        <DebtPayoffChart points={points} loans={loanSeries} mode={mode} />
-        <InterestChart points={points} loans={loanSeries} mode={mode} />
+      <div className={styles.chartsSection}>
+        {loans.length > 1 ? (
+          <ChartViewSwitch mode={mode} onModeChange={setMode} />
+        ) : null}
+        <div className={styles.charts}>
+          <DebtPayoffChart
+            points={points}
+            loans={loanSeries}
+            mode={chartMode}
+          />
+          <InterestChart
+            points={points}
+            loans={loanSeries}
+            mode={chartMode}
+          />
+        </div>
       </div>
     </section>
   );

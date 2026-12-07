@@ -10,7 +10,7 @@ export const en = {
     "public-sector-pension": {
       name: "Public-sector pension",
       description:
-        "A defined-benefit pension, registered savings, a locked-in plan, and two debts.",
+        "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     },
     "renter-car-loan": {
       name: "Single renter with a car loan",
@@ -20,7 +20,7 @@ export const en = {
     "debt-payoff-only": {
       name: "Debt payoff only",
       description:
-        "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
+        "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     },
     "late-starter": {
       name: "Late starter, catch-up saver",
@@ -502,6 +502,8 @@ export const en = {
     minimumPayment: "Minimum",
     payoffDate: "Payoff",
     strategyLabel: "Payoff strategy",
+    strategyAvalanche: "Avalanche",
+    strategySnowball: "Snowball",
     viewLabel: "Chart view",
     viewTotal: "Total",
     viewByLoan: "By loan",
