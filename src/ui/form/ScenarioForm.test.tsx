@@ -113,7 +113,7 @@ describe("ScenarioForm", () => {
     );
 
     fireEvent.click(
-      screen.getAllByRole("button", { name: "View results" })[0]!,
+      screen.getByRole("button", { name: "View results" }),
     );
 
     expect(onViewResults).not.toHaveBeenCalled();
@@ -131,10 +131,26 @@ describe("ScenarioForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "View results" })[0]!,
-    );
+    fireEvent.click(screen.getByRole("button", { name: "View results" }));
     expect(onViewResults).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the view results action in the dock, not the header", () => {
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    const topbar = screen
+      .getByRole("link", { name: /Three Oceans/ })
+      .closest("header");
+    if (!topbar) throw new Error("missing top bar");
+    expect(
+      within(topbar).queryByRole("button", { name: "View results" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "View results" }),
+    ).toHaveAttribute("type", "submit");
+    expect(
+      screen.getByRole("button", { name: "View results" }),
+    ).toHaveAttribute("form", "plan-form");
   });
 
   it("renders warnings without blocking results", () => {

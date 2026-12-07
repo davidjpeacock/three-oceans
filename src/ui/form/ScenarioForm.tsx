@@ -709,19 +709,12 @@ export function ScenarioForm({
       skipLabel={copy.skipToForm}
       primaryNav={primaryNav}
       actions={
-        <>
-          <FileActions
-            onExport={onExport}
-            onImport={onImport}
-            exportDisabled={evaluation.errors.length > 0}
-            exportHint={
-              evaluation.errors.length > 0 ? copy.exportHint : undefined
-            }
-          />
-          <Button small variant="primary" onClick={handleViewResults}>
-            {copy.viewResults}
-          </Button>
-        </>
+        <FileActions
+          onExport={onExport}
+          onImport={onImport}
+          exportDisabled={evaluation.errors.length > 0}
+          exportHint={evaluation.errors.length > 0 ? copy.exportHint : undefined}
+        />
       }
     >
       <section className={styles.hero} aria-labelledby="page-title">
@@ -1788,21 +1781,20 @@ export function ScenarioForm({
             </div>
           </FormSection>
         ) : null}
+      </form>
 
-        <div className={styles.formActions}>
-          <Button variant="primary" type="submit">
-            {copy.viewResults}
-          </Button>
-          <Button variant="quiet" onClick={onBackToGallery}>
-            {copy.backToSamples}
-          </Button>
+      <div className={`${styles.actionDock} screen-only`}>
+        <div className={styles.actionPill}>
           {evaluation.warnings.length > 0 ? (
             <p className={styles.formWarning}>
               {copy.warningsShown(evaluation.warnings.length)}
             </p>
           ) : null}
+          <Button variant="primary" type="submit" form="plan-form">
+            {copy.viewResults}
+          </Button>
         </div>
-      </form>
+      </div>
       {pendingConfirm ? (
         <ConfirmDialog
           title={pendingConfirm.title}
