@@ -16,8 +16,20 @@
   margin: 0;
 }
 
+.eyebrowKind {
+  display: none;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 0.9rem;
+}
+
 .heroBadge {
   display: flex;
+  flex: none;
   align-items: center;
 }
 
@@ -48,6 +60,18 @@
   color: var(--ink-soft);
   font-size: clamp(1rem, 1.5vw, 1.18rem);
   line-height: 1.55;
+}
+
+.sampleNote {
+  margin: 0.85rem 0 0;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.heroActions {
+  display: none;
 }
 
 .heroFooter {
@@ -213,6 +237,46 @@
 }
 
 @media (max-width: 760px) {
+  .hero {
+    padding-bottom: 1.5rem;
+  }
+
+  .eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+  }
+
+  .eyebrowKind {
+    display: inline;
+  }
+
+  .title {
+    font-size: clamp(1.8rem, 7.4vw, 2.45rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .lede {
+    margin-top: 0.8rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .heroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.95rem;
+  }
+
+  .heroFooter {
+    margin-top: 0.8rem;
+  }
+
+  .heroFooter .meta {
+    display: none;
+  }
+
   .privacy {
     text-align: left;
   }
@@ -256,6 +320,12 @@
   margin: 0.4rem 0 0;
   font-size: 10pt;
   line-height: 1.45;
+}
+
+.printSample {
+  margin: 0.45rem 0 0;
+  font-size: 9pt;
+  font-weight: 700;
 }
 
 .printMeta {

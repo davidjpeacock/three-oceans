@@ -20,6 +20,11 @@ test("prints the report without screen chrome", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText(/Prepared \d{4}-\d{2}-\d{2}/)).toBeVisible();
   await expect(
+    page
+      .locator("header.print-only")
+      .getByText("Sample plan — synthetic figures, not your plan."),
+  ).toBeVisible();
+  await expect(
     page.getByRole("region", { name: "Plan summary" }),
   ).toBeVisible();
   await expect(
