@@ -7,9 +7,11 @@ import { messagesFor } from "./messages";
 
 export function I18nProvider({
   locale = DEFAULT_LOCALE,
+  onLocaleChange,
   children,
 }: {
   readonly locale?: Locale | undefined;
+  readonly onLocaleChange?: ((locale: Locale) => void) | undefined;
   readonly children: ReactNode;
 }) {
   const value = useMemo<I18nValue>(
@@ -17,8 +19,9 @@ export function I18nProvider({
       locale,
       messages: messagesFor(locale),
       format: formattersFor(locale),
+      setLocale: onLocaleChange ?? (() => undefined),
     }),
-    [locale],
+    [locale, onLocaleChange],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

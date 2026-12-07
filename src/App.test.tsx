@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serializeScenario } from "./io/json";
 import { ORIENTATION_STORAGE_KEY } from "./io/storage";
+import { LOCALE_STORAGE_KEY } from "./ui/i18n/preference";
 import { SAMPLE_SCENARIO } from "./schema/samples";
 import { App } from "./App";
 
@@ -343,4 +344,13 @@ describe("App", () => {
       "https://github.com/davidjpeacock/three-oceans",
     );
   });
+  it("persists a language change and updates the document language", () => {
+    renderApp();
+
+    fireEvent.click(screen.getByRole("button", { name: "Français" }));
+
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("fr-CA");
+    expect(document.documentElement.lang).toBe("fr-CA");
+  });
+
 });
