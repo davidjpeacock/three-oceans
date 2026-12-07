@@ -42,8 +42,8 @@ pull request, and let CI pass. `version:check` runs in CI and in the release
 workflow, so drift fails before a tag can publish.
 
 Merge the bump to `main` before creating the tag in
-[section 5.2](#52-publish-a-new-version-push-the-tag). The tag workflow verifies
-the version; it does not edit any file.
+[section 5.2](#52-tag-the-merged-commit). The tag workflow verifies the version;
+it does not edit any file.
 
 ## 2. Release gate
 
@@ -159,55 +159,64 @@ certificate authority, or a Cloudflare proxy.
 
 Once enforced, `http://three-oceans.ca/` redirects to HTTPS.
 
-## 5. Tagging and release workflow
+## 5. Release workflow
 
-A release has one identity: the `v*` tag. The tag must be created **after** the
-version bump is merged to `main`, and it must point at the merged `main` commit.
-The release workflow checks out that tag and fails before building if the tag
-does not match `package.json`.
+A normal release has two phases: merge the version bump, then tag the merged
+`main` commit. The tag is the publish action. `package.json` is the only version
+file a maintainer edits, and `npm run version:bump` does that edit.
 
 The workflow can be invoked four ways. They are not interchangeable:
 
 | Goal | Entry point | Pages | GitHub Release |
 | :--- | :--- | :--- | :--- |
-| Publish a new version | Push a new `v*` tag | Deploys | Creates |
+| Publish a new version | `version:bump`, merge the PR, push a new `v*` tag | Deploys | Creates |
 | Verify an existing tag | **Actions → Release → Run workflow**, `dry_run: true` | No | No |
 | Redeploy an existing tag | **Actions → Release → Run workflow**, `dry_run: false` | Deploys | Creates only if missing |
 | Test release plumbing | **Actions → Release smoke → Run workflow** | No | Draft only; deleted during cleanup |
 
-### 5.1 Prepare the release commit
+### 5.1 Bump and merge the version
 
-1. Create the version bump as described in [section 1.1](#11-bump-the-version),
-   merge it to `main`, and let CI pass.
-2. On a clean local `main`, confirm the commit you are about to tag is the one
-   CI verified:
-
-   ```bash
-   git switch main
-   git pull --ff-only
-   git status
-   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-   node -p "require('./package.json').version"
-   ```
-
-3. Confirm synchronization before tagging:
-
-   ```bash
-   npm run version:check
-   ```
-
-### 5.2 Publish a new version: push the tag
-
-From that merged `main` commit:
+Start from a clean `main` and run the version workflow:
 
 ```bash
+git switch main
+git pull --ff-only
+git switch -c release/version-bump
+
+npm run version:bump -- patch      # or minor, major, or 1.2.3
+npm run version:check
+
+VERSION=$(node -p "require('./package.json').version")
+git add package.json package-lock.json src/model/version.ts DISCLAIMER.md
+git commit -m "build: bump version to ${VERSION}"
+git push -u origin HEAD
+```
+
+`version:bump` updates `package.json`, `package-lock.json`,
+`src/model/version.ts`, and `DISCLAIMER.md`. Do not edit any other file for the
+bump. If `version:check` fails, fix the bump before opening the pull request.
+
+Open the pull request against `main` and merge it after CI passes. Do not create
+the release tag from the release branch; tag the merged `main` commit in 5.2.
+
+### 5.2 Tag the merged commit
+
+After the bump PR is merged, publish from a clean, up-to-date `main`:
+
+```bash
+git switch main
+git pull --ff-only
+git status
+test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+npm run version:check
+
 VERSION=$(node -p "require('./package.json').version")
 git tag "v${VERSION}"
 git push origin "v${VERSION}"
 ```
 
-Pushing the tag is the publish action. The release workflow in
-`.github/workflows/release.yml` then:
+The tag name is `v` plus the version in `package.json`. Pushing it is the
+publish action. The release workflow in `.github/workflows/release.yml` then:
 
 1. checks out the tag;
 2. fails if the repository is private;
