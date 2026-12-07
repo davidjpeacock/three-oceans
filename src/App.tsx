@@ -41,11 +41,13 @@ import {
 import { ScenarioForm } from "./ui/form/ScenarioForm";
 import type { Formatters } from "./ui/format";
 import { useFormatters, useLocale, useMessages } from "./ui/i18n/context";
+import { migrationDetail } from "./ui/i18n/migration";
 import { problemDetail } from "./ui/i18n/problems";
 import { I18nProvider } from "./ui/i18n/provider";
 import { type Locale, resolveLocale } from "./ui/i18n/locale";
 import type { Messages } from "./ui/i18n/messages";
 import { readStoredLocale, writeStoredLocale } from "./ui/i18n/preference";
+import { sampleText } from "./ui/i18n/samples";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
@@ -451,7 +453,9 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setNotice({
       tone: "info",
       title: messages.notices.sampleCopiedTitle,
-      message: messages.notices.sampleCopied(sample.name),
+      message: messages.notices.sampleCopied(
+        sampleText(sample, messages).name,
+      ),
     });
     navigate("editor", null);
   }
@@ -538,7 +542,11 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
           result.kind === "json"
             ? messages.notices.invalidJson
             : result.kind === "migration"
-              ? messages.notices.migrationMessage(result.message)
+              ? messages.notices.migrationMessage(
+                  result.migration
+                    ? migrationDetail(result.migration, messages)
+                    : result.message,
+                )
               : messages.notices.fieldsAttention,
         problems: result.problems,
       });
@@ -698,14 +706,14 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         today={currentToday}
         title={
           resultSample
-            ? resultSample.name
+            ? sampleText(resultSample, messages).name
             : isDebtOnlyScenario(resultScenario)
               ? messages.app.debtOnlyTitle
               : messages.app.retirementTitle
         }
         description={
           resultSample
-            ? resultSample.description
+            ? sampleText(resultSample, messages).description
             : planDescription(resultScenario, messages, format)
         }
         badge={

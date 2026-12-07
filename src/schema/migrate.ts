@@ -1,6 +1,6 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -9,10 +9,40 @@ type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
  * is the contract: an input document is upgraded step by step until it reaches
  * SCHEMA_VERSION, then validated once.
  */
-const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: (input) => {
+    const next: Record<string, unknown> = { ...input, schemaVersion: 2 };
+    const settings = next["settings"];
+    if (isRecord(settings)) {
+      const cleaned = { ...settings };
+      delete cleaned["locale"];
+      next["settings"] = cleaned;
+    }
+    return next;
+  },
+};
+
+export type MigrationProblemCode =
+  | "notObject"
+  | "missingVersion"
+  | "futureVersion"
+  | "noMigration"
+  | "notAdvanced";
 
 export class ScenarioMigrationError extends Error {
   override name = "ScenarioMigrationError";
+  readonly code: MigrationProblemCode;
+  readonly params: Readonly<Record<string, string | number>>;
+
+  constructor(
+    code: MigrationProblemCode,
+    message: string,
+    params: Readonly<Record<string, string | number>> = {},
+  ) {
+    super(message);
+    this.code = code;
+    this.params = params;
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -21,19 +51,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function migrate(input: unknown): Scenario {
   if (!isRecord(input)) {
-    throw new ScenarioMigrationError("A scenario must be a JSON object.");
+    throw new ScenarioMigrationError(
+      "notObject",
+      "A scenario must be a JSON object.",
+    );
   }
 
   const rawVersion = input["schemaVersion"];
   if (typeof rawVersion !== "number" || !Number.isInteger(rawVersion)) {
     throw new ScenarioMigrationError(
+      "missingVersion",
       "A scenario must carry an integer schemaVersion.",
     );
   }
 
   if (rawVersion > SCHEMA_VERSION) {
     throw new ScenarioMigrationError(
+      "futureVersion",
       `Scenario schema version ${rawVersion} is newer than this app (${SCHEMA_VERSION}).`,
+      { version: rawVersion, app: SCHEMA_VERSION },
     );
   }
 
@@ -44,14 +80,18 @@ export function migrate(input: unknown): Scenario {
     const migration = MIGRATIONS[version];
     if (!migration) {
       throw new ScenarioMigrationError(
+        "noMigration",
         `No migration is available from schema version ${version}.`,
+        { version },
       );
     }
     current = migration(current);
     const nextVersion = current["schemaVersion"];
     if (typeof nextVersion !== "number" || nextVersion <= version) {
       throw new ScenarioMigrationError(
+        "notAdvanced",
         `Migration from version ${version} did not advance the schema version.`,
+        { version },
       );
     }
     version = nextVersion;

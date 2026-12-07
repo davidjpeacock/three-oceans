@@ -27,7 +27,7 @@ describe("LanguageSwitch", () => {
     expect(french).toHaveAttribute("aria-pressed", "true");
     expect(
       screen.getByRole("status"),
-    ).toHaveTextContent("Language changed to Français.");
+    ).toHaveTextContent("Langue changée pour Français.");
   });
 
   it("does not announce when the active locale is chosen again", () => {

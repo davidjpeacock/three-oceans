@@ -22,9 +22,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-benefit pension, registered savings, a locked-in plan, and two debts.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1976-06-15",
         province: "ON",
@@ -120,9 +120,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1982-04-12",
         province: "BC",
@@ -195,9 +195,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1988-11-02",
         province: "ON",
@@ -248,9 +248,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1974-09-03",
         province: "AB",
@@ -306,9 +306,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1970-02-20",
         province: "ON",
@@ -373,9 +373,9 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       updatedAt: UPDATED_AT,
-      settings: { currency: "CAD", locale: "en-CA" },
+      settings: { currency: "CAD" },
       you: {
         birthDate: "1948-03-10",
         province: "ON",

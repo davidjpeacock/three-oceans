@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { SampleScenario } from "../../schema/samples";
 import { useMessages } from "../i18n/context";
+import { sampleText } from "../i18n/samples";
 import { isDebtOnlyScenario } from "../results/buildView";
 import type { AppView } from "./view";
 import styles from "./ViewNav.module.css";
@@ -146,7 +147,7 @@ export function ViewNav({
                       onClick={() => choose(() => onShowSample(sample))}
                     >
                       <span className={styles.menuItemTitle}>
-                        {sample.name}
+                        {sampleText(sample, messages).name}
                         {active ? (
                           <span className={styles.check} aria-hidden="true">
                             ✓

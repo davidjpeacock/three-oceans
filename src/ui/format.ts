@@ -1,5 +1,5 @@
 import type { ColumnFormat } from "../model/columns";
-import { DEFAULT_LOCALE, type Locale } from "./i18n/locale";
+import type { Locale } from "./i18n/locale";
 
 export type Formatters = {
   readonly money: (value: number) => string;
@@ -130,42 +130,4 @@ export function formattersFor(locale: Locale): Formatters {
   const created = createFormatters(locale);
   FORMATTERS.set(locale, created);
   return created;
-}
-
-export const DEFAULT_FORMATTERS = formattersFor(DEFAULT_LOCALE);
-
-/*
- * Temporary bound English helpers kept while the UI migrates to useFormatters.
- * New code should take the formatters from the locale context.
- */
-export const formatTimestamp = (value: string): string =>
-  DEFAULT_FORMATTERS.timestamp(value);
-
-export const formatMoney = (value: number): string =>
-  DEFAULT_FORMATTERS.money(value);
-
-export const formatCompactMoney = (value: number): string =>
-  DEFAULT_FORMATTERS.compactMoney(value);
-
-export const formatPercent = (value: number): string =>
-  DEFAULT_FORMATTERS.percent(value);
-
-export const formatPeriod = (value: string): string =>
-  DEFAULT_FORMATTERS.period(value);
-
-export const formatYearMonth = (ym: string): string =>
-  DEFAULT_FORMATTERS.yearMonth(ym);
-
-export const formatYear = (value: number): string =>
-  DEFAULT_FORMATTERS.year(value);
-
-export function formatValue(
-  value: string | number | boolean | undefined,
-  format: ColumnFormat,
-): string {
-  return DEFAULT_FORMATTERS.value(value, format);
-}
-
-export function formatAge(age: number): string {
-  return `Age ${Math.round(age)}`;
 }

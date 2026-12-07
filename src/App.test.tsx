@@ -353,4 +353,27 @@ describe("App", () => {
     expect(document.documentElement.lang).toBe("fr-CA");
   });
 
+  it("renders the shell in French and updates the document metadata", () => {
+    render(<App today="2026-12-03" now={() => NOW} locale="fr-CA" />);
+
+    expect(document.documentElement.lang).toBe("fr-CA");
+    expect(document.title).toContain("Planificateur canadien");
+    expect(
+      screen.getByRole("link", { name: "Passer au sommaire du plan" }),
+    ).toBeInTheDocument();
+  });
+
+  it("restores a persisted language after a reload", () => {
+    const first = renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Français" }));
+    first.unmount();
+
+    renderApp();
+
+    expect(document.documentElement.lang).toBe("fr-CA");
+    expect(
+      screen.getByRole("button", { name: "Français" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
 });

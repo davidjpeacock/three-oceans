@@ -69,6 +69,7 @@ export function SiteFooter({
                 {messages.footer.thirdParty}
               </a>
             </nav>
+            <p className={styles.legalNote}>{messages.footer.legalNote}</p>
 
             {sourceUrl ? (
               <a className={styles.source} href={sourceUrl} rel="noreferrer">

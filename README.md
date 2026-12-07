@@ -41,6 +41,9 @@ and published from a tag-triggered GitHub Pages workflow.
   account fields, and a warnings panel.
 - **Samples and files:** a sample gallery, browser autosave, and canonical JSON
   import/export.
+- **English and French:** a persisted language switch, `fr-CA` money, percent,
+  date, and month formatting, and translated validation, print, charts, and
+  accessible names. The choice never changes the plan or the exported JSON.
 
 The model is educational and informational only. It is not financial, tax, or
 legal advice. Read [DISCLAIMER.md](DISCLAIMER.md). The print report is a report,
@@ -104,6 +107,8 @@ The full command reference, including the license and artifact checks, is in
   policy.
 - **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL
   license.
+- **[Language and glossary](doc/I18N.md)** — locale policy, message catalogue,
+  French terminology, and translation review.
 - **[Model scope and glossary](doc/USER_GUIDE.md#glossary)** — the public
   model-scope page is generated from `doc/METHODOLOGY.md` section 6 and this
   glossary.

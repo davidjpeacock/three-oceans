@@ -379,4 +379,25 @@ describe("ResultsView", () => {
       within(region).getAllByText(/Below target by/).length,
     );
   });
+  it("renders the results surface in French", () => {
+    renderWithI18n(
+      <ResultsView
+        scenario={SAMPLE_SCENARIO}
+        today={TODAY}
+        title="Le régime de retraite"
+        description="Un plan synthétique."
+      />,
+      { locale: "fr-CA" },
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Tout le plan, en une ligne" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Valeur nette").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Net worth")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Sections des résultats" }),
+    ).toBeInTheDocument();
+  });
+
 });

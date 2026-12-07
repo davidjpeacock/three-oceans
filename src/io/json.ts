@@ -1,6 +1,10 @@
 import { ZodError } from "zod";
 
-import { migrate, ScenarioMigrationError } from "../schema/migrate";
+import {
+  migrate,
+  ScenarioMigrationError,
+  type MigrationProblemCode,
+} from "../schema/migrate";
 import {
   validateScenario,
   zodProblem,
@@ -9,6 +13,11 @@ import {
 } from "../schema/scenario";
 
 export type ImportFailureKind = "json" | "migration" | "validation" | "read";
+
+export type ImportMigration = {
+  readonly code: MigrationProblemCode | "unreadable";
+  readonly params: Readonly<Record<string, string | number>>;
+};
 
 export type ImportResult =
   | {
@@ -20,6 +29,7 @@ export type ImportResult =
       readonly ok: false;
       readonly kind: ImportFailureKind;
       readonly message: string;
+      readonly migration?: ImportMigration;
       readonly problems: ValidationProblem[];
     };
 
@@ -54,6 +64,10 @@ export function parseScenarioText(text: string): ImportResult {
         ok: false,
         kind: "migration",
         message: error.message,
+        migration: {
+          code: error.code,
+          params: error.params,
+        },
         problems: [],
       };
     }
@@ -72,6 +86,7 @@ export function parseScenarioText(text: string): ImportResult {
         error instanceof Error
           ? error.message
           : "This scenario could not be read.",
+      migration: { code: "unreadable", params: {} },
       problems: [],
     };
   }

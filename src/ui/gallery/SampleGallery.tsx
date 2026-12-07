@@ -4,6 +4,7 @@ import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
+import { sampleText } from "../i18n/samples";
 import type { Messages } from "../i18n/messages";
 import { isDebtOnlyScenario } from "../results/buildView";
 import { AppShell } from "../app/AppShell";
@@ -136,6 +137,7 @@ function SampleCard({
 }) {
   const messages = useMessages();
   const format = useFormatters();
+  const text = sampleText(sample, messages);
 
   return (
     <article className={styles.card}>
@@ -146,8 +148,8 @@ function SampleCard({
             format.yearMonth(`${sample.scenario.you.birthDate.slice(0, 7)}`),
           )}
         </p>
-        <h3>{sample.name}</h3>
-        <p className={styles.cardDescription}>{sample.description}</p>
+        <h3>{text.name}</h3>
+        <p className={styles.cardDescription}>{text.description}</p>
         <ul className={styles.facts}>
           {sampleFacts(sample.scenario, messages, format).map((fact) => (
             <li key={fact}>{fact}</li>

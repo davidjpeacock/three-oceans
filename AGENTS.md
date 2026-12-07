@@ -17,6 +17,7 @@ src/
   schema/   Zod scenario, defaults, samples, migrate(), tax-config re-export
   io/       JSON import/export, autosave envelope, print
   ui/       shell, footer, form, gallery, results, timeline, charts
+  ui/i18n/  message catalogues, locale provider, column labels, problems
 test/
   specification  hand-calculated correctness
   property       generated-input invariants (fast-check)
@@ -55,6 +56,9 @@ is a design change, not a refactor.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
+- **The model is locale-free.** `src/model/` holds canonical periods and
+  numbers, never month names, display labels, or `Intl` output. Formatted text
+  is derived at the UI boundary from the active locale.
 - **Rollover is strict.** An explicit target that matches no account allocates
   nothing and warns. `Proportional` / `Any` is the explicit "no target" choice.
 - **Debt flows stop at payoff.** After a series' final row, payment, principal,
@@ -71,9 +75,16 @@ always recomputed. Version and migration rules live in `doc/RELEASING.md` and
 
 ## 4. UI, print, and accessibility
 
-- **Column registry is the single source.** `model/columns.ts` owns labels,
-  formats, sections, mobile priority, and chart type. Desktop tables, mobile
-  cards, and print all read it. Do not hand-write a column list.
+- **Column registry is the single source.** `model/columns.ts` owns ids,
+  stable group keys, formats, sections, mobile priority, and chart type;
+  `ui/i18n/columns.ts` owns the label text. Desktop tables, mobile cards, and
+  print all read it. Do not hand-write a column list.
+- **Language is a device preference.** The shell switch persists
+  `three-oceans.locale.v1`, the first visit follows `navigator.languages`, and
+  the choice never enters the scenario or exported JSON. Every screen, including
+  print and accessible names, resolves through the message catalogue. The
+  generated legal pages stay English with a bilingual notice; see
+  [doc/I18N.md](doc/I18N.md).
 - **Charts go through `ChartFrame` and `ChartCanvas`.** The canvas is
   `aria-hidden`; the data table is the accessible view. Keep the Recharts
   accessibility layer off.
@@ -163,6 +174,7 @@ Each topic has one home:
 | Branch, tag, and required-check settings | `doc/GITHUB_SETTINGS.md` |
 | Fields, results, print, accessibility behaviour | `doc/USER_GUIDE.md` |
 | Financial rules and simplifications | `doc/METHODOLOGY.md` |
+| Locale policy, messages, glossary, translation review | `doc/I18N.md` |
 | Architecture, invariants, change rules | `AGENTS.md` |
 | Overview, quick start, privacy | `README.md` |
 
@@ -194,9 +206,11 @@ changed.
 2. Does this change a financial rule or output? Add the regression test and
    update `doc/METHODOLOGY.md`.
 3. Does this add a column, chart, or print surface? Route it through the registry
-   and `ChartCanvas`.
-4. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. Run
+   and `ChartCanvas`, and add its text to both catalogues.
+4. Does this add or change user-visible text? Add it to `messages.en.ts` and
+   `messages.fr.ts`, and check the glossary in `doc/I18N.md`.
+5. Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. Run
    `npm run test:e2e` when UI or the built site changed.
-5. Update the owning document, push the branch, and stop for the maintainer's
+6. Update the owning document, push the branch, and stop for the maintainer's
    local review. Open a pull request only after the maintainer explicitly
    instructs you to.
