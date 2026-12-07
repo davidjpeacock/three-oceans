@@ -873,6 +873,7 @@ export const en = {
     model: "What the model does",
     legalNav: "Legal",
     license: "License",
+    notice: "Notice",
     thirdParty: "Third-party notices",
     source: "Source code",
     legalNote: "Legal pages are available in English only.",

@@ -84,9 +84,10 @@ describe("renderMarkdown", () => {
 });
 
 describe("legal artifacts", () => {
-  it("declares the three legal pages and the five canonical copies", () => {
+  it("declares the four legal pages and the five canonical copies", () => {
     expect(LEGAL_PAGES.map((page) => page.output)).toEqual([
       "legal/license.html",
+      "legal/notice.html",
       "legal/disclaimer.html",
       "legal/third-party-notices.html",
     ]);
@@ -134,6 +135,13 @@ describe("legal artifacts", () => {
     const license = artifacts.get("legal/license.html") ?? "";
     expect(license).toContain("GNU GENERAL PUBLIC LICENSE");
     expect(license).toContain("Version 3, 29 June 2007");
+
+    const notice = artifacts.get("legal/notice.html") ?? "";
+    expect(notice).toContain("SPDX-License-Identifier");
+    expect(notice).toContain('href="../LICENSE"');
+    expect(notice).toContain('href="../DISCLAIMER.md"');
+    expect(notice).toContain('href="../THIRD_PARTY_NOTICES.md"');
+    expect(notice).toContain('href="../mulish-OFL.txt"');
 
     const disclaimer = artifacts.get("legal/disclaimer.html") ?? "";
     expect(disclaimer).toContain("Not Professional Advice");

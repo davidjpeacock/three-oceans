@@ -22,6 +22,10 @@ describe("SiteFooter", () => {
       "href",
       "/legal/license.html",
     );
+    expect(within(legal).getByRole("link", { name: "Notice" })).toHaveAttribute(
+      "href",
+      "/legal/notice.html",
+    );
     expect(
       within(legal).getByRole("link", { name: "Third-party notices" }),
     ).toHaveAttribute("href", "/legal/third-party-notices.html");

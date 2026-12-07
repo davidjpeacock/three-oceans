@@ -70,6 +70,7 @@ export function SiteFooter({
             </a>
             <nav className={styles.legalNav} aria-label={messages.footer.legalNav}>
               <a href={legal("license.html")}>{messages.footer.license}</a>
+              <a href={legal("notice.html")}>{messages.footer.notice}</a>
               <a href={legal("third-party-notices.html")}>
                 {messages.footer.thirdParty}
               </a>

@@ -32,6 +32,7 @@ if (!existsSync(dist)) {
 
 const legalPages = [
   "legal/license.html",
+  "legal/notice.html",
   "legal/disclaimer.html",
   "legal/third-party-notices.html",
   "about.html",
@@ -106,6 +107,7 @@ for (const [source, output] of canonicalCopies) {
 
 const pageChecks = [
   ["legal/license.html", "GNU GENERAL PUBLIC LICENSE"],
+  ["legal/notice.html", "SPDX-License-Identifier"],
   ["legal/disclaimer.html", "Not Professional Advice"],
   ["legal/third-party-notices.html", "Runtime dependencies"],
   ["about.html", "What it does not model"],
