@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useMessages } from "../i18n/context";
 import { SiteFooter } from "./SiteFooter";
 import { useMediaQuery } from "./useMediaQuery";
 import styles from "./AppShell.module.css";
@@ -66,10 +67,11 @@ export function AppShell({
   badge,
   actions,
   skipHref = "#main-content",
-  skipLabel = "Skip to content",
+  skipLabel,
   onHome,
   children,
 }: AppShellProps) {
+  const messages = useMessages();
   const mobile = useMediaQuery("(max-width: 860px)");
   const [hidden, setHidden] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -170,9 +172,9 @@ export function AppShell({
 
   return (
     <div className={styles.app} id="top">
-      <nav className="screen-only" aria-label="Skip links">
+      <nav className="screen-only" aria-label={messages.shell.skipLinks}>
         <a className={styles.skip} href={skipHref}>
-          {skipLabel}
+          {skipLabel ?? messages.shell.skipToContent}
         </a>
       </nav>
 
@@ -184,7 +186,7 @@ export function AppShell({
         <a
           className={styles.brand}
           href="#top"
-          aria-label="Three Oceans — Canadian Retirement & Debt Wayfinder"
+          aria-label={messages.shell.brandLabel}
           onClick={(event) => {
             if (!onHome) return;
             event.preventDefault();
@@ -195,7 +197,7 @@ export function AppShell({
           <span className={styles.brandCopy}>
             <span className={styles.brandName}>Three Oceans</span>
             <span className={styles.brandTagline}>
-              Canadian Retirement &amp; Debt Wayfinder
+              {messages.shell.brandTagline}
             </span>
           </span>
         </a>
@@ -222,7 +224,7 @@ export function AppShell({
                 aria-controls="header-actions"
                 onClick={() => setMoreOpen((open) => !open)}
               >
-                More
+                {messages.shell.more}
                 <span className={styles.moreChevron} aria-hidden="true">
                   ▾
                 </span>

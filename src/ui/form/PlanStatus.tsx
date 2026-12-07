@@ -1,7 +1,9 @@
 import type { ValidationProblem } from "../../schema/scenario";
 import { Button } from "../app/Button";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
-import { formatTimestamp } from "../format";
+import type { Formatters } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
+import type { Messages } from "../i18n/messages";
 import { fieldLabel, type PlanDraft } from "./draft";
 import styles from "./PlanStatus.module.css";
 
@@ -18,18 +20,22 @@ function sentence(value: string): string {
   return value.endsWith(".") ? value : `${value}.`;
 }
 
-function autosaveText(autosave: AutosaveState): string {
+function autosaveText(
+  autosave: AutosaveState,
+  messages: Messages,
+  format: Formatters,
+): string {
   switch (autosave.status) {
     case "idle":
-      return "Not autosaved yet.";
+      return messages.planStatus.notAutosaved;
     case "pending":
-      return "Saving in this browser…";
+      return messages.planStatus.saving;
     case "saved":
       return sentence(
-        `Autosaved in this browser ${formatTimestamp(autosave.at)}`,
+        messages.planStatus.autosaved(format.timestamp(autosave.at)),
       );
     case "error":
-      return `Autosave is unavailable: ${autosave.message}`;
+      return messages.planStatus.autosaveUnavailable(autosave.message);
   }
 }
 
@@ -41,6 +47,8 @@ export function PlanStatus({
   exportDisabled,
   onExport,
 }: PlanStatusProps) {
+  const messages = useMessages();
+  const format = useFormatters();
   const first = errors[0];
   const nextLabel = first ? fieldLabel(first.path, draft) : "";
   let nextDetail = first?.message ?? "";
@@ -50,29 +58,28 @@ export function PlanStatus({
 
   const fileText = lastFile
     ? sentence(
-        `${
-          lastFile.action === "exported"
-            ? "Last saved to file"
-            : "Loaded from file"
-        } ${formatTimestamp(lastFile.at)}`,
+        lastFile.action === "exported"
+          ? messages.planStatus.lastSaved(format.timestamp(lastFile.at))
+          : messages.planStatus.loaded(format.timestamp(lastFile.at)),
       )
-    : "Not saved to a file yet.";
+    : messages.planStatus.notSaved;
 
   return (
     <div className={styles.status} role="status" aria-live="polite">
       <div className={styles.copy}>
-        <p className={styles.line}>{autosaveText(autosave)}</p>
         <p className={styles.line}>
-          <strong>{fileText}</strong> The file is the durable save; browser
-          storage is only scratch space.
+          {autosaveText(autosave, messages, format)}
+        </p>
+        <p className={styles.line}>
+          <strong>{fileText}</strong> {messages.planStatus.durableSave}
         </p>
         {first ? (
           <p className={styles.errors}>
-            Next: <strong>{nextLabel}</strong> — {nextDetail}{" "}
+            {messages.planStatus.next} <strong>{nextLabel}</strong> — {nextDetail}{" "}
             {errors.length === 1
-              ? "This field needs attention"
-              : `${errors.length} fields need attention`}{" "}
-            before this plan can be exported.
+              ? messages.planStatus.fieldNeedsAttention
+              : messages.planStatus.fieldsNeedAttention(errors.length)}{" "}
+            {messages.planStatus.beforeExport}
           </p>
         ) : null}
       </div>
@@ -83,7 +90,7 @@ export function PlanStatus({
           onClick={onExport}
           disabled={exportDisabled}
         >
-          Download a copy
+          {messages.planStatus.downloadCopy}
         </Button>
       </div>
     </div>

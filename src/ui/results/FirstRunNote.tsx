@@ -1,4 +1,5 @@
 import { Button } from "../app/Button";
+import { useMessages } from "../i18n/context";
 import styles from "./FirstRunNote.module.css";
 
 type FirstRunNoteProps = {
@@ -11,20 +12,21 @@ type FirstRunNoteProps = {
  * above remains visible after this note is dismissed.
  */
 export function FirstRunNote({ aboutHref, onDismiss }: FirstRunNoteProps) {
+  const messages = useMessages();
+
   return (
     <section className={styles.note} aria-labelledby="first-run-note">
       <p id="first-run-note" className={styles.copy}>
-        New here? Three Oceans is a Canadian retirement and debt model;
-        everything runs in your browser.{" "}
-        <a href={aboutHref}>What the model does</a>
+        {messages.firstRun.intro}{" "}
+        <a href={aboutHref}>{messages.footer.model}</a>
       </p>
       <Button
         small
         variant="quiet"
-        aria-label="Dismiss introduction"
+        aria-label={messages.firstRun.dismissAria}
         onClick={onDismiss}
       >
-        Dismiss
+        {messages.firstRun.dismiss}
       </Button>
     </section>
   );

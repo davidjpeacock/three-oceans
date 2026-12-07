@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { SampleScenario } from "../../schema/samples";
+import { useMessages } from "../i18n/context";
 import { isDebtOnlyScenario } from "../results/buildView";
 import type { AppView } from "./view";
 import styles from "./ViewNav.module.css";
@@ -34,6 +35,7 @@ export function ViewNav({
   onShowSavedPlan,
   onStartNew,
 }: ViewNavProps) {
+  const messages = useMessages();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -68,7 +70,7 @@ export function ViewNav({
     view === "results" && activeSampleId === null && !draftNeedsAttention;
 
   return (
-    <nav className={styles.nav} aria-label="Plan views">
+    <nav className={styles.nav} aria-label={messages.nav.planViews}>
       <div
         ref={menuRef}
         className={styles.menu}
@@ -80,10 +82,10 @@ export function ViewNav({
           className={styles.menuSummary}
           aria-expanded={menuOpen}
           aria-controls={menuOpen ? "samples-menu" : undefined}
-          aria-label="Samples"
+          aria-label={messages.nav.samples}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          Samples
+          {messages.nav.samples}
           <span className={styles.chevron} aria-hidden="true">
             ▾
           </span>
@@ -99,10 +101,10 @@ export function ViewNav({
                     onClick={() => choose(onEditPlan)}
                   >
                     <span className={styles.menuItemTitle}>
-                      Your draft needs attention
+                      {messages.nav.draftNeedsAttention}
                     </span>
                     <span className={styles.menuItemMeta}>
-                      Fix the outstanding fields
+                      {messages.nav.fixOutstanding}
                     </span>
                   </button>
                 ) : (
@@ -113,7 +115,7 @@ export function ViewNav({
                     onClick={() => choose(onShowSavedPlan)}
                   >
                     <span className={styles.menuItemTitle}>
-                      Your saved plan
+                      {messages.nav.yourSavedPlan}
                       {savedPlanActive ? (
                         <span className={styles.check} aria-hidden="true">
                           ✓
@@ -121,7 +123,7 @@ export function ViewNav({
                       ) : null}
                     </span>
                     <span className={styles.menuItemMeta}>
-                      Autosaved in this browser
+                      {messages.nav.autosavedBrowser}
                     </span>
                   </button>
                 )}
@@ -129,7 +131,9 @@ export function ViewNav({
               </>
             ) : null}
 
-            <p className={styles.menuHeading}>Sample scenarios</p>
+            <p className={styles.menuHeading}>
+              {messages.nav.sampleScenarios}
+            </p>
             <ul className={styles.menuList}>
               {samples.map((sample) => {
                 const active = activeSampleId === sample.id;
@@ -152,8 +156,10 @@ export function ViewNav({
                       <span className={styles.menuItemMeta}>
                         {sample.scenario.you.province} ·{" "}
                         {isDebtOnlyScenario(sample.scenario)
-                          ? "debt payoff"
-                          : `retirement at ${sample.scenario.you.planStartAge}`}
+                          ? messages.nav.debtPayoff
+                          : messages.nav.retirementAt(
+                              sample.scenario.you.planStartAge,
+                            )}
                       </span>
                     </button>
                   </li>
@@ -166,9 +172,11 @@ export function ViewNav({
               className={styles.menuItem}
               onClick={() => choose(onShowGallery)}
             >
-              <span className={styles.menuItemTitle}>Browse all samples</span>
+              <span className={styles.menuItemTitle}>
+                {messages.nav.browseAll}
+              </span>
               <span className={styles.menuItemMeta}>
-                Compare starting points and continue a saved draft
+                {messages.nav.browseMeta}
               </span>
             </button>
             <button
@@ -176,9 +184,11 @@ export function ViewNav({
               className={`${styles.menuItem} ${styles.mobileOnly}`}
               onClick={() => choose(onStartNew)}
             >
-              <span className={styles.menuItemTitle}>Start a new plan</span>
+              <span className={styles.menuItemTitle}>
+                {messages.nav.startNew}
+              </span>
               <span className={styles.menuItemMeta}>
-                Begin with your own birthdate and province
+                {messages.nav.startNewMeta}
               </span>
             </button>
           </div>
@@ -191,11 +201,11 @@ export function ViewNav({
           className={styles.navAction}
           onClick={onBackToResults}
         >
-          Back to results
+          {messages.nav.backToResults}
         </button>
       ) : null}
       <button type="button" className={styles.newPlan} onClick={onStartNew}>
-        New plan
+        {messages.nav.newPlan}
       </button>
     </nav>
   );

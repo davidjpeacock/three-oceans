@@ -1,5 +1,6 @@
 import { useRef } from "react";
 
+import { useMessages } from "../i18n/context";
 import { Button } from "./Button";
 
 type FileActionsProps = {
@@ -15,6 +16,7 @@ export function FileActions({
   exportDisabled = false,
   exportHint,
 }: FileActionsProps) {
+  const messages = useMessages();
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -26,17 +28,17 @@ export function FileActions({
         disabled={exportDisabled}
         title={exportHint}
       >
-        Download JSON
+        {messages.files.downloadJson}
       </Button>
       <Button small onClick={() => inputRef.current?.click()}>
-        Import JSON
+        {messages.files.importJson}
       </Button>
       <input
         ref={inputRef}
         type="file"
         accept="application/json,.json"
         className="visually-hidden"
-        aria-label="Import a Three Oceans JSON file"
+        aria-label={messages.files.importAria}
         aria-hidden="true"
         tabIndex={-1}
         onChange={(event) => {
