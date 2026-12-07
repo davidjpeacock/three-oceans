@@ -36,10 +36,7 @@ type ResultsViewProps = {
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
-  /** Present only when the displayed plan can be edited. */
-  readonly onStrategyChange?:
-    | ((strategy: DebtStrategy) => void)
-    | undefined;
+  readonly onStrategyChange: (strategy: DebtStrategy) => void;
 };
 
 function SectionHeader({

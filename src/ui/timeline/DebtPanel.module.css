@@ -88,10 +88,16 @@
 
 .loansHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.7rem;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.loansHeading {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
 }
 
 .loansHeader h3 {
@@ -102,10 +108,19 @@
   font-weight: 600;
 }
 
+.loansCaption {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .strategyControl {
-  display: grid;
-  justify-items: end;
-  gap: 0.3rem;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .strategyLabel {
@@ -114,6 +129,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .strategySwitch {
@@ -147,23 +163,9 @@
   color: var(--ink);
 }
 
-.strategyButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
-}
-
 .strategyButton:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
-}
-
-.strategyHint {
-  max-width: 15rem;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  text-align: right;
 }
 
 .tableScroll {
@@ -321,11 +323,7 @@
   }
 
   .strategyControl {
-    justify-items: start;
-  }
-
-  .strategyHint {
-    text-align: left;
+    flex-wrap: wrap;
   }
 }
 

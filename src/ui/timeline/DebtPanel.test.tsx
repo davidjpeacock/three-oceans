@@ -13,7 +13,7 @@ const TODAY = "2026-12-03";
 
 function renderPanel(
   scenario: Scenario = SAMPLE_SCENARIO,
-  onStrategyChange?: (strategy: DebtStrategy) => void,
+  onStrategyChange: (strategy: DebtStrategy) => void = vi.fn(),
 ) {
   const view = buildScenarioView(scenario, TODAY);
   renderWithI18n(
@@ -87,21 +87,6 @@ describe("DebtPanel", () => {
     expect(onStrategyChange).toHaveBeenCalledWith("Snowball");
   });
 
-  it("locks the payoff strategy on a sample", () => {
-    renderPanel();
-    const group = screen.getByRole("group", { name: "Payoff strategy" });
-
-    expect(
-      within(group).getByRole("button", { name: "Avalanche" }),
-    ).toBeDisabled();
-    expect(
-      within(group).getByRole("button", { name: "Snowball" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByText("Customize this sample to change the strategy."),
-    ).toBeInTheDocument();
-  });
-
   it("switches both charts to per-loan series and tables", () => {
     const view = renderPanel();
     const byLoan = screen.getByRole("button", { name: "By loan" });
@@ -163,7 +148,10 @@ describe("DebtPanel", () => {
 
   it("renders the per-loan view copy in French", () => {
     const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
-    renderWithI18n(<DebtPanel view={view} />, { locale: "fr-CA" });
+    renderWithI18n(
+      <DebtPanel view={view} onStrategyChange={vi.fn()} />,
+      { locale: "fr-CA" },
+    );
 
     expect(
       screen.getByRole("button", { name: "Par prêt" }),

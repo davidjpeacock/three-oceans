@@ -131,12 +131,12 @@ appear in the first projection row.
 Debt is shown in a separate panel and chart. It is not merged into the net-worth
 line. The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
-switch changes Avalanche/Snowball for a plan you own; a sample keeps the control
-disabled and points to **Customize this sample**. The remaining-debt and
-cumulative-interest charts can switch between a **Total** view and a **By loan**
-view; Total keeps the minimums-only baseline, and By loan adds a series for each
-loan while retaining the aggregate line. Each chart's data table repeats the
-per-loan values.
+switch changes Avalanche/Snowball. Changing it while viewing a sample copies the
+sample into your plan and keeps you on the results, leaving the original sample
+intact. The remaining-debt and cumulative-interest charts can switch between a
+**Total** view and a **By loan** view; Total keeps the minimums-only baseline,
+and By loan adds a series for each loan while retaining the aggregate line. Each
+chart's data table repeats the per-loan values.
 
 ## Pensions
 
@@ -182,8 +182,9 @@ and the payoff charts.
   screens.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
   each loan's payoff date and interest, and its **Payoff strategy** switch changes
-  Avalanche/Snowball on a plan you own. The charts switch between Total and By
-  loan, and the chart data tables include the per-loan values.
+  Avalanche/Snowball. Changing it on a sample copies that sample into your plan.
+  The charts switch between Total and By loan, and the chart data tables include
+  the per-loan values.
 - **Assumptions stamp:** province, tax year, CRA table version, OAS threshold
   year, engine version, and schema version.
 

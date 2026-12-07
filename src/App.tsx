@@ -434,12 +434,49 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }
 
   /**
-   * The debt card can change the payoff strategy only for a plan the user
-   * owns. Samples stay immutable; the card disables the control and points at
-   * the customize action instead.
+   * Copy a sample into the user's plan, optionally applying a new payoff
+   * strategy, then continue in the requested view. The sample itself stays
+   * untouched.
    */
+  function adoptSample(
+    sample: SampleScenario,
+    options: {
+      readonly strategy?: DebtStrategy;
+      readonly destination: "editor" | "results";
+    },
+  ): void {
+    if (!confirmReplace()) return;
+
+    const scenario: Scenario = options.strategy
+      ? {
+          ...sample.scenario,
+          debts: { ...sample.scenario.debts, strategy: options.strategy },
+        }
+      : sample.scenario;
+
+    changeDraft(draftFromScenario(scenario));
+    setFocusIdentity(false);
+    setFormKey((key) => key + 1);
+    setActiveSampleId(null);
+    setNotice({
+      tone: "info",
+      title: messages.notices.sampleCopiedTitle,
+      message: messages.notices.sampleCopied(
+        sampleText(sample, messages).name,
+      ),
+    });
+    navigate(options.destination, null);
+  }
+
   function changeStrategy(next: DebtStrategy): void {
-    if (!draft || resultSample) return;
+    if (resultSample) {
+      adoptSample(resultSample, {
+        strategy: next,
+        destination: "results",
+      });
+      return;
+    }
+    if (!draft) return;
     changeDraft({
       ...draft,
       debts: { ...draft.debts, strategy: next },
@@ -457,21 +494,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }
 
   function customizeSample(sample: SampleScenario): void {
-    if (!confirmReplace()) return;
-    setDraft(draftFromScenario(sample.scenario));
-    setFocusIdentity(false);
-    setFormKey((key) => key + 1);
-    setAutosave({ status: "pending" });
-    setStorageIssue(null);
-    setActiveSampleId(null);
-    setNotice({
-      tone: "info",
-      title: messages.notices.sampleCopiedTitle,
-      message: messages.notices.sampleCopied(
-        sampleText(sample, messages).name,
-      ),
-    });
-    navigate("editor", null);
+    adoptSample(sample, { destination: "editor" });
   }
 
   function startBlank(): void {
@@ -738,9 +761,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
           )
         }
         isSample={resultSample !== null}
-        onStrategyChange={
-          resultSample === null ? changeStrategy : undefined
-        }
+        onStrategyChange={changeStrategy}
         heroActions={
           resultSample ? (
             <>

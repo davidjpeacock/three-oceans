@@ -817,7 +817,6 @@ export const fr: Messages = {
     minimumPayment: "Minimum",
     payoffDate: "Remboursement",
     strategyLabel: "Stratégie de remboursement",
-    strategyLocked: "Personnalisez cet exemple pour changer la stratégie.",
     viewLabel: "Vue des graphiques",
     viewTotal: "Total",
     viewByLoan: "Par prêt",
