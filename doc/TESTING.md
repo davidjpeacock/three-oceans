@@ -20,6 +20,8 @@ npm test
 | `npm run test:e2e` | Playwright against the built site; install browsers first |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
+| `npm run version:check` | Version files match `package.json` |
+| `npm run version:bump -- <target>` | Bump and synchronize the version files |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run lint` | ESLint, including the model purity rules |
 | `npm run build` | Production bundle |
@@ -158,6 +160,8 @@ Component tests live beside the UI:
 - `src/ui/results/cover.test.ts` covers the mobile headline selection;
 - `src/ui/timeline/TimelineCards.test.tsx` covers collapsed and expanded card
   detail, independent cards, and the exclusion of summary duplicates;
+- `test/unit/version.test.ts` covers the single-source version check and the
+  synchronized lockfile, engine constant, and disclaimer;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
   the page manifest, and byte-for-byte artifact copies;
 - `test/unit/about.test.ts` covers the section extractor and the generated model
