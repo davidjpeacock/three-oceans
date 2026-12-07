@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 
 import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
-import { formatMoney, formatYearMonth } from "../format";
+import type { Formatters } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
+import type { Messages } from "../i18n/messages";
 import { isDebtOnlyScenario } from "../results/buildView";
 import { AppShell } from "../app/AppShell";
 import { Button } from "../app/Button";
@@ -29,27 +31,32 @@ type SampleGalleryProps = {
   readonly exportDisabled: boolean;
 };
 
-function sampleFacts(scenario: Scenario): string[] {
+function sampleFacts(
+  scenario: Scenario,
+  messages: Messages,
+  format: Formatters,
+): string[] {
+  const copy = messages.gallery;
   if (isDebtOnlyScenario(scenario)) {
     const total = scenario.debts.loans.reduce(
       (sum, loan) => sum + loan.balance,
       0,
     );
     return [
-      `${scenario.you.province} · debt payoff focus`,
-      `${scenario.debts.loans.length} ${
-        scenario.debts.loans.length === 1 ? "debt" : "debts"
-      } · ${formatMoney(total)}`,
+      `${scenario.you.province} · ${copy.debtPayoffFocus}`,
+      `${copy.debts(scenario.debts.loans.length)} · ${format.money(total)}`,
       `${scenario.debts.strategy}${
         scenario.debts.monthlyTopUp > 0
-          ? ` · ${formatMoney(scenario.debts.monthlyTopUp)}/mo top-up`
+          ? ` · ${copy.topUp(format.money(scenario.debts.monthlyTopUp))}`
           : ""
       }`,
     ];
   }
 
   const facts = [
-    `${scenario.you.province} · retirement at ${scenario.you.planStartAge}`,
+    `${scenario.you.province} · ${copy.retirementAt(
+      scenario.you.planStartAge,
+    )}`,
   ];
 
   if (scenario.accounts.length > 0) {
@@ -58,28 +65,18 @@ function sampleFacts(scenario: Scenario): string[] {
       0,
     );
     facts.push(
-      `${scenario.accounts.length} ${
-        scenario.accounts.length === 1 ? "account" : "accounts"
-      } · ${formatMoney(total)}`,
+      `${copy.accounts(scenario.accounts.length)} · ${format.money(total)}`,
     );
   } else {
-    facts.push("No accounts yet");
+    facts.push(copy.noAccounts);
   }
 
   if (scenario.debts.loans.length > 0) {
-    facts.push(
-      `${scenario.debts.loans.length} ${
-        scenario.debts.loans.length === 1 ? "debt" : "debts"
-      }`,
-    );
+    facts.push(copy.debts(scenario.debts.loans.length));
   }
 
   if (scenario.pensions.length > 0) {
-    facts.push(
-      `${scenario.pensions.length} DB ${
-        scenario.pensions.length === 1 ? "pension" : "pensions"
-      }`,
-    );
+    facts.push(copy.pensions(scenario.pensions.length));
   }
 
   return facts;
@@ -94,36 +91,36 @@ function SavedCard({
   readonly onContinue: () => void;
   readonly onDiscardSaved: () => void;
 }) {
+  const messages = useMessages();
   const { scenario, errorCount } = saved;
+  const copy = messages.gallery;
 
   return (
     <section className={styles.saved} aria-labelledby="saved-heading">
       <div>
-        <p className={styles.eyebrow}>Autosave</p>
-        <h2 id="saved-heading">Continue your saved plan</h2>
+        <p className={styles.eyebrow}>{copy.autosave}</p>
+        <h2 id="saved-heading">{copy.continueSaved}</h2>
         <p className={styles.savedCopy}>
           {scenario
-            ? `${scenario.you.province} · plan to age ${scenario.you.planEndAge} · ${
-                scenario.accounts.length
-              } ${
-                scenario.accounts.length === 1 ? "account" : "accounts"
-              }`
-            : `The saved draft has ${errorCount} ${
-                errorCount === 1 ? "field" : "fields"
-              } that still need attention.`}
+            ? copy.savedPlan(
+                scenario.you.province,
+                scenario.you.planEndAge,
+                copy.accounts(scenario.accounts.length),
+              )
+            : copy.draftErrors(errorCount)}
         </p>
         {saved.savedAt ? (
           <p className={styles.savedMeta}>
-            Saved in this browser {saved.savedAt}
+            {copy.savedInBrowser(saved.savedAt)}
           </p>
         ) : null}
       </div>
       <div className={styles.savedActions}>
         <Button variant="primary" onClick={onContinue}>
-          Continue planning
+          {copy.continuePlanning}
         </Button>
         <Button variant="quiet" onClick={onDiscardSaved}>
-          Discard saved draft
+          {copy.discardSaved}
         </Button>
       </div>
     </section>
@@ -137,23 +134,28 @@ function SampleCard({
   readonly sample: SampleScenario;
   readonly onOpen: (sample: SampleScenario) => void;
 }) {
+  const messages = useMessages();
+  const format = useFormatters();
+
   return (
     <article className={styles.card}>
       <div className={styles.cardBody}>
         <p className={styles.cardEyebrow}>
           {sample.scenario.you.province} ·{" "}
-          {formatYearMonth(`${sample.scenario.you.birthDate.slice(0, 7)}`)} birth
+          {messages.gallery.birth(
+            format.yearMonth(`${sample.scenario.you.birthDate.slice(0, 7)}`),
+          )}
         </p>
         <h3>{sample.name}</h3>
         <p className={styles.cardDescription}>{sample.description}</p>
         <ul className={styles.facts}>
-          {sampleFacts(sample.scenario).map((fact) => (
+          {sampleFacts(sample.scenario, messages, format).map((fact) => (
             <li key={fact}>{fact}</li>
           ))}
         </ul>
       </div>
       <Button variant="secondary" onClick={() => onOpen(sample)}>
-        Preview this sample
+        {messages.gallery.preview}
       </Button>
     </article>
   );
@@ -172,40 +174,35 @@ export function SampleGallery({
   onExport,
   exportDisabled,
 }: SampleGalleryProps) {
+  const messages = useMessages();
+  const copy = messages.gallery;
+
   return (
     <AppShell
       skipHref="#start"
-      skipLabel="Skip to the start options"
+      skipLabel={copy.skipStart}
       primaryNav={primaryNav}
       actions={
         <FileActions
           onExport={onExport}
           onImport={onImport}
           exportDisabled={exportDisabled}
-          exportHint={
-            exportDisabled
-              ? "Start or continue a plan before downloading a file."
-              : undefined
-          }
+          exportHint={exportDisabled ? copy.exportHint : undefined}
         />
       }
     >
       <section className={styles.hero} aria-labelledby="page-title">
-        <p className={styles.eyebrow}>Three Oceans</p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h1 id="page-title" className={styles.title}>
-          Start with a plan, not a blank page.
+          {copy.title}
         </h1>
-        <p className={styles.lede}>
-          Build a Canadian retirement and debt-payoff plan in your browser.
-          Choose a sample to explore, continue a saved draft, or start from
-          scratch. Nothing is uploaded.
-        </p>
+        <p className={styles.lede}>{copy.lede}</p>
         <div className={styles.heroActions}>
           <Button variant="primary" onClick={onStartBlank}>
-            Start from scratch
+            {copy.startFromScratch}
           </Button>
           <Button onClick={() => document.getElementById("samples")?.scrollIntoView()}>
-            Browse samples
+            {copy.browseSamples}
           </Button>
         </div>
       </section>
@@ -226,12 +223,9 @@ export function SampleGallery({
         aria-labelledby="samples-heading"
       >
         <header className={styles.sectionHeader}>
-          <p className={styles.eyebrow}>Sample scenarios</p>
-          <h2 id="samples-heading">Try a starting point</h2>
-          <p>
-            These are synthetic, single-person examples. They show different
-            mixes of registered savings, debt, pensions, and locked-in plans.
-          </p>
+          <p className={styles.eyebrow}>{copy.sampleScenarios}</p>
+          <h2 id="samples-heading">{copy.tryStartingPoint}</h2>
+          <p>{copy.samplesIntro}</p>
         </header>
         <div className={styles.grid}>
           {samples.map((sample) => (
@@ -251,20 +245,16 @@ export function SampleGallery({
         tabIndex={-1}
       >
         <header className={styles.sectionHeader}>
-          <p className={styles.eyebrow}>From scratch</p>
-          <h2 id="start-heading">Build your own plan</h2>
-          <p>
-            Start with an empty plan and add only the parts that apply to you.
-            The form will ask for your birthdate and province before it can
-            project anything.
-          </p>
+          <p className={styles.eyebrow}>{copy.fromScratch}</p>
+          <h2 id="start-heading">{copy.buildYourOwn}</h2>
+          <p>{copy.emptyIntro}</p>
         </header>
         <div className={styles.startActions}>
           <Button variant="primary" onClick={onStartBlank}>
-            Start an empty plan
+            {copy.startEmpty}
           </Button>
           <Button onClick={() => document.getElementById("samples")?.scrollIntoView()}>
-            Back to samples
+            {copy.backToSamples}
           </Button>
         </div>
       </section>
