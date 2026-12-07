@@ -80,7 +80,7 @@ cancellation is not held to an impossible absolute limit.
 | Debt ordering and lump sums | Avalanche/Snowball routing, targeted/general cascade, conservation | Ordering and targeted-missing mutants |
 | Rollover matching and allocation | Exhaustive small spaces, pool conservation, TFSA priority, even splits | TFSA-cap and invalid-target mutants |
 | Projection growth and timing | Compound growth, annuity due, start-of-month flows, zero floor | Monthly-rate, timing, and floor mutants |
-| Projection horizon and opening balance | Drawdown extension, opening fallback, account alignment | — (covered by timeline/registry proof) |
+| Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
 | Conversion timing | Conversion-year zero minimum, following-year minimum | Conversion-timing mutant |
 | TFSA shield and overflow | Threshold stop, TFSA fill, registered overflow, clawback tax | Shield mutant |
@@ -88,7 +88,7 @@ cancellation is not held to an impossible absolute limit.
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
 | LIRA split | Locked/unlocked shares and caps | — (covered by drawdown proof) |
 | Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
-| Timeline coverage and ages | Contiguous periods, no overlap, age monotonicity, markers | Period-coverage mutant |
+| Timeline coverage and ages | Contiguous periods, retired plan starts in drawdown, no overlap, age monotonicity, markers | Period-coverage mutant |
 | Timeline source conservation | Opening balances, annual balance source, debt alignment, assumptions | — (covered by conservation proof) |
 | Registry completeness | Every output id has a column; every column is exercised; hidden month column stays hidden | Registry-gap mutant |
 
