@@ -72,6 +72,7 @@ export type TimelineResult = {
   };
   readonly summary: TimelineSummary;
   readonly assumptions: TimelineAssumptions;
+  readonly retired: boolean;
 };
 
 type TimelineInput = {
@@ -258,7 +259,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     );
     overviewSeries.push({
       year: drawdown.firstDrawdownCalendarYear,
-      age: scenario.you.planStartAge,
+      age: drawdown.startAge,
       netWorth: retirementBalance,
     });
 
@@ -306,15 +307,15 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
   const firstDrawdown = drawdown.rows[0]?.values;
   const retirement: TimelineMarker = {
     year: drawdown.firstDrawdownCalendarYear,
-    age: scenario.you.planStartAge,
+    age: drawdown.startAge,
     period: String(drawdown.firstDrawdownCalendarYear),
   };
   const planEndYear =
     drawdown.firstDrawdownCalendarYear +
-    (scenario.you.planEndAge - scenario.you.planStartAge);
+    (drawdown.endAge - drawdown.startAge);
   const planEnd: TimelineMarker = {
     year: planEndYear,
-    age: scenario.you.planEndAge,
+    age: drawdown.endAge,
     period: String(planEndYear),
   };
 
@@ -373,5 +374,6 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
       engineVersion: ENGINE_VERSION,
       schemaVersion: scenario.schemaVersion,
     },
+    retired: drawdown.retired,
   };
 }

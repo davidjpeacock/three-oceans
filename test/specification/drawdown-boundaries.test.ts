@@ -220,6 +220,45 @@ describe("DB pension specification", () => {
     expect(result.rows).toEqual([]);
     expect(result.scalars).toEqual({ "drawdown.empty": true });
   });
+
+  it("opens a retired plan at the next January from today's balances", () => {
+    const result = drawdown(
+      scenario({
+        accounts: [account("a_1", "RRIF", 100000)],
+        you: {
+          birthDate: "1948-03-10",
+          planStartAge: 65,
+          planEndAge: 80,
+        },
+        assumptions: {
+          desiredAfterTaxIncome: 0,
+          inflationRate: 0,
+        },
+      }),
+      "2026-12-07",
+    );
+    expect(result.retired).toBe(true);
+    expect(result.startAge).toBe(78);
+    expect(result.endAge).toBe(80);
+    expect(result.firstDrawdownCalendarYear).toBe(2027);
+    expect(result.drawdownYearCount).toBe(3);
+    expect(result.rows).toHaveLength(3);
+    expect(result.rows[0]?.values["timeline.year"]).toBe(2027);
+    expect(result.rows[0]?.values["timeline.age"]).toBe(78);
+    expect(result.rows[0]?.values["account.a_1.startBalance"]).toBe(100000);
+    expect(result.rows[0]?.values["account.a_1.craMinRate"]).toBeCloseTo(
+      0.0636,
+      12,
+    );
+    expect(result.rows[0]?.values["account.a_1.craMin"]).toBeCloseTo(
+      6360,
+      6,
+    );
+    expect(result.rows[0]?.values["account.a_1.endBalance"]).toBeCloseTo(
+      93640,
+      6,
+    );
+  });
 });
 
 describe("LIRA split specification", () => {

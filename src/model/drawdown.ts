@@ -1,7 +1,6 @@
 import type { Scenario } from "../schema/scenario";
 import type { AnnualOutputRow, OutputValue } from "./output";
 import {
-  firstDrawdownYear as firstDrawdownCalendarYear,
   inflationFactorForYear,
   turnedAgeForYear,
 } from "./dates";
@@ -18,6 +17,7 @@ import {
   solveGrossNeededForNet,
 } from "./tax";
 import type { ProjectionResult } from "./projection";
+import { planSchedule } from "./schedule";
 
 export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
@@ -42,8 +42,11 @@ export type DrawdownResult = {
   readonly scalars: Readonly<Record<string, OutputValue>>;
   readonly baseCalendarYear: number;
   readonly firstDrawdownCalendarYear: number;
+  readonly startAge: number;
+  readonly endAge: number;
   readonly drawdownYearCount: number;
   readonly hasDbPensions: boolean;
+  readonly retired: boolean;
 };
 
 type DrawGroup = "LIF" | "RRIF" | "RRSP";
@@ -246,10 +249,10 @@ export function buildDrawdown(
     throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
   }
 
-  const startAge = scenario.you.planStartAge;
-  const endAge = scenario.you.planEndAge;
-  const firstYear = firstDrawdownCalendarYear(birthDate, startAge);
-  const drawdownYearCount = Math.max(1, endAge - startAge + 1);
+  const schedule = planSchedule(scenario, today);
+  const startAge = schedule.startAge;
+  const { endAge, firstDrawdownYear: firstYear, yearCount: drawdownYearCount } =
+    schedule;
   const accounts = buildDrawdownAccounts(scenario, projection);
   const hasDbPensions = scenario.pensions.length > 0;
 
@@ -261,8 +264,11 @@ export function buildDrawdown(
       scalars: { "drawdown.empty": true },
       baseCalendarYear,
       firstDrawdownCalendarYear: firstYear,
+      startAge: schedule.startAge,
+      endAge,
       drawdownYearCount,
       hasDbPensions,
+      retired: schedule.retired,
     };
   }
 
@@ -571,7 +577,10 @@ export function buildDrawdown(
     },
     baseCalendarYear,
     firstDrawdownCalendarYear: firstYear,
+    startAge,
+    endAge,
     drawdownYearCount,
     hasDbPensions,
+    retired: schedule.retired,
   };
 }

@@ -47,7 +47,12 @@ describe("projection engine", () => {
   it("keys balances and cash flows by account id", () => {
     const result = buildProjection(
       scenario({
-        you: { ...scenario().you, planStartAge: 50 },
+        accounts: [account("a_1", { type: "Non-Registered" })],
+        you: {
+          ...scenario().you,
+          birthDate: "2000-06-15",
+          planStartAge: 50,
+        },
       }),
       "2026-01-15",
     );
@@ -136,9 +141,10 @@ describe("projection engine", () => {
     );
   });
 
-  it("falls back to the last month when drawdown has already started", () => {
+  it("opens a retired plan at today's balances without accumulation months", () => {
     const result = buildProjection(
       scenario({
+        accounts: [account("a_1", { monthlyContribution: 500 })],
         you: { ...scenario().you, birthDate: "1970-06-15", planStartAge: 50 },
         assumptions: {
           ...scenario().assumptions,
@@ -147,15 +153,44 @@ describe("projection engine", () => {
       }),
       "2026-01-15",
     );
+    expect(result.retired).toBe(true);
+    expect(result.months).toEqual([]);
+    expect(result.rows).toEqual([]);
+    expect(result.totalMonths).toBe(0);
     expect(result.monthsToDrawdown).toBe(0);
-    expect(result.matchingJanIndex).toBe(
-      result.months.findIndex((month) => month.ym.endsWith("-01")),
+    expect(result.matchingJanIndex).toBe(-1);
+    expect(result.firstDrawdownYear).toBe(2027);
+    expect(result.openingBalanceSource).toBe("today");
+    expect(result.openingBalances.a_1).toBe(1000);
+    expect(result.accountBalances.get("a_1")).toEqual([]);
+  });
+
+  it("uses the last projected month when a projection-only horizon ends before the plan start", () => {
+    const result = buildProjection(
+      scenario({
+        accounts: [
+          account("a_1", {
+            type: "Non-Registered",
+            monthlyContribution: 0,
+            annualReturn: 0,
+          }),
+        ],
+        you: { ...scenario().you, birthDate: "1970-06-15", planStartAge: 65 },
+        assumptions: {
+          ...scenario().assumptions,
+          horizon: { length: 3, unit: "Months" },
+        },
+      }),
+      "2026-01-15",
     );
-    if (result.matchingJanIndex < 0) {
-      expect(result.openingBalances.a_1).toBe(
-        result.months[result.months.length - 1]?.balances.a_1,
-      );
-    }
+    expect(result.retired).toBe(false);
+    expect(result.months).toHaveLength(3);
+    expect(result.matchingJanIndex).toBe(-1);
+    expect(result.openingBalanceSource).toBe("horizon-end");
+    expect(result.openingBalances.a_1).toBe(1000);
+    expect(result.openingBalances.a_1).toBe(
+      result.months[result.months.length - 1]?.balances.a_1,
+    );
   });
 
   it("requires a valid today value", () => {

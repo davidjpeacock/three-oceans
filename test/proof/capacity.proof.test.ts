@@ -103,7 +103,7 @@ describe("capacity proof: zero-tax annuity-due reference", () => {
     for (const startBalance of [0, 100_000, 500_000]) {
       it(`matches the closed form at ${annualReturn * 100}% on ${startBalance}`, () => {
         const scenario = baseScenario({
-          birthDate: "1970-06-15",
+          birthDate: "1970-12-31",
           planStartAge: 65,
           planEndAge: 75,
           desiredAfterTaxIncome: 0,

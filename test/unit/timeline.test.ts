@@ -51,6 +51,7 @@ function scenario(options: {
   accounts?: Account[];
   loans?: Loan[];
   monthlyTopUp?: number;
+  you?: Partial<Scenario["you"]>;
 } = {}): Scenario {
   const base = createEmptyScenario({
     updatedAt: "2026-12-03T15:04:05-05:00",
@@ -64,6 +65,7 @@ function scenario(options: {
       ...base.you,
       planStartAge: 65,
       planEndAge: 67,
+      ...options.you,
     },
     assumptions: {
       ...base.assumptions,
@@ -114,6 +116,47 @@ describe("unified timeline", () => {
       annual[0]?.values["summary.totalEndBalance"],
     );
     expect(annual[0]?.values["timeline.age"]).toBe(65);
+  });
+
+  it("starts a retired plan with annual drawdown and no accumulation rows", () => {
+    const { result, projection } = timeline(
+      scenario({
+        you: {
+          birthDate: "1948-03-10",
+          planStartAge: 65,
+          planEndAge: 80,
+        },
+        accounts: [account("a_1", "RRIF")],
+      }),
+    );
+
+    expect(projection.months).toHaveLength(0);
+    expect(result.retired).toBe(true);
+    expect(result.rows).toHaveLength(3);
+    expect(result.rows.every((row) => row.resolution === "annual")).toBe(true);
+    expect(result.rows[0]?.key).toBe("2027");
+    expect(result.rows[0]?.values["timeline.age"]).toBe(78);
+    expect(result.markers.retirement).toMatchObject({ year: 2027, age: 78 });
+    expect(result.markers.planEnd).toMatchObject({ year: 2029, age: 80 });
+    expect(result.summary.retirementBalance).toBe(100000);
+  });
+
+  it("keeps the projection-only timeline for a retired plan with no drawdown", () => {
+    const { result, projection } = timeline(
+      scenario({
+        you: {
+          birthDate: "1948-03-10",
+          planStartAge: 65,
+          planEndAge: 80,
+        },
+        accounts: [account("a_1", "Non-Registered")],
+      }),
+    );
+
+    expect(projection.months).toHaveLength(300);
+    expect(result.retired).toBe(true);
+    expect(result.rows).toHaveLength(300);
+    expect(result.rows.every((row) => row.resolution === "monthly")).toBe(true);
   });
 
   it("exposes markers, summary cards, and an assumptions stamp", () => {

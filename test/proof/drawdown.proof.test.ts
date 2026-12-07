@@ -215,7 +215,7 @@ describe("drawdown proof: single-account reference", () => {
 describe("drawdown proof: minimum and LIF boundaries", () => {
   it("applies the CRA minimum at every age from 50 through 100", () => {
     const scenario = baseScenario({
-      birthDate: "1970-06-15",
+      birthDate: "1990-06-15",
       planStartAge: 50,
       planEndAge: 100,
       desiredAfterTaxIncome: 0,
@@ -256,6 +256,43 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
     });
   });
 
+  it("matches the independent reference for a retired plan's first year", () => {
+    const scenario = baseScenario({
+      birthDate: "1948-03-10",
+      planStartAge: 65,
+      planEndAge: 80,
+      desiredAfterTaxIncome: 0,
+      inflationRate: 0,
+      accounts: [
+        account("a_1", "RRIF", {
+          startBalance: 100_000,
+          monthlyContribution: 0,
+          annualReturn: 0.05,
+        }),
+      ],
+    });
+    const projection = buildProjection(scenario, TODAY);
+    const drawdown = buildDrawdown(scenario, TODAY, projection);
+    const reference = referenceRrifYear(100_000, 78, 0, 0.05, "ON");
+    const row = drawdown.rows[0];
+
+    expect(drawdown.retired).toBe(true);
+    expect(drawdown.startAge).toBe(78);
+    expect(drawdown.firstDrawdownCalendarYear).toBe(2027);
+    expect(rowNumber(row, "timeline.year")).toBe(2027);
+    expect(rowNumber(row, "timeline.age")).toBe(78);
+    assertProofClose(
+      rowNumber(row, "account.a_1.craMin"),
+      reference.minimum,
+      "retired CRA minimum",
+    );
+    assertProofClose(
+      rowNumber(row, "account.a_1.endBalance"),
+      reference.endingBalance,
+      "retired ending balance",
+    );
+  });
+
   it("matches LIF anchors for every jurisdiction family", () => {
     for (const jurisdiction of [
       "ON",
@@ -264,7 +301,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
       "QC",
     ] as const) {
       const scenario = baseScenario({
-        birthDate: "1970-06-15",
+        birthDate: "1990-06-15",
         planStartAge: 50,
         planEndAge: 100,
         lifJurisdiction: jurisdiction,
@@ -311,7 +348,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
   it("matches the single-account LIF reference at anchor ages", () => {
     for (const age of [50, 55, 65, 71, 90, 100]) {
       const scenario = baseScenario({
-        birthDate: "1970-06-15",
+        birthDate: "1990-06-15",
         planStartAge: age,
         planEndAge: age,
         lifJurisdiction: "ON",

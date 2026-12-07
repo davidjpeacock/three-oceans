@@ -121,6 +121,32 @@ describe("clock and timezone determinism", () => {
     }
   });
 
+  it("produces identical retired-plan output under Toronto, UTC, and Tokyo", () => {
+    const input = scenario({
+      birthDate: "1948-03-10",
+      startAge: 65,
+      endAge: 80,
+      accounts: [
+        account("a_1", 250000, { type: "RRIF" }),
+        account("a_2", 80000, { type: "TFSA" }),
+      ],
+    });
+    const original = process.env.TZ;
+    try {
+      const baseline = deterministicOutput(input, TODAY);
+      for (const timezone of ["America/Toronto", "UTC", "Asia/Tokyo"]) {
+        process.env.TZ = timezone;
+        expect(deterministicOutput(input, TODAY)).toBe(baseline);
+      }
+    } finally {
+      if (original === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = original;
+      }
+    }
+  });
+
   it("contains no wall-clock reads in src/model", () => {
     const offenders = modelFiles(MODEL_ROOT).filter((file) =>
       /\bnew Date\s*\(\s*\)|\bDate\.now\s*\(\s*\)/.test(
@@ -179,6 +205,7 @@ describe("clock boundary fixtures", () => {
   });
 
   it("applies RRSP conversion in the current drawdown year", () => {
+    const today = "2020-01-15";
     const input = scenario({
       birthDate: "1955-12-31",
       startAge: 65,
@@ -186,8 +213,8 @@ describe("clock boundary fixtures", () => {
       rrspConversionAge: 70,
       accounts: [account("a_1", 500000, { annualReturn: 0 })],
     });
-    const projection = buildProjection(input, TODAY);
-    const drawdown = buildDrawdown(input, TODAY, projection);
+    const projection = buildProjection(input, today);
+    const drawdown = buildDrawdown(input, today, projection);
     const row = drawdown.rows.find(
       (entry) => entry.values["timeline.year"] === 2026,
     );

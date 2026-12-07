@@ -91,6 +91,22 @@ export function isBornJanuaryFirst(birthDate: LocalDate): boolean {
   return birthDate.month === 1 && birthDate.day === 1;
 }
 
+/** Age on a specific calendar date, using birthdays as the age boundary. */
+export function ageOnDate(birthDate: LocalDate, date: LocalDate): number {
+  const beforeBirthday =
+    date.month < birthDate.month ||
+    (date.month === birthDate.month && date.day < birthDate.day);
+  return date.year - birthDate.year - (beforeBirthday ? 1 : 0);
+}
+
+/** Age on January 1 of a calendar year. */
+export function ageOnJanuaryFirst(
+  birthDate: LocalDate,
+  calendarYear: number,
+): number {
+  return calendarYear - birthDate.year - (isBornJanuaryFirst(birthDate) ? 0 : 1);
+}
+
 export function turnedAgeForYear(birthDate: LocalDate, age: number): number {
   return age + (isBornJanuaryFirst(birthDate) ? 0 : 1);
 }
