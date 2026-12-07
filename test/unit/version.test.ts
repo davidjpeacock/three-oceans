@@ -12,7 +12,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { checkVersion, syncVersionFiles } from "../../scripts/version";
+import {
+  checkVersion,
+  findHardcodedEngineVersions,
+  syncVersionFiles,
+} from "../../scripts/version";
 import { ENGINE_VERSION } from "../../src/model/version";
 
 const root = process.cwd();
@@ -43,6 +47,27 @@ describe("project version", () => {
 
   it("reports no drift between package.json and the derived files", () => {
     expect(checkVersion()).toEqual([]);
+    expect(findHardcodedEngineVersions()).toEqual([]);
+  });
+
+  it("flags hardcoded engineVersion literals", () => {
+    const root = mkdtempSync(join(tmpdir(), "three-oceans-version-"));
+    try {
+      mkdirSync(join(root, "test"));
+      const key = "engineVersion";
+      const value = "0.9.0";
+      writeFileSync(
+        join(root, "test/example.test.ts"),
+        `const result = { ${key}: ${JSON.stringify(value)} };\n` +
+          `const constant = { ${key}: ENGINE_VERSION };\n`,
+      );
+
+      expect(findHardcodedEngineVersions(root)).toEqual([
+        "test/example.test.ts:1 hardcodes engineVersion; use ENGINE_VERSION.",
+      ]);
+    } finally {
+      rmSync(root, { force: true, recursive: true });
+    }
   });
 
   it("rewrites the version constant and the disclaimer", () => {
