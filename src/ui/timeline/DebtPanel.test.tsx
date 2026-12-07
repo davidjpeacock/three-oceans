@@ -42,6 +42,31 @@ function duplicateNameScenario(): Scenario {
   };
 }
 
+function singleLoanScenario(): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: "2026-12-03T15:04:05-05:00",
+    birthDate: "1988-11-02",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+  return {
+    ...base,
+    debts: {
+      ...base.debts,
+      loans: [
+        {
+          id: "l_car",
+          name: "Car loan",
+          balance: 6000,
+          minPayment: 180,
+          rate: 0.07,
+        },
+      ],
+      monthlyTopUp: 300,
+    },
+  };
+}
+
 describe("DebtPanel", () => {
   it("lists each loan with payoff and interest", () => {
     const view = renderPanel();
@@ -89,8 +114,9 @@ describe("DebtPanel", () => {
 
   it("switches both charts to per-loan series and tables", () => {
     const view = renderPanel();
-    const byLoan = screen.getByRole("button", { name: "By loan" });
-    const total = screen.getByRole("button", { name: "Total" });
+    const chartView = screen.getByRole("group", { name: "Chart view" });
+    const byLoan = within(chartView).getByRole("button", { name: "By loan" });
+    const total = within(chartView).getByRole("button", { name: "Total" });
 
     expect(total).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(byLoan);
@@ -146,6 +172,20 @@ describe("DebtPanel", () => {
     ).toBeInTheDocument();
   });
 
+  it("hides the strategy and chart view controls for a single loan", () => {
+    renderPanel(singleLoanScenario());
+
+    expect(
+      screen.queryByRole("group", { name: "Payoff strategy" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Chart view" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "By loan" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders the per-loan view copy in French", () => {
     const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
     renderWithI18n(
@@ -161,6 +201,11 @@ describe("DebtPanel", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("group", { name: "Stratégie de remboursement" }),
+    ).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("group", { name: "Stratégie de remboursement" }),
+      ).getByRole("button", { name: "Boule de neige" }),
     ).toBeInTheDocument();
   });
 });

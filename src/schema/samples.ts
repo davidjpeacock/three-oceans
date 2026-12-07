@@ -20,7 +20,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "public-sector-pension",
     name: "Public-sector pension",
     description:
-      "A defined-benefit pension, registered savings, a locked-in plan, and two debts.",
+      "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     scenario: scenarioSchema.parse({
       schemaVersion: 2,
       updatedAt: UPDATED_AT,
@@ -77,15 +77,15 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           {
             id: "l_visa",
             name: "Visa",
-            balance: 12000,
-            minPayment: 250,
+            balance: 15000,
+            minPayment: 300,
             rate: 0.1999,
           },
           {
             id: "l_car",
             name: "Car loan",
-            balance: 28000,
-            minPayment: 550,
+            balance: 9500,
+            minPayment: 260,
             rate: 0.0699,
           },
         ],
@@ -193,7 +193,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "debt-payoff-only",
     name: "Debt payoff only",
     description:
-      "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
+      "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     scenario: scenarioSchema.parse({
       schemaVersion: 2,
       updatedAt: UPDATED_AT,
@@ -221,15 +221,15 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           {
             id: "l_credit",
             name: "Credit card",
-            balance: 8500,
-            minPayment: 200,
+            balance: 12000,
+            minPayment: 300,
             rate: 0.1999,
           },
           {
             id: "l_car",
             name: "Car loan",
-            balance: 14000,
-            minPayment: 420,
+            balance: 6000,
+            minPayment: 180,
             rate: 0.0699,
           },
         ],
