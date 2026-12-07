@@ -57,11 +57,19 @@
 
 @media (max-width: 860px) {
   .nav {
-    position: static;
+    position: sticky;
+    top: var(--section-nav-top, 0px);
     border-radius: var(--radius-md);
+    transition: top 180ms ease;
   }
 
   .nav ul {
     flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none;
   }
 }
