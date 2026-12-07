@@ -123,7 +123,9 @@ export function ResultsView({
           {view.scenario.you.province} · {view.scenario.settings.currency} ·{" "}
           {isDebtOnlyScenario(view.scenario)
             ? "Debt payoff"
-            : `Plan to age ${view.scenario.you.planEndAge}`}{" "}
+            : view.timeline.retired
+              ? `Retired at ${view.scenario.you.planStartAge} · modeled from age ${view.timeline.markers.retirement.age} · Plan to age ${view.scenario.you.planEndAge}`
+              : `Retirement at ${view.scenario.you.planStartAge} · Plan to age ${view.scenario.you.planEndAge}`}{" "}
           · Prepared {view.today}
         </p>
         <p className={styles.printDisclaimer}>
@@ -162,6 +164,11 @@ export function ResultsView({
             <ul className={styles.meta}>
               {isDebtOnlyScenario(view.scenario) ? (
                 <li>Debt payoff only</li>
+              ) : view.timeline.retired ? (
+                <li>
+                  Retired at {view.scenario.you.planStartAge} · modeled from age{" "}
+                  {view.timeline.markers.retirement.age}
+                </li>
               ) : (
                 <li>Retirement at {view.scenario.you.planStartAge}</li>
               )}
