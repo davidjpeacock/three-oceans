@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { renderWithI18n } from "../i18n/test-support";
 import { buildScenarioView } from "../results/buildView";
 import { TimelineCards } from "./TimelineCards";
 
@@ -9,7 +10,7 @@ const TODAY = "2026-12-03";
 
 function renderCards() {
   const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
-  render(<TimelineCards view={view} />);
+  renderWithI18n(<TimelineCards view={view} />);
   return view;
 }
 

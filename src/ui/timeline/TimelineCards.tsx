@@ -4,7 +4,12 @@ import { columnGroupKey, type Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
 import { formatMoney, formatValue } from "../format";
-import { columnGroupLabel, columnLabel } from "../i18n/columns";
+import {
+  columnGroupLabel,
+  columnLabel,
+  type ColumnMessages,
+} from "../i18n/columns";
+import { useMessages } from "../i18n/context";
 import styles from "./TimelineCards.module.css";
 
 const HEADER_COLUMNS = new Set(["timeline.period", "timeline.year", "timeline.age"]);
@@ -45,6 +50,7 @@ type DetailGroup = {
 function groupsForPeriod(
   period: MobilePeriod,
   columns: readonly Column[],
+  messages: ColumnMessages,
 ): DetailGroup[] {
   const groups = new Map<string, DetailGroup>();
 
@@ -61,7 +67,7 @@ function groupsForPeriod(
     } else {
       groups.set(key, {
         key,
-        label: columnGroupLabel(column.group),
+        label: columnGroupLabel(column.group, messages),
         columns: [column],
       });
     }
@@ -80,10 +86,11 @@ function PeriodCard({
   readonly detailPool: readonly Column[];
 }) {
   const [open, setOpen] = useState(false);
+  const columnMessages = useMessages().columns;
   const visible = columns.filter(
     (column) => period.values[column.id] !== undefined,
   );
-  const groups = groupsForPeriod(period, detailPool);
+  const groups = groupsForPeriod(period, detailPool, columnMessages);
   const detailId = `${period.key}-detail`;
 
   return (
@@ -106,7 +113,7 @@ function PeriodCard({
         <dl className={styles.metrics}>
           {visible.map((column) => (
             <div key={column.id} className={styles.metric}>
-              <dt>{columnLabel(column)}</dt>
+              <dt>{columnLabel(column, columnMessages)}</dt>
               <dd data-format={column.format}>
                 {formatValue(period.values[column.id], column.format)}
               </dd>
@@ -149,7 +156,7 @@ function PeriodCard({
                   <dl className={styles.detailList}>
                     {group.columns.map((column) => (
                       <div key={column.id} className={styles.detailRow}>
-                        <dt>{columnLabel(column)}</dt>
+                        <dt>{columnLabel(column, columnMessages)}</dt>
                         <dd data-format={column.format}>
                           {formatValue(period.values[column.id], column.format)}
                         </dd>

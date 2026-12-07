@@ -40,6 +40,8 @@ import {
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
 import { formatMoney, formatTimestamp } from "./ui/format";
+import { I18nProvider } from "./ui/i18n/provider";
+import { DEFAULT_LOCALE, type Locale } from "./ui/i18n/locale";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
@@ -217,11 +219,12 @@ function planDescription(scenario: Scenario): string {
 }
 
 type AppProps = {
-  readonly today?: string;
-  readonly now?: () => string;
+  readonly today?: string | undefined;
+  readonly now?: (() => string) | undefined;
+  readonly locale?: Locale | undefined;
 };
 
-export function App({ today, now = systemNow }: AppProps = {}) {
+function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   const currentToday = today ?? localToday();
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
   const [view, setView] = useState<AppView>(initial.view);
@@ -804,5 +807,17 @@ export function App({ today, now = systemNow }: AppProps = {}) {
       onExport={exportFile}
       exportDisabled={!savedScenario}
     />
+  );
+}
+
+export function App({
+  today,
+  now = systemNow,
+  locale = DEFAULT_LOCALE,
+}: AppProps = {}) {
+  return (
+    <I18nProvider locale={locale}>
+      <AppWorkspace today={today} now={now} />
+    </I18nProvider>
   );
 }
