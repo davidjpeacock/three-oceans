@@ -77,10 +77,15 @@ test("round-trips an edited plan through a downloaded JSON file", async ({
 
   await page.getByRole("button", { name: "Samples", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();
-  page.once("dialog", (dialog) => dialog.accept());
   await page
     .getByLabel("Import a Three Oceans JSON file")
     .setInputFiles(path!);
+
+  const dialog = page.getByRole("dialog", {
+    name: "Replace your current plan?",
+  });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Replace my plan" }).click();
 
   await expect(page.getByText("Plan imported")).toBeVisible();
   await expect(page.getByLabel("Account name").first()).toHaveValue(

@@ -42,6 +42,29 @@ test("results view, chart tables, and expanded dialogs pass axe", async ({
   }
 });
 
+test("the plan replacement confirmation passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Debt payoff only/ }).click();
+  await page
+    .getByRole("group", { name: "Payoff strategy" })
+    .getByRole("button", { name: "Snowball" })
+    .click();
+
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Public-sector pension/ }).click();
+  await page
+    .getByRole("group", { name: "Payoff strategy" })
+    .getByRole("button", { name: "Snowball" })
+    .click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Replace your current plan?",
+  });
+  await expect(dialog).toBeVisible();
+  await expectNoViolations(page, "dialog[open]");
+});
+
 test("the populated plan form passes axe", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Customize this sample" }).click();

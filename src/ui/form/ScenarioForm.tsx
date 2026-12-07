@@ -10,6 +10,7 @@ import {
 } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
 import { Button } from "../app/Button";
+import { ConfirmDialog } from "../app/ConfirmDialog";
 import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
@@ -54,6 +55,13 @@ type ScenarioFormProps = {
   readonly onBackToGallery: () => void;
   readonly onExport: () => void;
   readonly onImport: (file: File) => void;
+};
+
+type PendingConfirm = {
+  readonly title: string;
+  readonly description: string;
+  readonly confirmLabel: string;
+  readonly onConfirm: () => void;
 };
 
 type TextFieldProps = {
@@ -395,6 +403,9 @@ export function ScenarioForm({
     events: true,
   });
   const [focusSummary, setFocusSummary] = useState(false);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
+    null,
+  );
   const summaryRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -497,10 +508,21 @@ export function ScenarioForm({
     setOpen((previous) => ({ ...previous, accounts: true }));
   }
 
+  function confirmPending(): void {
+    const action = pendingConfirm;
+    setPendingConfirm(null);
+    action?.onConfirm();
+  }
+
   function removeAccount(index: number): void {
     const account = draft.accounts[index];
     if (!account) return;
     const result = removeAccountFromDraft(draft, account.id);
+    const apply = (): void => {
+      update(result.draft);
+      setTouched(new Set());
+    };
+
     if (result.removedEvents > 0 || result.rolloverReset) {
       const linked = [
         result.removedEvents > 0
@@ -510,12 +532,16 @@ export function ScenarioForm({
       ]
         .filter(Boolean)
         .join(copy.joinAnd);
-      if (!window.confirm(copy.removeAccountConfirm(linked))) {
-        return;
-      }
+      setPendingConfirm({
+        title: copy.removeAccountTitle,
+        description: copy.removeAccountConfirm(linked),
+        confirmLabel: copy.removeAccountAction,
+        onConfirm: apply,
+      });
+      return;
     }
-    update(result.draft);
-    setTouched(new Set());
+
+    apply();
   }
 
   function addLoan(): void {
@@ -533,11 +559,22 @@ export function ScenarioForm({
     const targeted = draft.debts.lumpSums.filter(
       (lumpSum) => lumpSum.target === loan.id,
     ).length;
-    if (targeted > 0 && !window.confirm(copy.removeLoanConfirm(targeted))) {
+    const apply = (): void => {
+      update(removeLoanFromDraft(draft, loan.id));
+      setTouched(new Set());
+    };
+
+    if (targeted > 0) {
+      setPendingConfirm({
+        title: copy.removeLoanTitle,
+        description: copy.removeLoanConfirm(targeted),
+        confirmLabel: copy.removeLoanAction,
+        onConfirm: apply,
+      });
       return;
     }
-    update(removeLoanFromDraft(draft, loan.id));
-    setTouched(new Set());
+
+    apply();
   }
 
   function addLumpSum(): void {
@@ -1766,6 +1803,16 @@ export function ScenarioForm({
           ) : null}
         </div>
       </form>
+      {pendingConfirm ? (
+        <ConfirmDialog
+          title={pendingConfirm.title}
+          description={pendingConfirm.description}
+          confirmLabel={pendingConfirm.confirmLabel}
+          cancelLabel={messages.common.cancel}
+          onConfirm={confirmPending}
+          onCancel={() => setPendingConfirm(null)}
+        />
+      ) : null}
     </AppShell>
   );
 }

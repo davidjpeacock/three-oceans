@@ -72,6 +72,52 @@ test("copies a sample when its payoff strategy changes and keeps both views in s
   ).toHaveAttribute("aria-pressed", "true");
 });
 
+test("confirms before replacing a saved plan from the strategy switch", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  // Create a saved plan without a prompt.
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Debt payoff only/ }).click();
+  let strategy = page.getByRole("group", { name: "Payoff strategy" });
+  await strategy.getByRole("button", { name: "Snowball" }).click();
+  await expect(page.getByText("Sample copied into your plan")).toBeVisible();
+
+  // Now view another sample while a saved plan exists.
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Public-sector pension/ }).click();
+  strategy = page.getByRole("group", { name: "Payoff strategy" });
+  await strategy.getByRole("button", { name: "Snowball" }).click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Replace your current plan?",
+  });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByText(/copy of “Public-sector pension”/),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Keep my plan" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    strategy.getByRole("button", { name: "Avalanche" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await strategy.getByRole("button", { name: "Snowball" }).click();
+  const replaced = page.getByRole("dialog", {
+    name: "Replace your current plan?",
+  });
+  await expect(replaced).toBeVisible();
+  await replaced.getByRole("button", { name: "Replace my plan" }).click();
+  await expect(
+    strategy.getByRole("button", { name: "Snowball" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Sample copied into your plan")).toBeVisible();
+});
+
 test("hides the debt controls when there is only one loan", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Samples", exact: true }).click();

@@ -56,11 +56,12 @@ leaves out and defines the terms used on the results screen. **Dismiss** hides
 the note and remembers the choice in this browser; clearing browser storage
 brings it back. The sample statement remains visible either way.
 
-Starting a sample or a blank plan replaces the current draft after a
-confirmation. Download the JSON first if the current plan matters. **Start from
-scratch** opens the existing form at the You section, focuses Birth date, and
-names the first missing field in the plan status strip. It is not a separate
-wizard.
+Starting a sample or a blank plan replaces the current draft after an in-app
+confirmation that offers **Keep my plan**. Download the JSON first if the current
+plan matters. The same dialog appears when an import, a discard, or a sample's
+payoff strategy would replace the saved draft. **Start from scratch** opens the
+existing form at the You section, focuses Birth date, and names the first
+missing field in the plan status strip. It is not a separate wizard.
 
 ## Scenario identity
 

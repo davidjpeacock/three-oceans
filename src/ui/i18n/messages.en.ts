@@ -57,6 +57,7 @@ export const en = {
     notReached: "Not reached",
     yes: "Yes",
     no: "No",
+    cancel: "Cancel",
   },
   columns: COLUMN_MESSAGES_EN,
   shell: {
@@ -140,16 +141,26 @@ export const en = {
     },
   },
   notices: {
-    replaceConfirm:
-      "Replace the current plan with this starting point? Download a copy first if you need it.",
+    replaceTitle: "Replace your current plan?",
+    replaceSample: (name: string) =>
+      `This will replace your saved plan with a copy of “${name}”.`,
+    replaceStrategy: (name: string, strategy: string) =>
+      `Switching this sample to ${strategy} will replace your saved plan with a copy of “${name}”.`,
+    replaceBlank: "This will replace your saved plan with an empty plan.",
+    replaceImport: "This will replace your saved plan with the imported plan.",
+    replaceAction: "Replace my plan",
+    replaceCancel: "Keep my plan",
     sampleCopiedTitle: "Sample copied into your plan",
     sampleCopied: (name: string) =>
       `You are now working with a copy of “${name}”. Edit the fields or download the JSON when ready.`,
     emptyStartedTitle: "Empty plan started",
     emptyStarted:
       "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
-    discardConfirm:
-      "Discard the saved draft? This removes it from this browser; a downloaded JSON file is not affected.",
+    discardTitle: "Discard the saved draft?",
+    discardDescription:
+      "This removes the saved draft from this browser. A downloaded JSON file is not affected.",
+    discardAction: "Discard draft",
+    discardCancel: "Keep draft",
     discardedTitle: "Saved draft discarded",
     discarded: "This browser no longer holds a saved draft.",
     tooLargeTitle: "That file is too large",
@@ -825,6 +836,10 @@ export const en = {
     },
     unknownAccount: (id: string) => `Unknown account (${id})`,
     unknownLoan: (id: string) => `Unknown loan (${id})`,
+    removeAccountTitle: "Remove this account?",
+    removeLoanTitle: "Remove this loan?",
+    removeAccountAction: "Remove account",
+    removeLoanAction: "Remove loan",
     removeAccountConfirm: (linked: string) =>
       `Removing this account also removes ${linked}. Continue?`,
     removeLoanConfirm: (targets: number) =>
