@@ -96,6 +96,51 @@ describe("debt property invariants", () => {
     );
   });
 
+  it("reconciles per-loan balances and interest with the row totals", () => {
+    runProperty(
+      fc.property(
+        loanArbitrary,
+        strategy,
+        topUp,
+        lumps,
+        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
+          const result = simulateDebtPayoff(
+            loans,
+            selectedStrategy,
+            monthlyTopUp,
+            lumpSums,
+            TODAY,
+          );
+          const cumulativeByLoan = new Map<string, number>();
+
+          for (const row of result.rows) {
+            let balanceTotal = 0;
+            let interestTotal = 0;
+            for (const payment of row.perLoan) {
+              balanceTotal += payment.endBalance;
+              const cumulative =
+                (cumulativeByLoan.get(payment.loanId) ?? 0) +
+                payment.interestPaid;
+              cumulativeByLoan.set(payment.loanId, cumulative);
+              interestTotal += cumulative;
+            }
+            assertClose(
+              balanceTotal,
+              row.remainingDebt,
+              "per-loan balance total",
+            );
+            assertClose(
+              interestTotal,
+              row.cumulativeInterest,
+              "per-loan cumulative interest",
+            );
+          }
+          return true;
+        },
+      ),
+    );
+  });
+
   it("never charges interest when every loan has a 0% APR", () => {
     runProperty(
       fc.property(

@@ -34,6 +34,12 @@ export type TimelineChartPoint = {
   readonly netWorth: number;
 };
 
+export type DebtLoanPoint = {
+  readonly loanId: string;
+  readonly remainingDebt: number;
+  readonly cumulativeInterest: number;
+};
+
 export type DebtChartPoint = {
   readonly ym: string;
   readonly year: number;
@@ -41,6 +47,18 @@ export type DebtChartPoint = {
   readonly remainingDebt: number;
   readonly baselineRemainingDebt: number;
   readonly cumulativeInterest: number;
+  readonly loans: readonly DebtLoanPoint[];
+};
+
+export type DebtLoanSummary = {
+  readonly loanId: string;
+  readonly name: string;
+  readonly startingBalance: number;
+  readonly rate: number;
+  readonly minPayment: number;
+  readonly payoffYm: string | null;
+  readonly payoffOrder: number | null;
+  readonly totalInterest: number;
 };
 
 export type TimelineAssumptions = {
@@ -65,6 +83,7 @@ export type TimelineResult = {
   readonly columns: readonly Column[];
   readonly overviewSeries: readonly TimelineChartPoint[];
   readonly debtSeries: readonly DebtChartPoint[];
+  readonly debtLoans: readonly DebtLoanSummary[];
   readonly markers: {
     readonly retirement: TimelineMarker;
     readonly debtFree: TimelineMarker | null;
@@ -319,8 +338,21 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     period: String(planEndYear),
   };
 
-  const debtSeries: DebtChartPoint[] = debt.rows.map((row) => {
+  const cumulativeInterestByLoan = new Map<string, number>();
+  const debtSeries: DebtChartPoint[] = debt.sim.rows.map((row) => {
     const { year, month } = yearMonthParts(row.ym);
+    const loans: DebtLoanPoint[] = row.perLoan.map((payment) => {
+      const cumulativeInterest =
+        (cumulativeInterestByLoan.get(payment.loanId) ?? 0) +
+        payment.interestPaid;
+      cumulativeInterestByLoan.set(payment.loanId, cumulativeInterest);
+      return {
+        loanId: payment.loanId,
+        remainingDebt: payment.endBalance,
+        cumulativeInterest,
+      };
+    });
+
     return {
       ym: row.ym,
       year,
@@ -331,13 +363,61 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
         year,
         month,
       ),
-      remainingDebt: integerValue(row.values["debt.total.remainingDebt"]),
+      remainingDebt: row.remainingDebt,
       baselineRemainingDebt: baselineRemainingAt(debt, row.ym),
-      cumulativeInterest: integerValue(
-        row.values["debt.total.cumulativeInterest"],
-      ),
+      cumulativeInterest: row.cumulativeInterest,
+      loans,
     };
   });
+
+  // A loan is paid off in the first month its balance reaches zero. Ordering
+  // falls back to the strategy-sorted loan order when several loans settle in
+  // the same month, so the displayed order matches the payment focus.
+  const payoffByLoan = new Map<
+    string,
+    { readonly monthIndex: number; readonly loanIndex: number }
+  >();
+  debt.sim.rows.forEach((row, monthIndex) => {
+    row.perLoan.forEach((payment, loanIndex) => {
+      if (payment.endBalance <= 0.005 && !payoffByLoan.has(payment.loanId)) {
+        payoffByLoan.set(payment.loanId, { monthIndex, loanIndex });
+      }
+    });
+  });
+
+  const finalDebtPoint = debtSeries[debtSeries.length - 1];
+  const orderedLoans = debt.sim.loans.map((loan, loanIndex) => {
+    const payoff = payoffByLoan.get(loan.id);
+    const finalLoanPoint = finalDebtPoint?.loans.find(
+      (entry) => entry.loanId === loan.id,
+    );
+    return {
+      loanId: loan.id,
+      name: loan.name,
+      startingBalance: loan.initialBalance,
+      rate: loan.rate,
+      minPayment: loan.minPayment,
+      payoffYm: payoff
+        ? (debt.sim.rows[payoff.monthIndex]?.ym ?? null)
+        : null,
+      totalInterest: finalLoanPoint?.cumulativeInterest ?? 0,
+      sortMonth: payoff?.monthIndex ?? Number.POSITIVE_INFINITY,
+      sortLoan: payoff?.loanIndex ?? loanIndex,
+    };
+  });
+  orderedLoans.sort(
+    (a, b) => a.sortMonth - b.sortMonth || a.sortLoan - b.sortLoan,
+  );
+  const debtLoans: DebtLoanSummary[] = orderedLoans.map((loan, index) => ({
+    loanId: loan.loanId,
+    name: loan.name,
+    startingBalance: loan.startingBalance,
+    rate: loan.rate,
+    minPayment: loan.minPayment,
+    payoffYm: loan.payoffYm,
+    payoffOrder: loan.payoffYm === null ? null : index + 1,
+    totalInterest: loan.totalInterest,
+  }));
 
   const columns = buildColumnRegistry({
     accounts: scenario.accounts,
@@ -351,6 +431,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     columns,
     overviewSeries,
     debtSeries,
+    debtLoans,
     markers: { retirement, debtFree, planEnd },
     summary: {
       debtFree,
