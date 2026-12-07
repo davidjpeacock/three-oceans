@@ -6,6 +6,7 @@ import { SectionNav } from "../app/SectionNav";
 import { useMediaQuery } from "../app/useMediaQuery";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { CoverStat } from "./CoverStat";
+import { IncomeRealityCheck } from "./IncomeRealityCheck";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
 import { buildCover } from "./cover";
@@ -92,6 +93,12 @@ export function ResultsView({
     "desktop",
   );
   const drawdownColumns = columnsForView(view, "drawdown", "desktop");
+  const shortfalls = new Map(
+    (view.capacity?.shortfalls ?? []).map((entry) => [
+      entry.year,
+      entry.shortfall,
+    ]),
+  );
 
   return (
     <AppShell
@@ -180,6 +187,7 @@ export function ResultsView({
             view={view}
             hiddenCardIds={cover?.duplicateCardIds ?? []}
           />
+          <IncomeRealityCheck view={view} />
         </div>
 
         {!hasTimeline && !view.hasDebt ? (
@@ -261,12 +269,21 @@ export function ResultsView({
                 ) : null}
 
                 {view.hasDrawdown ? (
-                  <TimelineTable
-                    rows={view.annualRows}
-                    columns={drawdownColumns}
-                    caption="Annual retirement drawdown"
-                    ariaLabel="Annual retirement drawdown timeline"
-                  />
+                  <>
+                    {shortfalls.size > 0 ? (
+                      <p className={styles.shortfallLegend}>
+                        Highlighted years fall below the after-tax target.{" "}
+                        <span aria-hidden="true">†</span>
+                      </p>
+                    ) : null}
+                    <TimelineTable
+                      rows={view.annualRows}
+                      columns={drawdownColumns}
+                      caption="Annual retirement drawdown"
+                      ariaLabel="Annual retirement drawdown timeline"
+                      shortfalls={shortfalls}
+                    />
+                  </>
                 ) : null}
 
                 <TimelineCards view={view} />

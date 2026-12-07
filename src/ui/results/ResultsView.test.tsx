@@ -6,7 +6,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { createEmptyScenario } from "../../schema/defaults";
-import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import { ResultsView } from "./ResultsView";
 
@@ -295,5 +295,50 @@ describe("ResultsView", () => {
       screen.getByText("Pre-retirement — December position"),
     ).toBeInTheDocument();
     expect(screen.getByText("Retirement drawdown")).toBeInTheDocument();
+  });
+
+  it("shows the income reality check when the target is met", () => {
+    renderSample();
+
+    expect(
+      screen.getByRole("heading", { name: "What the plan can sustain" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Highlighted years fall below the after-tax target/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("marks every drawdown year that falls below the target", () => {
+    const shortfall = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "lira-job-change",
+    );
+    if (!shortfall) throw new Error("missing shortfall sample");
+
+    render(
+      <ResultsView
+        scenario={shortfall.scenario}
+        today={TODAY}
+        title={shortfall.name}
+        description={shortfall.description}
+      />,
+    );
+
+    expect(
+      screen.getByText(/Highlighted years fall below the after-tax target/),
+    ).toBeInTheDocument();
+
+    const region = screen.getByRole("region", {
+      name: "Annual retirement drawdown timeline",
+    });
+    expect(
+      within(region).getAllByText(/Below target by/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      region.querySelectorAll("tr[data-shortfall]").length,
+    ).toBeGreaterThan(0);
+
+    expect(screen.getAllByText(/Below target by/).length).toBeGreaterThan(
+      within(region).getAllByText(/Below target by/).length,
+    );
   });
 });

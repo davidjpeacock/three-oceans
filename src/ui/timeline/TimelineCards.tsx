@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
-import { formatValue } from "../format";
+import { formatMoney, formatValue } from "../format";
 import styles from "./TimelineCards.module.css";
 
 const HEADER_COLUMNS = new Set(["timeline.period", "timeline.year", "timeline.age"]);
@@ -77,12 +77,19 @@ function PeriodCard({
   return (
     <article
       className={styles.card}
+      data-shortfall={period.shortfall === undefined ? undefined : "true"}
       aria-label={`${period.section === "accumulation" ? "Pre-retirement" : "Retirement"} ${period.year}`}
     >
       <header className={styles.cardHeader}>
         <p className={styles.year}>{period.year}</p>
         <p className={styles.age}>Age {Math.round(period.age)}</p>
       </header>
+      {period.shortfall !== undefined ? (
+        <p className={styles.shortfall}>
+          Below target by {formatMoney(period.shortfall)} in today&apos;s
+          dollars
+        </p>
+      ) : null}
       {visible.length > 0 ? (
         <dl className={styles.metrics}>
           {visible.map((column) => (

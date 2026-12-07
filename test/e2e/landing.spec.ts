@@ -81,6 +81,33 @@ test("shows a debt-only sample without retirement surfaces", async ({
   ).toHaveCount(0);
 });
 
+test("flags drawdown years that fall below the after-tax target", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page
+    .getByRole("button", { name: /LIRA across a job change/ })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "LIRA across a job change" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What the plan can sustain" }),
+  ).toBeVisible();
+  await expect(page.getByText(/target is not met in/i)).toBeVisible();
+  await expect(
+    page.getByText(/Highlighted years fall below the after-tax target/),
+  ).toBeVisible();
+
+  const table = page.getByRole("region", {
+    name: "Annual retirement drawdown timeline",
+  });
+  await expect(table.locator("tr[data-shortfall]").first()).toBeVisible();
+  await expect(table.getByText(/Below target by/).first()).toHaveCount(1);
+});
+
 test("keeps the table header and first column in view while scrolling", async ({
   page,
 }) => {

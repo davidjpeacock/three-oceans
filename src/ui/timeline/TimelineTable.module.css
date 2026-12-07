@@ -130,6 +130,24 @@
   background: var(--accent-wash);
 }
 
+.table tbody tr[data-shortfall] td {
+  background: var(--warning-wash);
+}
+
+.table tbody tr[data-shortfall] .stickyColumn {
+  background: var(--warning-wash);
+}
+
+.table tbody tr[data-shortfall]:hover td,
+.table tbody tr[data-shortfall]:hover .stickyColumn {
+  background: var(--warning-wash);
+}
+
+.rowFlag {
+  color: var(--warning);
+  font-weight: 700;
+}
+
 @media (max-width: 780px) {
   .frame {
     display: none;

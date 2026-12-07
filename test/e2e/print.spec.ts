@@ -28,6 +28,13 @@ test("prints the report without screen chrome", async ({ page }) => {
     page.getByRole("region", { name: "Plan summary" }),
   ).toBeVisible();
   await expect(
+    page.getByRole("heading", { name: "What the plan can sustain" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Assumes nominal returns/).last(),
+  ).toBeVisible();
+  await expect(page.getByText("Assumption-driven")).toBeHidden();
+  await expect(
     page.getByRole("heading", { name: /what this projection is built on/i }),
   ).toBeVisible();
   await expect(
@@ -71,6 +78,32 @@ test("prints the report without screen chrome", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "One card per year" }),
   ).toBeHidden();
+});
+
+test("prints shortfall years with a legend and a text marker", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page
+    .getByRole("button", { name: /LIRA across a job change/ })
+    .click();
+  await page.emulateMedia({ media: "print" });
+
+  await expect(page.getByText(/target is not met in/i)).toBeVisible();
+  await expect(
+    page.getByText(/After-tax income is below the targeted amount/).last(),
+  ).toBeVisible();
+  await expect(
+    page.locator(".print-only tr[data-shortfall]").first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".print-only tr[data-shortfall]")
+      .first()
+      .getByText("†")
+      .first(),
+  ).toBeVisible();
 });
 
 test("arranges the printed chart cards for paper", async ({ page }) => {

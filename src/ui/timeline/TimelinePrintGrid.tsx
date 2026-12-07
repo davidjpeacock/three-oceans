@@ -1,7 +1,7 @@
 import type { Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
-import { formatValue } from "../format";
+import { formatMoney, formatValue } from "../format";
 import styles from "./TimelinePrintGrid.module.css";
 
 function PrintTable({
@@ -14,6 +14,9 @@ function PrintTable({
   readonly periods: readonly MobilePeriod[];
 }) {
   if (periods.length === 0 || columns.length === 0) return null;
+  const hasShortfall = periods.some(
+    (period) => period.shortfall !== undefined,
+  );
 
   return (
     <section className={styles.block}>
@@ -30,16 +33,37 @@ function PrintTable({
         </thead>
         <tbody>
           {periods.map((period) => (
-            <tr key={period.key}>
-              {columns.map((column) => (
+            <tr
+              key={period.key}
+              data-shortfall={
+                period.shortfall === undefined ? undefined : "true"
+              }
+            >
+              {columns.map((column, index) => (
                 <td key={column.id}>
                   {formatValue(period.values[column.id], column.format)}
+                  {period.shortfall !== undefined && index === 0 ? (
+                    <span className={styles.rowFlag}>
+                      <span aria-hidden="true"> †</span>
+                      <span className="visually-hidden">
+                        {" "}
+                        Below target by {formatMoney(period.shortfall)} in
+                        today&apos;s dollars
+                      </span>
+                    </span>
+                  ) : null}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+      {hasShortfall ? (
+        <p className={styles.legend}>
+          † After-tax income is below the targeted amount for the year; the gap
+          is in today&apos;s dollars.
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -155,6 +155,17 @@
   margin: 1.6rem 0;
 }
 
+.shortfallLegend {
+  margin: 1rem 0 0.5rem;
+  color: var(--warning);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.shortfallLegend span {
+  font-weight: 700;
+}
+
 .monthlyDetail {
   margin-top: 0.75rem;
   border: 1px solid var(--line);

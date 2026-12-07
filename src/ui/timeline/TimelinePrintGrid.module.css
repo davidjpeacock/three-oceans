@@ -43,6 +43,16 @@
   font-weight: 600;
 }
 
+.rowFlag {
+  font-weight: 700;
+}
+
+.legend {
+  margin: 0.2rem 0 0;
+  font-size: 7pt;
+  font-style: italic;
+}
+
 @media print {
   .block {
     break-inside: auto;
