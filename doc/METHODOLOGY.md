@@ -51,7 +51,18 @@ timezone.
   sums are applied at the start of the month, with the balance floored at zero,
   before monthly growth.
 - **Horizon:** the projection runs for the configured horizon but auto-extends to
-  January of the drawdown start year.
+  January of the drawdown start year. For a drawdown plan the horizon cannot
+  shorten or lengthen the accumulation timeline; it controls only a
+  projection-only plan with no drawdown accounts or DB pensions.
+- **Retired plans:** once the person's age on `today` reaches `planStartAge`, a
+  plan with a drawdown starts on January 1 of the next calendar year. The
+  projection has no months and `openingBalances` are each account's
+  `startBalance`. A retired plan with no drawdown accounts or DB pensions keeps
+  the projection-only timeline and uses the horizon.
+- **Opening balances:** `openingBalances` comes from the drawdown January when a
+  future drawdown is in range, today's start balance for a retired drawdown
+  plan, and the last projected month for a projection-only plan.
+  `openingBalanceSource` records which case supplied the balances.
 - **Output:** balances are keyed by account id. Drawdown and the UI consume
   `accountBalances`, `projectionBalanceAt`, and `openingBalances` directly.
 
@@ -59,9 +70,9 @@ timezone.
 
 `src/model/drawdown.ts`
 
-For each calendar year from plan start age through plan end age, the engine runs
-a four-step tax- and clawback-aware sequence to reach the inflation-indexed
-after-tax target.
+For each calendar year from the first modeled drawdown year through plan end
+age, the engine runs a four-step tax- and clawback-aware sequence to reach the
+inflation-indexed after-tax target.
 
 1. **Mandatory floor and fixed income**
    - Adds CPP/QPP (actuarially adjusted and indexed), OAS (adjusted, indexed,
@@ -91,7 +102,11 @@ after-tax target.
      RRSP balances, accounting for marginal tax and OAS clawback together.
 
 The output includes summary rows and chart series keyed by stable column ids.
-Opening balances come from the in-memory projection.
+Opening balances come from the in-memory projection. For a retired drawdown plan
+the first modeled year is January of next year and the first age is the age on
+that date, so `startAge` advances past `planStartAge`; `planStartAge` remains the
+input retirement age. CRA minimums and LIF maximums above 95 use the existing
+caps in `tax-config.ts`.
 
 ## 4. Canadian tax and clawback
 
@@ -119,7 +134,10 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF always; TFSA
   only when `retirement` is true; Non-Registered never.
 - Missing birthdate, invalid calendar dates, unknown references, and impossible
-  ages are validation problems, not silent repairs.
+  ages are validation problems, not silent repairs. `planStartAge` is 50–109 and
+  `planEndAge` is 55–110; the plan start must be before the plan end. A retiree
+  already past `planEndAge` still needs a separate review rather than a silent
+  clamp.
 - The schema persists inputs only. Results are always recomputed.
 
 ## 6. Scope and known simplifications

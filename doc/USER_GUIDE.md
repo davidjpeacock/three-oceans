@@ -11,8 +11,9 @@ income.
 ## Starting a plan
 
 The app opens on the **Public-sector pension** sample results, so the summary
-cards, timeline, and charts are visible immediately. The header is the main
-navigation:
+cards, timeline, and charts are visible immediately. The gallery also includes
+an **Already retired** sample with a RRIF, CPP, and OAS already in force, which
+starts the drawdown from today's balances. The header is the main navigation:
 
 - **Samples** opens the sample menu: switch between samples, return to your saved
   plan, browse all samples, or start a new plan on a phone.
@@ -53,7 +54,7 @@ wizard.
 | **Birth date** | `YYYY-MM-DD`. Required. Drives age turns, drawdown start, and CRA minimums. |
 | **Province** | Province/territory of residence; selects tax rules. |
 | **LIF jurisdiction** | Jurisdiction for LIF maximums and LIRA unlocking. Can be federal even when residence is provincial. |
-| **Plan start age** | Age at which retirement drawdown begins. |
+| **Plan start age** | Age at which retirement begins. When your age today has reached this value, the plan is already retired: drawdown starts January 1 of next year from today's balances, and no monthly accumulation rows are shown. |
 | **Plan end age** | Last age in the drawdown schedule. |
 | **RRSP conversion age** | Age at which RRSPs are treated as RRIF income. |
 | **LIRA conversion age** | Age at which LIRAs mature into LIF/RRSP treatment. |
@@ -67,7 +68,7 @@ errors, not silent defaults.
 | Field | Meaning |
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
-| **Horizon** | Length and unit (`Years` or `Months`) for the pre-retirement projection. The projection auto-extends to the drawdown opening month. |
+| **Horizon** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. A drawdown plan always runs to the drawdown start, so the horizon cannot shorten or lengthen it; it is ignored for an already-retired drawdown plan. |
 | **Desired after-tax income** | Annual after-tax target in today's dollars. The drawdown engine indexes it over time. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
@@ -126,11 +127,17 @@ in the drawdown summary.
 The unified timeline switches from monthly pre-retirement detail to annual
 drawdown at retirement. Monthly contributions are modelled before retirement
 begins; remaining balances continue to earn their configured annual returns
-during drawdown. A plan with only debts and no investment or pension timeline
-shows the debt panel, a debt-free summary, and the payoff charts.
+during drawdown. When retirement has already begun, the timeline starts with
+annual drawdown on January 1 of next year; there are no monthly rows. The
+portfolio card reads **Portfolio today**, the horizon starts at the age reached
+on that date, and the overview legend marks **Drawdown start**. The hero and
+print masthead read **Retired at N · modeled from age M**. A plan with only debts
+and no investment or pension timeline shows the debt panel, a debt-free summary,
+and the payoff charts.
 
-- **Summary cards:** debt-free date, projected balance at retirement, and target
-  vs projected first-year after-tax income.
+- **Summary cards:** debt-free date, projected balance at retirement (or
+  **Portfolio today** for an already-retired plan), and target vs projected
+  first-year after-tax income.
 - **Income reality check:** in the Overview section, below the net-worth chart,
   the plan reports the maximum constant after-tax income it can sustain through
   plan end, in today's dollars. When a target is set, it states whether every

@@ -28,8 +28,9 @@ and published from a tag-triggered GitHub Pages workflow.
 - **One timeline:** monthly pre-retirement, annual drawdown, and a separate debt
   panel, with a net-worth overview and an assumptions stamp. Balances keep
   growing during drawdown; monthly contributions are modelled before retirement.
-  Drawdown years below the indexed after-tax target are flagged in the tables,
-  cards, and print grid.
+  An already-retired plan starts from today's balances with no synthetic
+  accumulation runway. Drawdown years below the indexed after-tax target are
+  flagged in the tables, cards, and print grid.
 - **Income reality check:** the sustainable after-tax income through plan end,
   plus an expandable **What would it take?** view of the extra monthly
   contributions, uniform return delta, and income gap.
