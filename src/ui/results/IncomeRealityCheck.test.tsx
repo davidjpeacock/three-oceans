@@ -1,15 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { CapacityReport } from "../../model/capacity";
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
+import { formattersFor } from "../format";
+import { en } from "../i18n/messages";
+import { renderWithI18n } from "../i18n/test-support";
 import { buildScenarioView } from "./buildView";
 import { IncomeRealityCheck } from "./IncomeRealityCheck";
 import { shortfallStatus } from "./shortfallStatus";
 
 const TODAY = "2026-12-03";
+const FORMAT = formattersFor("en-CA");
 
 function customScenario({
   balance,
@@ -69,7 +73,7 @@ function customScenario({
 
 function renderFor(scenario: Scenario) {
   const view = buildScenarioView(scenario, TODAY);
-  return { view, ...render(<IncomeRealityCheck view={view} />) };
+  return { view, ...renderWithI18n(<IncomeRealityCheck view={view} />) };
 }
 
 function reportStub(
@@ -110,19 +114,19 @@ function reportStub(
 
 describe("shortfallStatus", () => {
   it("names the count and denominator for a partial shortfall", () => {
-    expect(shortfallStatus(reportStub(2), 27)).toBe(
+    expect(shortfallStatus(reportStub(2), 27, en, FORMAT)).toBe(
       "The $52,000 target is not met in 2 of 27 drawdown years; the first is at age 91. The portfolio ends at $0 in today's dollars.",
     );
   });
 
   it("uses the singular form without a denominator", () => {
-    expect(shortfallStatus(reportStub(1), 27)).toBe(
+    expect(shortfallStatus(reportStub(1), 27, en, FORMAT)).toBe(
       "The $52,000 target is not met in 1 of the drawdown years, at age 91. The portfolio ends at $0 in today's dollars.",
     );
   });
 
   it("drops the first-age clause when every year fails", () => {
-    const sentence = shortfallStatus(reportStub(27), 27);
+    const sentence = shortfallStatus(reportStub(27), 27, en, FORMAT);
     expect(sentence).toBe(
       "The $52,000 target is not met in any of the 27 drawdown years. The portfolio ends at $0 in today's dollars.",
     );
@@ -130,7 +134,7 @@ describe("shortfallStatus", () => {
   });
 
   it("handles a single drawdown year", () => {
-    expect(shortfallStatus(reportStub(1), 1)).toBe(
+    expect(shortfallStatus(reportStub(1), 1, en, FORMAT)).toBe(
       "The $52,000 target is not met in the drawdown year, at age 91. The portfolio ends at $0 in today's dollars.",
     );
   });
@@ -184,7 +188,7 @@ describe("IncomeRealityCheck", () => {
     if (!late) throw new Error("missing late starter sample");
 
     const view = buildScenarioView(late.scenario, TODAY);
-    render(<IncomeRealityCheck view={view} />);
+    renderWithI18n(<IncomeRealityCheck view={view} />);
 
     expect(
       screen.getByText(

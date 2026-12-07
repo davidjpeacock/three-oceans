@@ -1,4 +1,5 @@
-import { formatMoney, formatYear, formatYearMonth } from "../format";
+import type { Formatters } from "../format";
+import type { Messages } from "../i18n/messages";
 import { isDebtOnlyScenario, type ScenarioView } from "./buildView";
 
 export type CoverFigure = {
@@ -28,8 +29,13 @@ function startingDebt(view: ScenarioView): number {
  * the portfolio at retirement and the debt-free milestone; a debt-only plan
  * shows the payoff date and the starting balance.
  */
-export function buildCover(view: ScenarioView): CoverModel | null {
+export function buildCover(
+  view: ScenarioView,
+  messages: Messages,
+  format: Formatters,
+): CoverModel | null {
   const { summary, markers } = view.timeline;
+  const copy = messages.cover;
 
   if (isDebtOnlyScenario(view.scenario)) {
     const lastDebt = view.timeline.debtSeries.at(-1)?.remainingDebt ?? 0;
@@ -38,21 +44,19 @@ export function buildCover(view: ScenarioView): CoverModel | null {
     return {
       primary: debtFree
         ? {
-            label: "Debt-free",
-            value: formatYearMonth(debtFree.period),
-            sub: `Age ${Math.round(debtFree.age)}`,
+            label: copy.debtFree,
+            value: format.yearMonth(debtFree.period),
+            sub: messages.common.age(debtFree.age),
           }
         : {
-            label: "Debt remaining",
-            value: formatMoney(lastDebt),
-            sub: "At the end of the horizon",
+            label: copy.debtRemaining,
+            value: format.money(lastDebt),
+            sub: copy.endOfHorizon,
           },
       secondary: {
-        label: "Starting debt",
-        value: formatMoney(startingDebt(view)),
-        sub: `${view.scenario.debts.loans.length} ${
-          view.scenario.debts.loans.length === 1 ? "loan" : "loans"
-        }`,
+        label: copy.startingDebt,
+        value: format.money(startingDebt(view)),
+        sub: copy.loans(view.scenario.debts.loans.length),
       },
       sparkline: view.timeline.debtSeries.map((point) => point.remainingDebt),
       tone: "debt",
@@ -68,17 +72,17 @@ export function buildCover(view: ScenarioView): CoverModel | null {
 
     return {
       primary: {
-        label: retired ? "Portfolio today" : "Portfolio at retirement",
-        value: formatMoney(summary.retirementBalance),
+        label: retired ? copy.portfolioToday : copy.portfolioAtRetirement,
+        value: format.money(summary.retirementBalance),
         sub: retired
-          ? `Retired at ${view.scenario.you.planStartAge}`
-          : `At age ${view.scenario.you.planStartAge}`,
+          ? copy.retiredAt(view.scenario.you.planStartAge)
+          : copy.atAge(view.scenario.you.planStartAge),
       },
       secondary: debtFree
         ? {
-            label: "Debt-free",
-            value: formatYearMonth(debtFree.period),
-            sub: `Age ${Math.round(debtFree.age)}`,
+            label: copy.debtFree,
+            value: format.yearMonth(debtFree.period),
+            sub: messages.common.age(debtFree.age),
           }
         : null,
       sparkline: view.timeline.overviewSeries.map((point) => point.netWorth),
@@ -98,9 +102,9 @@ export function buildCover(view: ScenarioView): CoverModel | null {
 
   return {
     primary: {
-      label: "Projected balance",
-      value: formatMoney(view.lastBalance),
-      sub: `At ${formatYear(lastYear)}`,
+      label: copy.projectedBalance,
+      value: format.money(view.lastBalance),
+      sub: copy.atYear(format.year(lastYear)),
     },
     secondary: null,
     sparkline: view.timeline.overviewSeries.map((point) => point.netWorth),

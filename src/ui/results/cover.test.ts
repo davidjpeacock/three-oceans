@@ -3,15 +3,18 @@ import { describe, expect, it } from "vitest";
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIO, sampleById } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
+import { formattersFor } from "../format";
+import { en } from "../i18n/messages";
 import { buildScenarioView } from "./buildView";
 import { buildCover } from "./cover";
 
 const TODAY = "2026-12-03";
+const FORMAT = formattersFor("en-CA");
 
 describe("buildCover", () => {
   it("leads a retirement plan with the portfolio at retirement and debt freedom", () => {
     const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
-    const cover = buildCover(view);
+    const cover = buildCover(view, en, FORMAT);
 
     expect(cover).not.toBeNull();
     expect(cover?.primary.label).toBe("Portfolio at retirement");
@@ -28,7 +31,7 @@ describe("buildCover", () => {
     if (!sample) throw new Error("missing already-retired sample");
 
     const view = buildScenarioView(sample.scenario, "2026-12-07");
-    const cover = buildCover(view);
+    const cover = buildCover(view, en, FORMAT);
 
     expect(cover).not.toBeNull();
     expect(cover?.primary.label).toBe("Portfolio today");
@@ -41,7 +44,7 @@ describe("buildCover", () => {
     if (!sample) throw new Error("missing debt-only sample");
 
     const view = buildScenarioView(sample.scenario, TODAY);
-    const cover = buildCover(view);
+    const cover = buildCover(view, en, FORMAT);
 
     expect(cover).not.toBeNull();
     expect(cover?.primary.label).toBe("Debt-free");
@@ -74,7 +77,7 @@ describe("buildCover", () => {
     };
 
     const view = buildScenarioView(scenario, TODAY);
-    const cover = buildCover(view);
+    const cover = buildCover(view, en, FORMAT);
 
     expect(cover?.primary.label).toBe("Projected balance");
     expect(cover?.secondary).toBeNull();

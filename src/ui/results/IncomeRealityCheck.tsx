@@ -1,46 +1,70 @@
 import type { CapacityReport } from "../../model/capacity";
-import { formatMoney, formatPercent } from "../format";
+import type { Formatters } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
+import type { Messages } from "../i18n/messages";
 import type { ScenarioView } from "./buildView";
 import { shortfallStatus } from "./shortfallStatus";
 import styles from "./IncomeRealityCheck.module.css";
 
-function contributionCopy(report: CapacityReport): string {
+function contributionCopy(
+  report: CapacityReport,
+  copy: Messages["capacity"],
+  format: Formatters,
+): string {
   if (report.meetsTarget) {
-    return "No additional monthly contributions are needed.";
+    return copy.noExtraContributions;
   }
   const solve = report.contributions;
   if (!solve.hasContributions) {
-    return "Contributions alone cannot close the gap: the plan has no monthly contributions to scale.";
+    return copy.noContributions;
   }
   if (!solve.reachable) {
-    return "Scaling current contributions within the modelled cap does not close the gap.";
+    return copy.contributionsCapped;
   }
-  return `Add ${formatMoney(solve.extraMonthly)} a month, bringing total monthly contributions to ${formatMoney(solve.requiredMonthly)}.`;
+  return copy.addMonthly(
+    format.money(solve.extraMonthly),
+    format.money(solve.requiredMonthly),
+  );
 }
 
-function returnCopy(report: CapacityReport): string {
+function returnCopy(
+  report: CapacityReport,
+  copy: Messages["capacity"],
+  format: Formatters,
+): string {
   if (report.meetsTarget) {
-    return "No return change is needed.";
+    return copy.noReturnChange;
   }
   const solve = report.returns;
   if (!solve.hasReturns) {
-    return "The plan has no investment accounts whose return could change.";
+    return copy.noReturns;
   }
   if (!solve.reachable) {
-    return "The target is not reachable within modelled returns at current contributions.";
+    return copy.returnsUnreachable;
   }
-  return `Add ${formatPercent(solve.requiredDelta)}/yr on every account's current return.`;
+  return copy.addReturn(format.percent(solve.requiredDelta));
 }
 
-function incomeCopy(report: CapacityReport): string {
+function incomeCopy(
+  report: CapacityReport,
+  copy: Messages["capacity"],
+  format: Formatters,
+): string {
   if (report.meetsTarget) {
     const surplus = Math.abs(report.targetGap);
     if (surplus < 1) {
-      return `Sustainable income matches the ${formatMoney(report.targetIncome)} target.`;
+      return copy.incomeMatches(format.money(report.targetIncome));
     }
-    return `Sustainable income is ${formatMoney(surplus)} a year above the ${formatMoney(report.targetIncome)} target.`;
+    return copy.incomeAbove(
+      format.money(surplus),
+      format.money(report.targetIncome),
+    );
   }
-  return `Target ${formatMoney(report.targetIncome)} · sustainable ${formatMoney(report.sustainableIncome)} · gap ${formatMoney(Math.abs(report.targetGap))} a year, in today's dollars.`;
+  return copy.incomeGap(
+    format.money(report.targetIncome),
+    format.money(report.sustainableIncome),
+    format.money(Math.abs(report.targetGap)),
+  );
 }
 
 function DetailBody({
@@ -50,26 +74,28 @@ function DetailBody({
   readonly report: CapacityReport;
   readonly taxYear: number;
 }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.capacity;
+
   return (
     <>
       <dl className={styles.list}>
         <div className={styles.row}>
-          <dt>Contributions</dt>
-          <dd>{contributionCopy(report)}</dd>
+          <dt>{copy.contributions}</dt>
+          <dd>{contributionCopy(report, copy, format)}</dd>
         </div>
         <div className={styles.row}>
-          <dt>Return</dt>
-          <dd>{returnCopy(report)}</dd>
+          <dt>{copy.return}</dt>
+          <dd>{returnCopy(report, copy, format)}</dd>
         </div>
         <div className={styles.row}>
-          <dt>Income</dt>
-          <dd>{incomeCopy(report)}</dd>
+          <dt>{copy.income}</dt>
+          <dd>{incomeCopy(report, copy, format)}</dd>
         </div>
       </dl>
       <p className={styles.assumptions}>
-        Assumes nominal returns, {taxYear} tax rules, the target indexed to
-        inflation, and the plan to age {report.planEndAge}. Mechanics only; not
-        financial, tax, or legal advice.
+        {copy.assumptions(taxYear, report.planEndAge)}
       </p>
     </>
   );
@@ -82,27 +108,27 @@ function Status({
   readonly report: CapacityReport;
   readonly drawdownYears: number;
 }) {
+  const messages = useMessages();
+  const format = useFormatters();
+
   if (!report.hasTarget) {
-    return (
-      <p className={styles.note}>
-        Set a desired after-tax income in the plan editor to compare it with
-        what the plan can sustain.
-      </p>
-    );
+    return <p className={styles.note}>{messages.capacity.noTarget}</p>;
   }
 
   if (report.meetsTarget) {
     return (
       <p className={`${styles.status} ${styles.met}`}>
-        The {formatMoney(report.targetIncome)} target is met in every drawdown
-        year, through age {report.planEndAge}.
+        {messages.capacity.targetMet(
+          format.money(report.targetIncome),
+          report.planEndAge,
+        )}
       </p>
     );
   }
 
   return (
     <p className={`${styles.status} ${styles.short}`}>
-      {shortfallStatus(report, drawdownYears)}
+      {shortfallStatus(report, drawdownYears, messages, format)}
     </p>
   );
 }
@@ -117,22 +143,26 @@ export function IncomeRealityCheck({
 }: {
   readonly view: ScenarioView;
 }) {
+  const messages = useMessages();
+  const format = useFormatters();
   const report = view.capacity;
   if (!report) return null;
+
+  const copy = messages.capacity;
 
   return (
     <section className={styles.block} aria-labelledby="income-reality-heading">
       <header>
-        <p className={styles.eyebrow}>Income reality check</p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h3 id="income-reality-heading" className={styles.heading}>
-          What the plan can sustain
+          {copy.title}
         </h3>
       </header>
 
       <p className={styles.lead}>
-        At the current inputs, this plan can pay about{" "}
-        <strong>{formatMoney(report.sustainableIncome)}</strong> a year after
-        tax, in today&apos;s dollars, through age {report.planEndAge}.
+        {copy.leadBefore}
+        <strong>{format.money(report.sustainableIncome)}</strong>
+        {copy.leadAfter(report.planEndAge)}
       </p>
 
       <Status report={report} drawdownYears={view.annualRows.length} />
@@ -141,8 +171,8 @@ export function IncomeRealityCheck({
         <>
           <details className={`${styles.detail} screen-only`}>
             <summary className={styles.summary}>
-              What would it take?
-              <span>Assumption-driven</span>
+              {copy.whatWouldItTake}
+              <span>{copy.assumptionDriven}</span>
             </summary>
             <DetailBody
               report={report}
@@ -150,7 +180,7 @@ export function IncomeRealityCheck({
             />
           </details>
           <div className={`${styles.detail} ${styles.printDetail} print-only`}>
-            <p className={styles.printSummary}>What would it take?</p>
+            <p className={styles.printSummary}>{copy.whatWouldItTake}</p>
             <DetailBody
               report={report}
               taxYear={view.timeline.assumptions.taxYear}

@@ -1,3 +1,4 @@
+import { useMessages } from "../i18n/context";
 import type { CoverModel } from "./cover";
 import styles from "./CoverStat.module.css";
 
@@ -29,13 +30,14 @@ function sparklinePaths(values: readonly number[]): {
 }
 
 export function CoverStat({ cover }: { readonly cover: CoverModel }) {
+  const messages = useMessages();
   const sparkline = sparklinePaths(cover.sparkline);
 
   return (
     <section
       className={styles.cover}
       data-tone={cover.tone}
-      aria-label="Plan at a glance"
+      aria-label={messages.results.coverAria}
     >
       <dl className={styles.figures}>
         <div className={styles.primary}>

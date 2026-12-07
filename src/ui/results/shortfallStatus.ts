@@ -1,5 +1,6 @@
 import type { CapacityReport } from "../../model/capacity";
-import { formatMoney } from "../format";
+import type { Formatters } from "../format";
+import type { Messages } from "../i18n/messages";
 
 /**
  * The shortfall sentence. The denominator is the number of drawdown years, not
@@ -9,31 +10,26 @@ import { formatMoney } from "../format";
 export function shortfallStatus(
   report: CapacityReport,
   drawdownYears: number,
+  messages: Messages,
+  format: Formatters,
 ): string {
-  const target = formatMoney(report.targetIncome);
+  const target = format.money(report.targetIncome);
   const count = report.shortfalls.length;
   const age = report.firstShortfall
     ? Math.round(report.firstShortfall.age)
     : null;
+  const copy = messages.capacity.shortfall;
   let sentence: string;
 
   if (drawdownYears <= 1) {
-    sentence = `The ${target} target is not met in the drawdown year${
-      age === null ? "" : `, at age ${age}`
-    }.`;
+    sentence = copy.oneYear(target, age);
   } else if (count >= drawdownYears) {
-    sentence = `The ${target} target is not met in any of the ${drawdownYears} drawdown years.`;
+    sentence = copy.anyYear(target, drawdownYears);
   } else if (count === 1) {
-    sentence = `The ${target} target is not met in 1 of the drawdown years${
-      age === null ? "" : `, at age ${age}`
-    }.`;
+    sentence = copy.oneOf(target, age);
   } else {
-    sentence = `The ${target} target is not met in ${count} of ${drawdownYears} drawdown years${
-      age === null ? "" : `; the first is at age ${age}`
-    }.`;
+    sentence = copy.countOf(target, count, drawdownYears, age);
   }
 
-  return `${sentence} The portfolio ends at ${formatMoney(
-    report.endingBalance,
-  )} in today's dollars.`;
+  return `${sentence} ${copy.endsAt(format.money(report.endingBalance))}`;
 }
