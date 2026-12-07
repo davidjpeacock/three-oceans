@@ -852,17 +852,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                 {messages.app.startFromScratch}
               </Button>
             </>
-          ) : (
-            <Button
-              variant="primary"
-              onClick={() => {
-                setActiveSampleId(null);
-                navigate("editor", null);
-              }}
-            >
-              {messages.app.editPlan}
-            </Button>
-          )
+          ) : undefined
         }
         firstRunNote={
           !orientationDismissed && resultSample !== null && draft === null ? (
@@ -900,7 +890,6 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
               <Button
                 small
                 variant="primary"
-                className="header-primary-action"
                 onClick={() => {
                   setActiveSampleId(null);
                   navigate("editor", null);

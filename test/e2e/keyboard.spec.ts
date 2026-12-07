@@ -78,6 +78,16 @@ test("the validation summary is reachable and returns to the field", async ({
   await expect(page.getByLabel("Birth date")).toBeFocused();
 });
 
+test("Enter in a field opens the validation summary", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "New plan" }).click();
+
+  await page.getByLabel("Birth date").focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("alert")).toBeFocused();
+});
+
 test("the footer legal and source links are keyboard reachable", async ({
   page,
 }) => {

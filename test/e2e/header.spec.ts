@@ -68,6 +68,33 @@ test.describe("mobile header", () => {
     ).toBeVisible();
   });
 
+  test("keeps Edit plan in More on saved-plan results", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Make it yours" }).click();
+
+    const nav = page.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    await nav
+      .locator("xpath=..")
+      .getByRole("button", { name: "View results" })
+      .click();
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Your retirement plan",
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit plan" })).toBeHidden();
+
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: "Edit plan" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Build your plan" }),
+    ).toBeVisible();
+  });
+
   test("keeps the samples and More controls clear at narrow widths", async ({
     page,
   }) => {
