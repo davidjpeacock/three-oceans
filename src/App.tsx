@@ -4,7 +4,9 @@ import { downloadScenarioFile, parseScenarioText } from "./io/json";
 import { printReport } from "./io/print";
 import {
   clearStoredPlan,
+  readOrientationDismissed,
   readStoredPlan,
+  writeOrientationDismissed,
   writeStoredPlan,
 } from "./io/storage";
 import { formatLocalDate } from "./model/dates";
@@ -26,6 +28,7 @@ import type {
 import { ViewNav } from "./ui/app/ViewNav";
 import type { AppView, ViewHistoryState } from "./ui/app/view";
 import { SampleGallery } from "./ui/gallery/SampleGallery";
+import { FirstRunNote } from "./ui/results/FirstRunNote";
 import { ResultsView } from "./ui/results/ResultsView";
 import {
   createBlankDraft,
@@ -57,6 +60,7 @@ type InitialWorkspace = {
   readonly storageIssue: StorageIssue | null;
   readonly view: AppView;
   readonly activeSampleId: string | null;
+  readonly orientationDismissed: boolean;
 };
 
 function localToday(): string {
@@ -70,6 +74,13 @@ function localToday(): string {
 
 function systemNow(): string {
   return new Date().toISOString();
+}
+
+function aboutPageHref(): string {
+  const base = import.meta.env.BASE_URL.endsWith("/")
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+  return `${base}about.html`;
 }
 
 async function readFileText(file: File): Promise<string> {
@@ -92,6 +103,7 @@ async function readFileText(file: File): Promise<string> {
 
 function loadInitialWorkspace(): InitialWorkspace {
   const read = readStoredPlan();
+  const orientationDismissed = readOrientationDismissed();
 
   if (read.status === "empty") {
     return {
@@ -101,6 +113,7 @@ function loadInitialWorkspace(): InitialWorkspace {
       storageIssue: null,
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
+      orientationDismissed,
     };
   }
 
@@ -112,6 +125,7 @@ function loadInitialWorkspace(): InitialWorkspace {
       storageIssue: { kind: "unavailable", message: read.message },
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
+      orientationDismissed,
     };
   }
 
@@ -123,6 +137,7 @@ function loadInitialWorkspace(): InitialWorkspace {
       storageIssue: { kind: "corrupt", message: read.message },
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
+      orientationDismissed,
     };
   }
 
@@ -138,6 +153,7 @@ function loadInitialWorkspace(): InitialWorkspace {
       },
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
+      orientationDismissed,
     };
   }
 
@@ -157,6 +173,7 @@ function loadInitialWorkspace(): InitialWorkspace {
     storageIssue: null,
     view: evaluation.scenario ? "results" : "editor",
     activeSampleId: null,
+    orientationDismissed,
   };
 }
 
@@ -217,6 +234,11 @@ export function App({ today, now = systemNow }: AppProps = {}) {
   const [storageIssue, setStorageIssue] = useState<StorageIssue | null>(
     initial.storageIssue,
   );
+  const [orientationDismissed, setOrientationDismissed] = useState(
+    initial.orientationDismissed,
+  );
+  const [focusIdentity, setFocusIdentity] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [notice, setNotice] = useState<WorkspaceNotice>(null);
 
   const draftRef = useRef<PlanDraft | null>(draft);
@@ -381,6 +403,8 @@ export function App({ today, now = systemNow }: AppProps = {}) {
   function customizeSample(sample: SampleScenario): void {
     if (!confirmReplace()) return;
     setDraft(draftFromScenario(sample.scenario));
+    setFocusIdentity(false);
+    setFormKey((key) => key + 1);
     setAutosave({ status: "pending" });
     setStorageIssue(null);
     setActiveSampleId(null);
@@ -395,6 +419,8 @@ export function App({ today, now = systemNow }: AppProps = {}) {
   function startBlank(): void {
     if (!confirmReplace()) return;
     setDraft(createBlankDraft(now()));
+    setFocusIdentity(true);
+    setFormKey((key) => key + 1);
     setAutosave({ status: "pending" });
     setStorageIssue(null);
     setActiveSampleId(null);
@@ -405,6 +431,12 @@ export function App({ today, now = systemNow }: AppProps = {}) {
         "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
     });
     navigate("editor", null);
+  }
+
+  function dismissOrientation(): void {
+    setOrientationDismissed(true);
+    // A failed write only costs the persistence, not the dismissal itself.
+    writeOrientationDismissed(now());
   }
 
   function continueSaved(): void {
@@ -482,6 +514,8 @@ export function App({ today, now = systemNow }: AppProps = {}) {
     if (!confirmReplace()) return;
 
     setDraft(draftFromScenario(result.scenario));
+    setFocusIdentity(false);
+    setFormKey((key) => key + 1);
     setAutosave({ status: "pending" });
     setLastFile({ at: now(), action: "imported" });
     setStorageIssue(null);
@@ -677,6 +711,14 @@ export function App({ today, now = systemNow }: AppProps = {}) {
             </Button>
           )
         }
+        firstRunNote={
+          !orientationDismissed && resultSample !== null && draft === null ? (
+            <FirstRunNote
+              aboutHref={aboutPageHref()}
+              onDismiss={dismissOrientation}
+            />
+          ) : undefined
+        }
         notice={notices}
         primaryNav={primaryNav}
         actions={
@@ -726,6 +768,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
   if (renderedView === "editor" && draft && evaluation) {
     return (
       <ScenarioForm
+        key={formKey}
         draft={draft}
         evaluation={evaluation}
         today={currentToday}
@@ -733,6 +776,8 @@ export function App({ today, now = systemNow }: AppProps = {}) {
         lastFile={lastFile}
         notice={notices}
         primaryNav={primaryNav}
+        focusIdentity={focusIdentity}
+        onFocusIdentityHandled={() => setFocusIdentity(false)}
         onDraftChange={changeDraft}
         onViewResults={() => {
           setActiveSampleId(null);

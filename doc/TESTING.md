@@ -140,8 +140,9 @@ Component tests live beside the UI:
 - `src/ui/form/ScenarioForm.test.tsx` covers blur validation, the required
   account type, conditional TFSA fields, warnings, error summaries, required
   announcements, and the TFSA checkbox hint;
-- `src/io/storage.test.ts` covers the autosave envelope, unavailable storage,
-  failed writes, malformed saves, and JSON import errors;
+- `src/io/storage.test.ts` covers the autosave envelope, the separate
+  orientation preference, unavailable storage, failed writes, malformed saves,
+  and JSON import errors;
 - `src/io/print.test.ts` covers the browser print-dialog call;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
   fallbacks, the print masthead, mobile periods, and the "only filled sections"
@@ -149,10 +150,16 @@ Component tests live beside the UI:
 - `test/unit/timeline.test.ts` covers the print column priority (totals kept,
   component columns dropped);
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
-  disclaimer link, version and copyright text, the print source line, and the
-  withheld source link;
+  disclaimer and model-scope links, version and copyright text, the print source
+  line, and the withheld source link;
+- `src/ui/app/AppShell.test.tsx` covers the More disclosure state and Escape
+  return;
+- `src/ui/form/PlanStatus.test.tsx` covers naming the next field;
+- `src/ui/results/cover.test.ts` covers the mobile headline selection;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
-  the page manifest, and byte-for-byte artifact copies.
+  the page manifest, and byte-for-byte artifact copies;
+- `test/unit/about.test.ts` covers the section extractor and the generated model
+  scope page.
 
 Component tests use React Testing Library and belong here or beside the component
 they cover.
@@ -181,6 +188,8 @@ they cover.
 - the mobile cover, primary sample actions, sample statement, and the compact
   auto-hiding header at portrait and landscape widths, including the More panel,
   the mobile New plan entry, and anchor clearance;
+- the first-run note, dismissal persistence, storage-unavailable fallback, the
+  model scope page and glossary, and Start from scratch focusing Birth date;
 - header height stays within the mobile chrome budget;
 - the results chart layout: income full width, tax/composition side by side on
   desktop, and stacked detail charts on mobile;
@@ -188,8 +197,9 @@ they cover.
   surfaces, hidden screen chrome and chart disclosures, the print-grid width and
   7pt floor, a fixed-size print copy for every chart card, full-width chart fill
   from desktop and mobile viewports, and generated Letter/A4 PDFs;
-- the shared footer on every view, every legal page, unchanged canonical legal
-  file copies, and no third-party requests.
+- the shared footer on every view, every legal page, the generated model scope
+  page and its print layout, unchanged canonical legal file copies, and no
+  third-party requests.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.

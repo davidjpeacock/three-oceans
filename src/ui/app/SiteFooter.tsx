@@ -55,6 +55,9 @@ export function SiteFooter({
           </p>
 
           <div className={styles.links}>
+            <a className={styles.modelLink} href={withBase(baseUrl, "about.html")}>
+              What the model does
+            </a>
             <nav className={styles.legalNav} aria-label="Legal">
               <a href={legal("license.html")}>License</a>
               <a href={legal("third-party-notices.html")}>

@@ -63,7 +63,8 @@ This prevents a published release tag from moving or disappearing.
 - **Environment:** `github-pages`; `main` and the `v*` tag pattern are allowed
   under **Deployment branches and tags**.
 - **Artifact:** the `dist/` directory from `npm run build`, including the
-  generated legal pages, canonical legal file copies, and `CNAME`.
+  generated legal and model-scope pages, canonical legal file copies, and
+  `CNAME`.
 - **Custom domain:** `three-oceans.ca`, with `www.three-oceans.ca` redirecting to
   the apex. Enter the apex in **Settings → Pages → Custom domain**.
 - **HTTPS:** enforced.

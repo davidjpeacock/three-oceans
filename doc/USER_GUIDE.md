@@ -34,8 +34,17 @@ If a valid saved draft exists, the app opens on that plan's results instead. If
 the saved draft has validation errors, it opens in the editor. Browser
 back/forward moves between these views; it does not undo individual field edits.
 
+On a phone, a first visit without a saved draft also shows a short **New here?**
+note in the hero. It links to **What the model does**, which lists what the model
+leaves out and defines the terms used on the results screen. **Dismiss** hides
+the note and remembers the choice in this browser; clearing browser storage
+brings it back. The sample statement remains visible either way.
+
 Starting a sample or a blank plan replaces the current draft after a
-confirmation. Download the JSON first if the current plan matters.
+confirmation. Download the JSON first if the current plan matters. **Start from
+scratch** opens the existing form at the You section, focuses Birth date, and
+names the first missing field in the plan status strip. It is not a separate
+wizard.
 
 ## Scenario identity
 
@@ -199,6 +208,19 @@ rules.
   its hint and error text. The visual charts are hidden from assistive
   technology; each chart's data table is the accessible alternative.
 
+## Glossary
+
+- **RRSP / RRIF:** A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum.
+- **LIRA / LIF:** A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and maximums set by the jurisdiction.
+- **TFSA:** A tax-free savings account. Contributions and withdrawals are not taxable income.
+- **Non-Registered:** A taxable account. It is projected before retirement but is not part of the drawdown in v1.
+- **DB pension:** A defined-benefit pension that pays a set annual benefit, with optional bridge and indexing.
+- **Drawdown:** The retirement years when the plan spends portfolio and pension income.
+- **After-tax target:** The annual spending target after income tax. The model compares it with projected after-tax income in the first drawdown year.
+- **OAS clawback:** The reduction of Old Age Security benefits when income exceeds the annual threshold.
+- **Net worth:** The projected portfolio balance shown in the overview chart. Debt is tracked separately.
+- **Projection:** The pre-retirement growth path before drawdown begins.
+
 ## Saving and sharing
 
 - **JSON is canonical.** Inputs only; results are recomputed. The file is
@@ -233,12 +255,15 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
+- **What the model does**, a link to the public scope page and glossary;
 - **License** and **Third-party notices** links;
 - a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
 
-The license, disclaimer, and third-party notice pages are generated from the
-canonical files at the repository root when the site is built. The build also
+The model scope page is generated from `METHODOLOGY.md` section 6 and the
+glossary in this guide when the site is built. The license, disclaimer, and
+third-party notice pages are generated from the canonical files at the
+repository root. The build also
 copies `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and the
 Mulish OFL into the served artifact, so the legal text is available without
 JavaScript and can be downloaded exactly as it exists in the repository.

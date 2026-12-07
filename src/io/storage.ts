@@ -1,6 +1,12 @@
 export const PLAN_STORAGE_KEY = "three-oceans.plan.v1";
+export const ORIENTATION_STORAGE_KEY = "three-oceans.orientation.v1";
 
 export type StoredFileAction = "exported" | "imported";
+
+export type StoredOrientation = {
+  readonly storageVersion: 1;
+  readonly dismissedAt: string;
+};
 
 export type StoredPlan = {
   readonly storageVersion: 1;
@@ -56,6 +62,72 @@ function isStoredPlan(value: unknown): value is StoredPlan {
   }
 
   return true;
+}
+
+function isStoredOrientation(value: unknown): value is StoredOrientation {
+  return (
+    isRecord(value) &&
+    value["storageVersion"] === 1 &&
+    typeof value["dismissedAt"] === "string"
+  );
+}
+
+/**
+ * The orientation preference is separate from the plan envelope. A damaged or
+ * unavailable preference is treated as "not dismissed" so the explanation can
+ * still appear; it is never a plan error.
+ */
+export function readOrientationDismissed(
+  storage?: Storage | null,
+): boolean {
+  const target = asStorage(storage);
+  if (!target) return false;
+
+  let raw: string | null;
+  try {
+    raw = target.getItem(ORIENTATION_STORAGE_KEY);
+  } catch {
+    return false;
+  }
+  if (raw === null) return false;
+
+  try {
+    return isStoredOrientation(JSON.parse(raw));
+  } catch {
+    return false;
+  }
+}
+
+export function writeOrientationDismissed(
+  dismissedAt: string,
+  storage?: Storage | null,
+): WritePlanResult {
+  const target = asStorage(storage);
+  if (!target) {
+    return { ok: false, message: "Browser storage is unavailable." };
+  }
+
+  const preference: StoredOrientation = {
+    storageVersion: 1,
+    dismissedAt,
+  };
+
+  try {
+    target.setItem(ORIENTATION_STORAGE_KEY, JSON.stringify(preference));
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Browser storage is unavailable or full." };
+  }
+}
+
+export function clearOrientationDismissed(storage?: Storage | null): void {
+  const target = asStorage(storage);
+  if (!target) return;
+  try {
+    target.removeItem(ORIENTATION_STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable; the panel falls back to its session state.
+  }
 }
 
 export function readStoredPlan(storage?: Storage | null): ReadPlanResult {

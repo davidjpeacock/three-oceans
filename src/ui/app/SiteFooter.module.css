@@ -49,12 +49,14 @@
   gap: 0.35rem 1.1rem;
 }
 
-.legalNav a {
+.legalNav a,
+.modelLink {
   color: var(--ink-soft);
   text-underline-offset: 0.18em;
 }
 
-.legalNav a:hover {
+.legalNav a:hover,
+.modelLink:hover {
   color: var(--accent);
 }
 
@@ -77,6 +79,7 @@
 }
 
 .legalNav a:focus-visible,
+.modelLink:focus-visible,
 .disclaimer a:focus-visible,
 .source:focus-visible {
   border-radius: 2px;
@@ -109,6 +112,10 @@
   .source {
     color: #000;
     text-decoration: none;
+  }
+
+  .modelLink {
+    display: none;
   }
 
   .icon {

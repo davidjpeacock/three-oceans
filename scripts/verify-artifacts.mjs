@@ -34,6 +34,7 @@ const legalPages = [
   "legal/license.html",
   "legal/disclaimer.html",
   "legal/third-party-notices.html",
+  "about.html",
 ];
 const canonicalCopies = [
   ["LICENSE", "LICENSE"],
@@ -82,6 +83,7 @@ const pageChecks = [
   ["legal/license.html", "GNU GENERAL PUBLIC LICENSE"],
   ["legal/disclaimer.html", "Not Professional Advice"],
   ["legal/third-party-notices.html", "Runtime dependencies"],
+  ["about.html", "What it does not model"],
 ];
 for (const [path, needle] of pageChecks) {
   const html = readFileSync(join(dist, path), "utf8");
@@ -125,7 +127,7 @@ for (const path of walk(dist)) {
 
 console.log("Artifact verification\n");
 console.log(`- dist/CNAME: ${cname}`);
-console.log(`- legal pages: ${legalPages.length}`);
+console.log(`- generated pages: ${legalPages.length}`);
 console.log(`- canonical copies: ${canonicalCopies.length}`);
 console.log(`- root-relative assets: ok`);
 console.log(`- HTML/CSS files scanned for external assets: ${scanned}`);

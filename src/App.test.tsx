@@ -5,9 +5,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serializeScenario } from "./io/json";
+import { ORIENTATION_STORAGE_KEY } from "./io/storage";
 import { SAMPLE_SCENARIO } from "./schema/samples";
 import { App } from "./App";
 
@@ -20,6 +21,33 @@ const IMPORT_TIMEOUT = 5000;
 function renderApp() {
   return render(<App today="2026-12-03" now={() => NOW} />);
 }
+
+const originalMatchMedia = window.matchMedia;
+
+function useMobileViewport() {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: query.includes("760px"),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+afterEach(() => {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: originalMatchMedia,
+  });
+});
 
 function openSamplesMenu() {
   fireEvent.click(screen.getByRole("button", { name: /^Samples$/ }));
@@ -52,6 +80,30 @@ describe("App", () => {
     expect(
       screen.getByRole("button", { name: "Customize this sample" }),
     ).toBeInTheDocument();
+  });
+
+  it("dismisses the first-run note and remembers it", () => {
+    useMobileViewport();
+    const first = renderApp();
+
+    expect(
+      screen.getByRole("region", { name: /New here/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Dismiss introduction" }),
+    );
+    expect(
+      screen.queryByRole("region", { name: /New here/ }),
+    ).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(ORIENTATION_STORAGE_KEY)).toContain(
+      "dismissedAt",
+    );
+
+    first.unmount();
+    renderApp();
+    expect(
+      screen.queryByRole("region", { name: /New here/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("switches samples from the header menu", () => {
@@ -90,6 +142,16 @@ describe("App", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Saved plan")).toBeInTheDocument();
+  });
+
+  it("starts from scratch at You and names Birth date", () => {
+    renderApp();
+    fireEvent.click(screen.getByText("Start from scratch"));
+
+    expect(
+      document.getElementById("field-you-birthDate"),
+    ).toHaveFocus();
+    expect(screen.getByText(/Next:/)).toHaveTextContent("Birth date");
   });
 
   it("blocks results and explains the missing identity fields", () => {
