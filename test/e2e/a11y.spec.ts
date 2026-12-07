@@ -88,4 +88,16 @@ test.describe("mobile", () => {
     ).toBeVisible();
     await expectNoViolations(page);
   });
+
+  test("the expanded timeline card passes axe", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: /View accounts and debts for/ })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("region", { name: /Accounts and debts for/ }).first(),
+    ).toBeVisible();
+    await expectNoViolations(page);
+  });
 });

@@ -1,0 +1,74 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { buildScenarioView } from "../results/buildView";
+import { TimelineCards } from "./TimelineCards";
+
+const TODAY = "2026-12-03";
+
+function renderCards() {
+  const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
+  render(<TimelineCards view={view} />);
+  return view;
+}
+
+describe("TimelineCards", () => {
+  it("expands one card to accounts, flows, tax, and debt", () => {
+    const view = renderCards();
+    const firstYear = String(
+      view.accumulationYearRows[0]?.values["timeline.year"] ?? "",
+    );
+
+    const buttons = screen.getAllByText("View accounts and debts");
+    fireEvent.click(buttons[0]!);
+
+    expect(
+      screen.getByText(`Accounts, flows, tax, and debt for ${firstYear}.`),
+    ).toBeInTheDocument();
+    const detail = screen
+      .getByText(`Accounts, flows, tax, and debt for ${firstYear}.`)
+      .closest('[role="region"]');
+    if (!detail) throw new Error("missing detail region");
+    expect(
+      within(detail as HTMLElement).getByText("Personal RRSP balance"),
+    ).toBeInTheDocument();
+    expect(
+      within(detail as HTMLElement).getByText("Personal RRSP cash flow"),
+    ).toBeInTheDocument();
+    expect(
+      within(detail as HTMLElement).queryByText("Net worth"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Hide details"));
+    expect(
+      screen.queryByText(`Accounts, flows, tax, and debt for ${firstYear}.`),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows retirement income, tax, and account detail", () => {
+    renderCards();
+
+    const buttons = screen.getAllByText("View accounts and debts");
+    fireEvent.click(buttons.at(-1)!);
+
+    expect(screen.getByText("Government benefits")).toBeInTheDocument();
+    expect(screen.getByText("CPP/QPP")).toBeInTheDocument();
+    expect(screen.getByText("Estimated tax")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Starting balance/).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("expands cards independently", () => {
+    renderCards();
+
+    const buttons = screen.getAllByText("View accounts and debts");
+    fireEvent.click(buttons[0]!);
+    fireEvent.click(buttons[1]!);
+
+    expect(screen.getAllByText(/Accounts, flows, tax, and debt for/)).toHaveLength(
+      2,
+    );
+  });
+});
