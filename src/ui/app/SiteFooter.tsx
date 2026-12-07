@@ -10,6 +10,8 @@ export type SiteFooterProps = {
   readonly sourceUrl?: string;
   /** App version shown beside the engine version. */
   readonly version?: string;
+  /** Opens the in-app model scope screen. */
+  readonly onOpenAbout?: (() => void) | undefined;
 };
 
 function withBase(baseUrl: string, path: string): string {
@@ -43,6 +45,7 @@ export function SiteFooter({
   baseUrl = import.meta.env.BASE_URL,
   sourceUrl,
   version = ENGINE_VERSION,
+  onOpenAbout,
 }: SiteFooterProps = {}) {
   const messages = useMessages();
   const legal = (page: string) => withBase(baseUrl, `legal/${page}`);
@@ -65,9 +68,13 @@ export function SiteFooter({
           </div>
 
           <div className={styles.links}>
-            <a className={styles.modelLink} href={withBase(baseUrl, "about.html")}>
+            <button
+              type="button"
+              className={styles.modelLink}
+              onClick={onOpenAbout}
+            >
               {messages.footer.model}
-            </a>
+            </button>
             <nav className={styles.legalNav} aria-label={messages.footer.legalNav}>
               <a href={legal("license.html")}>{messages.footer.license}</a>
               <a href={legal("notice.html")}>{messages.footer.notice}</a>

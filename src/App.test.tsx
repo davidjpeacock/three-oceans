@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -319,6 +320,45 @@ describe("App", () => {
 
     expect(print).toHaveBeenCalledOnce();
     print.mockRestore();
+  });
+
+  it("opens the model scope from the footer and returns to the plan", () => {
+    renderApp();
+
+    fireEvent.click(screen.getByRole("button", { name: "What the model does" }));
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "What it does not model" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the model scope from the first-run note", () => {
+    useMobileViewport();
+    renderApp();
+
+    const note = screen.getByRole("region", { name: /New here/ });
+    fireEvent.click(
+      within(note).getByRole("button", { name: "What the model does" }),
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("renders the shared footer once on results, editor, and gallery", () => {

@@ -179,6 +179,81 @@ export const fr: Messages = {
     dismiss: "Fermer",
     dismissAria: "Fermer l'introduction",
   },
+  about: {
+    title: "Ce que Three Oceans fait — et ne fait pas",
+    summary:
+      "Un modèle canadien de retraite et de remboursement de dettes qui s'exécute dans votre navigateur. Modélisation pédagogique, et non un conseil financier, fiscal ou juridique.",
+    intro: [
+      "Three Oceans est un modèle canadien de retraite et de remboursement de dettes pour une seule personne.",
+      "Il calcule dans votre navigateur, ne stocke rien sur un serveur et n'effectue aucune requête réseau.",
+      "Cette page décrit ce que le modèle laisse de côté et ce que signifient les mots à l'écran des résultats.",
+    ],
+    scopeHeading: "Ce que le modèle ne fait pas",
+    scope: [
+      "Modèle pour une seule personne ; aucun fractionnement du revenu entre conjoints ni prestations de survivant.",
+      "Le décaissement couvre les comptes de retraite enregistrés, les CELI et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; l'ordre des gains en capital, des dividendes et des intérêts est une fonction de modélisation à venir.",
+      "Les seuils du Régime de santé de l'Ontario sont nominaux et ne sont pas indexés à l'inflation.",
+      "Âges de conversion REER/CRI globaux ; aucune conversion partielle ni date d'échéance par compte. Séparez les comptes si des dates différentes sont nécessaires.",
+      "Le déblocage d'un CRI est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
+      "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année.",
+      "Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
+      "Le crédit en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés, ce qui rend les estimations fiscales légèrement prudentes.",
+    ],
+    glossaryHeading: "Les mots à l'écran des résultats",
+    glossary: [
+      {
+        term: "REER / FERR",
+        definition:
+          "Un régime enregistré d'épargne-retraite, et le fonds enregistré de revenu de retraite qu'il peut devenir. Les retraits d'un FERR sont assujettis à un minimum annuel de l'ARC.",
+      },
+      {
+        term: "CRI / FRV",
+        definition:
+          "Un compte de retraite immobilisé, et le fonds de revenu viager qu'il peut devenir. Les retraits d'un FRV sont assujettis à des minimums et des maximums annuels fixés par la juridiction.",
+      },
+      {
+        term: "CELI",
+        definition:
+          "Un compte d'épargne libre d'impôt. Les cotisations et les retraits ne sont pas un revenu imposable.",
+      },
+      {
+        term: "Non enregistré",
+        definition:
+          "Un compte imposable. Il est projeté avant la retraite, mais ne fait pas partie du décaissement dans la v1.",
+      },
+      {
+        term: "Rente PD",
+        definition:
+          "Une rente à prestations déterminées qui verse une prestation annuelle fixe, avec pont et indexation facultatifs.",
+      },
+      {
+        term: "Décaissement",
+        definition:
+          "Les années de retraite pendant lesquelles le plan puise dans le portefeuille et le revenu de pension.",
+      },
+      {
+        term: "Cible après impôt",
+        definition:
+          "La cible de dépenses annuelles après impôt sur le revenu. Le modèle la compare au revenu après impôt projeté dans la première année de décaissement.",
+      },
+      {
+        term: "Récupération de la SV",
+        definition:
+          "La réduction des prestations de la Sécurité de la vieillesse lorsque le revenu dépasse le seuil annuel.",
+      },
+      {
+        term: "Valeur nette",
+        definition:
+          "Le solde projeté du portefeuille affiché dans le graphique d'ensemble. La dette est suivie séparément.",
+      },
+      {
+        term: "Projection",
+        definition:
+          "La trajectoire de croissance avant la retraite, avant le début du décaissement.",
+      },
+    ],
+    back: "Retour",
+  },
   planStatus: {
     notAutosaved: "Pas encore enregistré automatiquement.",
     saving: "Enregistrement dans ce navigateur…",

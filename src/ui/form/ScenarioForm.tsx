@@ -48,6 +48,7 @@ type ScenarioFormProps = {
   readonly lastFile: LastFileState;
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
+  readonly onOpenAbout?: (() => void) | undefined;
   readonly focusIdentity?: boolean;
   readonly onFocusIdentityHandled?: () => void;
   readonly onDraftChange: (draft: PlanDraft) => void;
@@ -382,6 +383,7 @@ export function ScenarioForm({
   lastFile,
   notice,
   primaryNav,
+  onOpenAbout,
   focusIdentity = false,
   onFocusIdentityHandled,
   onDraftChange,
@@ -708,6 +710,7 @@ export function ScenarioForm({
       skipHref="#plan-form"
       skipLabel={copy.skipToForm}
       primaryNav={primaryNav}
+      onOpenAbout={onOpenAbout}
       actions={
         <FileActions
           onExport={onExport}

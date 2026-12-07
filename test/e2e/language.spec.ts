@@ -72,6 +72,51 @@ test.describe("French locale", () => {
     expect(bodyWidth).toBeLessThanOrEqual(391);
   });
 
+  test("renders the model scope in French", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Rente du secteur public" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: "Ce que le modèle fait" })
+      .click();
+
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Ce que Three Oceans fait — et ne fait pas",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ce que le modèle ne fait pas" }),
+    ).toBeVisible();
+    await expect(page.getByText("REER / FERR")).toBeVisible();
+    await expect(page.getByText("Récupération de la SV")).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations,
+      JSON.stringify(results.violations, null, 2),
+    ).toEqual([]);
+
+    await page.emulateMedia({ media: "print" });
+    await expect(
+      page.getByRole("button", { name: "Retour" }),
+    ).toBeHidden();
+    await expect(page.getByText("REER / FERR")).toBeVisible();
+    await expect(
+      page.getByRole("definition").filter({ hasText: "régime enregistré" }),
+    ).toBeVisible();
+
+    await page.emulateMedia({ media: "screen" });
+    await page.getByRole("button", { name: "Retour" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Rente du secteur public" }),
+    ).toBeVisible();
+  });
+
   test("prints the French masthead and table labels", async ({ page }) => {
     await page.goto("/");
     await page.emulateMedia({ media: "print" });

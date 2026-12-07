@@ -36,6 +36,7 @@ type ResultsViewProps = {
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
+  readonly onOpenAbout?: (() => void) | undefined;
   readonly onStrategyChange: (strategy: DebtStrategy) => void;
 };
 
@@ -72,6 +73,7 @@ export function ResultsView({
   notice,
   primaryNav,
   onHome,
+  onOpenAbout,
   onStrategyChange,
 }: ResultsViewProps) {
   const messages = useMessages();
@@ -147,6 +149,7 @@ export function ResultsView({
       actions={actions}
       primaryNav={primaryNav}
       onHome={onHome}
+      onOpenAbout={onOpenAbout}
     >
       <header className={`print-only ${styles.printMasthead}`}>
         <p className={styles.printBrand}>{messages.results.printBrand}</p>

@@ -3,7 +3,7 @@ import { useMessages } from "../i18n/context";
 import styles from "./FirstRunNote.module.css";
 
 type FirstRunNoteProps = {
-  readonly aboutHref: string;
+  readonly onOpenAbout: () => void;
   readonly onDismiss: () => void;
 };
 
@@ -11,14 +11,20 @@ type FirstRunNoteProps = {
  * A quiet first-visit caption, not an onboarding gate. The sample statement
  * above remains visible after this note is dismissed.
  */
-export function FirstRunNote({ aboutHref, onDismiss }: FirstRunNoteProps) {
+export function FirstRunNote({ onOpenAbout, onDismiss }: FirstRunNoteProps) {
   const messages = useMessages();
 
   return (
     <section className={styles.note} aria-labelledby="first-run-note">
       <p id="first-run-note" className={styles.copy}>
         {messages.firstRun.intro}{" "}
-        <a href={aboutHref}>{messages.footer.model}</a>
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={onOpenAbout}
+        >
+          {messages.footer.model}
+        </button>
       </p>
       <Button
         small
