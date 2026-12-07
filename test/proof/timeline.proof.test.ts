@@ -383,6 +383,70 @@ describe("timeline proof: source conservation", () => {
     });
   });
 
+  it("reconciles every per-loan chart point with the debt simulation", () => {
+    const model = buildModel(comprehensiveScenario());
+    const cumulativeByLoan = new Map<string, number>();
+
+    expect(model.timeline.debtSeries).toHaveLength(model.debt.sim.rows.length);
+    model.timeline.debtSeries.forEach((point, index) => {
+      const row = model.debt.sim.rows[index];
+      if (!row) throw new Error("missing debt simulation row");
+      expect(point.ym).toBe(row.ym);
+      expect(point.loans).toHaveLength(row.perLoan.length);
+
+      row.perLoan.forEach((payment) => {
+        const cumulative =
+          (cumulativeByLoan.get(payment.loanId) ?? 0) + payment.interestPaid;
+        cumulativeByLoan.set(payment.loanId, cumulative);
+
+        const pointLoan = point.loans.find(
+          (entry) => entry.loanId === payment.loanId,
+        );
+        expect(pointLoan).toBeDefined();
+        assertProofClose(
+          pointLoan?.remainingDebt ?? -1,
+          payment.endBalance,
+          `per-loan balance ${payment.loanId} ${point.ym}`,
+        );
+        assertProofClose(
+          pointLoan?.cumulativeInterest ?? -1,
+          cumulative,
+          `per-loan interest ${payment.loanId} ${point.ym}`,
+        );
+      });
+
+      assertProofClose(
+        point.loans.reduce((sum, entry) => sum + entry.remainingDebt, 0),
+        point.remainingDebt,
+        `per-loan balance total ${point.ym}`,
+      );
+      assertProofClose(
+        point.loans.reduce(
+          (sum, entry) => sum + entry.cumulativeInterest,
+          0,
+        ),
+        point.cumulativeInterest,
+        `per-loan interest total ${point.ym}`,
+      );
+    });
+
+    expect(model.timeline.debtLoans).toHaveLength(model.debt.sim.loans.length);
+    model.timeline.debtLoans.forEach((summary) => {
+      const source = model.debt.sim.loans.find(
+        (entry) => entry.id === summary.loanId,
+      );
+      expect(source).toBeDefined();
+      expect(summary.startingBalance).toBe(source?.initialBalance);
+      expect(summary.rate).toBe(source?.rate);
+      expect(summary.minPayment).toBe(source?.minPayment);
+      assertProofClose(
+        summary.totalInterest,
+        cumulativeByLoan.get(summary.loanId) ?? 0,
+        `loan total interest ${summary.loanId}`,
+      );
+    });
+  });
+
   it("stamps the tax data versions and scenario province", () => {
     const model = buildModel(comprehensiveScenario());
     expect(model.timeline.assumptions).toMatchObject({

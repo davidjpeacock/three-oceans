@@ -51,6 +51,8 @@ function scenario(options: {
   accounts?: Account[];
   loans?: Loan[];
   monthlyTopUp?: number;
+  strategy?: Scenario["debts"]["strategy"];
+  lumpSums?: Scenario["debts"]["lumpSums"];
   you?: Partial<Scenario["you"]>;
 } = {}): Scenario {
   const base = createEmptyScenario({
@@ -80,6 +82,8 @@ function scenario(options: {
       ...base.debts,
       loans: options.loans ?? [],
       monthlyTopUp: options.monthlyTopUp ?? 0,
+      strategy: options.strategy ?? base.debts.strategy,
+      lumpSums: options.lumpSums ?? [],
     },
   };
 }
@@ -276,6 +280,119 @@ describe("unified timeline", () => {
     expect(december?.values["debtBaseline.l_1.paid"]).toBe(0);
     expect(december?.values["debtBaseline.total.payment"]).toBe(0);
     expect(december?.values["debtBaseline.total.remainingDebt"]).toBe(0);
+  });
+
+  it("exposes per-loan balances and interest that reconcile with each total", () => {
+    const { result } = timeline(
+      scenario({
+        loans: [
+          loan("l_high", { balance: 5000, minPayment: 120, rate: 0.22 }),
+          loan("l_low", { balance: 1500, minPayment: 80, rate: 0.04 }),
+        ],
+        monthlyTopUp: 700,
+      }),
+    );
+
+    expect(result.debtLoans).toHaveLength(2);
+    expect(result.debtSeries.length).toBeGreaterThan(0);
+
+    for (const point of result.debtSeries) {
+      expect(point.loans).toHaveLength(2);
+      expect(
+        point.loans.reduce((sum, entry) => sum + entry.remainingDebt, 0),
+      ).toBe(point.remainingDebt);
+      expect(
+        point.loans.reduce(
+          (sum, entry) => sum + entry.cumulativeInterest,
+          0,
+        ),
+      ).toBeCloseTo(point.cumulativeInterest, 6);
+    }
+
+    const last = result.debtSeries[result.debtSeries.length - 1];
+    for (const loanSummary of result.debtLoans) {
+      expect(loanSummary.payoffYm).not.toBeNull();
+      expect(loanSummary.totalInterest).toBeCloseTo(
+        last?.loans.find((entry) => entry.loanId === loanSummary.loanId)
+          ?.cumulativeInterest ?? -1,
+        6,
+      );
+    }
+  });
+
+  it("orders loans by the payoff focus used by the selected strategy", () => {
+    const loans = [
+      loan("l_high", { balance: 5000, minPayment: 100, rate: 0.25 }),
+      loan("l_low", { balance: 1000, minPayment: 100, rate: 0.05 }),
+    ];
+    const avalanche = timeline(
+      scenario({ loans, monthlyTopUp: 800, strategy: "Avalanche" }),
+    ).result;
+    const snowball = timeline(
+      scenario({ loans, monthlyTopUp: 800, strategy: "Snowball" }),
+    ).result;
+
+    expect(avalanche.debtLoans.map((entry) => entry.loanId)).toEqual([
+      "l_high",
+      "l_low",
+    ]);
+    expect(snowball.debtLoans.map((entry) => entry.loanId)).toEqual([
+      "l_low",
+      "l_high",
+    ]);
+    expect(avalanche.debtLoans.map((entry) => entry.payoffOrder)).toEqual([
+      1, 2,
+    ]);
+    expect(avalanche.debtLoans[0]?.payoffYm).not.toBeNull();
+  });
+
+  it("keeps duplicate loan names as separate series", () => {
+    const { result } = timeline(
+      scenario({
+        loans: [
+          loan("l_a", { name: "Visa", balance: 2000, minPayment: 100, rate: 0.2 }),
+          loan("l_b", { name: "Visa", balance: 800, minPayment: 50, rate: 0.05 }),
+        ],
+        monthlyTopUp: 300,
+      }),
+    );
+
+    expect(result.debtLoans.map((entry) => entry.loanId).sort()).toEqual([
+      "l_a",
+      "l_b",
+    ]);
+    expect(result.debtLoans.every((entry) => entry.name === "Visa")).toBe(true);
+    expect(result.debtSeries[0]?.loans.map((entry) => entry.loanId).sort())
+      .toEqual(["l_a", "l_b"]);
+  });
+
+  it("applies a targeted lump sum to the named loan's series", () => {
+    const loans = [
+      loan("l_1", { balance: 1000, minPayment: 100, rate: 0 }),
+      loan("l_2", { balance: 1000, minPayment: 100, rate: 0 }),
+    ];
+    const plain = timeline(scenario({ loans })).result;
+    const targeted = timeline(
+      scenario({
+        loans,
+        lumpSums: [
+          { id: "lump_1", date: "2026-03", amount: 500, target: "l_2" },
+        ],
+      }),
+    ).result;
+
+    const loanAt = (result: typeof plain, ym: string, loanId: string) =>
+      result.debtSeries
+        .find((point) => point.ym === ym)
+        ?.loans.find((entry) => entry.loanId === loanId)?.remainingDebt ?? 0;
+
+    const plainSecond = loanAt(plain, "2026-03", "l_2");
+    const targetedSecond = loanAt(targeted, "2026-03", "l_2");
+    expect(plainSecond - targetedSecond).toBeCloseTo(500, 6);
+    expect(loanAt(plain, "2026-03", "l_1")).toBeCloseTo(
+      loanAt(targeted, "2026-03", "l_1"),
+      6,
+    );
   });
 });
 
