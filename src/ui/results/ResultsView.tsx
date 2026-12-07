@@ -125,7 +125,7 @@ export function ResultsView({
       </header>
 
       <section className={`${styles.hero} screen-only`} aria-labelledby="page-title">
-          <div className={styles.heroTop}>
+          <div className={styles.heroHeading}>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowKind}>
                 Canadian retirement &amp; debt model ·{" "}
@@ -135,12 +135,10 @@ export function ResultsView({
                 ? "Debt payoff"
                 : `Plan to age ${view.scenario.you.planEndAge}`}
             </p>
-          </div>
-          <div className={styles.titleRow}>
+            {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
             <h1 id="page-title" className={styles.title}>
               {title}
             </h1>
-            {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
           </div>
           <p className={styles.lede}>{description}</p>
           {cover ? <CoverStat cover={cover} /> : null}
