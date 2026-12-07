@@ -1,6 +1,6 @@
 import type { Account, Loan, Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
-import { addMonths, monthLabel } from "./dates";
+import { addMonths } from "./dates";
 import { parseYearMonth, projectionStartMonth } from "./parse";
 import type { ProjectionRolloverPlan } from "./projection";
 
@@ -32,7 +32,6 @@ export type DebtLoanPayment = {
 
 export type DebtSimulationRow = {
   readonly ym: string;
-  readonly label: string;
   readonly perLoan: readonly DebtLoanPayment[];
   readonly totalPayment: number;
   readonly totalPrincipal: number;
@@ -56,7 +55,7 @@ export type DebtSimulation = {
   readonly validEntries: readonly DebtValidEntry[];
   readonly totalWindfallScheduled: number;
   readonly monthsToPayoff: number;
-  readonly payoffDateLabel: string;
+  readonly payoffYm: string | null;
   readonly totalInterestPaid: number;
 };
 
@@ -91,7 +90,7 @@ export type DebtModel = {
   readonly effectiveBudget: number;
   readonly totalWindfallScheduled: number;
   readonly monthsToPayoff: number;
-  readonly payoffDateLabel: string;
+  readonly payoffYm: string | null;
   readonly totalInterestPaid: number;
   readonly interestSaved: number;
   readonly monthsSaved: number;
@@ -177,7 +176,6 @@ export function simulateDebtPayoff(
   while (activeCount > 0 && month < 360) {
     const currentMonth = addMonths(startMonth, month);
     const ym = currentMonth.ym;
-    const label = monthLabel(currentMonth);
     month += 1;
 
     const monthLumps = lumpEntriesByYm.get(ym) ?? [];
@@ -296,7 +294,6 @@ export function simulateDebtPayoff(
 
     rows.push({
       ym,
-      label,
       perLoan,
       totalPayment: monthPaymentSum,
       totalPrincipal: monthPrincipalSum,
@@ -317,7 +314,7 @@ export function simulateDebtPayoff(
     validEntries,
     totalWindfallScheduled,
     monthsToPayoff: rows.length,
-    payoffDateLabel: rows.length > 0 ? (rows[rows.length - 1]?.label ?? "N/A") : "N/A",
+    payoffYm: rows.length > 0 ? (rows[rows.length - 1]?.ym ?? null) : null,
     totalInterestPaid: cumulativeInterest,
   };
 }
@@ -609,7 +606,7 @@ export function buildDebtModel(
     "debt.paidOffMonthIdx": paidOffMonthIdx,
     "debt.hasAnyRollover": rollover.hasAnyRollover,
     "debt.rolloverMonths": Object.keys(rollover.rolloverByYm).length,
-    "debt.payoffDateLabel": sim.payoffDateLabel,
+    "debt.payoffYm": sim.payoffYm ?? "",
     "debtBaseline.monthsToPayoff": baselineSim.monthsToPayoff,
     "debtBaseline.totalInterestPaid": baselineSim.totalInterestPaid,
   };
@@ -623,7 +620,7 @@ export function buildDebtModel(
     effectiveBudget: sim.effectiveBudget,
     totalWindfallScheduled: sim.totalWindfallScheduled,
     monthsToPayoff: sim.monthsToPayoff,
-    payoffDateLabel: sim.payoffDateLabel,
+    payoffYm: sim.payoffYm,
     totalInterestPaid: sim.totalInterestPaid,
     interestSaved,
     monthsSaved,

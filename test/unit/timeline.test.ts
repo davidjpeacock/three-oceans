@@ -107,7 +107,7 @@ describe("unified timeline", () => {
     const annual = result.rows.filter((row) => row.resolution === "annual");
 
     expect(monthly[0]?.key).toBe("2026-02");
-    expect(monthly[0]?.values["timeline.period"]).toBe("February 2026");
+    expect(monthly[0]?.values["timeline.period"]).toBe("2026-02");
     expect(monthly[0]?.values["timeline.age"]).toBe(55);
     expect(monthly[monthly.length - 1]?.key).toBe("2035-12");
     expect(annual[0]?.key).toBe("2036");

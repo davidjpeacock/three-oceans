@@ -11,25 +11,6 @@ export type LocalDate = {
   readonly iso: string;
 };
 
-export const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
-export function monthLabel(value: YearMonth): string {
-  return `${MONTH_NAMES[value.month - 1] ?? ""} ${value.year}`;
-}
-
 export function isLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }

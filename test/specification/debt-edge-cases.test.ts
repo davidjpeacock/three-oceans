@@ -54,7 +54,7 @@ describe("debt edge-case specification", () => {
     expect(result.loans).toEqual([]);
     expect(result.rows).toEqual([]);
     expect(result.monthsToPayoff).toBe(0);
-    expect(result.payoffDateLabel).toBe("N/A");
+    expect(result.payoffYm).toBeNull();
     expect(result.totalInterestPaid).toBe(0);
     expect(result.totalMin).toBe(0);
     expect(result.topUp).toBe(0);
@@ -67,7 +67,7 @@ describe("debt edge-case specification", () => {
     expect(result.totalInterestPaid).toBe(0);
     expect(result.rows.every((row) => row.totalInterest === 0)).toBe(true);
     expect(result.rows[9]?.remainingDebt).toBe(0);
-    expect(result.rows[9]?.label).toBe("November 2026");
+    expect(result.rows[9]?.ym).toBe("2026-11");
   });
 
   it("pays off a loan in one month when the minimum exceeds the balance plus interest", () => {
@@ -76,7 +76,7 @@ describe("debt edge-case specification", () => {
     ]);
     expect(result.monthsToPayoff).toBe(1);
     expect(result.rows).toHaveLength(1);
-    expect(result.payoffDateLabel).toBe("February 2026");
+    expect(result.payoffYm).toBe("2026-02");
     expect(result.totalInterestPaid).toBeCloseTo(5, 10);
     expect(result.rows[0]?.totalPayment).toBeCloseTo(505, 10);
     expect(result.rows[0]?.totalPrincipal).toBeCloseTo(500, 10);
@@ -124,9 +124,7 @@ describe("debt edge-case specification", () => {
       [{ date: "2027-01", amount: 2, target: null }],
       TODAY,
     );
-    const januaryIndex = result.rows.findIndex(
-      (row) => row.label === "January 2027",
-    );
+    const januaryIndex = result.rows.findIndex((row) => row.ym === "2027-01");
     expect(januaryIndex).toBeGreaterThan(0);
     const previous = result.rows[januaryIndex - 1];
     const january = result.rows[januaryIndex];
@@ -160,7 +158,7 @@ describe("debt edge-case specification", () => {
     const model = buildDebtModel(scenario([]), TODAY);
     expect(model.sim.rows).toEqual([]);
     expect(model.monthsToPayoff).toBe(0);
-    expect(model.payoffDateLabel).toBe("N/A");
+    expect(model.payoffYm).toBeNull();
     expect(model.freedMonthlyPool).toBe(0);
     expect(model.paidOffMonthIdx).toBe(-1);
     expect(model.rollover.hasAnyRollover).toBe(false);
