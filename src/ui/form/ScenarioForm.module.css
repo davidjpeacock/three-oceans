@@ -1,5 +1,5 @@
 .hero {
-  max-width: 58rem;
+  max-width: none;
   padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--line-strong);
 }
@@ -39,6 +39,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
+  max-width: 58rem;
   margin-top: 1.25rem;
 }
 
