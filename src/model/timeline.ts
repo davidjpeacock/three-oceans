@@ -234,7 +234,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
       );
       const values: Record<string, OutputValue> = {
         ...month.row.values,
-        "timeline.period": month.label,
+        "timeline.period": month.ym,
         "timeline.year": year,
         "timeline.month": monthNumber,
         "timeline.age": age,

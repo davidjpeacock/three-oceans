@@ -1,11 +1,6 @@
 import type { Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
-import {
-  addMonths,
-  monthLabel,
-  monthsBetween,
-  yearMonth,
-} from "./dates";
+import { addMonths, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
 import { projectionStartMonth } from "./parse";
 import { planSchedule } from "./schedule";
@@ -35,7 +30,6 @@ export const NO_PROJECTION_ROLLOVER: ProjectionRolloverPlan = {
 
 export type ProjectionMonth = {
   readonly ym: string;
-  readonly label: string;
   readonly balances: Readonly<Record<string, number>>;
   readonly netFlows: Readonly<Record<string, number>>;
   readonly growth: Readonly<Record<string, number>>;
@@ -245,7 +239,6 @@ export function buildProjection(
     rows.push(row);
     months.push({
       ym,
-      label: monthLabel(month),
       balances,
       netFlows,
       growth: growthValues,

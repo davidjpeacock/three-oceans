@@ -2,7 +2,7 @@ import type { Account } from "../schema/scenario";
 import type { DebtLoan } from "./debt";
 import type { DrawdownAccount } from "./drawdown";
 
-export type ColumnFormat = "money" | "percent" | "age" | "text";
+export type ColumnFormat = "money" | "percent" | "age" | "period" | "text";
 export type ColumnChart = "line" | "bar" | "area";
 export type ColumnSection = "accumulation" | "drawdown" | "all";
 export type ColumnSurface = "desktop" | "mobile" | "print";
@@ -76,7 +76,7 @@ export const CORE_COLUMNS: readonly Column[] = [
     label: "Period",
     group: "Timeline",
     section: "all",
-    format: "text",
+    format: "period",
     mobile: 0,
     print: 0,
     defaultVisible: true,
