@@ -12,8 +12,9 @@ import {
 } from "recharts";
 
 import type { TimelineRow } from "../../model/timeline";
+import type { Formatters } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import type { ScenarioView } from "../results/buildView";
-import { formatCompactMoney, formatMoney, formatYear } from "../format";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import {
@@ -26,12 +27,12 @@ import styles from "./DetailCharts.module.css";
 type DataRow = Record<string, string | number>;
 
 const INCOME_SOURCES = [
-  { source: "series.government", label: "Government", color: chartColors.series[0] },
-  { source: "series.dbPension", label: "DB pension", color: chartColors.series[1] },
-  { source: "series.lifDraw", label: "LIF", color: chartColors.series[2] },
-  { source: "series.rrifDraw", label: "RRIF", color: chartColors.series[3] },
-  { source: "series.rrspDraw", label: "RRSP", color: chartColors.series[4] },
-  { source: "series.tfsaDraw", label: "TFSA", color: chartColors.series[5] },
+  { source: "series.government", key: "government", color: chartColors.series[0] },
+  { source: "series.dbPension", key: "dbPension", color: chartColors.series[1] },
+  { source: "series.lifDraw", key: "lif", color: chartColors.series[2] },
+  { source: "series.rrifDraw", key: "rrif", color: chartColors.series[3] },
+  { source: "series.rrspDraw", key: "rrsp", color: chartColors.series[4] },
+  { source: "series.tfsaDraw", key: "tfsa", color: chartColors.series[5] },
 ] as const;
 
 function numberValue(value: unknown): number {
@@ -54,16 +55,20 @@ function ageOf(row: TimelineRow): number {
   return rowNumber(row, "timeline.age");
 }
 
-function moneyTooltip(value: unknown): string {
-  return formatMoney(Number(value));
+function moneyTooltip(value: unknown, format: Formatters): string {
+  return format.money(Number(value));
 }
 
 function IncomeChart({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.detailCharts;
   const rows = view.annualRows;
   const sources = INCOME_SOURCES.filter((source) =>
     hasValue(rows, source.source),
   ).map((source, index) => ({
     ...source,
+    label: copy[source.key],
     dataKey: `income_${index}`,
   }));
   const hasTarget = hasValue(rows, "series.targetNet");
@@ -90,36 +95,46 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
       label: source.label,
       color: source.color,
     })),
-    ...(hasNet ? [{ label: "Net income", color: chartColors.net }] : []),
+    ...(hasNet ? [{ label: copy.netIncome, color: chartColors.net }] : []),
     ...(hasTarget
-      ? [{ label: "Target", color: chartColors.target, dashed: true }]
+      ? [{ label: copy.target, color: chartColors.target, dashed: true }]
       : []),
   ];
 
   const tableColumns = [
-    { key: "year", label: "Year" },
-    { key: "age", label: "Age", format: "age" as const },
+    { key: "year", label: messages.columns.core["timeline.year"] },
+    {
+      key: "age",
+      label: messages.columns.core["timeline.age"],
+      format: "age" as const,
+    },
     ...sources.map((source) => ({
       key: source.dataKey,
       label: source.label,
       format: "money" as const,
     })),
     ...(hasNet
-      ? [{ key: "net", label: "Net income", format: "money" as const }]
+      ? [
+          {
+            key: "net",
+            label: copy.netIncome,
+            format: "money" as const,
+          },
+        ]
       : []),
     ...(hasTarget
-      ? [{ key: "target", label: "Target", format: "money" as const }]
+      ? [{ key: "target", label: copy.target, format: "money" as const }]
       : []),
   ];
 
   return (
     <ChartFrame
-      eyebrow="Retirement income"
-      title="Income by source"
-      description="Where each retirement dollar comes from, against the after-tax target."
+      eyebrow={copy.incomeEyebrow}
+      title={copy.incomeTitle}
+      description={copy.incomeDescription}
       legend={legend}
       table={{
-        caption: "Annual retirement income by source.",
+        caption: copy.incomeCaption,
         columns: tableColumns,
         rows: data,
       }}
@@ -137,21 +152,21 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
           />
           <XAxis
             dataKey="year"
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             minTickGap={28}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             width={64}
           />
           <Tooltip
-            formatter={moneyTooltip}
+            formatter={(value: unknown) => moneyTooltip(value, format)}
             contentStyle={chartTooltipStyle}
           />
           {sources.map((source) => (
@@ -168,7 +183,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             <Line
               type="monotone"
               dataKey="net"
-              name="Net income"
+              name={copy.netIncome}
               stroke={chartColors.net}
               strokeWidth={2.5}
               dot={false}
@@ -179,7 +194,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             <Line
               type="monotone"
               dataKey="target"
-              name="Target"
+              name={copy.target}
               stroke={chartColors.target}
               strokeWidth={2}
               strokeDasharray="5 4"
@@ -194,6 +209,9 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
 }
 
 function TaxChart({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.detailCharts;
   const rows = view.annualRows;
   if (
     !hasValue(rows, "series.totalGross") &&
@@ -214,22 +232,26 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
 
   return (
     <ChartFrame
-      eyebrow="Tax"
-      title="Gross, tax, and net"
-      description="The gap between portfolio and benefit income and what actually lands after Canadian income tax."
+      eyebrow={copy.taxEyebrow}
+      title={copy.taxTitle}
+      description={copy.taxDescription}
       legend={[
-        { label: "Gross income", color: chartColors.gross },
-        { label: "Estimated tax", color: chartColors.tax },
-        { label: "Net income", color: chartColors.net },
+        { label: copy.grossIncome, color: chartColors.gross },
+        { label: copy.estimatedTax, color: chartColors.tax },
+        { label: copy.netIncome, color: chartColors.net },
       ]}
       table={{
-        caption: "Annual gross income, estimated tax, and net income.",
+        caption: copy.taxCaption,
         columns: [
-          { key: "year", label: "Year" },
-          { key: "age", label: "Age", format: "age" },
-          { key: "gross", label: "Gross", format: "money" },
-          { key: "tax", label: "Tax", format: "money" },
-          { key: "net", label: "Net", format: "money" },
+          { key: "year", label: messages.columns.core["timeline.year"] },
+          {
+            key: "age",
+            label: messages.columns.core["timeline.age"],
+            format: "age",
+          },
+          { key: "gross", label: copy.gross, format: "money" },
+          { key: "tax", label: copy.tax, format: "money" },
+          { key: "net", label: copy.net, format: "money" },
         ],
         rows: data,
       }}
@@ -247,27 +269,27 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
           />
           <XAxis
             dataKey="year"
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             minTickGap={28}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             width={64}
           />
           <Tooltip
-            formatter={moneyTooltip}
+            formatter={(value: unknown) => moneyTooltip(value, format)}
             contentStyle={chartTooltipStyle}
           />
           <Line
             type="monotone"
             dataKey="gross"
-            name="Gross income"
+            name={copy.grossIncome}
             stroke={chartColors.gross}
             strokeWidth={2}
             dot={false}
@@ -276,7 +298,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
           <Line
             type="monotone"
             dataKey="tax"
-            name="Estimated tax"
+            name={copy.estimatedTax}
             stroke={chartColors.tax}
             strokeWidth={2}
             dot={false}
@@ -285,7 +307,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
           <Line
             type="monotone"
             dataKey="net"
-            name="Net income"
+            name={copy.netIncome}
             stroke={chartColors.net}
             strokeWidth={2.5}
             dot={false}
@@ -298,6 +320,9 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
 }
 
 function CompositionChart({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.detailCharts;
   const rows = view.annualRows;
   const accounts = view.drawdownAccounts
     .map((account, index) => {
@@ -306,7 +331,9 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         columnId,
         dataKey: `account_${index}`,
         label: account.name,
-        color: chartColors.series[index % chartColors.series.length] ?? chartColors.netWorth,
+        color:
+          chartColors.series[index % chartColors.series.length] ??
+          chartColors.netWorth,
       };
     })
     .filter((account) => hasValue(rows, account.columnId));
@@ -332,24 +359,28 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
 
   return (
     <ChartFrame
-      eyebrow="Portfolio"
-      title="Portfolio composition"
-      description="How the registered accounts and the TFSA are drawn down over retirement."
+      eyebrow={copy.portfolioEyebrow}
+      title={copy.portfolioTitle}
+      description={copy.portfolioDescription}
       legend={accounts.map((account) => ({
         label: account.label,
         color: account.color,
       }))}
       table={{
-        caption: "Account balances at the end of each retirement year.",
+        caption: copy.portfolioCaption,
         columns: [
-          { key: "year", label: "Year" },
-          { key: "age", label: "Age", format: "age" },
+          { key: "year", label: messages.columns.core["timeline.year"] },
+          {
+            key: "age",
+            label: messages.columns.core["timeline.age"],
+            format: "age",
+          },
           ...accounts.map((account) => ({
             key: account.dataKey,
             label: account.label,
             format: "money" as const,
           })),
-          { key: "total", label: "Total", format: "money" },
+          { key: "total", label: copy.total, format: "money" },
         ],
         rows: data,
       }}
@@ -367,21 +398,21 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
           />
           <XAxis
             dataKey="year"
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             minTickGap={28}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             width={64}
           />
           <Tooltip
-            formatter={moneyTooltip}
+            formatter={(value: unknown) => moneyTooltip(value, format)}
             contentStyle={chartTooltipStyle}
           />
           {accounts.map((account) => (

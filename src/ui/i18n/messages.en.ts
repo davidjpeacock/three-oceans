@@ -229,6 +229,135 @@ export const en = {
     projectionOnly: "Projection-only plan",
     preRetirement: "Pre-retirement projection",
   },
+  timelineCards: {
+    cardAria: (section: string, year: number) => `${section} ${year}`,
+    preRetirement: "Pre-retirement",
+    retirement: "Retirement",
+    belowTarget: (amount: string) =>
+      `Below target by ${amount} in today's dollars`,
+    show: "View",
+    hide: "Hide",
+    showDetails: "View accounts and debts",
+    hideDetails: "Hide details",
+    detailToggleAria: (open: boolean, year: number) =>
+      `${open ? "Hide" : "View"} accounts and debts for ${year}`,
+    detailAria: (year: number) => `Accounts and debts for ${year}`,
+    detailIntro: (year: number) =>
+      `Accounts, flows, tax, and debt for ${year}.`,
+    onePerYear: "One card per year",
+    december: "December position before retirement.",
+    retirementBegins: "Retirement begins",
+    drawdownYears: "The drawdown years",
+    drawdownIntro:
+      "Annual balances and the after-tax income those assets support.",
+  },
+  printGrid: {
+    timeline: "Timeline",
+    accumulation: "Pre-retirement — December position",
+    drawdown: "Retirement drawdown",
+    shortfall:
+      "† After-tax income is below the targeted amount for the year; the gap is in today's dollars.",
+  },
+  charts: {
+    legendAria: (title: string) => `${title} legend`,
+    expand: "Expand",
+    expandAria: (title: string) => `Expand chart: ${title}`,
+    viewDataTable: "View data table",
+    tableAria: (caption: string) => `${caption} data table`,
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    closeAria: "Close expanded chart",
+    rotateHint: "Rotate for a wider view.",
+    dialogNote:
+      "Visual enlargement of the chart. The chart data table remains in the card.",
+    overview: {
+      tooltip: (year: number, age: number) => `${year} · age ${age}`,
+      netWorth: "Net worth",
+      debtFree: "Debt-free",
+      drawdownStart: "Drawdown start",
+      retirement: "Retirement",
+      planEnd: "Plan end",
+      title: "Net worth over time",
+      descriptionRetiredDrawdown:
+        "Drawdown from today's balances, with debt freedom in the same view.",
+      descriptionDrawdown:
+        "Pre-retirement, retirement drawdown, and debt freedom in one continuous line.",
+      descriptionRetiredOnly:
+        "A projection-only timeline; no account or pension enters drawdown.",
+      descriptionAccumulation:
+        "The pre-retirement projection, before any retirement drawdown begins.",
+      captionRetiredDrawdown:
+        "Net worth by period, annual through the drawdown years.",
+      captionRetiredOnly: "Net worth by month for a projection-only plan.",
+      captionDefault:
+        "Net worth by period. Monthly before retirement, annual in retirement.",
+    },
+  },
+  detailCharts: {
+    incomeEyebrow: "Retirement income",
+    incomeTitle: "Income by source",
+    incomeDescription:
+      "Where each retirement dollar comes from, against the after-tax target.",
+    incomeCaption: "Annual retirement income by source.",
+    government: "Government",
+    dbPension: "DB pension",
+    lif: "LIF",
+    rrif: "RRIF",
+    rrsp: "RRSP",
+    tfsa: "TFSA",
+    netIncome: "Net income",
+    target: "Target",
+    taxEyebrow: "Tax",
+    taxTitle: "Gross, tax, and net",
+    taxDescription:
+      "The gap between portfolio and benefit income and what actually lands after Canadian income tax.",
+    grossIncome: "Gross income",
+    estimatedTax: "Estimated tax",
+    taxCaption: "Annual gross income, estimated tax, and net income.",
+    gross: "Gross",
+    tax: "Tax",
+    net: "Net",
+    portfolioEyebrow: "Portfolio",
+    portfolioTitle: "Portfolio composition",
+    portfolioDescription:
+      "How the registered accounts and the TFSA are drawn down over retirement.",
+    portfolioCaption:
+      "Account balances at the end of each retirement year.",
+    total: "Total",
+  },
+  debt: {
+    eyebrow: "Debt",
+    title: "The payoff path",
+    descriptionRollover: (strategy: string) =>
+      `${strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`,
+    description: (strategy: string) =>
+      `${strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`,
+    startingDebt: "Starting debt",
+    debtFree: "Debt-free",
+    notReached: "Not reached",
+    interestPaid: "Interest paid",
+    minimumsBalance: "Minimums-only balance",
+    atPayoff: "At the payoff date",
+    loans: "Loans",
+    loanMeta: (balance: string, rate: string) => `${balance} at ${rate}`,
+    minimum: (amount: string) => `${amount} minimum`,
+    remainingTitle: "Remaining debt",
+    remainingDescription:
+      "The payoff path against a minimums-only baseline.",
+    withTopUp: "With top-up",
+    minimumsOnly: "Minimums only",
+    remainingCaption:
+      "Remaining debt by month, with and without the top-up.",
+    interestTitle: "Cumulative interest",
+    interestDescription:
+      "The cost of carrying the balances until they reach zero.",
+    interestLegend: "Interest paid",
+    interestCaption: "Cumulative interest by month.",
+    minimumsOnlyValue: (amount: string) => `Minimums only: ${amount}`,
+    cumulativeInterest: "Cumulative interest",
+    remaining: "Remaining",
+    interest: "Interest",
+  },
   cover: {
     debtFree: "Debt-free",
     debtRemaining: "Debt remaining",

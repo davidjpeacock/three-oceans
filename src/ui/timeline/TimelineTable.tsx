@@ -2,13 +2,12 @@ import { useId } from "react";
 
 import { columnGroupKey, type Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
-import { formatMoney, formatValue } from "../format";
 import {
   columnGroupLabel,
   columnLabel,
   type ColumnMessages,
 } from "../i18n/columns";
-import { useMessages } from "../i18n/context";
+import { useFormatters, useMessages } from "../i18n/context";
 import styles from "./TimelineTable.module.css";
 
 type ColumnGroup = {
@@ -58,7 +57,9 @@ export function TimelineTable({
   ariaLabel,
   shortfalls,
 }: TimelineTableProps) {
-  const columnMessages = useMessages().columns;
+  const messages = useMessages();
+  const format = useFormatters();
+  const columnMessages = messages.columns;
   const groups = groupColumns(columns, columnMessages);
   const captionId = useId();
 
@@ -119,14 +120,15 @@ export function TimelineTable({
                       className={index === 0 ? styles.stickyColumn : undefined}
                       data-format={column.format}
                     >
-                      {formatValue(row.values[column.id], column.format)}
+                      {format.value(row.values[column.id], column.format)}
                       {index === 0 && shortfall !== undefined ? (
                         <span className={styles.rowFlag}>
                           <span aria-hidden="true"> †</span>
                           <span className="visually-hidden">
                             {" "}
-                            Below target by {formatMoney(shortfall)} in
-                            today&apos;s dollars
+                            {messages.timelineCards.belowTarget(
+                              format.money(shortfall),
+                            )}
                           </span>
                         </span>
                       ) : null}

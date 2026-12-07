@@ -3,13 +3,12 @@ import { useState } from "react";
 import { columnGroupKey, type Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
-import { formatMoney, formatValue } from "../format";
 import {
   columnGroupLabel,
   columnLabel,
   type ColumnMessages,
 } from "../i18n/columns";
-import { useMessages } from "../i18n/context";
+import { useFormatters, useMessages } from "../i18n/context";
 import styles from "./TimelineCards.module.css";
 
 const HEADER_COLUMNS = new Set(["timeline.period", "timeline.year", "timeline.age"]);
@@ -86,7 +85,10 @@ function PeriodCard({
   readonly detailPool: readonly Column[];
 }) {
   const [open, setOpen] = useState(false);
-  const columnMessages = useMessages().columns;
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.timelineCards;
+  const columnMessages = messages.columns;
   const visible = columns.filter(
     (column) => period.values[column.id] !== undefined,
   );
@@ -97,16 +99,20 @@ function PeriodCard({
     <article
       className={styles.card}
       data-shortfall={period.shortfall === undefined ? undefined : "true"}
-      aria-label={`${period.section === "accumulation" ? "Pre-retirement" : "Retirement"} ${period.year}`}
+      aria-label={copy.cardAria(
+        period.section === "accumulation"
+          ? copy.preRetirement
+          : copy.retirement,
+        period.year,
+      )}
     >
       <header className={styles.cardHeader}>
         <p className={styles.year}>{period.year}</p>
-        <p className={styles.age}>Age {Math.round(period.age)}</p>
+        <p className={styles.age}>{messages.common.age(period.age)}</p>
       </header>
       {period.shortfall !== undefined ? (
         <p className={styles.shortfall}>
-          Below target by {formatMoney(period.shortfall)} in today&apos;s
-          dollars
+          {copy.belowTarget(format.money(period.shortfall))}
         </p>
       ) : null}
       {visible.length > 0 ? (
@@ -115,7 +121,7 @@ function PeriodCard({
             <div key={column.id} className={styles.metric}>
               <dt>{columnLabel(column, columnMessages)}</dt>
               <dd data-format={column.format}>
-                {formatValue(period.values[column.id], column.format)}
+                {format.value(period.values[column.id], column.format)}
               </dd>
             </div>
           ))}
@@ -129,12 +135,10 @@ function PeriodCard({
             className={styles.toggle}
             aria-expanded={open}
             aria-controls={detailId}
-            aria-label={`${
-              open ? "Hide" : "View"
-            } accounts and debts for ${period.year}`}
+            aria-label={copy.detailToggleAria(open, period.year)}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? "Hide details" : "View accounts and debts"}
+            {open ? copy.hideDetails : copy.showDetails}
             <span className={styles.chevron} aria-hidden="true">
               {open ? "−" : "+"}
             </span>
@@ -145,10 +149,10 @@ function PeriodCard({
               id={detailId}
               className={styles.detail}
               role="region"
-              aria-label={`Accounts and debts for ${period.year}`}
+              aria-label={copy.detailAria(period.year)}
             >
               <p className={styles.detailIntro}>
-                Accounts, flows, tax, and debt for {period.year}.
+                {copy.detailIntro(period.year)}
               </p>
               {groups.map((group) => (
                 <section key={group.key} className={styles.detailGroup}>
@@ -158,7 +162,7 @@ function PeriodCard({
                       <div key={column.id} className={styles.detailRow}>
                         <dt>{columnLabel(column, columnMessages)}</dt>
                         <dd data-format={column.format}>
-                          {formatValue(period.values[column.id], column.format)}
+                          {format.value(period.values[column.id], column.format)}
                         </dd>
                       </div>
                     ))}
@@ -174,6 +178,8 @@ function PeriodCard({
 }
 
 export function TimelineCards({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const copy = messages.timelineCards;
   const periods = mobilePeriods(view);
   const accumulation = periods.filter(
     (period) => period.section === "accumulation",
@@ -201,9 +207,9 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
       {accumulation.length > 0 ? (
         <section className={styles.group} aria-labelledby="mobile-accumulation">
           <header className={styles.groupHeader}>
-            <p className={styles.eyebrow}>Pre-retirement</p>
-            <h3 id="mobile-accumulation">One card per year</h3>
-            <p>December position before retirement.</p>
+            <p className={styles.eyebrow}>{copy.preRetirement}</p>
+            <h3 id="mobile-accumulation">{copy.onePerYear}</h3>
+            <p>{copy.december}</p>
           </header>
           <div className={styles.cards}>
             {accumulation.map((period) => (
@@ -222,10 +228,10 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
         <div className={styles.boundary}>
           <span className={styles.boundaryRule} aria-hidden="true" />
           <p>
-            <strong>Retirement begins</strong>
+            <strong>{copy.retirementBegins}</strong>
             <span>
-              {view.timeline.markers.retirement.year} · age{" "}
-              {view.timeline.markers.retirement.age}
+              {view.timeline.markers.retirement.year} ·{" "}
+              {messages.common.age(view.timeline.markers.retirement.age)}
             </span>
           </p>
         </div>
@@ -234,9 +240,9 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
       {drawdown.length > 0 ? (
         <section className={styles.group} aria-labelledby="mobile-drawdown">
           <header className={styles.groupHeader}>
-            <p className={styles.eyebrow}>Retirement</p>
-            <h3 id="mobile-drawdown">The drawdown years</h3>
-            <p>Annual balances and the after-tax income those assets support.</p>
+            <p className={styles.eyebrow}>{copy.retirement}</p>
+            <h3 id="mobile-drawdown">{copy.drawdownYears}</h3>
+            <p>{copy.drawdownIntro}</p>
           </header>
           <div className={styles.cards}>
             {drawdown.map((period) => (

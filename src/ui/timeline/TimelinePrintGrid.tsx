@@ -1,9 +1,8 @@
 import type { Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
-import { formatMoney, formatValue } from "../format";
 import { columnLabel } from "../i18n/columns";
-import { useMessages } from "../i18n/context";
+import { useFormatters, useMessages } from "../i18n/context";
 import styles from "./TimelinePrintGrid.module.css";
 
 function PrintTable({
@@ -15,7 +14,9 @@ function PrintTable({
   readonly columns: readonly Column[];
   readonly periods: readonly MobilePeriod[];
 }) {
-  const columnMessages = useMessages().columns;
+  const messages = useMessages();
+  const format = useFormatters();
+  const columnMessages = messages.columns;
   if (periods.length === 0 || columns.length === 0) return null;
   const hasShortfall = periods.some(
     (period) => period.shortfall !== undefined,
@@ -44,14 +45,15 @@ function PrintTable({
             >
               {columns.map((column, index) => (
                 <td key={column.id}>
-                  {formatValue(period.values[column.id], column.format)}
+                  {format.value(period.values[column.id], column.format)}
                   {period.shortfall !== undefined && index === 0 ? (
                     <span className={styles.rowFlag}>
                       <span aria-hidden="true"> †</span>
                       <span className="visually-hidden">
                         {" "}
-                        Below target by {formatMoney(period.shortfall)} in
-                        today&apos;s dollars
+                        {messages.timelineCards.belowTarget(
+                          format.money(period.shortfall),
+                        )}
                       </span>
                     </span>
                   ) : null}
@@ -62,10 +64,7 @@ function PrintTable({
         </tbody>
       </table>
       {hasShortfall ? (
-        <p className={styles.legend}>
-          † After-tax income is below the targeted amount for the year; the gap
-          is in today&apos;s dollars.
-        </p>
+        <p className={styles.legend}>{messages.printGrid.shortfall}</p>
       ) : null}
     </section>
   );
@@ -77,6 +76,8 @@ function PrintTable({
  * table chrome.
  */
 export function TimelinePrintGrid({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const copy = messages.printGrid;
   const periods = mobilePeriods(view);
   const accumulation = periods.filter(
     (period) => period.section === "accumulation",
@@ -87,14 +88,14 @@ export function TimelinePrintGrid({ view }: { readonly view: ScenarioView }) {
 
   return (
     <div className={`print-only ${styles.print}`}>
-      <h2>Timeline</h2>
+      <h2>{copy.timeline}</h2>
       <PrintTable
-        title="Pre-retirement — December position"
+        title={copy.accumulation}
         columns={columnsForView(view, "accumulation", "print")}
         periods={accumulation}
       />
       <PrintTable
-        title="Retirement drawdown"
+        title={copy.drawdown}
         columns={columnsForView(view, "drawdown", "print")}
         periods={drawdown}
       />
