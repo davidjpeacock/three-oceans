@@ -136,7 +136,41 @@ Once enforced, `http://three-oceans.ca/` redirects to HTTPS.
 
 ## 5. Tagging and release workflow
 
-On the merged `main` commit:
+A release has one identity: the `v*` tag. The tag must be created **after** the
+version bump is merged to `main`, and it must point at the merged `main` commit.
+The release workflow checks out that tag and fails before building if the tag
+does not match `package.json`.
+
+The workflow can be invoked four ways. They are not interchangeable:
+
+| Goal | Entry point | Pages | GitHub Release |
+| :--- | :--- | :--- | :--- |
+| Publish a new version | Push a new `v*` tag | Deploys | Creates |
+| Verify an existing tag | **Actions → Release → Run workflow**, `dry_run: true` | No | No |
+| Redeploy an existing tag | **Actions → Release → Run workflow**, `dry_run: false` | Deploys | Creates only if missing |
+| Test release plumbing | **Actions → Release smoke → Run workflow** | No | Draft only; deleted during cleanup |
+
+### 5.1 Prepare the release commit
+
+1. Merge the version bump to `main` and let CI pass. The bump updates all four
+   locations from [section 1](#1-version-locations).
+2. On a clean local `main`, confirm the commit you are about to tag is the one
+   CI verified:
+
+   ```bash
+   git switch main
+   git pull --ff-only
+   git status
+   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+   node -p "require('./package.json').version"
+   ```
+
+3. Confirm the version appears consistently in `package.json`,
+   `package-lock.json`, `src/model/version.ts`, and `DISCLAIMER.md`.
+
+### 5.2 Publish a new version: push the tag
+
+From that merged `main` commit:
 
 ```bash
 VERSION=$(node -p "require('./package.json').version")
@@ -144,7 +178,8 @@ git tag "v${VERSION}"
 git push origin "v${VERSION}"
 ```
 
-The tag-triggered release workflow in `.github/workflows/release.yml`:
+Pushing the tag is the publish action. The release workflow in
+`.github/workflows/release.yml` then:
 
 1. checks out the tag;
 2. fails if the repository is private;
@@ -157,29 +192,49 @@ The tag-triggered release workflow in `.github/workflows/release.yml`:
 8. deploys Pages and creates the GitHub Release with generated notes and
    `three-oceans-v<version>.zip`.
 
-### 5.1 Rehearsing without a tag
+A verify failure leaves the tag in place. Do not delete or move it: the `v*`
+ruleset owns published tags. Re-run the workflow if the failure was transient.
+If the code or toolchain must change, fix forward with a new patch version and a
+new tag.
 
-`release.yml` also accepts `workflow_dispatch` with a `tag` input and a
-`dry_run` flag that defaults to `true`.
+### 5.3 Verify or redeploy an existing tag
 
-- **Verify only.** Dispatch a released tag with the default flag; the gate runs
-  against that tag and nothing is published.
-- **Re-release.** Dispatch the current tag with `dry_run: false` to redeploy
-  Pages and create the release if it does not exist. Dispatch only the tag that
-  is published: an older tag would roll the live site back. An existing release
-  is left untouched.
-- **Release plumbing.** Run the `Release smoke` workflow. It builds the site,
-  creates a draft release on a disposable `smoke-*` tag, checks the asset
-  upload, then deletes the release and any tag it created. A draft release does
-  not publish its tag, so there is usually no tag to remove. It exercises the
-  `gh release` command, token scope, and artifact hand-off without publishing
-  anything, and it does not touch Pages. The run page records the tag, the
-  verified asset, and the cleanup outcome in its summary. If cleanup fails, the
-  step fails and the summary names what to delete by hand.
+Use **Actions → Release → Run workflow** when the version tag already exists.
+The tag is required, it must already be pushed, and the workflow never creates
+or moves one.
+
+- **Verify only.** Leave `dry_run` at its default `true`. The gate runs against
+  the tag and publishes nothing. Use this to rehearse the release, check the
+  toolchain, or confirm a tag still reproduces.
+- **Redeploy.** Set `dry_run: false` to verify, deploy Pages from that tag, and
+  create the GitHub Release if it does not already exist. An existing release
+  and its asset are left untouched. This is also the rollback path, because an
+  older tag rolls the live site back.
+- **Re-run.** Re-running a failed run uses the same tag and inputs. Repeating a
+  `dry_run: false` dispatch deploys Pages again; the release job skips creation
+  when the release already exists.
 
 The dispatch path checks out the tag's tree, so the tag must carry the current
 toolchain files. `v0.9.0` predates `.nvmrc` and fails at **Set up Node**; tags
 created after the Node 26 change are the first that can be dispatched.
+
+### 5.4 Test the release plumbing
+
+Run **Actions → Release smoke → Run workflow** on `main`. This is a plumbing
+test, not a release.
+
+- It builds the current default branch and creates a draft release on a
+  disposable `smoke-*` tag.
+- It verifies that the release is a draft and that the expected zip asset
+  uploaded.
+- It deletes the draft release and any tag it created. A draft release normally
+  does not publish its tag, so there is usually no tag to remove.
+- It does not touch Pages, does not publish a release, and does not validate a
+  version tag or the `v*` ruleset. Use the dispatch path in 5.3 for that.
+
+The run summary records the smoke tag, the verified asset, and the cleanup
+outcome. If cleanup fails, the step fails and the summary names what to remove
+by hand.
 
 A new workflow file cannot be dispatched until it exists on the default branch,
 so `Release smoke` gets its first run after the change merges.
