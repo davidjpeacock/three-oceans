@@ -1,3 +1,4 @@
+import { buildCapacityReport, type CapacityReport } from "../../model/capacity";
 import { columnsForSection, columnsForSurface } from "../../model/columns";
 import type { Column } from "../../model/columns";
 import { buildDebtModel } from "../../model/debt";
@@ -20,6 +21,8 @@ export type MobilePeriod = {
   readonly year: number;
   readonly age: number;
   readonly values: Readonly<Record<string, string | number | boolean>>;
+  /** After-tax target gap for this year, in today's dollars. */
+  readonly shortfall?: number;
 };
 
 export type ScenarioView = {
@@ -35,6 +38,7 @@ export type ScenarioView = {
   readonly hasDebt: boolean;
   readonly hasDbPensions: boolean;
   readonly hasGovernmentBenefits: boolean;
+  readonly capacity: CapacityReport | null;
   readonly lastBalance: number;
 };
 
@@ -80,6 +84,11 @@ export function buildScenarioView(
     debt.rollover.projection,
   );
   const drawdown = buildDrawdown(scenario, today, projection);
+  const capacity = buildCapacityReport(scenario, today, {
+    projection,
+    drawdown,
+    rollover: debt.rollover.projection,
+  });
   const timeline = buildTimeline({ scenario, projection, drawdown, debt });
 
   const monthlyRows = timeline.rows.filter(
@@ -105,6 +114,7 @@ export function buildScenarioView(
     hasGovernmentBenefits:
       scenario.assumptions.cpp.baseAt65 > 0 ||
       scenario.assumptions.oas.baseAt65 > 0,
+    capacity,
     lastBalance: numeric(lastRow?.values["portfolio.balance"]),
   };
 }
@@ -160,14 +170,26 @@ export function mobilePeriods(view: ScenarioView): MobilePeriod[] {
     values: row.values,
   }));
 
-  const drawdown = view.annualRows.map((row) => ({
-    key: `a-${row.key}`,
-    section: "drawdown" as const,
-    period: String(numeric(row.values["timeline.year"])),
-    year: numeric(row.values["timeline.year"]),
-    age: numeric(row.values["timeline.age"]),
-    values: row.values,
-  }));
+  const shortfallByYear = new Map(
+    (view.capacity?.shortfalls ?? []).map((entry) => [
+      entry.year,
+      entry.shortfall,
+    ]),
+  );
+
+  const drawdown = view.annualRows.map((row) => {
+    const year = numeric(row.values["timeline.year"]);
+    const shortfall = shortfallByYear.get(year);
+    return {
+      key: `a-${row.key}`,
+      section: "drawdown" as const,
+      period: String(year),
+      year,
+      age: numeric(row.values["timeline.age"]),
+      values: row.values,
+      ...(shortfall === undefined ? {} : { shortfall }),
+    };
+  });
 
   return [...accumulation, ...drawdown];
 }

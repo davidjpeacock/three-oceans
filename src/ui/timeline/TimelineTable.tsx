@@ -2,7 +2,7 @@ import { useId } from "react";
 
 import type { Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
-import { formatValue } from "../format";
+import { formatMoney, formatValue } from "../format";
 import styles from "./TimelineTable.module.css";
 
 type ColumnGroup = {
@@ -31,6 +31,8 @@ type TimelineTableProps = {
   readonly columns: readonly Column[];
   readonly caption: string;
   readonly ariaLabel: string;
+  /** After-tax target gaps keyed by calendar year, in today's dollars. */
+  readonly shortfalls?: ReadonlyMap<number, number>;
 };
 
 export function TimelineTable({
@@ -38,6 +40,7 @@ export function TimelineTable({
   columns,
   caption,
   ariaLabel,
+  shortfalls,
 }: TimelineTableProps) {
   const groups = groupColumns(columns);
   const captionId = useId();
@@ -80,19 +83,41 @@ export function TimelineTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.key}>
-                {columns.map((column, index) => (
-                  <td
-                    key={column.id}
-                    className={index === 0 ? styles.stickyColumn : undefined}
-                    data-format={column.format}
-                  >
-                    {formatValue(row.values[column.id], column.format)}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const year = Number(row.values["timeline.year"]);
+              const shortfall = shortfalls?.get(year);
+              return (
+                <tr
+                  key={row.key}
+                  className={
+                    shortfall === undefined ? undefined : styles.shortfallRow
+                  }
+                  data-shortfall={
+                    shortfall === undefined ? undefined : "true"
+                  }
+                >
+                  {columns.map((column, index) => (
+                    <td
+                      key={column.id}
+                      className={index === 0 ? styles.stickyColumn : undefined}
+                      data-format={column.format}
+                    >
+                      {formatValue(row.values[column.id], column.format)}
+                      {index === 0 && shortfall !== undefined ? (
+                        <span className={styles.rowFlag}>
+                          <span aria-hidden="true"> †</span>
+                          <span className="visually-hidden">
+                            {" "}
+                            Below target by {formatMoney(shortfall)} in
+                            today&apos;s dollars
+                          </span>
+                        </span>
+                      ) : null}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -79,6 +79,21 @@
   box-shadow: var(--shadow-soft);
 }
 
+.card[data-shortfall] {
+  border-color: var(--warning-line);
+}
+
+.shortfall {
+  margin: 0 0 0.7rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--warning-line);
+  border-radius: var(--radius-md);
+  background: var(--warning-wash);
+  color: var(--warning);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
 .cardHeader {
   display: flex;
   align-items: baseline;
