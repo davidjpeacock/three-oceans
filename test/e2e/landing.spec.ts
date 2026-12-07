@@ -81,6 +81,32 @@ test("shows a debt-only sample without retirement surfaces", async ({
   ).toHaveCount(0);
 });
 
+test("opens the already-retired sample without an accumulation runway", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Already retired/ }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Already retired" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Retired at 65 · modeled from age \d+/).last(),
+  ).toBeVisible();
+
+  const summary = page.getByRole("region", { name: "Plan summary" });
+  await expect(summary.getByText("Portfolio today")).toBeVisible();
+  await expect(summary.getByText("Portfolio at retirement")).toHaveCount(0);
+  await expect(page.getByText("Monthly detail")).toHaveCount(0);
+  await expect(
+    page.getByText("Drawdown start", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /inside the drawdown/i }),
+  ).toBeVisible();
+});
+
 test("flags drawdown years that fall below the after-tax target", async ({
   page,
 }) => {

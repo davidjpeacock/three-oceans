@@ -941,6 +941,7 @@ export function ScenarioForm({
               onChange={(value) => updateIdentity({ planStartAge: value })}
               onBlur={() => markTouched("you.planStartAge")}
               error={errorFor("you.planStartAge")}
+              hint="50–109. Once your age today reaches this value, drawdown starts January 1 of next year."
             />
             <TextField
               path="you.planEndAge"
@@ -1060,7 +1061,7 @@ export function ScenarioForm({
               }
               onBlur={() => markTouched("assumptions.horizon.unit")}
               error={errorFor("assumptions.horizon.unit")}
-              hint="The projection auto-extends to the drawdown opening month."
+              hint="Used for projection-only plans; a drawdown plan runs to the drawdown start."
             />
           </div>
 

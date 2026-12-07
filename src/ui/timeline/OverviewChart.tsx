@@ -100,7 +100,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
     ...(view.hasDrawdown
       ? [
           {
-            label: "Retirement",
+            label: view.timeline.retired ? "Drawdown start" : "Retirement",
             color: chartColors.target,
             dashed: true,
           },
@@ -134,13 +134,20 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
       title="Net worth over time"
       description={
         view.hasDrawdown
-          ? "Pre-retirement, retirement drawdown, and debt freedom in one continuous line."
-          : "The pre-retirement projection, before any retirement drawdown begins."
+          ? view.timeline.retired
+            ? "Drawdown from today's balances, with debt freedom in the same view."
+            : "Pre-retirement, retirement drawdown, and debt freedom in one continuous line."
+          : view.timeline.retired
+            ? "A projection-only timeline; no account or pension enters drawdown."
+            : "The pre-retirement projection, before any retirement drawdown begins."
       }
       legend={legend}
       table={{
-        caption:
-          "Net worth by period. Monthly before retirement, annual in retirement.",
+        caption: view.timeline.retired
+          ? view.hasDrawdown
+            ? "Net worth by period, annual through the drawdown years."
+            : "Net worth by month for a projection-only plan."
+          : "Net worth by period. Monthly before retirement, annual in retirement.",
         columns: [
           { key: "year", label: "Year" },
           { key: "age", label: "Age", format: "age" },

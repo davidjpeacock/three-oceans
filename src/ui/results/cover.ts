@@ -64,12 +64,15 @@ export function buildCover(view: ScenarioView): CoverModel | null {
 
   if (view.hasDrawdown) {
     const debtFree = summary.debtFree;
+    const retired = view.timeline.retired;
 
     return {
       primary: {
-        label: "Portfolio at retirement",
+        label: retired ? "Portfolio today" : "Portfolio at retirement",
         value: formatMoney(summary.retirementBalance),
-        sub: `At age ${view.scenario.you.planStartAge}`,
+        sub: retired
+          ? `Retired at ${view.scenario.you.planStartAge}`
+          : `At age ${view.scenario.you.planStartAge}`,
       },
       secondary: debtFree
         ? {

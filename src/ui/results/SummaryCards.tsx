@@ -16,6 +16,8 @@ type Card = {
 function buildCards(view: ScenarioView): Card[] {
   const cards: Card[] = [];
   const { summary, markers } = view.timeline;
+  const retired = view.timeline.retired;
+  const startAge = markers.retirement.age;
 
   if (summary.debtFree) {
     cards.push({
@@ -30,9 +32,11 @@ function buildCards(view: ScenarioView): Card[] {
   if (view.hasDrawdown) {
     cards.push({
       id: "retirement-balance",
-      label: "Portfolio at retirement",
+      label: retired ? "Portfolio today" : "Portfolio at retirement",
       value: formatMoney(summary.retirementBalance),
-      sub: `At age ${view.scenario.you.planStartAge}`,
+      sub: retired
+        ? `Retired at ${view.scenario.you.planStartAge}`
+        : `At age ${view.scenario.you.planStartAge}`,
     });
 
     if (summary.firstDrawdownProjectedIncome !== null) {
@@ -99,10 +103,14 @@ function buildCards(view: ScenarioView): Card[] {
   cards.push({
     id: "plan-horizon",
     label: "Plan horizon",
-    value: `Age ${view.scenario.you.planStartAge} → ${view.scenario.you.planEndAge}`,
+    value: `Age ${startAge} → ${view.scenario.you.planEndAge}`,
     sub: view.hasDrawdown
-      ? "Monthly before retirement, annual during drawdown"
-      : "Pre-retirement projection",
+      ? retired
+        ? "Annual drawdown from today's balances"
+        : "Monthly before retirement, annual during drawdown"
+      : view.timeline.retired
+        ? "Projection-only plan"
+        : "Pre-retirement projection",
   });
 
   return cards;

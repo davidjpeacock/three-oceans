@@ -23,6 +23,19 @@ describe("buildCover", () => {
     expect(cover?.sparkline.length).toBeGreaterThan(1);
   });
 
+  it("leads an already-retired plan with today's portfolio", () => {
+    const sample = sampleById("already-retired");
+    if (!sample) throw new Error("missing already-retired sample");
+
+    const view = buildScenarioView(sample.scenario, "2026-12-07");
+    const cover = buildCover(view);
+
+    expect(cover).not.toBeNull();
+    expect(cover?.primary.label).toBe("Portfolio today");
+    expect(cover?.primary.sub).toBe("Retired at 65");
+    expect(cover?.duplicateCardIds).toContain("retirement-balance");
+  });
+
   it("leads a debt-only plan with the payoff date and starting debt", () => {
     const sample = sampleById("debt-payoff-only");
     if (!sample) throw new Error("missing debt-only sample");

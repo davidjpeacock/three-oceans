@@ -80,6 +80,31 @@ describe("ResultsView", () => {
     ).toHaveLength(2);
   });
 
+  it("describes an already-retired plan from today's balances", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "already-retired",
+    );
+    if (!sample) throw new Error("missing already-retired sample");
+
+    render(
+      <ResultsView
+        scenario={sample.scenario}
+        today="2026-12-07"
+        title="Already retired"
+        description="A synthetic retired plan."
+      />,
+    );
+
+    expect(
+      screen.getAllByText(/Retired at 65 · modeled from age 78/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText("Portfolio today")).toBeInTheDocument();
+    expect(screen.queryByText("Portfolio at retirement")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Drawdown start").length).toBeGreaterThan(0);
+    expect(screen.getByText("Age 78 → 95")).toBeInTheDocument();
+    expect(screen.queryByText("Monthly detail")).not.toBeInTheDocument();
+  });
+
   it("puts the primary sample actions in the content", () => {
     render(
       <ResultsView
