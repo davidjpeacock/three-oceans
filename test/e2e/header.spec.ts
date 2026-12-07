@@ -89,6 +89,20 @@ test.describe("mobile header", () => {
         `Samples overlaps More at ${width}px`,
       ).toBeLessThanOrEqual(moreBox.x);
 
+      await expect(
+        page.getByRole("link", { name: /Three Oceans/ }),
+      ).toBeVisible();
+
+      if (width < 360) {
+        await expect(
+          page.getByRole("button", { name: "Switch to French" }),
+        ).toBeVisible();
+      } else {
+        await expect(
+          page.getByRole("button", { name: "English" }),
+        ).toBeVisible();
+      }
+
       const bodyWidth = await page.evaluate(
         () => document.body.scrollWidth,
       );

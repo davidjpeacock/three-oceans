@@ -1,10 +1,29 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider } from "../i18n/provider";
 import type { Locale } from "../i18n/locale";
 import { LanguageSwitch } from "./LanguageSwitch";
+
+const originalMatchMedia = window.matchMedia;
+
+function useNarrowViewport() {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: query.includes("359px"),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
 
 function Harness() {
   const [locale, setLocale] = useState<Locale>("en-CA");
@@ -14,6 +33,14 @@ function Harness() {
     </I18nProvider>
   );
 }
+
+afterEach(() => {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: originalMatchMedia,
+  });
+});
 
 describe("LanguageSwitch", () => {
   it("switches the locale and announces the change", () => {
@@ -37,4 +64,21 @@ describe("LanguageSwitch", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
+  it("collapses to one swap control on the narrowest screens", () => {
+    useNarrowViewport();
+    render(<Harness />);
+
+    const swap = screen.getByRole("button", { name: "Switch to French" });
+    expect(swap).toHaveTextContent("FR");
+
+    fireEvent.click(swap);
+
+    expect(
+      screen.getByRole("button", { name: "Passer à l'anglais" }),
+    ).toHaveTextContent("EN");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Langue changée pour Français.",
+    );
+  });
+
 });

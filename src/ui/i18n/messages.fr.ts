@@ -42,6 +42,8 @@ export const fr: Messages = {
     label: "Langue",
     english: "English",
     french: "Français",
+    switchToEnglish: "Passer à l'anglais",
+    switchToFrench: "Passer au français",
     changed: (language: string) => `Langue changée pour ${language}.`,
   },
   common: {
