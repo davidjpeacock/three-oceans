@@ -56,6 +56,22 @@ test.describe("French locale", () => {
     );
   });
 
+  test("keeps the French mobile header controls clear", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const samples = page.getByRole("button", { name: /^Exemples/ });
+    const more = page.getByRole("button", { name: "Plus" });
+    const samplesBox = await samples.boundingBox();
+    const moreBox = await more.boundingBox();
+    if (!samplesBox || !moreBox) throw new Error("missing header control");
+
+    expect(samplesBox.x + samplesBox.width).toBeLessThanOrEqual(moreBox.x);
+
+    const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
+    expect(bodyWidth).toBeLessThanOrEqual(391);
+  });
+
   test("prints the French masthead and table labels", async ({ page }) => {
     await page.goto("/");
     await page.emulateMedia({ media: "print" });
