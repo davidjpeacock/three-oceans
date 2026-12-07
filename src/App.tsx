@@ -347,8 +347,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }, []);
 
   const evaluation = useMemo(
-    () => (draft ? evaluateDraft(draft) : null),
-    [draft],
+    () => (draft ? evaluateDraft(draft, messages) : null),
+    [draft, messages],
   );
 
   const savedScenario = evaluation?.scenario ?? null;
@@ -599,7 +599,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
             {notice.problems.slice(0, 8).map((problem) => (
               <li key={`${problem.path}-${problem.message}`}>
                 <strong>
-                  {draft ? fieldLabel(problem.path, draft) : problem.path}
+                  {draft ? fieldLabel(problem.path, draft, messages) : problem.path}
                 </strong>
                 : {problem.message}
               </li>

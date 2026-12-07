@@ -50,7 +50,7 @@ export function PlanStatus({
   const messages = useMessages();
   const format = useFormatters();
   const first = errors[0];
-  const nextLabel = first ? fieldLabel(first.path, draft) : "";
+  const nextLabel = first ? fieldLabel(first.path, draft, messages) : "";
   let nextDetail = first?.message ?? "";
   if (first && nextDetail.startsWith(`${nextLabel}: `)) {
     nextDetail = nextDetail.slice(nextLabel.length + 2);

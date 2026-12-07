@@ -748,7 +748,7 @@ export function ScenarioForm({
                     focusProblem(error.path);
                   }}
                 >
-                  <strong>{fieldLabel(error.path, draft)}</strong>:{" "}
+                  <strong>{fieldLabel(error.path, draft, messages)}</strong>:{" "}
                   {error.message}
                 </a>
               </li>
@@ -776,7 +776,7 @@ export function ScenarioForm({
                     focusProblem(warning.path);
                   }}
                 >
-                  <strong>{fieldLabel(warning.path, draft)}</strong>:{" "}
+                  <strong>{fieldLabel(warning.path, draft, messages)}</strong>:{" "}
                   {warning.message}
                 </a>
               </li>
@@ -1753,18 +1753,14 @@ export function ScenarioForm({
 
         <div className={styles.formActions}>
           <Button variant="primary" type="submit">
-            View results
+            {copy.viewResults}
           </Button>
           <Button variant="quiet" onClick={onBackToGallery}>
-            Back to samples
+            {copy.backToSamples}
           </Button>
           {evaluation.warnings.length > 0 ? (
             <p className={styles.formWarning}>
-              {evaluation.warnings.length}{" "}
-              {evaluation.warnings.length === 1
-                ? "warning is"
-                : "warnings are"}{" "}
-              shown above.
+              {copy.warningsShown(evaluation.warnings.length)}
             </p>
           ) : null}
         </div>
