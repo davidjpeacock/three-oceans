@@ -2,7 +2,6 @@ import type { ProvinceCode, Scenario } from "./scenario";
 
 export const DEFAULT_SETTINGS = {
   currency: "CAD",
-  locale: "en-CA",
 } as const;
 
 export const DEFAULT_ASSUMPTIONS = {
@@ -35,7 +34,7 @@ export type NewScenarioIdentity = {
  */
 export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: identity.updatedAt,
     settings: { ...DEFAULT_SETTINGS },
     you: {

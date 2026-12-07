@@ -36,7 +36,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(1);
+    expect(scenario.schemaVersion).toBe(2);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -164,13 +164,24 @@ describe("validation", () => {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(1);
+    expect(scenario.schemaVersion).toBe(2);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 2 }),
+      migrate({ ...baseScenario(), schemaVersion: 3 }),
     ).toThrow(ScenarioMigrationError);
+  });
+
+  it("migrates version 1 by dropping the unused formatting locale", () => {
+    const legacy = {
+      ...baseScenario(),
+      schemaVersion: 1,
+      settings: { currency: "CAD", locale: "fr-CA" },
+    };
+    const scenario = migrate(legacy);
+    expect(scenario.schemaVersion).toBe(2);
+    expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 
   it("rejects a non-object document", () => {

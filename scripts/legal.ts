@@ -340,6 +340,14 @@ export const PAGE_STYLES = `
     }
     hr { margin: 2rem 0; border: 0; border-top: 1px solid #ddd6c9; }
     .legal-summary { margin: 0 0 1.5rem; color: #4c4842; }
+    .legal-language {
+      margin: 0 0 1.5rem;
+      padding: 0.6rem 0.8rem;
+      border-left: 3px solid #b9b0a1;
+      background: #f7f4ee;
+      color: #4c4842;
+      font-size: 0.86rem;
+    }
     .legal-source { margin: 2rem 0 0; color: #7a7367; font-size: 0.78rem; }
     .page-footer {
       margin-top: 1.5rem;
@@ -404,6 +412,10 @@ export function renderPageShell({
       ${nav}
       <h1>${escapeHtml(title)}</h1>
       <p class="legal-summary">${escapeHtml(summary)}</p>
+      <p class="legal-language">
+        This page is available in English only.
+        <span lang="fr">Cette page est disponible en anglais seulement.</span>
+      </p>
       ${body}
       ${source ?? ""}
     </main>

@@ -73,7 +73,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const messages = useMessages();
-  const mobile = useMediaQuery("(max-width: 860px)");
+  const mobile = useMediaQuery("(max-width: 1120px)");
   const [hidden, setHidden] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [topbarHeight, setTopbarHeight] = useState(0);

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useI18n } from "../i18n/context";
 import type { Locale } from "../i18n/locale";
+import { messagesFor } from "../i18n/messages";
 import styles from "./LanguageSwitch.module.css";
 
 /**
@@ -15,11 +16,12 @@ export function LanguageSwitch() {
   function choose(next: Locale): void {
     if (next === locale) return;
     setLocale(next);
+    const nextMessages = messagesFor(next);
     setAnnouncement(
-      messages.language.changed(
+      nextMessages.language.changed(
         next === "fr-CA"
-          ? messages.language.french
-          : messages.language.english,
+          ? nextMessages.language.french
+          : nextMessages.language.english,
       ),
     );
   }

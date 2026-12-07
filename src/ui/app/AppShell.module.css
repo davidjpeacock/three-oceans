@@ -160,7 +160,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .topbar {
     flex-wrap: nowrap;
     gap: 0.45rem;
@@ -232,7 +232,7 @@
   }
 }
 
-@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 1120px) and (prefers-reduced-motion: reduce) {
   .topbar {
     transition: none;
   }

@@ -71,7 +71,6 @@ const updatedAtSchema = z
 const settingsSchema = z
   .object({
     currency: z.literal("CAD"),
-    locale: z.string().min(2),
   })
   .strict();
 
@@ -227,7 +226,7 @@ export type ScenarioEvent = z.infer<typeof eventSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     updatedAt: updatedAtSchema,
     settings: settingsSchema,
     you: youSchema,

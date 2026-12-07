@@ -1,0 +1,979 @@
+import type { Messages } from "./messages.en";
+
+export const fr: Messages = {
+  samples: {
+    "public-sector-pension": {
+      name: "Rente du secteur public",
+      description:
+        "Une rente à prestations déterminées, de l'épargne enregistrée, un régime immobilisé et deux dettes.",
+    },
+    "renter-car-loan": {
+      name: "Locataire célibataire avec un prêt auto",
+      description:
+        "Un portefeuille modeste, des cotisations régulières et un prêt auto à rembourser avant la retraite.",
+    },
+    "debt-payoff-only": {
+      name: "Remboursement de dettes seulement",
+      description:
+        "Aucun placement ni rente — seulement une carte de crédit et un prêt auto, avec un plan pour les rembourser.",
+    },
+    "late-starter": {
+      name: "Départ tardif, épargne de rattrapage",
+      description:
+        "Commence au début de la cinquantaine avec un petit REER, une cotisation mensuelle élevée et aucune dette.",
+    },
+    "lira-job-change": {
+      name: "CRI lors d'un changement d'emploi",
+      description:
+        "Une rente immobilisée d'un ancien employeur, un nouveau REER et un petit CELI.",
+    },
+    "already-retired": {
+      name: "Déjà à la retraite",
+      description:
+        "Un FERR, le RPC et la SV déjà en vigueur, avec un décaissement à partir des soldes d'aujourd'hui.",
+    },
+  },
+  meta: {
+    title: "Three Oceans — Planificateur canadien de retraite et de remboursement de dettes",
+    description:
+      "Three Oceans modélise le revenu de retraite et le remboursement de dettes au Canada dans votre navigateur. Rien n'est téléversé.",
+  },
+  language: {
+    label: "Langue",
+    english: "English",
+    french: "Français",
+    changed: (language: string) => `Langue changée pour ${language}.`,
+  },
+  common: {
+    age: (age: number) => `Âge ${Math.round(age)}`,
+    today: "aujourd'hui",
+    notReached: "Non atteint",
+    yes: "Oui",
+    no: "Non",
+  },
+  columns: {
+    core: {
+      "timeline.period": "Période",
+      "timeline.year": "Année",
+      "timeline.month": "Mois",
+      "timeline.age": "Âge",
+      "portfolio.balance": "Valeur nette",
+      "portfolio.netFlow": "Flux de trésorerie du portefeuille",
+      "portfolio.growth": "Croissance du portefeuille",
+      "summary.netIncome": "Revenu après impôt",
+      "series.targetNet": "Revenu après impôt cible",
+      "summary.totalGross": "Revenu brut total",
+      "summary.tax": "Impôt estimé",
+      "summary.portfolioWithdrawal": "Retrait du portefeuille",
+      "summary.totalEndBalance": "Portefeuille restant",
+      "gov.cpp": "RPC/RRQ",
+      "gov.oas": "SV",
+      "gov.total": "Prestations gouvernementales",
+      "series.government": "Prestations gouvernementales",
+      "series.dbPension": "Rente PD",
+      "series.lifDraw": "Retrait FRV",
+      "series.rrifDraw": "Retrait FERR",
+      "series.rrspDraw": "Retrait REER",
+      "series.tfsaDraw": "Retrait CELI",
+      "series.totalGross": "Brut total",
+      "series.tax": "Impôt",
+      "series.netIncome": "Revenu net",
+      "series.totalEndBalance": "Solde de fin total",
+      "series.lifEndBalance": "Solde de fin du FRV",
+      "series.rrifEndBalance": "Solde de fin du FERR",
+      "series.rrspEndBalance": "Solde de fin du REER",
+      "series.tfsaEndBalance": "Solde de fin du CELI",
+      "pension.lifetime": "Rente PD viagère",
+      "pension.bridge": "Raccordement PD",
+      "pension.total": "Rente PD totale",
+      "debt.total.remainingDebt": "Dette restante",
+      "debt.total.cumulativeInterest": "Intérêts cumulés sur la dette",
+      "debt.total.payment": "Paiement de la dette",
+      "debt.total.principal": "Capital de la dette",
+      "debt.total.interest": "Intérêts de la dette",
+      "debtBaseline.total.remainingDebt": "Dette restante aux minimums seulement",
+      "debtBaseline.total.payment": "Paiement aux minimums seulement",
+      "debtBaseline.total.principal": "Capital aux minimums seulement",
+      "debtBaseline.total.interest": "Intérêts aux minimums seulement",
+      "debtBaseline.total.cumulativeInterest":
+        "Intérêts cumulés aux minimums seulement",
+    },
+    accountField: {
+      balance: "solde",
+      netFlow: "flux de trésorerie",
+      growth: "croissance",
+    },
+    accountDrawField: {
+      startBalance: "Solde de départ",
+      craMinRate: "Minimum de l'ARC (%)",
+      craMin: "Minimum de l'ARC",
+      lifMaxRate: "Maximum du FRV (%)",
+      minDraw: "Retrait minimal",
+      maxDraw: "Maximum du FRV",
+      extraDraw: "Retrait supplémentaire",
+      overflowDraw: "Retrait excédentaire",
+      endBalance: "Solde de fin",
+      withdrawal: "Retrait du CELI",
+    },
+    loanField: {
+      paid: "payé",
+      principal: "capital",
+      interest: "intérêts",
+      endBalance: "solde de fin",
+    },
+    loanBaselineField: {
+      paid: "payé aux minimums seulement",
+      principal: "capital aux minimums seulement",
+      interest: "intérêts aux minimums seulement",
+      endBalance: "solde aux minimums seulement",
+    },
+    group: {
+      timeline: "Chronologie",
+      summary: "Sommaire",
+      preRetirement: "Préretraite",
+      government: "Gouvernement",
+      dbPension: "Rente PD",
+      chartSeries: "Séries du graphique",
+      debt: "Dette",
+      debtBaseline: "Dette aux minimums seulement",
+    },
+  },
+  shell: {
+    skipLinks: "Liens d'évitement",
+    skipToContent: "Passer au contenu",
+    brandLabel:
+      "Three Oceans — Planificateur canadien de retraite et de remboursement de dettes",
+    brandTagline:
+      "Planificateur canadien de retraite et de remboursement de dettes",
+    more: "Plus",
+  },
+  nav: {
+    planViews: "Vues du plan",
+    samples: "Exemples",
+    draftNeedsAttention: "Votre brouillon demande votre attention",
+    fixOutstanding: "Corrigez les champs en attente",
+    yourSavedPlan: "Votre plan enregistré",
+    autosavedBrowser: "Enregistré automatiquement dans ce navigateur",
+    sampleScenarios: "Scénarios d'exemple",
+    debtPayoff: "remboursement de dettes",
+    retirementAt: (age: number) => `retraite à ${age} ans`,
+    browseAll: "Parcourir tous les exemples",
+    browseMeta:
+      "Comparez des points de départ et reprenez un brouillon enregistré",
+    startNew: "Créer un nouveau plan",
+    startNewMeta: "Commencez avec votre date de naissance et votre province",
+    backToResults: "Retour aux résultats",
+    newPlan: "Nouveau plan",
+  },
+  files: {
+    downloadJson: "Télécharger le JSON",
+    importJson: "Importer un JSON",
+    importAria: "Importer un fichier JSON de Three Oceans",
+  },
+  firstRun: {
+    intro:
+      "Première visite? Three Oceans est un modèle canadien de retraite et de dettes; tout s'exécute dans votre navigateur.",
+    dismiss: "Fermer",
+    dismissAria: "Fermer l'introduction",
+  },
+  planStatus: {
+    notAutosaved: "Pas encore enregistré automatiquement.",
+    saving: "Enregistrement dans ce navigateur…",
+    autosaved: (at: string) => `Enregistré automatiquement dans ce navigateur ${at}`,
+    lastSaved: (at: string) => `Dernier enregistrement dans un fichier ${at}`,
+    loaded: (at: string) => `Chargé depuis un fichier ${at}`,
+    notSaved: "Pas encore enregistré dans un fichier.",
+    durableSave:
+      "Le fichier est la sauvegarde durable; le stockage du navigateur n'est qu'un espace temporaire.",
+    next: "Suivant :",
+    fieldNeedsAttention: "Ce champ demande votre attention",
+    fieldsNeedAttention: (count: number) =>
+      `${count} champs demandent votre attention`,
+    beforeExport: "avant de pouvoir exporter ce plan.",
+    downloadCopy: "Télécharger une copie",
+  },
+  footer: {
+    disclaimer:
+      "Modélisation à des fins pédagogiques seulement. Ne constitue pas un conseil financier, fiscal ou juridique.",
+    readDisclaimer: "Lire l'avis complet",
+    model: "Ce que le modèle fait",
+    legalNav: "Mentions légales",
+    license: "Licence",
+    thirdParty: "Avis de tiers",
+    source: "Code source",
+    legalNote:
+      "Les pages juridiques sont disponibles en anglais seulement.",
+    meta: (version: string, engine: string) =>
+      `Three Oceans v${version} · moteur ${engine} · © 2026 David Peacock et Melanie Burns · GPL-3.0-only`,
+    printSource: (url: string) => `Code source : ${url}`,
+  },
+  app: {
+    debtOnlyTitle: "Votre plan de remboursement de dettes",
+    retirementTitle: "Votre plan de retraite",
+    samplePlan: "Plan exemple",
+    savedPlan: "Plan enregistré",
+    makeItYours: "Personnalisez-le",
+    startFromScratch: "Partir de zéro",
+    editPlan: "Modifier le plan",
+    printReport: "Imprimer le rapport",
+    customizeSample: "Personnaliser cet exemple",
+    customizeExportHint:
+      "Personnalisez cet exemple avant de le télécharger.",
+    dismiss: "Fermer",
+    andMore: (count: number) => `Et ${count} de plus.`,
+    description: {
+      retirementAt: (age: number) => `retraite à ${age} ans`,
+      planToAge: (age: number) => `plan jusqu'à ${age} ans`,
+      accounts: (count: number) =>
+        `${count} ${count === 1 ? "compte" : "comptes"}`,
+      loans: (count: number) => `${count} ${count === 1 ? "prêt" : "prêts"}`,
+      pensions: (count: number) =>
+        `${count} ${count === 1 ? "rente PD" : "rentes PD"}`,
+      debtOnly: (
+        province: string,
+        loans: string,
+        total: string,
+        strategy: string,
+      ) => `${province} · ${loans} · ${total} · ${strategy}.`,
+      summary: (parts: readonly string[]) => `${parts.join(" · ")}.`,
+    },
+  },
+  notices: {
+    replaceConfirm:
+      "Remplacer le plan actuel par ce point de départ? Téléchargez une copie d'abord si vous en avez besoin.",
+    sampleCopiedTitle: "Exemple copié dans votre plan",
+    sampleCopied: (name: string) =>
+      `Vous travaillez maintenant avec une copie de « ${name} ». Modifiez les champs ou téléchargez le JSON quand vous êtes prêt.`,
+    emptyStartedTitle: "Plan vide créé",
+    emptyStarted:
+      "Commencez par votre date de naissance et votre province. Ajoutez des comptes, des dettes, des rentes et des événements seulement s'ils s'appliquent.",
+    discardConfirm:
+      "Supprimer le brouillon enregistré? Cela le retire de ce navigateur; un fichier JSON téléchargé n'est pas touché.",
+    discardedTitle: "Brouillon enregistré supprimé",
+    discarded: "Ce navigateur ne contient plus de brouillon enregistré.",
+    tooLargeTitle: "Ce fichier est trop volumineux",
+    tooLarge:
+      "Les fichiers de scénario de Three Oceans sont de petits documents JSON. Vérifiez que vous avez choisi le bon fichier.",
+    unreadableTitle: "Le fichier n'a pas pu être lu",
+    unreadable:
+      "Essayez de choisir le fichier de nouveau ou téléchargez une nouvelle copie.",
+    invalidJsonTitle: "Ce fichier n'est pas un JSON valide",
+    migrationTitle: "Ce scénario n'a pas pu être importé",
+    fieldsAttentionTitle: "Ce scénario contient des champs à corriger",
+    invalidJson:
+      "Choisissez un fichier JSON exporté de Three Oceans. Votre plan actuel n'a pas été modifié.",
+    migrationMessage: (message: string) =>
+      `${message} Votre plan actuel n'a pas été modifié.`,
+    fieldsAttention:
+      "Le fichier n'a pas été importé. Corrigez les champs nommés et réessayez. Votre plan actuel n'a pas été modifié.",
+    importedTitle: "Plan importé",
+    importedWarnings: (count: number) =>
+      `Le fichier a été chargé. ${count} ${
+        count === 1 ? "avertissement est" : "avertissements sont"
+      } affiché${count === 1 ? "" : "s"} dans le formulaire du plan.`,
+    importedReady: "Le fichier a été chargé et est prêt à être modifié.",
+    exportNotReadyTitle: "Ce plan n'est pas prêt à être exporté",
+    exportNotReady:
+      "Personnalisez un exemple ou corrigez les champs indiqués dans le formulaire avant de télécharger le fichier JSON.",
+    downloadFailedTitle: "Le téléchargement n'a pas pu être créé",
+    downloadFailed:
+      "Ce navigateur a bloqué le téléchargement. Réessayez ou utilisez un autre navigateur.",
+    corruptTitle: "Le brouillon enregistré n'a pas pu être lu",
+    autosaveUnavailableTitle: "L'enregistrement automatique est indisponible",
+    discardSavedDraft: "Supprimer le brouillon enregistré",
+  },
+  gallery: {
+    skipStart: "Passer aux options de départ",
+    exportHint:
+      "Commencez ou reprenez un plan avant de télécharger un fichier.",
+    eyebrow: "Three Oceans",
+    title: "Commencez avec un plan, pas une page blanche.",
+    lede:
+      "Bâtissez un plan de retraite et de remboursement de dettes au Canada dans votre navigateur. Choisissez un exemple à explorer, reprenez un brouillon enregistré ou partez de zéro. Rien n'est téléversé.",
+    startFromScratch: "Partir de zéro",
+    browseSamples: "Parcourir les exemples",
+    sampleScenarios: "Scénarios d'exemple",
+    tryStartingPoint: "Essayez un point de départ",
+    samplesIntro:
+      "Ce sont des exemples synthétiques pour une seule personne. Ils montrent différents mélanges d'épargne enregistrée, de dettes, de rentes et de régimes immobilisés.",
+    fromScratch: "À partir de zéro",
+    buildYourOwn: "Bâtissez votre propre plan",
+    emptyIntro:
+      "Commencez avec un plan vide et ajoutez seulement les éléments qui s'appliquent à vous. Le formulaire demandera votre date de naissance et votre province avant de pouvoir projeter quoi que ce soit.",
+    startEmpty: "Créer un plan vide",
+    backToSamples: "Retour aux exemples",
+    preview: "Aperçu de cet exemple",
+    autosave: "Enregistrement automatique",
+    continueSaved: "Reprendre votre plan enregistré",
+    continuePlanning: "Continuer la planification",
+    discardSaved: "Supprimer le brouillon enregistré",
+    savedInBrowser: (at: string) => `Enregistré dans ce navigateur ${at}`,
+    savedPlan: (province: string, age: number, accounts: string) =>
+      `${province} · plan jusqu'à ${age} ans · ${accounts}`,
+    draftErrors: (count: number) =>
+      `Le brouillon enregistré contient ${count} ${
+        count === 1 ? "champ" : "champs"
+      } à corriger.`,
+    accounts: (count: number) =>
+      `${count} ${count === 1 ? "compte" : "comptes"}`,
+    debts: (count: number) => `${count} ${count === 1 ? "dette" : "dettes"}`,
+    pensions: (count: number) =>
+      `${count} ${count === 1 ? "rente PD" : "rentes PD"}`,
+    noAccounts: "Aucun compte pour l'instant",
+    debtPayoffFocus: "axé sur le remboursement de dettes",
+    retirementAt: (age: number) => `retraite à ${age} ans`,
+    topUp: (amount: string) => `${amount}/mois de versement supplémentaire`,
+    birth: (month: string) => `naissance en ${month}`,
+  },
+  results: {
+    skipToSummary: "Passer au sommaire du plan",
+    nav: {
+      overview: "Aperçu",
+      timeline: "Chronologie",
+      retirement: "Retraite",
+      debt: "Dette",
+      assumptions: "Hypothèses",
+    },
+    resultSections: "Sections des résultats",
+    printBrand:
+      "Three Oceans · Planificateur canadien de retraite et de remboursement de dettes",
+    sampleNote: "Plan exemple — chiffres synthétiques, pas votre plan.",
+    printSample: "Plan exemple — chiffres synthétiques, pas votre plan.",
+    kind: "modèle canadien de retraite et de dettes",
+    debtPayoff: "Remboursement de dettes",
+    debtPayoffOnly: "Remboursement de dettes seulement",
+    planToAge: (age: number) => `Plan jusqu'à ${age} ans`,
+    retiredAt: (age: number) => `Retraite à ${age} ans`,
+    retirementAt: (age: number) => `Retraite à ${age} ans`,
+    modeledFromAge: (age: number) => `modélisé à partir de ${age} ans`,
+    printMeta: (parts: readonly string[]) => parts.join(" · "),
+    prepared: (date: string) => `Préparé le ${date}`,
+    today: (date: string) => `${date} aujourd'hui`,
+    privacy:
+      "Tout est calculé dans votre navigateur; rien n'est téléversé.",
+    emptyTitle: "Rien à projeter pour l'instant",
+    emptyBody:
+      "Ajoutez un compte ou une rente à prestations déterminées pour voir une chronologie. Retournez à l'éditeur du plan pour ajouter les éléments manquants.",
+    overview: {
+      eyebrow: "Aperçu",
+      title: "Tout le plan, en une ligne",
+      description:
+        "La valeur nette d'aujourd'hui jusqu'au décaissement à la retraite, avec les moments qui changent la forme du plan.",
+    },
+    timeline: {
+      eyebrow: "Chronologie",
+      title: "Chaque période, de bout en bout",
+      description:
+        "Mensuelle avant la retraite, annuelle pendant le décaissement. Les soldes restants continuent de croître pendant le décaissement. Seules les parties du plan qui s'appliquent sont affichées.",
+      accumulationCaption: "Préretraite annuelle — position de décembre",
+      accumulationAria: "Chronologie annuelle de préretraite",
+      monthlySummary: "Détail mensuel",
+      months: (count: number) => `${count} mois`,
+      monthlyCaption: "Détail mensuel de préretraite",
+      monthlyAria: "Chronologie mensuelle de préretraite",
+      retirementBegins: "La retraite commence",
+      shortfallLegend:
+        "Les années surlignées sont sous la cible après impôt.",
+      drawdownCaption: "Décaissement annuel à la retraite",
+      drawdownAria: "Chronologie annuelle du décaissement à la retraite",
+    },
+    retirement: {
+      eyebrow: "Retraite",
+      title: "À l'intérieur du décaissement",
+      description:
+        "D'où vient le revenu, ce que l'impôt prélève et comment le portefeuille est dépensé.",
+    },
+    assumptionsTitle: "Hypothèses",
+    assumptions: {
+      eyebrow: "Hypothèses",
+      title: "Sur quoi repose cette projection",
+      description:
+        "L'année d'imposition, les versions des tables et le moteur qui ont produit ces chiffres. Une mise à jour de l'année d'imposition est une livraison de données, pas un changement de modèle.",
+      province: "Province",
+      taxYear: "Année d'imposition",
+      craMinimums: "Minimums de l'ARC",
+      oasClawback: "Récupération de la SV",
+      engine: "Moteur",
+      schema: "Schéma",
+      today: "Aujourd'hui",
+      updated: "Scénario mis à jour",
+    },
+    coverAria: "Le plan en un coup d'œil",
+  },
+  form: {
+    skipToForm: "Passer au formulaire du plan",
+    exportHint:
+      "Corrigez les erreurs de validation avant de télécharger le plan.",
+    viewResults: "Voir les résultats",
+    eyebrow: "Créateur de plan",
+    title: "Bâtissez votre plan",
+    lede:
+      "Entrez seulement les parties de votre plan qui s'appliquent à vous. Les champs sont validés lorsque vous les quittez; les avertissements signalent les hypothèses à revoir.",
+    today: (date: string) => `${date} aujourd'hui`,
+    provinceNotSet: "Province non choisie",
+    accountCount: (count: number) =>
+      `${count} ${count === 1 ? "compte" : "comptes"}`,
+    backToSamples: "Retour aux exemples",
+    navLabel: "Sections du formulaire",
+    errorsHeading: (count: number) =>
+      `Corrigez ${count} ${count === 1 ? "champ" : "champs"} avant de voir les résultats`,
+    warningsHeading: (count: number) => `Avertissements (${count})`,
+    warningsIntro:
+      "Ils ne bloquent pas la projection, mais examinez-les avant de vous fier aux résultats.",
+    warningsShown: (count: number) =>
+      `${count} ${count === 1 ? "avertissement est" : "avertissements sont"} affiché${count === 1 ? "" : "s"} ci-dessus.`,
+    nav: {
+      you: "Vous",
+      assumptions: "Hypothèses",
+      accounts: "Comptes",
+      debts: "Dettes",
+      pensions: "Rentes",
+      datedAmounts: "Montants datés",
+    },
+    sections: {
+      identity: {
+        title: "Vous",
+        description:
+          "Date de naissance, province et les âges qui déterminent la forme du plan. Il n'y a pas de date de naissance ni de province par défaut.",
+        summary: (province: string, age: string) =>
+          `${province} · retraite à ${age} ans`,
+      },
+      assumptions: {
+        title: "Hypothèses",
+        description:
+          "L'inflation, l'horizon avant la retraite et le revenu après impôt visé. Les montants des prestations sont annuels et exprimés en dollars d'aujourd'hui.",
+        summary: (inflation: string, target: string) =>
+          `${inflation} % d'inflation · cible ${target}`,
+      },
+      accounts: {
+        title: "Comptes",
+        description:
+          "Chaque compte a un type légal. Le type n'est jamais déduit de son nom ou de son véhicule.",
+        summary: (count: number) =>
+          count > 0
+            ? `${count} ${count === 1 ? "compte" : "comptes"}`
+            : "Aucun compte pour l'instant",
+      },
+      debts: {
+        title: "Dettes",
+        description:
+          "Prêts, stratégie de remboursement et sommes forfaitaires facultatives. La dette est affichée dans son propre panneau et n'est jamais fusionnée à la valeur nette.",
+        summary: (count: number, strategy: string) =>
+          `${count} ${count === 1 ? "prêt" : "prêts"} · ${strategy}`,
+      },
+      pensions: {
+        title: "Rentes à prestations déterminées",
+        description:
+          "Revenu à prestations déterminées, y compris une prestation de raccordement facultative et l'indexation au IPC.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "rente" : "rentes"}`,
+      },
+      events: {
+        title: "Cotisations et retraits datés",
+        description:
+          "Les montants positifs ajoutent au compte; les montants négatifs retirent.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "montant daté" : "montants datés"}`,
+      },
+    },
+    fields: {
+      birthDate: "Date de naissance",
+      province: "Province de résidence",
+      lifJurisdiction: "Juridiction du FRV",
+      liraUnlock: "Déblocage du CRI à la conversion (%)",
+      planStartAge: "Âge de la retraite (début du plan)",
+      planEndAge: "Âge de fin du plan",
+      rrspConversionAge: "Âge de conversion du REER",
+      liraConversionAge: "Âge de conversion du CRI",
+      inflationRate: "Taux d'inflation (%)",
+      desiredIncome: "Revenu après impôt souhaité (annuel)",
+      horizon: "Horizon avant la retraite",
+      horizonUnit: "Unité de l'horizon",
+      cppAt65: "RPC/RRQ à 65 ans (annuel)",
+      cppStartAge: "Âge de début du RPC/RRQ",
+      oasAt65: "SV à 65 ans (annuel)",
+      oasStartAge: "Âge de début de la SV",
+      accountType: "Type de compte",
+      accountName: "Nom du compte",
+      vehicle: "Véhicule ou produit (facultatif)",
+      startBalance: "Solde de départ",
+      monthlyContribution: "Cotisation mensuelle",
+      annualReturn: "Rendement annuel (%)",
+      tfsaRetirement: "Ce CELI est réservé à la retraite",
+      debtStrategy: "Stratégie de remboursement",
+      monthlyTopUp: "Versement supplémentaire mensuel",
+      rolloverEnabled:
+        "Réinvestir les paiements libérés une fois les dettes payées",
+      rolloverTarget: "Cible de réaffectation",
+      rolloverVehicle: "Correspondance du véhicule de réaffectation",
+      loanName: "Nom du prêt",
+      balance: "Solde",
+      minPayment: "Paiement mensuel minimal",
+      loanRate: "Taux d'intérêt (%)",
+      month: "Mois",
+      amount: "Montant",
+      applyTo: "Appliquer à",
+      pensionName: "Nom de la rente",
+      pensionStartAge: "Âge de début",
+      annualBenefit: "Prestation annuelle",
+      bridge: "Raccordement jusqu'à 65 ans (annuel)",
+      indexingShare: "Part d'indexation à l'IPC (%)",
+      account: "Compte",
+    },
+    hints: {
+      birthDate:
+        "AAAA-MM-JJ. Détermine les changements d'âge, le début du décaissement et les minimums de l'ARC.",
+      province: "Détermine les règles fiscales.",
+      lifJurisdiction:
+        "Peut être fédérale même si la résidence est provinciale.",
+      liraUnlock: "Plafonné selon la juridiction et l'âge de conversion.",
+      planStartAge:
+        "50 à 109. Lorsque votre âge atteint cette valeur, le décaissement commence le 1er janvier suivant.",
+      rrspConversion: "Âge auquel les REER sont traités comme un revenu de FERR.",
+      liraConversion: "Âge auquel les CRI deviennent un FRV ou un REER.",
+      inflation:
+        "Indexe les tranches, les prestations, les cibles et le seuil de la SV.",
+      desiredIncome:
+        "Dollars d'aujourd'hui. Utilisez 0 s'il n'y a pas de cible.",
+      horizon:
+        "Utilisé pour les plans de projection seulement; un plan avec décaissement va jusqu'au début du décaissement.",
+      vehicle:
+        "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
+      monthlyContribution:
+        "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
+      tfsaRetirement:
+        "L'intention de retraite est distincte du type légal du compte.",
+      monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
+      rolloverTarget:
+        "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
+      rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
+      month:
+        "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
+      eventAmount: "Positif ajoute; négatif retire.",
+      eventAccount: "Choisissez le compte auquel ce montant appartient.",
+    },
+    placeholders: {
+      province: "Choisissez une province",
+      jurisdiction: "Choisissez une juridiction",
+      accountType: "Choisissez un type",
+      account: "Choisissez un compte",
+    },
+    options: {
+      avalanche: "Avalanche — taux le plus élevé d'abord",
+      snowball: "Boule de neige — plus petit solde d'abord",
+      proportional: "Proportionnel — réparti entre les comptes",
+      allDebts: "Toutes les dettes",
+      years: "Années",
+      months: "Mois",
+    },
+    buttons: {
+      addAccount: "Ajouter un compte",
+      addLoan: "Ajouter un prêt",
+      addLumpSum: "Ajouter une somme forfaitaire",
+      addPension: "Ajouter une rente",
+      addDebt: "Ajouter une dette",
+      addDefinedBenefit: "Ajouter une rente à prestations déterminées",
+      addDatedAmount: "Ajouter un montant daté",
+      removeAccount: (title: string) => `Supprimer le compte ${title}`,
+      removeLoan: (title: string) => `Supprimer le prêt ${title}`,
+      removeLumpSum: (index: number) =>
+        `Supprimer la somme forfaitaire ${index}`,
+      removePension: (title: string) => `Supprimer la rente ${title}`,
+      removeDatedAmount: (index: number) =>
+        `Supprimer le montant daté ${index}`,
+    },
+    loans: "Prêts",
+    lumpSums: "Sommes forfaitaires",
+    noLoans: "Aucun prêt ajouté pour l'instant.",
+    noLumpSums: "Aucune somme forfaitaire ajoutée pour l'instant.",
+    emptyAccounts:
+      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CRI, un FRV, un FERR ou un compte imposable pour commencer la projection.",
+    accountLegalHint:
+      "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
+    accountTypeHints: {
+      RRSP: "Régime enregistré d'épargne-retraite.",
+      RRIF: "Fonds enregistré de revenu de retraite.",
+      LIRA: "Compte de retraite immobilisé.",
+      LIF: "Fonds de revenu viager.",
+      TFSA: "Compte d'épargne libre d'impôt.",
+      "Non-Registered": "Compte imposable. Projection seulement dans la v1.",
+    },
+    typeRequired: "Type requis",
+    dateRequired: "Date requise",
+    definedBenefit: "Prestations déterminées",
+    federal: "Fédéral (FED)",
+    modules: {
+      label: "Ajouter une autre partie de votre plan",
+      title: "Ajouter une autre partie de votre plan",
+      copy: "Seules les parties ajoutées apparaissent dans le plan et les résultats.",
+      hint: "Ajoutez un compte avant d'ajouter un montant daté.",
+    },
+    unknownAccount: (id: string) => `Compte inconnu (${id})`,
+    unknownLoan: (id: string) => `Prêt inconnu (${id})`,
+    removeAccountConfirm: (linked: string) =>
+      `Supprimer ce compte supprime aussi ${linked}. Continuer?`,
+    removeLoanConfirm: (targets: number) =>
+      `Supprimer ce prêt efface ${targets} ${
+        targets === 1 ? "cible de somme forfaitaire" : "cibles de sommes forfaitaires"
+      }. Continuer?`,
+    linkedDated: (count: number) =>
+      `${count} ${count === 1 ? "montant daté lié" : "montants datés liés"}`,
+    rolloverTarget: "la cible de réaffectation de la dette",
+    joinAnd: " et ",
+    item: {
+      account: (index: number) => `Compte ${index}`,
+      loan: (index: number) => `Prêt ${index}`,
+      lumpSum: (index: number) => `Somme forfaitaire ${index}`,
+      pension: (index: number) => `Rente ${index}`,
+      datedAmount: (index: number) => `Montant daté ${index}`,
+      field: "Champ",
+      plan: "Plan",
+    },
+  },
+  capacity: {
+    contributions: "Cotisations",
+    return: "Rendement",
+    income: "Revenu",
+    noExtraContributions: "Aucune cotisation mensuelle supplémentaire n'est nécessaire.",
+    noContributions:
+      "Les cotisations seules ne peuvent pas combler l'écart : le plan n'a aucune cotisation mensuelle à augmenter.",
+    contributionsCapped:
+      "Augmenter les cotisations actuelles dans la limite modélisée ne comble pas l'écart.",
+    addMonthly: (extra: string, total: string) =>
+      `Ajoutez ${extra} par mois, ce qui porte les cotisations mensuelles totales à ${total}.`,
+    noReturnChange: "Aucun changement de rendement n'est nécessaire.",
+    noReturns:
+      "Le plan n'a aucun compte de placement dont le rendement pourrait changer.",
+    returnsUnreachable:
+      "La cible n'est pas atteignable avec les rendements modélisés aux cotisations actuelles.",
+    addReturn: (delta: string) =>
+      `Ajoutez ${delta}/an au rendement actuel de chaque compte.`,
+    incomeMatches: (target: string) =>
+      `Le revenu durable correspond à la cible de ${target}.`,
+    incomeAbove: (surplus: string, target: string) =>
+      `Le revenu durable dépasse la cible de ${target} de ${surplus} par année.`,
+    incomeGap: (target: string, sustainable: string, gap: string) =>
+      `Cible ${target} · durable ${sustainable} · écart ${gap} par année, en dollars d'aujourd'hui.`,
+    assumptions: (taxYear: number, endAge: number) =>
+      `Suppose des rendements nominaux, les règles fiscales de ${taxYear}, la cible indexée à l'inflation et le plan jusqu'à ${endAge} ans. Mécanique seulement; ne constitue pas un conseil financier, fiscal ou juridique.`,
+    noTarget:
+      "Indiquez un revenu après impôt souhaité dans l'éditeur du plan pour le comparer à ce que le plan peut soutenir.",
+    targetMet: (target: string, endAge: number) =>
+      `La cible de ${target} est atteinte chaque année de décaissement, jusqu'à ${endAge} ans.`,
+    eyebrow: "Vérification de la réalité du revenu",
+    title: "Ce que le plan peut soutenir",
+    leadBefore: "Avec les données actuelles, ce plan peut verser environ ",
+    leadAfter: (endAge: number) =>
+      ` par année après impôt, en dollars d'aujourd'hui, jusqu'à ${endAge} ans.`,
+    whatWouldItTake: "Que faudrait-il?",
+    assumptionDriven: "Selon les hypothèses",
+    shortfall: {
+      oneYear: (target: string, age: number | null) =>
+        `La cible de ${target} n'est pas atteinte dans l'année de décaissement${
+          age === null ? "" : `, à ${age} ans`
+        }.`,
+      anyYear: (target: string, years: number) =>
+        `La cible de ${target} n'est atteinte dans aucune des ${years} années de décaissement.`,
+      oneOf: (target: string, age: number | null) =>
+        `La cible de ${target} n'est pas atteinte dans 1 des années de décaissement${
+          age === null ? "" : `, à ${age} ans`
+        }.`,
+      countOf: (
+        target: string,
+        count: number,
+        years: number,
+        age: number | null,
+      ) =>
+        `La cible de ${target} n'est pas atteinte dans ${count} des ${years} années de décaissement${
+          age === null ? "" : `; la première est à ${age} ans`
+        }.`,
+      endsAt: (amount: string) =>
+        `Le portefeuille se termine à ${amount} en dollars d'aujourd'hui.`,
+    },
+  },
+  summary: {
+    planSummary: "Sommaire du plan",
+    noTarget: "Aucune cible après impôt établie",
+    targetMet: "Cible atteinte",
+    shortfall: (amount: string, target: string) =>
+      `Écart de ${amount} · cible ${target}`,
+    firstYearIncome: "Revenu de la première année",
+    monthlyPayment: "Paiement mensuel",
+    minimumsTopUp: "Minimums plus versement supplémentaire",
+    strategy: "Stratégie",
+    rolloverEnabled: "Réaffectation activée",
+    rolloverOff: "Réaffectation désactivée",
+    planHorizon: "Horizon du plan",
+    horizon: (start: number, end: number) => `De ${start} à ${end} ans`,
+    drawdownRetired: "Décaissement annuel à partir des soldes d'aujourd'hui",
+    drawdown: "Mensuel avant la retraite, annuel pendant le décaissement",
+    projectionOnly: "Plan de projection seulement",
+    preRetirement: "Projection avant la retraite",
+  },
+  cover: {
+    debtFree: "Sans dette",
+    debtRemaining: "Dette restante",
+    endOfHorizon: "À la fin de l'horizon",
+    startingDebt: "Dette de départ",
+    loans: (count: number) => `${count} ${count === 1 ? "prêt" : "prêts"}`,
+    portfolioToday: "Portefeuille aujourd'hui",
+    portfolioAtRetirement: "Portefeuille à la retraite",
+    retiredAt: (age: number) => `Retraite à ${age} ans`,
+    atAge: (age: number) => `À ${age} ans`,
+    projectedBalance: "Solde projeté",
+    atYear: (year: string) => `En ${year}`,
+  },
+  charts: {
+    legendAria: (title: string) => `Légende de ${title}`,
+    expand: "Agrandir",
+    expandAria: (title: string) => `Agrandir le graphique : ${title}`,
+    viewDataTable: "Voir le tableau de données",
+    tableAria: (caption: string) => `Tableau de données : ${caption}`,
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran",
+    closeAria: "Fermer le graphique agrandi",
+    rotateHint: "Tournez l'appareil pour une vue plus large.",
+    dialogNote:
+      "Agrandissement visuel du graphique. Le tableau de données reste dans la carte.",
+    overview: {
+      tooltip: (year: number, age: number) => `${year} · ${age} ans`,
+      netWorth: "Valeur nette",
+      debtFree: "Sans dette",
+      drawdownStart: "Début du décaissement",
+      retirement: "Retraite",
+      planEnd: "Fin du plan",
+      title: "Valeur nette dans le temps",
+      descriptionRetiredDrawdown:
+        "Décaissement à partir des soldes d'aujourd'hui, avec la dette éteinte dans la même vue.",
+      descriptionDrawdown:
+        "Préretraite, décaissement à la retraite et dette éteinte en une seule ligne continue.",
+      descriptionRetiredOnly:
+        "Une chronologie de projection seulement; aucun compte ni rente n'entre en décaissement.",
+      descriptionAccumulation:
+        "La projection avant la retraite, avant le début du décaissement.",
+      captionRetiredDrawdown:
+        "Valeur nette par période, annuelle pendant les années de décaissement.",
+      captionRetiredOnly:
+        "Valeur nette par mois pour un plan de projection seulement.",
+      captionDefault:
+        "Valeur nette par période. Mensuelle avant la retraite, annuelle à la retraite.",
+    },
+  },
+  detailCharts: {
+    incomeEyebrow: "Revenu de retraite",
+    incomeTitle: "Revenu par source",
+    incomeDescription:
+      "D'où vient chaque dollar de retraite, par rapport à la cible après impôt.",
+    incomeCaption: "Revenu de retraite annuel par source.",
+    government: "Gouvernement",
+    dbPension: "Rente PD",
+    lif: "FRV",
+    rrif: "FERR",
+    rrsp: "REER",
+    tfsa: "CELI",
+    netIncome: "Revenu net",
+    target: "Cible",
+    taxEyebrow: "Impôt",
+    taxTitle: "Brut, impôt et net",
+    taxDescription:
+      "L'écart entre le revenu du portefeuille et des prestations et ce qui reste après l'impôt sur le revenu canadien.",
+    grossIncome: "Revenu brut",
+    estimatedTax: "Impôt estimé",
+    taxCaption: "Revenu brut annuel, impôt estimé et revenu net.",
+    gross: "Brut",
+    tax: "Impôt",
+    net: "Net",
+    portfolioEyebrow: "Portefeuille",
+    portfolioTitle: "Composition du portefeuille",
+    portfolioDescription:
+      "Comment les comptes enregistrés et le CELI sont décaissés pendant la retraite.",
+    portfolioCaption:
+      "Soldes des comptes à la fin de chaque année de retraite.",
+    total: "Total",
+  },
+  debt: {
+    eyebrow: "Dette",
+    title: "La trajectoire de remboursement",
+    descriptionRollover: (strategy: string) =>
+      `Ordre ${strategy}, avec les paiements libérés réinvestis dans le plan une fois les soldes éteints.`,
+    description: (strategy: string) =>
+      `Ordre ${strategy} avec le bassin de paiement configuré; les paiements libérés ne sont pas réinvestis.`,
+    startingDebt: "Dette de départ",
+    debtFree: "Sans dette",
+    notReached: "Non atteint",
+    interestPaid: "Intérêts payés",
+    minimumsBalance: "Solde aux minimums seulement",
+    atPayoff: "À la date de remboursement",
+    loans: "Prêts",
+    loanMeta: (balance: string, rate: string) => `${balance} à ${rate}`,
+    minimum: (amount: string) => `${amount} minimum`,
+    remainingTitle: "Dette restante",
+    remainingDescription:
+      "La trajectoire de remboursement par rapport à un scénario aux minimums seulement.",
+    withTopUp: "Avec versement supplémentaire",
+    minimumsOnly: "Minimums seulement",
+    remainingCaption:
+      "Dette restante par mois, avec et sans le versement supplémentaire.",
+    interestTitle: "Intérêts cumulés",
+    interestDescription:
+      "Le coût de porter les soldes jusqu'à ce qu'ils atteignent zéro.",
+    interestLegend: "Intérêts payés",
+    interestCaption: "Intérêts cumulés par mois.",
+    minimumsOnlyValue: (amount: string) => `Minimums seulement : ${amount}`,
+    cumulativeInterest: "Intérêts cumulés",
+    remaining: "Restant",
+    interest: "Intérêts",
+  },
+  timelineCards: {
+    cardAria: (section: string, year: number) => `${section} ${year}`,
+    preRetirement: "Préretraite",
+    retirement: "Retraite",
+    belowTarget: (amount: string) =>
+      `Sous la cible de ${amount} en dollars d'aujourd'hui`,
+    show: "Voir",
+    hide: "Masquer",
+    showDetails: "Voir les comptes et les dettes",
+    hideDetails: "Masquer les détails",
+    detailToggleAria: (open: boolean, year: number) =>
+      `${open ? "Masquer" : "Voir"} les comptes et les dettes pour ${year}`,
+    detailAria: (year: number) => `Comptes et dettes pour ${year}`,
+    detailIntro: (year: number) =>
+      `Comptes, flux, impôt et dette pour ${year}.`,
+    onePerYear: "Une carte par année",
+    december: "Position de décembre avant la retraite.",
+    retirementBegins: "La retraite commence",
+    drawdownYears: "Les années de décaissement",
+    drawdownIntro:
+      "Soldes annuels et revenu après impôt que ces actifs soutiennent.",
+  },
+  printGrid: {
+    timeline: "Chronologie",
+    accumulation: "Préretraite — position de décembre",
+    drawdown: "Décaissement à la retraite",
+    shortfall:
+      "† Le revenu après impôt est sous le montant cible pour l'année; l'écart est en dollars d'aujourd'hui.",
+  },
+  migration: {
+    problems: {
+      notObject: "Un scénario doit être un objet JSON.",
+      missingVersion:
+        "Un scénario doit porter un schemaVersion entier.",
+      futureVersion: (version: number, app: number) =>
+        `La version de schéma ${version} du scénario est plus récente que cette application (${app}).`,
+      noMigration: (version: number) =>
+        `Aucune migration n'est disponible depuis la version de schéma ${version}.`,
+      notAdvanced: (version: number) =>
+        `La migration depuis la version ${version} n'a pas avancé la version de schéma.`,
+      unreadable: "Ce scénario n'a pas pu être lu.",
+    },
+  },
+  storage: {
+    unavailable: "Le stockage du navigateur est indisponible.",
+    unavailableOrFull: "Le stockage du navigateur est indisponible ou plein.",
+    saveUnavailable:
+      "Le stockage du navigateur est indisponible ou plein. Téléchargez le fichier JSON pour enregistrer ce plan.",
+    invalidJson: "Le brouillon enregistré n'est pas un JSON valide.",
+    damaged:
+      "Le brouillon enregistré est endommagé ou utilise une version de stockage inconnue.",
+  },
+  validation: {
+    invalidType: "entrez une valeur valide.",
+    invalidValue: "choisissez une option valide.",
+    chooseAccountType: "Choisissez un type de compte.",
+    draftNotReadable: "Le brouillon enregistré n'est pas lisible.",
+    field: "Champ",
+    plan: "Plan",
+    problems: {
+      duplicateId: (id: string) => `Identifiant en double « ${id} ».`,
+      unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
+      unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
+      planEnd:
+        "L'âge de fin du plan doit être postérieur à l'âge de début.",
+      liraUnlockNoAccount:
+        "Un pourcentage de déblocage du CRI n'a aucun compte CRI ou FRV auquel s'appliquer.",
+      liraUnlockCap: (
+        jurisdiction: string,
+        percent: number,
+        age: number,
+      ) =>
+        `${jurisdiction} permet au plus ${percent} % de déblocage à l'âge de conversion de ${age} ans.`,
+      tooSmall: (minimum: string) => `doit être au moins ${minimum}.`,
+      tooBig: (maximum: string) => `doit être au plus ${maximum}.`,
+      formatDate: "Utilisez une date AAAA-MM-JJ.",
+      formatMonth: "Utilisez un mois AAAA-MM.",
+      formatTimestamp:
+        "Utilisez un horodatage ISO 8601 avec un décalage.",
+      unrecognizedKeys: (keys: string) => `Champs inconnus : ${keys}.`,
+    },
+    fields: {
+      birthDate: "Date de naissance",
+      province: "Province",
+      lifJurisdiction: "Juridiction du FRV",
+      planStartAge: "Âge de la retraite",
+      planEndAge: "Âge de fin du plan",
+      rrspConversionAge: "Âge de conversion du REER",
+      liraConversionAge: "Âge de conversion du CRI",
+      liraUnlockPercent: "Pourcentage de déblocage du CRI",
+      inflationRate: "Taux d'inflation",
+      horizonLength: "Longueur de l'horizon",
+      horizonUnit: "Unité de l'horizon",
+      desiredAfterTaxIncome: "Revenu après impôt souhaité",
+      cppAt65: "RPC/RRQ à 65 ans",
+      cppStartAge: "Âge de début du RPC/RRQ",
+      oasAt65: "SV à 65 ans",
+      oasStartAge: "Âge de début de la SV",
+      debtStrategy: "Stratégie de dette",
+      monthlyTopUp: "Versement supplémentaire mensuel",
+      rolloverTarget: "Cible de réaffectation",
+      rolloverVehicle: "Véhicule de réaffectation",
+      currency: "Devise",
+    },
+    account: {
+      type: "Type de compte",
+      name: "Nom du compte",
+      vehicle: "Véhicule",
+      startBalance: "Solde de départ",
+      monthlyContribution: "Cotisation mensuelle",
+      annualReturn: "Rendement annuel",
+      retirement: "Intention de retraite",
+    },
+    loan: {
+      name: "Nom du prêt",
+      balance: "Solde",
+      minPayment: "Paiement minimal",
+      rate: "Taux d'intérêt",
+    },
+    lumpSum: {
+      date: "Date de la somme forfaitaire",
+      amount: "Montant de la somme forfaitaire",
+      target: "Cible de la somme forfaitaire",
+    },
+    pension: {
+      name: "Nom de la rente",
+      startAge: "Âge de début de la rente",
+      annualBenefit: "Prestation annuelle",
+      bridgeTo65: "Raccordement jusqu'à 65 ans",
+      indexingShare: "Part d'indexation",
+    },
+    event: {
+      date: "Date de l'événement",
+      amount: "Montant de l'événement",
+      account: "Compte de l'événement",
+    },
+  },
+  provinces: {
+    AB: "Alberta",
+    BC: "Colombie-Britannique",
+    MB: "Manitoba",
+    NB: "Nouveau-Brunswick",
+    NL: "Terre-Neuve-et-Labrador",
+    NS: "Nouvelle-Écosse",
+    NT: "Territoires du Nord-Ouest",
+    NU: "Nunavut",
+    ON: "Ontario",
+    PE: "Île-du-Prince-Édouard",
+    QC: "Québec",
+    SK: "Saskatchewan",
+    YT: "Yukon",
+  },
+};

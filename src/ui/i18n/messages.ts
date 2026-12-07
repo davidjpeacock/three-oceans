@@ -1,16 +1,12 @@
-import { en } from "./messages.en";
 import type { Locale } from "./locale";
+import { en, type Messages } from "./messages.en";
+import { fr } from "./messages.fr";
 
-export type Messages = typeof en;
+export type { Messages, SampleCopy } from "./messages.en";
 
-/**
- * French copy lands with the locale feature. Until then both locales resolve
- * to the English catalogue so the provider can be introduced without changing
- * any visible text.
- */
 const CATALOGUES: Readonly<Record<Locale, Messages>> = {
   "en-CA": en,
-  "fr-CA": en,
+  "fr-CA": fr,
 };
 
 export function messagesFor(locale: Locale): Messages {

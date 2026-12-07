@@ -6,6 +6,7 @@ import {
   PROVINCE_CODES,
   scenarioSchema,
   validateScenario,
+  zodProblem,
   type AccountType,
   type LifJurisdiction,
   type ProvinceCode,
@@ -58,7 +59,7 @@ export type EventDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 1;
+  schemaVersion: 2;
   updatedAt: string;
   identity: {
     birthDate: string;
@@ -166,7 +167,11 @@ const eventDraftSchema = z
 const planDraftSchema = z
   .object({
     draftVersion: z.literal(1),
-    schemaVersion: z.literal(1),
+    // Drafts written before the schema bump still load; the candidate always
+    // uses the current schema version.
+    schemaVersion: z
+      .union([z.literal(1), z.literal(2)])
+      .transform(() => 2 as const),
     updatedAt: text,
     identity: z
       .object({
@@ -234,7 +239,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: nowIso,
     identity: {
       birthDate: "",
@@ -276,7 +281,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: scenario.updatedAt,
     identity: {
       birthDate: scenario.you.birthDate,
@@ -429,9 +434,9 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     updatedAt: draft.updatedAt,
-    settings: { currency: "CAD", locale: "en-CA" },
+    settings: { currency: "CAD" },
     you: {
       birthDate: draft.identity.birthDate.trim(),
       province: draft.identity.province,
@@ -554,10 +559,15 @@ export function evaluateDraft(
 
   if (!parsed.success) {
     const schemaErrors = parsed.error.issues.map((issue) => {
-      const path = issue.path.map(String).join(".");
+      const problem = zodProblem(issue);
       return {
-        path,
-        message: friendlyIssueMessage(issue, draft, path, messages),
+        ...problem,
+        message: friendlyIssueMessage(
+          issue,
+          draft,
+          problem.path,
+          messages,
+        ),
       };
     });
 
@@ -620,7 +630,6 @@ const FIXED_FIELD_KEYS: Readonly<
   "debts.rollover.account": "rolloverTarget",
   "debts.rollover.vehicle": "rolloverVehicle",
   "settings.currency": "currency",
-  "settings.locale": "locale",
 };
 
 function lookup<T extends Record<string, string>>(

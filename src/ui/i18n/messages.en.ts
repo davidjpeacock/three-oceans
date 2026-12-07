@@ -1,6 +1,43 @@
 import { COLUMN_MESSAGES_EN } from "./columns";
 
+export type SampleCopy = {
+  readonly name: string;
+  readonly description: string;
+};
+
 export const en = {
+  samples: {
+    "public-sector-pension": {
+      name: "Public-sector pension",
+      description:
+        "A defined-benefit pension, registered savings, a locked-in plan, and two debts.",
+    },
+    "renter-car-loan": {
+      name: "Single renter with a car loan",
+      description:
+        "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
+    },
+    "debt-payoff-only": {
+      name: "Debt payoff only",
+      description:
+        "No investments or pension — just a credit card and a car loan, with a plan to clear them.",
+    },
+    "late-starter": {
+      name: "Late starter, catch-up saver",
+      description:
+        "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
+    },
+    "lira-job-change": {
+      name: "LIRA across a job change",
+      description:
+        "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
+    },
+    "already-retired": {
+      name: "Already retired",
+      description:
+        "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
+    },
+  } as Readonly<Record<string, SampleCopy>>,
   meta: {
     title: "Three Oceans — Canadian Retirement & Debt Wayfinder",
     description:
@@ -143,6 +180,19 @@ export const en = {
     autosaveUnavailableTitle: "Autosave is unavailable",
     discardSavedDraft: "Discard saved draft",
   },
+  migration: {
+    problems: {
+      notObject: "A scenario must be a JSON object.",
+      missingVersion: "A scenario must carry an integer schemaVersion.",
+      futureVersion: (version: number, app: number) =>
+        `Scenario schema version ${version} is newer than this app (${app}).`,
+      noMigration: (version: number) =>
+        `No migration is available from schema version ${version}.`,
+      notAdvanced: (version: number) =>
+        `Migration from version ${version} did not advance the schema version.`,
+      unreadable: "This scenario could not be read.",
+    },
+  },
   storage: {
     unavailable: "Browser storage is unavailable.",
     unavailableOrFull: "Browser storage is unavailable or full.",
@@ -202,7 +252,6 @@ export const en = {
       rolloverTarget: "Rollover target",
       rolloverVehicle: "Rollover vehicle",
       currency: "Currency",
-      locale: "Locale",
     },
     account: {
       type: "Account type",
@@ -824,8 +873,11 @@ export const en = {
     license: "License",
     thirdParty: "Third-party notices",
     source: "Source code",
+    legalNote: "Legal pages are available in English only.",
     meta: (version: string, engine: string) =>
       `Three Oceans v${version} · engine ${engine} · © 2026 David Peacock and Melanie Burns · GPL-3.0-only`,
     printSource: (url: string) => `Source code: ${url}`,
   },
 };
+
+export type Messages = typeof en;

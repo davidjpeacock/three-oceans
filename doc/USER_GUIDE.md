@@ -8,6 +8,21 @@ The model is single-person: one birthdate, one province, and one set of accounts
 debts, and pensions. It does not model couples, joint accounts, or a second
 income.
 
+## Language and formatting
+
+The header has an **EN / FR** control. The first visit follows the browser's
+preferred language; a choice is remembered in this browser. Switching language
+translates the shell, form, validation, results, charts, mobile cards, print
+report, and sample gallery. It does not change the plan, its numbers, or the
+exported JSON.
+
+French money, percent, month, and timestamp formats come from `Intl` with
+`fr-CA`, for example `2 386 632 $`, `4,56 %`, and `févr. 2026`. The document
+`lang`, title, and description follow the active language. The generated legal
+and model-scope pages stay in English and say so; the footer repeats that in the
+active language. The glossary and translation review rules are in
+[I18N.md](I18N.md).
+
 ## Starting a plan
 
 The app opens on the **Public-sector pension** sample results, so the summary
@@ -24,10 +39,10 @@ starts the drawdown from today's balances. The header is the main navigation:
   **Customize this sample** on desktop and **Make it yours** in the mobile hero.
 - **New plan** starts a blank plan. On a phone it sits inside the **Samples**
   menu.
-- **More** appears on a phone and holds Download, Import, Print, and the editor's
-  View results action.
+- **More** appears when the header is compact and holds Download, Import,
+  Print, and the editor's View results action.
 
-On a phone the header is one compact row. It scrolls out of view as you read
+When the header is compact it is one row. It scrolls out of view as you read
 down the results and returns when you scroll up, move focus into it, or open a
 menu. It stays sticky on desktop. Section links land below the header.
 
