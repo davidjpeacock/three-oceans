@@ -653,6 +653,30 @@ export function App({ today, now = systemNow }: AppProps = {}) {
             <Badge tone="saved">Saved plan</Badge>
           )
         }
+        isSample={resultSample !== null}
+        heroActions={
+          resultSample ? (
+            <>
+              <Button
+                variant="primary"
+                onClick={() => customizeSample(resultSample)}
+              >
+                Make it yours
+              </Button>
+              <Button onClick={startBlank}>Start from scratch</Button>
+            </>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={() => {
+                setActiveSampleId(null);
+                navigate("editor", null);
+              }}
+            >
+              Edit plan
+            </Button>
+          )
+        }
         notice={notices}
         primaryNav={primaryNav}
         actions={
@@ -674,6 +698,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
               <Button
                 small
                 variant="primary"
+                className="header-primary-action"
                 onClick={() => customizeSample(resultSample)}
               >
                 Customize this sample
@@ -682,6 +707,7 @@ export function App({ today, now = systemNow }: AppProps = {}) {
               <Button
                 small
                 variant="primary"
+                className="header-primary-action"
                 onClick={() => {
                   setActiveSampleId(null);
                   navigate("editor", null);

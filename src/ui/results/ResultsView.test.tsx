@@ -55,6 +55,46 @@ describe("ResultsView", () => {
     expect(screen.getAllByText("View data table").length).toBeGreaterThan(0);
   });
 
+  it("marks a sample in the hero and the print masthead", () => {
+    render(
+      <ResultsView
+        scenario={SAMPLE_SCENARIO}
+        today={TODAY}
+        title="The pension plan"
+        description="A synthetic plan."
+        isSample
+      />,
+    );
+
+    const brand = screen.getByText(
+      "Three Oceans · Canadian Retirement & Debt Wayfinder",
+    );
+    const masthead = brand.closest("header");
+    expect(
+      within(masthead as HTMLElement).getByText(
+        "Sample plan — synthetic figures, not your plan.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Sample plan — synthetic figures, not your plan."),
+    ).toHaveLength(2);
+  });
+
+  it("puts the primary sample actions in the content", () => {
+    render(
+      <ResultsView
+        scenario={SAMPLE_SCENARIO}
+        today={TODAY}
+        title="The pension plan"
+        description="A synthetic plan."
+        isSample
+        heroActions={<button type="button">Make it yours</button>}
+      />,
+    );
+
+    expect(screen.getByText("Make it yours")).toBeInTheDocument();
+  });
+
   it("renders a print-only report masthead with the plan identity", () => {
     renderSample();
 

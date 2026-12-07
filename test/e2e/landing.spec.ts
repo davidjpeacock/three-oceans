@@ -31,7 +31,7 @@ test("lands on the default sample results and switches samples", async ({
   await expect(
     page.getByRole("link", { name: /Canadian Retirement & Debt Wayfinder/ }),
   ).toBeVisible();
-  await expect(page.getByText("Sample plan")).toBeVisible();
+  await expect(page.getByText("Sample plan", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the whole plan, in one line/i }),
   ).toBeVisible();
@@ -231,6 +231,40 @@ test("gives the income chart a full-width results panel", async ({ page }) => {
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("leads with the plan cover and the sample statement", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const cover = page.getByRole("region", { name: "Plan at a glance" });
+    await expect(cover).toBeVisible();
+    await expect(cover.getByText("Portfolio at retirement")).toBeVisible();
+    await expect(cover.getByText("Debt-free")).toBeVisible();
+    await expect(
+      page.getByText("Sample plan — synthetic figures, not your plan.").last(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Make it yours" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Start from scratch" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Customize this sample" }),
+    ).toBeHidden();
+
+    const summary = page.getByRole("region", { name: "Plan summary" });
+    await expect(
+      summary.getByText("Portfolio at retirement"),
+    ).toBeHidden();
+
+    const overflow = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
 
   test("stacks the detail charts without horizontal scrolling", async ({
     page,

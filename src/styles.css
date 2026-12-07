@@ -92,6 +92,12 @@ textarea {
   display: none;
 }
 
+@media (max-width: 760px) {
+  .header-primary-action {
+    display: none !important;
+  }
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;

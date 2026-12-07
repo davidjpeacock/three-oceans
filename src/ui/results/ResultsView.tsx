@@ -3,9 +3,12 @@ import { useMemo, type ReactNode } from "react";
 import type { Scenario } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
 import { SectionNav } from "../app/SectionNav";
+import { useMediaQuery } from "../app/useMediaQuery";
 import { AssumptionsStamp } from "./AssumptionsStamp";
+import { CoverStat } from "./CoverStat";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
+import { buildCover } from "./cover";
 import { OverviewChart } from "../timeline/OverviewChart";
 import { DetailCharts } from "../timeline/DetailCharts";
 import { DebtPanel } from "../timeline/DebtPanel";
@@ -22,6 +25,10 @@ type ResultsViewProps = {
   readonly description: string;
   readonly badge?: ReactNode;
   readonly actions?: ReactNode;
+  /** Sample statement shown in the hero and print masthead. */
+  readonly isSample?: boolean;
+  /** Primary actions rendered in the mobile hero. */
+  readonly heroActions?: ReactNode;
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
@@ -54,6 +61,8 @@ export function ResultsView({
   description,
   badge,
   actions,
+  isSample = false,
+  heroActions,
   notice,
   primaryNav,
   onHome,
@@ -62,6 +71,8 @@ export function ResultsView({
     () => buildScenarioView(scenario, today),
     [scenario, today],
   );
+  const mobile = useMediaQuery("(max-width: 760px)");
+  const cover = mobile ? buildCover(view) : null;
 
   const hasTimeline = view.timeline.rows.length > 0;
   const navItems = [
@@ -93,6 +104,11 @@ export function ResultsView({
         </p>
         <p className={styles.printTitle}>{title}</p>
         <p className={styles.printDescription}>{description}</p>
+        {isSample ? (
+          <p className={styles.printSample}>
+            Sample plan — synthetic figures, not your plan.
+          </p>
+        ) : null}
         <p className={styles.printMeta}>
           {view.scenario.you.province} · {view.scenario.settings.currency} ·{" "}
           {isDebtOnlyScenario(view.scenario)
@@ -108,17 +124,31 @@ export function ResultsView({
       <section className={`${styles.hero} screen-only`} aria-labelledby="page-title">
           <div className={styles.heroTop}>
             <p className={styles.eyebrow}>
+              <span className={styles.eyebrowKind}>
+                Canadian retirement &amp; debt model ·{" "}
+              </span>
               {view.scenario.you.province} ·{" "}
               {isDebtOnlyScenario(view.scenario)
                 ? "Debt payoff"
                 : `Plan to age ${view.scenario.you.planEndAge}`}
             </p>
+          </div>
+          <div className={styles.titleRow}>
+            <h1 id="page-title" className={styles.title}>
+              {title}
+            </h1>
             {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
           </div>
-          <h1 id="page-title" className={styles.title}>
-            {title}
-          </h1>
           <p className={styles.lede}>{description}</p>
+          {cover ? <CoverStat cover={cover} /> : null}
+          {isSample ? (
+            <p className={styles.sampleNote}>
+              Sample plan — synthetic figures, not your plan.
+            </p>
+          ) : null}
+          {heroActions ? (
+            <div className={styles.heroActions}>{heroActions}</div>
+          ) : null}
           <div className={styles.heroFooter}>
             <ul className={styles.meta}>
               {isDebtOnlyScenario(view.scenario) ? (
@@ -144,7 +174,10 @@ export function ResultsView({
         {notice ? <div className="screen-only">{notice}</div> : null}
 
         <div id="summary" tabIndex={-1}>
-          <SummaryCards view={view} />
+          <SummaryCards
+            view={view}
+            hiddenCardIds={cover?.duplicateCardIds ?? []}
+          />
         </div>
 
         {!hasTimeline && !view.hasDebt ? (

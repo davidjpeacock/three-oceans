@@ -117,6 +117,10 @@ shows the debt panel, a debt-free summary, and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement, and target
   vs projected first-year after-tax income.
+- **Mobile cover:** the first view leads with the portfolio at retirement and the
+  debt-free date, or with the payoff date and starting debt for a debt-only plan.
+  A sample is labelled **Sample plan — synthetic figures, not your plan** on
+  screen and in the print masthead.
 - **Overview chart:** net worth over age with retirement, debt-free, and plan-end
   markers.
 - **Detail charts:** portfolio composition; income by source with the target
@@ -161,10 +165,14 @@ printed text stays at roughly 7pt or larger.
 
 ### Mobile and print
 
-Desktop shows the full column set. Mobile shows a card per period with period,
-age, net worth, after-tax income, and other primary columns. Print uses the print
-column priority (totals kept, component columns dropped) and includes the
-assumptions stamp, charts, tables, disclaimer, and page-break rules.
+On a phone, the results hero opens with the plan-at-a-glance cover and the
+primary **Make it yours** and **Start from scratch** actions, so the model's
+numbers appear before the explanation. Desktop keeps the existing hero and
+header action. Desktop shows the full column set; mobile shows a card per period
+with period, age, net worth, after-tax income, and other primary columns. Print
+uses the print column priority (totals kept, component columns dropped) and
+includes the assumptions stamp, charts, tables, disclaimer, and page-break
+rules.
 
 ### Keyboard and accessibility
 

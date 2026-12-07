@@ -6,6 +6,7 @@ import { formatMoney, formatYearMonth } from "../format";
 import styles from "./SummaryCards.module.css";
 
 type Card = {
+  readonly id: string;
   readonly label: string;
   readonly value: string;
   readonly sub?: string;
@@ -18,6 +19,7 @@ function buildCards(view: ScenarioView): Card[] {
 
   if (summary.debtFree) {
     cards.push({
+      id: "debt-free",
       label: "Debt-free",
       value: formatYearMonth(summary.debtFree.period),
       sub: `Age ${summary.debtFree.age}`,
@@ -27,6 +29,7 @@ function buildCards(view: ScenarioView): Card[] {
 
   if (view.hasDrawdown) {
     cards.push({
+      id: "retirement-balance",
       label: "Portfolio at retirement",
       value: formatMoney(summary.retirementBalance),
       sub: `At age ${view.scenario.you.planStartAge}`,
@@ -43,6 +46,7 @@ function buildCards(view: ScenarioView): Card[] {
             : `Shortfall ${formatMoney(target - projected)} · target ${formatMoney(target)}`;
       }
       cards.push({
+        id: "first-year-income",
         label: "First-year income",
         value: formatMoney(projected),
         sub,
@@ -57,17 +61,20 @@ function buildCards(view: ScenarioView): Card[] {
       view.scenario.debts.monthlyTopUp;
 
     cards.push({
+      id: "starting-debt",
       label: "Starting debt",
       value: formatMoney(totalDebt),
       sub: `${loans.length} ${loans.length === 1 ? "loan" : "loans"}`,
       tone: "debt",
     });
     cards.push({
+      id: "monthly-payment",
       label: "Monthly payment",
       value: formatMoney(monthlyPayment),
       sub: "Minimums plus top-up",
     });
     cards.push({
+      id: "strategy",
       label: "Strategy",
       value: view.scenario.debts.strategy,
       sub: view.scenario.debts.rollover.enabled
@@ -82,6 +89,7 @@ function buildCards(view: ScenarioView): Card[] {
       lastRow?.values["timeline.year"] ?? markers.planEnd.year,
     );
     cards.push({
+      id: "projected-balance",
       label: "Projected balance",
       value: formatMoney(view.lastBalance),
       sub: `At ${lastYear}`,
@@ -89,6 +97,7 @@ function buildCards(view: ScenarioView): Card[] {
   }
 
   cards.push({
+    id: "plan-horizon",
     label: "Plan horizon",
     value: `Age ${view.scenario.you.planStartAge} → ${view.scenario.you.planEndAge}`,
     sub: view.hasDrawdown
@@ -99,16 +108,27 @@ function buildCards(view: ScenarioView): Card[] {
   return cards;
 }
 
-export function SummaryCards({ view }: { readonly view: ScenarioView }) {
+export function SummaryCards({
+  view,
+  hiddenCardIds = [],
+}: {
+  readonly view: ScenarioView;
+  /** Cards promoted into the mobile cover and therefore hidden there. */
+  readonly hiddenCardIds?: readonly string[];
+}) {
   const cards = buildCards(view);
+  const hidden = new Set(hiddenCardIds);
 
   return (
     <section className={styles.summary} aria-label="Plan summary">
       {cards.map((card) => (
         <article
-          key={card.label}
-          className={styles.card}
+          key={card.id}
+          className={[styles.card, hidden.has(card.id) ? styles.mobileHidden : ""]
+            .filter(Boolean)
+            .join(" ")}
           data-tone={card.tone ?? "default"}
+          data-card={card.id}
         >
           <p className={styles.label}>{card.label}</p>
           <p className={styles.value}>{card.value}</p>
