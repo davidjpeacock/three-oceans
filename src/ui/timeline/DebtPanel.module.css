@@ -1,5 +1,6 @@
 .panel {
   display: grid;
+  min-width: 0;
   gap: clamp(1.2rem, 2.4vw, 1.8rem);
 }
 
@@ -78,6 +79,7 @@
 }
 
 .loans {
+  min-width: 0;
   padding: 1.1rem 1.2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -92,39 +94,95 @@
   font-weight: 600;
 }
 
-.loans ul {
-  display: grid;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
-.loans li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: baseline;
-  gap: 0.5rem 1.2rem;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--line);
+.loanTable {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.loans li:first-child {
-  border-top: 0;
-  padding-top: 0;
+.loanTable caption {
+  padding-bottom: 0.55rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: left;
 }
 
-.loanName {
+.loanTable th,
+.loanTable td {
+  padding: 0.5rem 0.65rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.loanTable thead th {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.loanTable tbody th {
   color: var(--ink);
   font-weight: 600;
 }
 
-.loanMeta {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  white-space: nowrap;
+.loanTable th:first-child,
+.loanTable td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.loanTable thead th:first-child,
+.loanTable tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+}
+
+.viewSwitch {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 0.16rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.viewButton {
+  min-height: 1.8rem;
+  padding: 0.25rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.viewButton:hover {
+  color: var(--ink);
+}
+
+.viewButton[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.viewButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 
 .charts {
@@ -150,25 +208,40 @@
   font-size: 0.72rem;
 }
 
-.tooltipValue {
+.tooltipRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
-.tooltipSub {
-  margin: 0;
+.tooltipName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   color: var(--ink-soft);
   font-size: 0.72rem;
 }
 
+.tooltipSwatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.tooltipValue {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 @media (max-width: 620px) {
-  .loans li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.2rem;
+  .loans {
+    padding: 0.9rem 0.8rem;
   }
 }
 
