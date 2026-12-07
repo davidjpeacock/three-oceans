@@ -34,9 +34,9 @@ starts the drawdown from today's balances. The header is the main navigation:
   plan, browse all samples, or start a new plan on a phone.
 - **Back to results** appears on the sample chooser when there is a current
   sample or saved plan to return to.
-- **View results** is the editor's primary action. It stays pinned in a floating
-  dock at the bottom of the form, so it is available from any scroll position; it
-  is not a header tab.
+- **View results** is the editor's primary action. It sits on the right of the
+  sticky plan-form bar, beside **Back to samples**, and again at the end of the
+  form. It is not a header tab.
 - **Edit plan** appears on saved-plan results. A sample preview offers
   **Customize this sample** on desktop and **Make it yours** in the mobile hero.
 - **New plan** starts a blank plan. On a phone it sits inside the **Samples**
@@ -240,9 +240,10 @@ numbers appear before the explanation. The header collapses to one row and hides
 while scrolling down; it returns on scroll up or when focused. The results and
 plan-form section menus scroll with the page, pin beneath the header, and return
 to their place under the opening section when you scroll back to the top. The
-editor's **View results** action stays pinned in a dock at the bottom of the
-form, so it remains available even while the header is hidden. Desktop keeps the
-existing hero and sticky header. Desktop shows
+editor's section bar keeps the section links on the left and **Back to samples**
+and **View results** on the right; on a phone the back label shortens to
+**Samples** so the section links keep their room. The bar stays available while
+the header is hidden. Desktop keeps the existing hero and sticky header. Desktop shows
 the full column set; mobile shows a card per period with period, age, net worth,
 after-tax income, and other primary columns. Each mobile card has **View accounts
 and debts**, which opens that period's account balances and flows, government and
@@ -265,10 +266,12 @@ rules.
   reports its expanded state and controls the detail region below the card.
 - **Expand** opens the chart dialog; Escape, the close button, or a backdrop
   click closes it and restores focus to the chart card.
-- The validation summary receives focus after a blocked **View results** action.
-  Tab to an error link and press Enter to move to the field that needs attention.
-- **View results** is the editor's single submit action. It stays reachable in
-  the dock at the bottom of the form while the page scrolls.
+- The validation summary receives focus after a blocked **View results** action
+  from the section bar or the end of the form. Tab to an error link and press
+  Enter to move to the field that needs attention.
+- **View results** appears at the right of the sticky section bar and as the
+  form's submit action at the end. Both share the same validation and focus
+  behaviour.
 - The footer **License**, **Notice**, **Third-party notices**, and **Source code**
   links are keyboard reachable.
 - Required fields are announced, and each field points assistive technology at

@@ -142,28 +142,30 @@ test.describe("mobile header", () => {
 
     const header = page.getByRole("banner");
     const menu = page.getByRole("navigation", { name: "Result sections" });
+    const bar = menu.locator("xpath=..");
     await expect(menu).toBeVisible();
+    await expect(bar).toBeVisible();
 
-    const initial = await menu.boundingBox();
-    if (!initial) throw new Error("missing section menu box");
+    const initial = await bar.boundingBox();
+    if (!initial) throw new Error("missing section bar box");
     expect(initial.y).toBeGreaterThan(0);
 
     await page.evaluate(() => window.scrollTo(0, 2500));
     await expect(header).toHaveAttribute("data-hidden", "true");
     await expect
-      .poll(async () => Math.abs((await menu.boundingBox())?.y ?? 999))
+      .poll(async () => Math.abs((await bar.boundingBox())?.y ?? 999))
       .toBeLessThanOrEqual(1);
 
     await page.evaluate(() => window.scrollTo(0, 1500));
     await expect(header).not.toHaveAttribute("data-hidden", "true");
     await expect
       .poll(async () => {
-        const [menuBox, headerBox] = await Promise.all([
-          menu.boundingBox(),
+        const [barBox, headerBox] = await Promise.all([
+          bar.boundingBox(),
           header.boundingBox(),
         ]);
-        if (!menuBox || !headerBox) return false;
-        const gap = menuBox.y - (headerBox.y + headerBox.height);
+        if (!barBox || !headerBox) return false;
+        const gap = barBox.y - (headerBox.y + headerBox.height);
         return gap >= 0 && gap <= 24;
       })
       .toBe(true);
@@ -171,19 +173,19 @@ test.describe("mobile header", () => {
     await menu.getByRole("link", { name: "Overview", exact: true }).click();
     await expect
       .poll(async () => {
-        const [menuBox, targetBox] = await Promise.all([
-          menu.boundingBox(),
+        const [barBox, targetBox] = await Promise.all([
+          bar.boundingBox(),
           page.locator("#overview").boundingBox(),
         ]);
-        if (!menuBox || !targetBox) return -999;
-        return targetBox.y - (menuBox.y + menuBox.height);
+        if (!barBox || !targetBox) return -999;
+        return targetBox.y - (barBox.y + barBox.height);
       })
       .toBeGreaterThanOrEqual(-1);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect
       .poll(async () => {
-        const box = await menu.boundingBox();
+        const box = await bar.boundingBox();
         return box ? Math.abs(box.y - initial.y) : 999;
       })
       .toBeLessThanOrEqual(2);

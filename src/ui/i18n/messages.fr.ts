@@ -436,8 +436,6 @@ export const fr: Messages = {
     warningsHeading: (count: number) => `Avertissements (${count})`,
     warningsIntro:
       "Ils ne bloquent pas la projection, mais examinez-les avant de vous fier aux résultats.",
-    warningsShown: (count: number) =>
-      `${count} ${count === 1 ? "avertissement est" : "avertissements sont"} affiché${count === 1 ? "" : "s"} ci-dessus.`,
     nav: {
       you: "Vous",
       assumptions: "Hypothèses",

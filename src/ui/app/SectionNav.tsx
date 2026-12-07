@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import styles from "./SectionNav.module.css";
 
 export type SectionNavItem = {
@@ -11,30 +13,34 @@ export function SectionNav({
   items,
   label,
   screenOnly = false,
+  actions,
 }: {
   readonly items: readonly SectionNavItem[];
   readonly label: string;
   readonly screenOnly?: boolean;
+  readonly actions?: ReactNode;
 }) {
   return (
-    <nav
-      className={[styles.nav, screenOnly ? "screen-only" : ""]
+    <div
+      className={[styles.bar, screenOnly ? "screen-only" : ""]
         .filter(Boolean)
         .join(" ")}
-      aria-label={label}
     >
-      <ul>
-        {items.map((item) => (
-          <li key={item.href}>
-            <a href={item.href} onClick={item.onClick}>
-              {item.label}
-              {item.count ? (
-                <span className={styles.count}>{item.count}</span>
-              ) : null}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+      <nav className={styles.nav} aria-label={label}>
+        <ul>
+          {items.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} onClick={item.onClick}>
+                {item.label}
+                {item.count ? (
+                  <span className={styles.count}>{item.count}</span>
+                ) : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {actions ? <div className={styles.actions}>{actions}</div> : null}
+    </div>
   );
 }
