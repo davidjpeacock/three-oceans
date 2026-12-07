@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 import type { ScenarioView } from "../results/buildView";
-import { formatCompactMoney, formatMoney, formatYear } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
@@ -69,26 +69,31 @@ function NetWorthTooltip({
   active,
   payload,
 }: TooltipContentProps) {
+  const messages = useMessages();
+  const format = useFormatters();
   const point = payload?.[0]?.payload as OverviewPoint | undefined;
   if (!active || !point) return null;
 
   return (
     <div className={styles.tooltip}>
       <p className={styles.tooltipLabel}>
-        {point.year} · age {point.age}
+        {messages.charts.overview.tooltip(point.year, point.age)}
       </p>
-      <p className={styles.tooltipValue}>{formatMoney(point.netWorth)}</p>
+      <p className={styles.tooltipValue}>{format.money(point.netWorth)}</p>
     </div>
   );
 }
 
 export function OverviewChart({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.charts.overview;
   const gradientId = `netWorthFill-${useId().replace(/:/g, "")}`;
   const points = buildPoints(view);
   const debtFree = view.timeline.markers.debtFree;
   const debtFreeMarker = debtFree
     ? {
-        label: "Debt-free",
+        label: copy.debtFree,
         color: chartColors.debt,
         dashed: true,
         t: debtFree.year + (Number(debtFree.ym?.slice(5, 7) ?? 1) - 1) / 12,
@@ -96,16 +101,16 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
     : null;
 
   const legend = [
-    { label: "Net worth", color: chartColors.netWorth },
+    { label: copy.netWorth, color: chartColors.netWorth },
     ...(view.hasDrawdown
       ? [
           {
-            label: view.timeline.retired ? "Drawdown start" : "Retirement",
+            label: view.timeline.retired ? copy.drawdownStart : copy.retirement,
             color: chartColors.target,
             dashed: true,
           },
           {
-            label: "Plan end",
+            label: copy.planEnd,
             color: chartColors.axis,
             dashed: true,
           },
@@ -114,7 +119,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
     ...(debtFreeMarker
       ? [
           {
-            label: "Debt-free",
+            label: copy.debtFree,
             color: chartColors.debt,
             dashed: true,
           },
@@ -131,27 +136,38 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
 
   return (
     <ChartFrame
-      title="Net worth over time"
+      title={copy.title}
       description={
         view.hasDrawdown
           ? view.timeline.retired
-            ? "Drawdown from today's balances, with debt freedom in the same view."
-            : "Pre-retirement, retirement drawdown, and debt freedom in one continuous line."
+            ? copy.descriptionRetiredDrawdown
+            : copy.descriptionDrawdown
           : view.timeline.retired
-            ? "A projection-only timeline; no account or pension enters drawdown."
-            : "The pre-retirement projection, before any retirement drawdown begins."
+            ? copy.descriptionRetiredOnly
+            : copy.descriptionAccumulation
       }
       legend={legend}
       table={{
         caption: view.timeline.retired
           ? view.hasDrawdown
-            ? "Net worth by period, annual through the drawdown years."
-            : "Net worth by month for a projection-only plan."
-          : "Net worth by period. Monthly before retirement, annual in retirement.",
+            ? copy.captionRetiredDrawdown
+            : copy.captionRetiredOnly
+          : copy.captionDefault,
         columns: [
-          { key: "year", label: "Year" },
-          { key: "age", label: "Age", format: "age" },
-          { key: "netWorth", label: "Net worth", format: "money" },
+          {
+            key: "year",
+            label: messages.columns.core["timeline.year"],
+          },
+          {
+            key: "age",
+            label: messages.columns.core["timeline.age"],
+            format: "age",
+          },
+          {
+            key: "netWorth",
+            label: messages.columns.core["portfolio.balance"],
+            format: "money",
+          },
         ],
         rows: tableRows,
       }}
@@ -185,14 +201,14 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             dataKey="t"
             type="number"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
             minTickGap={36}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
@@ -205,7 +221,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
           <Area
             type="monotone"
             dataKey="netWorth"
-            name="Net worth"
+            name={copy.netWorth}
             stroke={chartColors.netWorth}
             strokeWidth={2.5}
             fill={`url(#${gradientId})`}

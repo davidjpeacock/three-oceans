@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import type { ColumnFormat } from "../../model/columns";
-import { formatValue } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import { ChartHeightContext } from "./chartHeight";
 import styles from "./ChartFrame.module.css";
 
@@ -32,8 +32,12 @@ function Legend({
   readonly title: string;
   readonly items: readonly ChartLegendItem[];
 }) {
+  const messages = useMessages();
   return (
-    <ul className={styles.legend} aria-label={`${title} legend`}>
+    <ul
+      className={styles.legend}
+      aria-label={messages.charts.legendAria(title)}
+    >
       {items.map((item) => (
         <li key={item.label}>
           <span
@@ -172,6 +176,9 @@ export function ChartFrame({
     .filter(Boolean)
     .join(" ");
 
+  const messages = useMessages();
+  const format = useFormatters();
+
   return (
     <>
       <figure
@@ -195,11 +202,11 @@ export function ChartFrame({
               type="button"
               className={`${styles.expand} screen-only`}
               aria-haspopup="dialog"
-              aria-label={`Expand chart: ${title}`}
+              aria-label={messages.charts.expandAria(title)}
               onClick={() => setOpen(true)}
             >
               <span aria-hidden="true">⤢</span>
-              Expand
+              {messages.charts.expand}
             </button>
           </div>
         </header>
@@ -213,11 +220,11 @@ export function ChartFrame({
         </div>
 
         <details className={styles.data}>
-          <summary>View data table</summary>
+          <summary>{messages.charts.viewDataTable}</summary>
           <div
             className={styles.tableScroll}
             role="region"
-            aria-label={`${table.caption} data table`}
+            aria-label={messages.charts.tableAria(table.caption)}
             tabIndex={0}
           >
             <table>
@@ -236,7 +243,7 @@ export function ChartFrame({
                   <tr key={String(row["key"] ?? index)}>
                     {table.columns.map((column) => (
                       <td key={column.key}>
-                        {formatValue(
+                        {format.value(
                           row[column.key],
                           column.format ?? "text",
                         )}
@@ -283,14 +290,16 @@ export function ChartFrame({
                   className={styles.fullscreen}
                   onClick={handleFullscreen}
                 >
-                  {isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  {isFullscreen
+                    ? messages.charts.exitFullscreen
+                    : messages.charts.fullscreen}
                 </button>
               ) : null}
               <button
                 ref={closeButtonRef}
                 type="button"
                 className={styles.close}
-                aria-label="Close expanded chart"
+                aria-label={messages.charts.closeAria}
                 onClick={() => setOpen(false)}
               >
                 ×
@@ -301,7 +310,7 @@ export function ChartFrame({
           {legendNode}
 
           {open ? (
-            <p className={styles.rotateHint}>Rotate for a wider view.</p>
+            <p className={styles.rotateHint}>{messages.charts.rotateHint}</p>
           ) : null}
 
           {open ? (
@@ -317,8 +326,7 @@ export function ChartFrame({
           ) : null}
 
           <p id={dialogNoteId} className="visually-hidden">
-            Visual enlargement of the chart. The chart data table remains in the
-            card.
+            {messages.charts.dialogNote}
           </p>
         </div>
       </dialog>

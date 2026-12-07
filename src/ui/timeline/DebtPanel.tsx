@@ -10,13 +10,7 @@ import {
 
 import type { DebtChartPoint } from "../../model/timeline";
 import type { ScenarioView } from "../results/buildView";
-import {
-  formatCompactMoney,
-  formatMoney,
-  formatPercent,
-  formatYear,
-  formatYearMonth,
-} from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import {
@@ -45,15 +39,19 @@ function DebtTooltip({
   active,
   payload,
 }: TooltipContentProps) {
+  const messages = useMessages();
+  const format = useFormatters();
   const point = payload?.[0]?.payload as DebtPoint | undefined;
   if (!active || !point) return null;
 
   return (
     <div className={styles.tooltip}>
-      <p className={styles.tooltipLabel}>{formatYearMonth(point.ym)}</p>
-      <p className={styles.tooltipValue}>{formatMoney(point.remainingDebt)}</p>
+      <p className={styles.tooltipLabel}>{format.yearMonth(point.ym)}</p>
+      <p className={styles.tooltipValue}>{format.money(point.remainingDebt)}</p>
       <p className={styles.tooltipSub}>
-        Minimums only: {formatMoney(point.baselineRemainingDebt)}
+        {messages.debt.minimumsOnlyValue(
+          format.money(point.baselineRemainingDebt),
+        )}
       </p>
     </div>
   );
@@ -63,46 +61,55 @@ function InterestTooltip({
   active,
   payload,
 }: TooltipContentProps) {
+  const messages = useMessages();
+  const format = useFormatters();
   const point = payload?.[0]?.payload as DebtPoint | undefined;
   if (!active || !point) return null;
 
   return (
     <div className={styles.tooltip}>
-      <p className={styles.tooltipLabel}>{formatYearMonth(point.ym)}</p>
+      <p className={styles.tooltipLabel}>{format.yearMonth(point.ym)}</p>
       <p className={styles.tooltipValue}>
-        {formatMoney(point.cumulativeInterest)}
+        {format.money(point.cumulativeInterest)}
       </p>
-      <p className={styles.tooltipSub}>Cumulative interest</p>
+      <p className={styles.tooltipSub}>{messages.debt.cumulativeInterest}</p>
     </div>
   );
 }
 
 function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.debt;
   if (points.length === 0) return null;
 
   return (
     <ChartFrame
-      eyebrow="Debt"
-      title="Remaining debt"
-      description="The payoff path against a minimums-only baseline."
+      eyebrow={copy.eyebrow}
+      title={copy.remainingTitle}
+      description={copy.remainingDescription}
       legend={[
-        { label: "With top-up", color: chartColors.debt },
-        { label: "Minimums only", color: chartColors.baseline, dashed: true },
+        { label: copy.withTopUp, color: chartColors.debt },
+        {
+          label: copy.minimumsOnly,
+          color: chartColors.baseline,
+          dashed: true,
+        },
       ]}
       table={{
-        caption: "Remaining debt by month, with and without the top-up.",
+        caption: copy.remainingCaption,
         columns: [
-          { key: "ym", label: "Month" },
-          { key: "remainingDebt", label: "Remaining", format: "money" },
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          { key: "remainingDebt", label: copy.remaining, format: "money" },
           {
             key: "baselineRemainingDebt",
-            label: "Minimums only",
+            label: copy.minimumsOnly,
             format: "money",
           },
         ],
         rows: points.map((point) => ({
           key: point.ym,
-          ym: formatYearMonth(point.ym),
+          ym: format.yearMonth(point.ym),
           remainingDebt: point.remainingDebt,
           baselineRemainingDebt: point.baselineRemainingDebt,
         })),
@@ -123,7 +130,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
             dataKey="t"
             type="number"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
@@ -131,7 +138,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
             minTickGap={30}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
@@ -141,7 +148,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
           <Line
             type="monotone"
             dataKey="remainingDebt"
-            name="With top-up"
+            name={copy.withTopUp}
             stroke={chartColors.debt}
             strokeWidth={2.5}
             dot={false}
@@ -150,7 +157,7 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
           <Line
             type="monotone"
             dataKey="baselineRemainingDebt"
-            name="Minimums only"
+            name={copy.minimumsOnly}
             stroke={chartColors.baseline}
             strokeWidth={2}
             strokeDasharray="5 4"
@@ -164,23 +171,26 @@ function DebtPayoffChart({ points }: { readonly points: readonly DebtPoint[] }) 
 }
 
 function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.debt;
   if (points.length === 0) return null;
 
   return (
     <ChartFrame
-      eyebrow="Debt"
-      title="Cumulative interest"
-      description="The cost of carrying the balances until they reach zero."
-      legend={[{ label: "Interest paid", color: chartColors.tax }]}
+      eyebrow={copy.eyebrow}
+      title={copy.interestTitle}
+      description={copy.interestDescription}
+      legend={[{ label: copy.interestLegend, color: chartColors.tax }]}
       table={{
-        caption: "Cumulative interest by month.",
+        caption: copy.interestCaption,
         columns: [
-          { key: "ym", label: "Month" },
-          { key: "cumulativeInterest", label: "Interest", format: "money" },
+          { key: "ym", label: messages.columns.core["timeline.month"] },
+          { key: "cumulativeInterest", label: copy.interest, format: "money" },
         ],
         rows: points.map((point) => ({
           key: point.ym,
-          ym: formatYearMonth(point.ym),
+          ym: format.yearMonth(point.ym),
           cumulativeInterest: point.cumulativeInterest,
         })),
       }}
@@ -200,7 +210,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
             dataKey="t"
             type="number"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={(value: number) => formatYear(value)}
+            tickFormatter={(value: number) => format.year(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
@@ -208,7 +218,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
             minTickGap={30}
           />
           <YAxis
-            tickFormatter={(value: number) => formatCompactMoney(value)}
+            tickFormatter={(value: number) => format.compactMoney(value)}
             tick={chartAxis.tick}
             tickLine={chartAxis.tickLine}
             axisLine={chartAxis.axisLine}
@@ -218,7 +228,7 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
           <Line
             type="monotone"
             dataKey="cumulativeInterest"
-            name="Interest paid"
+            name={copy.interestLegend}
             stroke={chartColors.tax}
             strokeWidth={2.5}
             dot={false}
@@ -231,6 +241,9 @@ function InterestChart({ points }: { readonly points: readonly DebtPoint[] }) {
 }
 
 export function DebtPanel({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
+  const copy = messages.debt;
   if (!view.hasDebt) return null;
 
   const points = buildPoints(view);
@@ -245,56 +258,59 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
     <section className={styles.panel} aria-labelledby="debt-heading">
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Debt</p>
-          <h2 id="debt-heading">The payoff path</h2>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <h2 id="debt-heading">{copy.title}</h2>
           <p className={styles.description}>
             {view.scenario.debts.rollover.enabled
-              ? `${view.scenario.debts.strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`
-              : `${view.scenario.debts.strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`}
+              ? copy.descriptionRollover(view.scenario.debts.strategy)
+              : copy.description(view.scenario.debts.strategy)}
           </p>
         </div>
       </header>
 
       <div className={styles.metrics}>
         <div className={styles.metric}>
-          <p className={styles.metricLabel}>Starting debt</p>
-          <p className={styles.metricValue}>{formatMoney(totalStartingDebt)}</p>
+          <p className={styles.metricLabel}>{copy.startingDebt}</p>
+          <p className={styles.metricValue}>{format.money(totalStartingDebt)}</p>
         </div>
         <div className={styles.metric}>
-          <p className={styles.metricLabel}>Debt-free</p>
+          <p className={styles.metricLabel}>{copy.debtFree}</p>
           <p className={styles.metricValue}>
-            {debtFree ? formatYearMonth(debtFree.period) : "Not reached"}
+            {debtFree ? format.yearMonth(debtFree.period) : copy.notReached}
           </p>
           {debtFree ? (
-            <p className={styles.metricSub}>Age {debtFree.age}</p>
+            <p className={styles.metricSub}>{messages.common.age(debtFree.age)}</p>
           ) : null}
         </div>
         <div className={styles.metric}>
-          <p className={styles.metricLabel}>Interest paid</p>
+          <p className={styles.metricLabel}>{copy.interestPaid}</p>
           <p className={styles.metricValue}>
-            {formatMoney(last?.cumulativeInterest ?? 0)}
+            {format.money(last?.cumulativeInterest ?? 0)}
           </p>
         </div>
         <div className={styles.metric}>
-          <p className={styles.metricLabel}>Minimums-only balance</p>
+          <p className={styles.metricLabel}>{copy.minimumsBalance}</p>
           <p className={styles.metricValue}>
-            {formatMoney(last?.baselineRemainingDebt ?? 0)}
+            {format.money(last?.baselineRemainingDebt ?? 0)}
           </p>
-          <p className={styles.metricSub}>At the payoff date</p>
+          <p className={styles.metricSub}>{copy.atPayoff}</p>
         </div>
       </div>
 
       <div className={styles.loans}>
-        <h3>Loans</h3>
+        <h3>{copy.loans}</h3>
         <ul>
           {view.scenario.debts.loans.map((loan) => (
             <li key={loan.id}>
               <span className={styles.loanName}>{loan.name}</span>
               <span className={styles.loanMeta}>
-                {formatMoney(loan.balance)} at {formatPercent(loan.rate)}
+                {copy.loanMeta(
+                  format.money(loan.balance),
+                  format.percent(loan.rate),
+                )}
               </span>
               <span className={styles.loanMeta}>
-                {formatMoney(loan.minPayment)} minimum
+                {copy.minimum(format.money(loan.minPayment))}
               </span>
             </li>
           ))}
