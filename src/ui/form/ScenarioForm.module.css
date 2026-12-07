@@ -78,7 +78,6 @@
 }
 
 .section {
-  scroll-margin-top: 7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -459,7 +458,6 @@
 
 @media (max-width: 860px) {
   .section {
-    scroll-margin-top: 1rem;
   }
 }
 

@@ -178,6 +178,10 @@ they cover.
 - JSON export, re-import, and round-trip equality;
 - unreadable import handling;
 - the mobile card layout without horizontal scrolling;
+- the mobile cover, primary sample actions, sample statement, and the compact
+  auto-hiding header at portrait and landscape widths, including the More panel,
+  the mobile New plan entry, and anchor clearance;
+- header height stays within the mobile chrome budget;
 - the results chart layout: income full width, tax/composition side by side on
   desktop, and stacked detail charts on mobile;
 - the printed report at Letter and A4: visible report surfaces, white print

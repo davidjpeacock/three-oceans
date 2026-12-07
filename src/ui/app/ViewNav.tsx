@@ -171,6 +171,16 @@ export function ViewNav({
                 Compare starting points and continue a saved draft
               </span>
             </button>
+            <button
+              type="button"
+              className={`${styles.menuItem} ${styles.mobileOnly}`}
+              onClick={() => choose(onStartNew)}
+            >
+              <span className={styles.menuItemTitle}>Start a new plan</span>
+              <span className={styles.menuItemMeta}>
+                Begin with your own birthdate and province
+              </span>
+            </button>
           </div>
         ) : null}
       </div>

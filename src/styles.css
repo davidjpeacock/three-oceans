@@ -37,6 +37,7 @@
 
   --radius-md: 14px;
   --radius-lg: 20px;
+  --chrome-offset: 5.5rem;
   --shadow-soft:
     0 1px 0 rgba(23, 22, 20, 0.03), 0 14px 34px rgba(23, 22, 20, 0.055);
 }
@@ -61,6 +62,16 @@ body {
 
 #root {
   min-height: 100%;
+}
+
+main [id] {
+  scroll-margin-top: var(--chrome-offset);
+}
+
+@media (max-width: 860px) {
+  :root {
+    --chrome-offset: 5rem;
+  }
 }
 
 body:has(dialog[open]) {

@@ -259,6 +259,12 @@ test.describe("mobile", () => {
       summary.getByText("Portfolio at retirement"),
     ).toBeHidden();
 
+    const primary = await page
+      .getByRole("button", { name: "Make it yours" })
+      .boundingBox();
+    if (!primary) throw new Error("missing primary action box");
+    expect(primary.y + primary.height).toBeLessThanOrEqual(844);
+
     const overflow = await page.evaluate(() => ({
       body: document.body.scrollWidth,
       viewport: window.innerWidth,

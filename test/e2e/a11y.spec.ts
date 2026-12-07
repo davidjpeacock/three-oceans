@@ -71,3 +71,21 @@ test("the sample gallery passes axe", async ({ page }) => {
 
   await expectNoViolations(page);
 });
+
+test.describe("mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the cover and More panel pass axe", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("region", { name: "Plan at a glance" }),
+    ).toBeVisible();
+    await expectNoViolations(page);
+
+    await page.getByRole("button", { name: "More" }).click();
+    await expect(
+      page.getByRole("button", { name: "Download JSON" }),
+    ).toBeVisible();
+    await expectNoViolations(page);
+  });
+});

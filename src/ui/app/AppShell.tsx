@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { SiteFooter } from "./SiteFooter";
+import { useMediaQuery } from "./useMediaQuery";
 import styles from "./AppShell.module.css";
 
 export type AppNavItem = {
@@ -62,6 +63,81 @@ export function AppShell({
   onHome,
   children,
 }: AppShellProps) {
+  const mobile = useMediaQuery("(max-width: 860px)");
+  const [hidden, setHidden] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const topbarRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const topbar = topbarRef.current;
+    if (!mobile || !topbar) {
+      if (!mobile) {
+        const reset = window.requestAnimationFrame(() => setHidden(false));
+        return () => window.cancelAnimationFrame(reset);
+      }
+      return;
+    }
+
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const pinned =
+        moreOpen ||
+        topbar.contains(document.activeElement) ||
+        Boolean(topbar.querySelector('[aria-expanded="true"]'));
+
+      if (pinned || y <= 48) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+
+      const delta = y - lastY;
+      if (delta > 6) setHidden(true);
+      else if (delta < -6) setHidden(false);
+      lastY = y;
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const onFocusIn = () => setHidden(false);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    topbar.addEventListener("focusin", onFocusIn);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      topbar.removeEventListener("focusin", onFocusIn);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [mobile, moreOpen]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (actionsRef.current?.contains(event.target as Node)) return;
+      setMoreOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMoreOpen(false);
+      moreButtonRef.current?.focus();
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [moreOpen]);
+
   return (
     <div className={styles.app} id="top">
       <nav className="screen-only" aria-label="Skip links">
@@ -70,7 +146,11 @@ export function AppShell({
         </a>
       </nav>
 
-      <header className={`${styles.topbar} screen-only`}>
+      <header
+        ref={topbarRef}
+        className={`${styles.topbar} screen-only`}
+        data-hidden={hidden ? "true" : undefined}
+      >
         <a
           className={styles.brand}
           href="#top"
@@ -99,7 +179,31 @@ export function AppShell({
         <div className={styles.end}>
           {badge ? <div className={styles.badgeSlot}>{badge}</div> : null}
           {actions ? (
-            <div className={`${styles.actions} screen-only`}>{actions}</div>
+            <div
+              ref={actionsRef}
+              className={styles.actionsWrap}
+              data-open={moreOpen ? "true" : undefined}
+            >
+              <button
+                ref={moreButtonRef}
+                type="button"
+                className={styles.moreToggle}
+                aria-expanded={moreOpen}
+                aria-controls="header-actions"
+                onClick={() => setMoreOpen((open) => !open)}
+              >
+                More
+                <span className={styles.moreChevron} aria-hidden="true">
+                  ▾
+                </span>
+              </button>
+              <div
+                id="header-actions"
+                className={`${styles.actions} screen-only`}
+              >
+                {actions}
+              </div>
+            </div>
           ) : null}
         </div>
       </header>
