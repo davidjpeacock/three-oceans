@@ -12,6 +12,7 @@ import {
   type Scenario,
   type ValidationProblem,
 } from "../../schema/scenario";
+import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
   id: string;
@@ -407,7 +408,10 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   return { ...base, type: account.type };
 }
 
-function buildCandidate(draft: PlanDraft): {
+function buildCandidate(
+  draft: PlanDraft,
+  messages: Messages,
+): {
   readonly candidate: unknown;
   readonly errors: ValidationProblem[];
 } {
@@ -417,7 +421,7 @@ function buildCandidate(draft: PlanDraft): {
     if (!account.type) {
       errors.push({
         path: `accounts.${index}.type`,
-        message: "Choose an account type.",
+        message: messages.validation.chooseAccountType,
       });
       return [];
     }
@@ -522,13 +526,14 @@ function friendlyIssueMessage(
   issue: { readonly code: string; readonly message: string },
   draft: PlanDraft,
   path: string,
+  messages: Messages,
 ): string {
-  const label = fieldLabel(path, draft);
+  const label = fieldLabel(path, draft, messages);
   if (issue.code === "invalid_type") {
-    return `${label}: enter a valid value.`;
+    return `${label}: ${messages.validation.invalidType}`;
   }
   if (issue.code === "invalid_value") {
-    return `${label}: choose a valid option.`;
+    return `${label}: ${messages.validation.invalidValue}`;
   }
   if (issue.code === "too_small" || issue.code === "too_big") {
     return `${label}: ${issue.message}`;
@@ -540,8 +545,11 @@ function friendlyIssueMessage(
  * Parse the form into a canonical candidate and run the one schema gate. The
  * form never reimplements financial rules; it only parses input at the edge.
  */
-export function evaluateDraft(draft: PlanDraft): FormEvaluation {
-  const { candidate, errors: buildErrors } = buildCandidate(draft);
+export function evaluateDraft(
+  draft: PlanDraft,
+  messages: Messages = en,
+): FormEvaluation {
+  const { candidate, errors: buildErrors } = buildCandidate(draft, messages);
   const parsed = scenarioSchema.safeParse(candidate);
 
   if (!parsed.success) {
@@ -549,7 +557,7 @@ export function evaluateDraft(draft: PlanDraft): FormEvaluation {
       const path = issue.path.map(String).join(".");
       return {
         path,
-        message: friendlyIssueMessage(issue, draft, path),
+        message: friendlyIssueMessage(issue, draft, path, messages),
       };
     });
 
@@ -584,125 +592,115 @@ export function parsePlanDraft(value: unknown): DraftParseResult {
     ok: false,
     message: issue
       ? `${issue.path.map(String).join(".") || "draft"}: ${issue.message}`
-      : "The saved draft is not readable.",
+      : en.validation.draftNotReadable,
   };
 }
 
-const FIELD_LABELS: Readonly<Record<string, string>> = {
-  "you.birthDate": "Birth date",
-  "you.province": "Province",
-  "you.lifJurisdiction": "LIF jurisdiction",
-  "you.planStartAge": "Retirement age",
-  "you.planEndAge": "Plan end age",
-  "you.rrspConversionAge": "RRSP conversion age",
-  "you.liraConversionAge": "LIRA conversion age",
-  "you.liraUnlockPercent": "LIRA unlock percentage",
-  "assumptions.inflationRate": "Inflation rate",
-  "assumptions.horizon.length": "Horizon length",
-  "assumptions.horizon.unit": "Horizon unit",
-  "assumptions.desiredAfterTaxIncome": "Desired after-tax income",
-  "assumptions.cpp.baseAt65": "CPP/QPP at 65",
-  "assumptions.cpp.startAge": "CPP/QPP start age",
-  "assumptions.oas.baseAt65": "OAS at 65",
-  "assumptions.oas.startAge": "OAS start age",
-  "debts.strategy": "Debt strategy",
-  "debts.monthlyTopUp": "Monthly debt top-up",
-  "debts.rollover.account": "Rollover target",
-  "debts.rollover.vehicle": "Rollover vehicle",
-  "settings.currency": "Currency",
-  "settings.locale": "Locale",
+const FIXED_FIELD_KEYS: Readonly<
+  Record<string, keyof Messages["validation"]["fields"]>
+> = {
+  "you.birthDate": "birthDate",
+  "you.province": "province",
+  "you.lifJurisdiction": "lifJurisdiction",
+  "you.planStartAge": "planStartAge",
+  "you.planEndAge": "planEndAge",
+  "you.rrspConversionAge": "rrspConversionAge",
+  "you.liraConversionAge": "liraConversionAge",
+  "you.liraUnlockPercent": "liraUnlockPercent",
+  "assumptions.inflationRate": "inflationRate",
+  "assumptions.horizon.length": "horizonLength",
+  "assumptions.horizon.unit": "horizonUnit",
+  "assumptions.desiredAfterTaxIncome": "desiredAfterTaxIncome",
+  "assumptions.cpp.baseAt65": "cppAt65",
+  "assumptions.cpp.startAge": "cppStartAge",
+  "assumptions.oas.baseAt65": "oasAt65",
+  "assumptions.oas.startAge": "oasStartAge",
+  "debts.strategy": "debtStrategy",
+  "debts.monthlyTopUp": "monthlyTopUp",
+  "debts.rollover.account": "rolloverTarget",
+  "debts.rollover.vehicle": "rolloverVehicle",
+  "settings.currency": "currency",
+  "settings.locale": "locale",
 };
 
-const ACCOUNT_FIELD_LABELS: Readonly<Record<string, string>> = {
-  type: "Account type",
-  name: "Account name",
-  vehicle: "Vehicle",
-  startBalance: "Starting balance",
-  monthlyContribution: "Monthly contribution",
-  annualReturn: "Annual return",
-  retirement: "Retirement intent",
-};
+function lookup<T extends Record<string, string>>(
+  map: T,
+  key: string,
+  fallback: string,
+): string {
+  return (key in map ? map[key as keyof T] : undefined) ?? fallback;
+}
 
-const LOAN_FIELD_LABELS: Readonly<Record<string, string>> = {
-  name: "Loan name",
-  balance: "Balance",
-  minPayment: "Minimum payment",
-  rate: "Interest rate",
-};
-
-const LUMP_FIELD_LABELS: Readonly<Record<string, string>> = {
-  date: "Lump-sum date",
-  amount: "Lump-sum amount",
-  target: "Lump-sum target",
-};
-
-const PENSION_FIELD_LABELS: Readonly<Record<string, string>> = {
-  name: "Pension name",
-  startAge: "Pension start age",
-  annualBenefit: "Annual benefit",
-  bridgeTo65: "Bridge to 65",
-  indexingShare: "Indexing share",
-};
-
-const EVENT_FIELD_LABELS: Readonly<Record<string, string>> = {
-  date: "Event date",
-  amount: "Event amount",
-  account: "Event account",
-};
-
-export function fieldLabel(path: string, draft: PlanDraft): string {
-  const fixed = FIELD_LABELS[path];
-  if (fixed) return fixed;
+export function fieldLabel(
+  path: string,
+  draft: PlanDraft,
+  messages: Messages = en,
+): string {
+  const copy = messages.validation;
+  const fixed = FIXED_FIELD_KEYS[path];
+  if (fixed) return copy.fields[fixed];
 
   const accountMatch = /^accounts\.(\d+)\.(\w+)$/.exec(path);
   if (accountMatch) {
     const index = Number(accountMatch[1]);
     const account = draft.accounts[index];
-    const name = account?.name.trim() || `Account ${index + 1}`;
-    return `${name} · ${ACCOUNT_FIELD_LABELS[accountMatch[2] ?? ""] ?? "Field"}`;
+    const name =
+      account?.name.trim() || messages.form.item.account(index + 1);
+    return `${name} · ${lookup(
+      copy.account,
+      accountMatch[2] ?? "",
+      copy.field,
+    )}`;
   }
 
   const loanMatch = /^debts\.loans\.(\d+)\.(\w+)$/.exec(path);
   if (loanMatch) {
     const index = Number(loanMatch[1]);
     const loan = draft.debts.loans[index];
-    const name = loan?.name.trim() || `Loan ${index + 1}`;
-    return `${name} · ${LOAN_FIELD_LABELS[loanMatch[2] ?? ""] ?? "Field"}`;
+    const name = loan?.name.trim() || messages.form.item.loan(index + 1);
+    return `${name} · ${lookup(copy.loan, loanMatch[2] ?? "", copy.field)}`;
   }
 
   const lumpMatch = /^debts\.lumpSums\.(\d+)\.(\w+)$/.exec(path);
   if (lumpMatch) {
-    return `Lump sum ${Number(lumpMatch[1]) + 1} · ${
-      LUMP_FIELD_LABELS[lumpMatch[2] ?? ""] ?? "Field"
-    }`;
+    return `${messages.form.item.lumpSum(Number(lumpMatch[1]) + 1)} · ${lookup(
+      copy.lumpSum,
+      lumpMatch[2] ?? "",
+      copy.field,
+    )}`;
   }
 
   const pensionMatch = /^pensions\.(\d+)\.(\w+)$/.exec(path);
   if (pensionMatch) {
     const index = Number(pensionMatch[1]);
     const pension = draft.pensions[index];
-    const name = pension?.name.trim() || `Pension ${index + 1}`;
-    return `${name} · ${PENSION_FIELD_LABELS[pensionMatch[2] ?? ""] ?? "Field"}`;
+    const name =
+      pension?.name.trim() || messages.form.item.pension(index + 1);
+    return `${name} · ${lookup(
+      copy.pension,
+      pensionMatch[2] ?? "",
+      copy.field,
+    )}`;
   }
 
   const eventMatch = /^events\.(\d+)\.(\w+)$/.exec(path);
   if (eventMatch) {
-    return `Event ${Number(eventMatch[1]) + 1} · ${
-      EVENT_FIELD_LABELS[eventMatch[2] ?? ""] ?? "Field"
-    }`;
+    return `${messages.form.item.datedAmount(
+      Number(eventMatch[1]) + 1,
+    )} · ${lookup(copy.event, eventMatch[2] ?? "", copy.field)}`;
   }
 
   const accountItem = /^accounts\.(\d+)$/.exec(path);
   if (accountItem) {
-    return `Account ${Number(accountItem[1]) + 1}`;
+    return messages.form.item.account(Number(accountItem[1]) + 1);
   }
 
   const loanItem = /^debts\.loans\.(\d+)$/.exec(path);
   if (loanItem) {
-    return `Loan ${Number(loanItem[1]) + 1}`;
+    return messages.form.item.loan(Number(loanItem[1]) + 1);
   }
 
-  return path || "Plan";
+  return path || copy.plan;
 }
 
 export function fieldId(path: string): string {
