@@ -46,7 +46,15 @@ test("opens every legal page from the shared footer", async ({ page }) => {
     "Version 3, 29 June 2007",
   );
 
-  await page.getByRole("link", { name: "Disclaimer" }).click();
+  await page.getByRole("link", { name: "Notice", exact: true }).click();
+  await expect(page).toHaveURL(/\/legal\/notice\.html$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Notice" }),
+  ).toBeVisible();
+  await expect(page.getByText("SPDX-License-Identifier:")).toBeVisible();
+  await expect(page.getByText(/GPL-3.0-only/).first()).toBeVisible();
+
+  await page.getByRole("link", { name: "Disclaimer", exact: true }).click();
   await expect(page).toHaveURL(/\/legal\/disclaimer\.html$/);
   await expect(
     page.getByRole("heading", {
@@ -147,8 +155,9 @@ test("makes no third-party requests across the legal surfaces", async ({
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await footer.getByRole("link", { name: "License" }).click();
+  await page.getByRole("link", { name: "Notice", exact: true }).click();
   await page.getByRole("link", { name: "Third-party notices" }).click();
-  await page.getByRole("link", { name: "Disclaimer" }).click();
+  await page.getByRole("link", { name: "Disclaimer", exact: true }).click();
   await page.getByRole("link", { name: "What the model does" }).click();
   await page.getByRole("link", { name: "Three Oceans" }).click();
 

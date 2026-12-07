@@ -44,6 +44,15 @@ export const LEGAL_PAGES: readonly LegalPage[] = [
     output: "legal/license.html",
   },
   {
+    id: "notice",
+    title: "Notice",
+    summary:
+      "Project ownership, copyright, the SPDX license identifier, and the trademark note for Three Oceans.",
+    source: "NOTICE",
+    format: "markdown",
+    output: "legal/notice.html",
+  },
+  {
     id: "disclaimer",
     title: "Financial & Tax Modeling Disclaimer",
     summary:
@@ -369,15 +378,14 @@ export function siteNav(location: PageLocation): string {
   const home = location === "legal" ? "../" : "./";
   const about = location === "legal" ? "../about.html" : "about.html";
   const legal = location === "legal" ? "" : "legal/";
-  const notice = location === "legal" ? "../NOTICE" : "NOTICE";
 
   return `<nav class="legal-nav" aria-label="Three Oceans pages">
       <a href="${home}">Three Oceans</a>
       <a href="${about}">What the model does</a>
       <a href="${legal}license.html">License</a>
+      <a href="${legal}notice.html">Notice</a>
       <a href="${legal}disclaimer.html">Disclaimer</a>
       <a href="${legal}third-party-notices.html">Third-party notices</a>
-      <a href="${notice}">Notice</a>
     </nav>`;
 }
 

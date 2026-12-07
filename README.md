@@ -118,9 +118,10 @@ The full command reference, including the license and artifact checks, is in
 - **[Third-party notices](THIRD_PARTY_NOTICES.md)** — dependencies, fonts, and
   licenses.
 
-The running app shows the model-scope, disclaimer, license, and notice links in
-its shared footer. The build writes `about.html`, readable copies of the legal
-pages under `legal/`, and the canonical files into `dist/`.
+The running app shows the model-scope, disclaimer, license, notice, and
+third-party notice links in its shared footer. The build writes `about.html`,
+readable copies of the legal pages under `legal/`, and the canonical files into
+`dist/`.
 
 ---
 

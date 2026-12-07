@@ -201,6 +201,7 @@ export const fr: Messages = {
     model: "Ce que le modèle fait",
     legalNav: "Mentions légales",
     license: "Licence",
+    notice: "Avis",
     thirdParty: "Avis de tiers",
     source: "Code source",
     legalNote:

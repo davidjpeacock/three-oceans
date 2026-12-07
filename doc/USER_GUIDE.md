@@ -248,8 +248,8 @@ rules.
   click closes it and restores focus to the chart card.
 - The validation summary receives focus after a blocked **View results** action.
   Tab to an error link and press Enter to move to the field that needs attention.
-- The footer **License**, **Third-party notices**, and **Source code** links are
-  keyboard reachable.
+- The footer **License**, **Notice**, **Third-party notices**, and **Source code**
+  links are keyboard reachable.
 - Required fields are announced, and each field points assistive technology at
   its hint and error text. The visual charts are hidden from assistive
   technology; each chart's data table is the accessible alternative.
@@ -302,13 +302,13 @@ Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
 - **What the model does**, a link to the public scope page and glossary;
-- **License** and **Third-party notices** links;
+- **License**, **Notice**, and **Third-party notices** links;
 - a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
 
 The model scope page is generated from `METHODOLOGY.md` section 6 and the
-glossary in this guide when the site is built. The license, disclaimer, and
-third-party notice pages are generated from the canonical files at the
+glossary in this guide when the site is built. The license, notice, disclaimer,
+and third-party notice pages are generated from the canonical files at the
 repository root. The build also
 copies `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and the
 Mulish OFL into the served artifact, so the legal text is available without
