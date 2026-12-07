@@ -265,8 +265,24 @@
 }
 
 @media (max-width: 380px) {
-  .brandCopy {
-    display: none;
+  .brand {
+    gap: 0.3rem;
+  }
+
+  .brandName {
+    font-size: 0.9rem;
+  }
+
+  .mark {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .topbar {
+    gap: 0.15rem;
+    padding-inline: 0.5rem;
   }
 }
 
