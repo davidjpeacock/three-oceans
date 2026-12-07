@@ -242,9 +242,27 @@ export const scenarioSchema = z
 export type Scenario = z.infer<typeof scenarioSchema>;
 export type ScenarioInput = z.input<typeof scenarioSchema>;
 
+export type ValidationProblemCode =
+  | "duplicateId"
+  | "unknownAccount"
+  | "unknownLoan"
+  | "planEnd"
+  | "liraUnlockNoAccount"
+  | "liraUnlockCap"
+  | "invalidType"
+  | "invalidValue"
+  | "tooSmall"
+  | "tooBig"
+  | "formatDate"
+  | "formatMonth"
+  | "formatTimestamp"
+  | "unrecognizedKeys";
+
 export type ValidationProblem = {
   path: string;
   message: string;
+  code?: ValidationProblemCode;
+  params?: Readonly<Record<string, string | number>>;
 };
 
 export type ValidationSuccess = {
@@ -274,6 +292,8 @@ function duplicateIds(
       problems.push({
         path: `${path}.${index}.id`,
         message: `Duplicate id "${item.id}".`,
+        code: "duplicateId",
+        params: { id: item.id },
       });
     }
     seen.add(item.id);
@@ -299,6 +319,8 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
       warnings.push({
         path: `events.${index}.account`,
         message: `Unknown account id "${event.account}".`,
+        code: "unknownAccount",
+        params: { id: event.account },
       });
     }
   });
@@ -308,6 +330,8 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
       warnings.push({
         path: `debts.lumpSums.${index}.target`,
         message: `Unknown loan id "${lumpSum.target}".`,
+        code: "unknownLoan",
+        params: { id: lumpSum.target },
       });
     }
   });
@@ -319,6 +343,8 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     warnings.push({
       path: "debts.rollover.account",
       message: `Unknown account id "${scenario.debts.rollover.account}".`,
+      code: "unknownAccount",
+      params: { id: scenario.debts.rollover.account },
     });
   }
 
@@ -326,6 +352,7 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     warnings.push({
       path: "you.planEndAge",
       message: "Plan end age must be later than the plan start age.",
+      code: "planEnd",
     });
   }
 
@@ -338,6 +365,7 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     warnings.push({
       path: "you.liraUnlockPercent",
       message: "A LIRA unlock percentage has no LIRA or LIF account to apply to.",
+      code: "liraUnlockNoAccount",
     });
   }
 
@@ -349,10 +377,68 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     warnings.push({
       path: "you.liraUnlockPercent",
       message: `${scenario.you.lifJurisdiction} permits at most ${Math.round(unlockCap * 100)}% unlocking at conversion age ${scenario.you.liraConversionAge}.`,
+      code: "liraUnlockCap",
+      params: {
+        jurisdiction: scenario.you.lifJurisdiction,
+        percent: Math.round(unlockCap * 100),
+        age: scenario.you.liraConversionAge,
+      },
     });
   }
 
   return warnings;
+}
+
+/**
+ * Give schema issues a stable code so the presentation layer can translate
+ * them without matching on English text. `message` stays the canonical
+ * fallback for import and export.
+ */
+export function zodProblem(
+  issue: z.core.$ZodIssue,
+): ValidationProblem {
+  const problem: ValidationProblem = {
+    path: issue.path.map(String).join("."),
+    message: issue.message,
+  };
+
+  if (issue.code === "invalid_type") {
+    return { ...problem, code: "invalidType" };
+  }
+  if (issue.code === "invalid_value") {
+    return { ...problem, code: "invalidValue" };
+  }
+  if (issue.code === "too_small") {
+    return {
+      ...problem,
+      code: "tooSmall",
+      params: { minimum: String(issue.minimum) },
+    };
+  }
+  if (issue.code === "too_big") {
+    return {
+      ...problem,
+      code: "tooBig",
+      params: { maximum: String(issue.maximum) },
+    };
+  }
+  if (issue.code === "unrecognized_keys") {
+    return {
+      ...problem,
+      code: "unrecognizedKeys",
+      params: { keys: issue.keys.join(", ") },
+    };
+  }
+  if (issue.message === "Use a YYYY-MM-DD date.") {
+    return { ...problem, code: "formatDate" };
+  }
+  if (issue.message === "Use a YYYY-MM month.") {
+    return { ...problem, code: "formatMonth" };
+  }
+  if (issue.message === "Use an ISO 8601 timestamp with an offset.") {
+    return { ...problem, code: "formatTimestamp" };
+  }
+  return problem;
 }
 
 export function validateScenario(input: unknown): ValidationResult {
@@ -362,10 +448,7 @@ export function validateScenario(input: unknown): ValidationResult {
     return {
       ok: false,
       data: null,
-      errors: parsed.error.issues.map((issue) => ({
-        path: issue.path.map(String).join("."),
-        message: issue.message,
-      })),
+      errors: parsed.error.issues.map(zodProblem),
       warnings: [],
     };
   }

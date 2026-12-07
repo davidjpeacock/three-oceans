@@ -16,15 +16,34 @@ export type StoredPlan = {
   readonly lastFileAction: StoredFileAction | null;
 };
 
+export type StorageErrorCode =
+  | "unavailable"
+  | "unavailableOrFull"
+  | "saveUnavailable"
+  | "invalidJson"
+  | "damaged";
+
 export type ReadPlanResult =
   | { readonly status: "empty" }
   | { readonly status: "ok"; readonly plan: StoredPlan }
-  | { readonly status: "unavailable"; readonly message: string }
-  | { readonly status: "error"; readonly message: string };
+  | {
+      readonly status: "unavailable";
+      readonly code: StorageErrorCode;
+      readonly message: string;
+    }
+  | {
+      readonly status: "error";
+      readonly code: StorageErrorCode;
+      readonly message: string;
+    };
 
 export type WritePlanResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly code: StorageErrorCode;
+      readonly message: string;
+    };
 
 function browserStorage(): Storage | null {
   try {
@@ -104,7 +123,11 @@ export function writeOrientationDismissed(
 ): WritePlanResult {
   const target = asStorage(storage);
   if (!target) {
-    return { ok: false, message: "Browser storage is unavailable." };
+    return {
+      ok: false,
+      code: "unavailable",
+      message: "Browser storage is unavailable.",
+    };
   }
 
   const preference: StoredOrientation = {
@@ -116,7 +139,11 @@ export function writeOrientationDismissed(
     target.setItem(ORIENTATION_STORAGE_KEY, JSON.stringify(preference));
     return { ok: true };
   } catch {
-    return { ok: false, message: "Browser storage is unavailable or full." };
+    return {
+      ok: false,
+      code: "unavailableOrFull",
+      message: "Browser storage is unavailable or full.",
+    };
   }
 }
 
@@ -135,6 +162,7 @@ export function readStoredPlan(storage?: Storage | null): ReadPlanResult {
   if (!target) {
     return {
       status: "unavailable",
+      code: "unavailable",
       message: "Browser storage is unavailable.",
     };
   }
@@ -145,6 +173,7 @@ export function readStoredPlan(storage?: Storage | null): ReadPlanResult {
   } catch {
     return {
       status: "unavailable",
+      code: "unavailable",
       message: "Browser storage is unavailable.",
     };
   }
@@ -157,6 +186,7 @@ export function readStoredPlan(storage?: Storage | null): ReadPlanResult {
   } catch {
     return {
       status: "error",
+      code: "invalidJson",
       message: "The saved draft is not valid JSON.",
     };
   }
@@ -164,6 +194,7 @@ export function readStoredPlan(storage?: Storage | null): ReadPlanResult {
   if (!isStoredPlan(parsed)) {
     return {
       status: "error",
+      code: "damaged",
       message:
         "The saved draft is damaged or uses an unknown storage version.",
     };
@@ -185,6 +216,7 @@ export function writeStoredPlan(
   if (!target) {
     return {
       ok: false,
+      code: "unavailable",
       message: "Browser storage is unavailable.",
     };
   }
@@ -203,6 +235,7 @@ export function writeStoredPlan(
   } catch {
     return {
       ok: false,
+      code: "saveUnavailable",
       message:
         "Browser storage is unavailable or full. Download the JSON file to save this plan.",
     };

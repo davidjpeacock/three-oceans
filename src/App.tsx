@@ -41,14 +41,23 @@ import {
 import { ScenarioForm } from "./ui/form/ScenarioForm";
 import type { Formatters } from "./ui/format";
 import { useFormatters, useMessages } from "./ui/i18n/context";
+import { problemDetail } from "./ui/i18n/problems";
 import { I18nProvider } from "./ui/i18n/provider";
 import { DEFAULT_LOCALE, type Locale } from "./ui/i18n/locale";
 import type { Messages } from "./ui/i18n/messages";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
 
 type StorageIssue =
-  | { readonly kind: "corrupt"; readonly message: string }
-  | { readonly kind: "unavailable"; readonly message: string };
+  | {
+      readonly kind: "corrupt";
+      readonly code: import("./io/storage").StorageErrorCode;
+      readonly message: string;
+    }
+  | {
+      readonly kind: "unavailable";
+      readonly code: import("./io/storage").StorageErrorCode;
+      readonly message: string;
+    };
 
 type WorkspaceNotice = {
   readonly tone: "info" | "success" | "warning" | "error";
@@ -126,7 +135,11 @@ function loadInitialWorkspace(): InitialWorkspace {
       draft: null,
       lastFile: null,
       autosave: { status: "idle" },
-      storageIssue: { kind: "unavailable", message: read.message },
+      storageIssue: {
+        kind: "unavailable",
+        code: read.code,
+        message: read.message,
+      },
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
       orientationDismissed,
@@ -138,7 +151,11 @@ function loadInitialWorkspace(): InitialWorkspace {
       draft: null,
       lastFile: null,
       autosave: { status: "idle" },
-      storageIssue: { kind: "corrupt", message: read.message },
+      storageIssue: {
+        kind: "corrupt",
+        code: read.code,
+        message: read.message,
+      },
       view: "results",
       activeSampleId: DEFAULT_SAMPLE_ID,
       orientationDismissed,
@@ -153,6 +170,7 @@ function loadInitialWorkspace(): InitialWorkspace {
       autosave: { status: "idle" },
       storageIssue: {
         kind: "corrupt",
+        code: "damaged",
         message: parsed.message,
       },
       view: "results",
@@ -273,8 +291,16 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         setAutosave({ status: "saved", at: savedAt });
         setStorageIssue((current) => (current ? null : current));
       } else {
-        setAutosave({ status: "error", message: result.message });
-        setStorageIssue({ kind: "unavailable", message: result.message });
+        setAutosave({
+          status: "error",
+          code: result.code,
+          message: result.message,
+        });
+        setStorageIssue({
+          kind: "unavailable",
+          code: result.code,
+          message: result.message,
+        });
       }
     }, 300);
 
@@ -578,7 +604,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
           ) : undefined
         }
       >
-        <p>{storageIssue.message}</p>
+        <p>{messages.storage[storageIssue.code]}</p>
       </Notice>
     );
 
@@ -601,7 +627,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
                 <strong>
                   {draft ? fieldLabel(problem.path, draft, messages) : problem.path}
                 </strong>
-                : {problem.message}
+                : {problemDetail(problem, messages)}
               </li>
             ))}
             {notice.problems.length > 8 ? (

@@ -4,6 +4,7 @@ import type { AutosaveState, LastFileState } from "../app/planStatus";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
 import type { Messages } from "../i18n/messages";
+import { problemDetail } from "../i18n/problems";
 import { fieldLabel, type PlanDraft } from "./draft";
 import styles from "./PlanStatus.module.css";
 
@@ -35,7 +36,7 @@ function autosaveText(
         messages.planStatus.autosaved(format.timestamp(autosave.at)),
       );
     case "error":
-      return messages.planStatus.autosaveUnavailable(autosave.message);
+      return messages.storage[autosave.code];
   }
 }
 
@@ -51,10 +52,7 @@ export function PlanStatus({
   const format = useFormatters();
   const first = errors[0];
   const nextLabel = first ? fieldLabel(first.path, draft, messages) : "";
-  let nextDetail = first?.message ?? "";
-  if (first && nextDetail.startsWith(`${nextLabel}: `)) {
-    nextDetail = nextDetail.slice(nextLabel.length + 2);
-  }
+  const nextDetail = first ? problemDetail(first, messages) : "";
 
   const fileText = lastFile
     ? sentence(

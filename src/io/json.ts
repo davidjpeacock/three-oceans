@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { migrate, ScenarioMigrationError } from "../schema/migrate";
 import {
   validateScenario,
+  zodProblem,
   type Scenario,
   type ValidationProblem,
 } from "../schema/scenario";
@@ -23,10 +24,7 @@ export type ImportResult =
     };
 
 function zodProblems(error: ZodError): ValidationProblem[] {
-  return error.issues.map((issue) => ({
-    path: issue.path.map(String).join("."),
-    message: issue.message,
-  }));
+  return error.issues.map(zodProblem);
 }
 
 /**
