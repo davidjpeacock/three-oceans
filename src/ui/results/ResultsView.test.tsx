@@ -297,12 +297,28 @@ describe("ResultsView", () => {
     expect(screen.getByText("Retirement drawdown")).toBeInTheDocument();
   });
 
-  it("shows the income reality check when the target is met", () => {
+  it("places the income reality check in the overview, after the chart", () => {
     renderSample();
 
+    const overview = screen
+      .getByRole("heading", { name: /the whole plan, in one line/i })
+      .closest("section");
+    expect(overview).not.toBeNull();
+
+    const reality = screen.getByRole("heading", {
+      level: 3,
+      name: "What the plan can sustain",
+    });
+    expect(overview).toContainElement(reality);
+
+    const chart = overview?.querySelector("figure");
+    if (!chart) throw new Error("missing overview chart");
     expect(
-      screen.getByRole("heading", { name: "What the plan can sustain" }),
-    ).toBeInTheDocument();
+      chart.compareDocumentPosition(reality) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const summary = screen.getByRole("region", { name: "Plan summary" });
+    expect(summary).not.toContainElement(reality);
     expect(
       screen.queryByText(/Highlighted years fall below the after-tax target/),
     ).not.toBeInTheDocument();

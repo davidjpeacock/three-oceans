@@ -124,9 +124,9 @@ export function IncomeRealityCheck({
     <section className={styles.block} aria-labelledby="income-reality-heading">
       <header>
         <p className={styles.eyebrow}>Income reality check</p>
-        <h2 id="income-reality-heading" className={styles.heading}>
+        <h3 id="income-reality-heading" className={styles.heading}>
           What the plan can sustain
-        </h2>
+        </h3>
       </header>
 
       <p className={styles.lead}>

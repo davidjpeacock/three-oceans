@@ -187,7 +187,6 @@ export function ResultsView({
             view={view}
             hiddenCardIds={cover?.duplicateCardIds ?? []}
           />
-          <IncomeRealityCheck view={view} />
         </div>
 
         {!hasTimeline && !view.hasDebt ? (
@@ -215,6 +214,7 @@ export function ResultsView({
                 description="Net worth from today through the retirement drawdown, with the moments that change the shape of the plan marked."
               />
               <OverviewChart view={view} />
+              <IncomeRealityCheck view={view} />
             </section>
 
             <section

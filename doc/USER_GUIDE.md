@@ -131,14 +131,15 @@ shows the debt panel, a debt-free summary, and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement, and target
   vs projected first-year after-tax income.
-- **Income reality check:** under the summary cards, the plan reports the
-  maximum constant after-tax income it can sustain through plan end, in today's
-  dollars. When a target is set, it states whether every drawdown year meets the
-  indexed target; when it does not, it names the first shortfall age and the
-  ending balance. **What would it take?** expands to the extra monthly
-  contributions, the uniform return delta, and the income gap, each labelled as
-  an assumption-driven calculation. With no target, the block still reports
-  capacity and invites a target; a plan with no drawdown shows nothing here.
+- **Income reality check:** in the Overview section, below the net-worth chart,
+  the plan reports the maximum constant after-tax income it can sustain through
+  plan end, in today's dollars. When a target is set, it states whether every
+  drawdown year meets the indexed target; when it does not, it names the first
+  shortfall age and the ending balance. **What would it take?** expands to the
+  extra monthly contributions, the uniform return delta, and the income gap,
+  each labelled as an assumption-driven calculation. With no target, the block
+  still reports capacity and invites a target; a plan with no drawdown shows
+  nothing here.
 - **Mobile cover:** the first view leads with the portfolio at retirement and the
   debt-free date, or with the payoff date and starting debt for a debt-only plan.
   A sample is labelled **Sample plan — synthetic figures, not your plan** on
@@ -177,10 +178,10 @@ its own date, page title/URL, and page number outside the report; turn off
 **Headers and footers** in the print dialog if you want only the Three Oceans
 report.
 
-The printed report includes the report masthead, summary cards, the income
-reality check with its expanded **What would it take?** detail, assumptions
-stamp, overview and detail charts, the print-grid tables, the debt panel, the
-footer legal line, the disclaimer, and the source URL. Shortfall years keep their
+The printed report includes the report masthead, summary cards, the overview
+chart, the income reality check with its expanded **What would it take?**
+detail, assumptions stamp, the detail charts, the print-grid tables, the debt
+panel, the footer legal line, the disclaimer, and the source URL. Shortfall years keep their
 text marker and the print grid adds a legend. Screen navigation, expand
 controls, and the chart data-table disclosures are omitted; the print grid
 replaces the screen tables and mobile cards. The results arrangement carries into
