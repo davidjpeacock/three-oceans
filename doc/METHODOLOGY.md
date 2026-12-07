@@ -40,6 +40,11 @@ timezone.
   series' final row, those flow components are zero; remaining debt is zero and
   cumulative interest stays at its final total. The accelerated and
   minimums-only series are aligned independently.
+- **Per-loan series:** `TimelineResult.debtSeries` repeats each loan's remaining
+  balance and cumulative interest from `DebtSimulationRow.perLoan`; `debtLoans`
+  reports each loan's payoff month and payoff order. The order is the first month
+  the loan reaches zero, tie-broken by the strategy-sorted loan order. These are
+  derived views of the same simulation and do not change the payoff rules.
 
 ## 2. Accumulation
 
