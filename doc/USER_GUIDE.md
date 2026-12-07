@@ -34,13 +34,15 @@ starts the drawdown from today's balances. The header is the main navigation:
   plan, browse all samples, or start a new plan on a phone.
 - **Back to results** appears on the sample chooser when there is a current
   sample or saved plan to return to.
-- **View results** appears in the editor; it is not a permanent header tab.
+- **View results** is the editor's primary action. It stays pinned in a floating
+  dock at the bottom of the form, so it is available from any scroll position; it
+  is not a header tab.
 - **Edit plan** appears on saved-plan results. A sample preview offers
   **Customize this sample** on desktop and **Make it yours** in the mobile hero.
 - **New plan** starts a blank plan. On a phone it sits inside the **Samples**
   menu.
-- **More** appears when the header is compact and holds Download, Import,
-  Print, and the editor's View results action.
+- **More** appears when the header is compact and holds Download, Import, and
+  Print.
 
 When the header is compact it is one row. It scrolls out of view as you read
 down the results and returns when you scroll up, move focus into it, or open a
@@ -237,8 +239,10 @@ primary **Make it yours** and **Start from scratch** actions, so the model's
 numbers appear before the explanation. The header collapses to one row and hides
 while scrolling down; it returns on scroll up or when focused. The results and
 plan-form section menus scroll with the page, pin beneath the header, and return
-to their place under the opening section when you scroll back to the top.
-Desktop keeps the existing hero, sticky header, and header action. Desktop shows
+to their place under the opening section when you scroll back to the top. The
+editor's **View results** action stays pinned in a dock at the bottom of the
+form, so it remains available even while the header is hidden. Desktop keeps the
+existing hero and sticky header. Desktop shows
 the full column set; mobile shows a card per period with period, age, net worth,
 after-tax income, and other primary columns. Each mobile card has **View accounts
 and debts**, which opens that period's account balances and flows, government and
@@ -263,6 +267,8 @@ rules.
   click closes it and restores focus to the chart card.
 - The validation summary receives focus after a blocked **View results** action.
   Tab to an error link and press Enter to move to the field that needs attention.
+- **View results** is the editor's single submit action. It stays reachable in
+  the dock at the bottom of the form while the page scrolls.
 - The footer **License**, **Notice**, **Third-party notices**, and **Source code**
   links are keyboard reachable.
 - Required fields are announced, and each field points assistive technology at
