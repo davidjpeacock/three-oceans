@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Three Oceans">
+  <title>Three Oceans</title>
+  <rect width="32" height="32" rx="7" fill="#0f5132" />
+  <g fill="none" stroke="#fffdf8" stroke-width="2.4" stroke-linecap="round">
+    <path d="M5 20.5c3.7-4.7 7.3-4.7 11 0s7.3 4.7 11 0" />
+    <path d="M5 14.5c3.7-4.7 7.3-4.7 11 0s7.3 4.7 11 0" opacity=".7" />
+    <path d="M5 8.5c3.7-4.7 7.3-4.7 11 0s7.3 4.7 11 0" opacity=".45" />
+  </g>
+</svg>

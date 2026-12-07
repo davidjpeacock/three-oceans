@@ -36,6 +36,14 @@ const legalPages = [
   "legal/third-party-notices.html",
   "about.html",
 ];
+const brandAssets = [
+  "favicon.ico",
+  "favicon.svg",
+  "apple-touch-icon.png",
+  "icon-192.png",
+  "icon-512.png",
+  "site.webmanifest",
+];
 const canonicalCopies = [
   ["LICENSE", "LICENSE"],
   ["NOTICE", "NOTICE"],
@@ -44,7 +52,7 @@ const canonicalCopies = [
   ["src/assets/fonts/licenses/mulish-OFL.txt", "mulish-OFL.txt"],
 ];
 
-for (const path of ["index.html", "CNAME", ...legalPages]) {
+for (const path of ["index.html", "CNAME", ...legalPages, ...brandAssets]) {
   required(join(dist, path));
 }
 
@@ -69,6 +77,23 @@ if (!indexHtml.includes('"/assets/')) {
 }
 if (indexHtml.includes("/three-oceans/")) {
   problems.push("dist/index.html still contains the old /three-oceans/ base path");
+}
+for (const reference of [
+  'rel="icon"',
+  'rel="apple-touch-icon"',
+  'rel="manifest"',
+]) {
+  if (!indexHtml.includes(reference)) {
+    problems.push(`dist/index.html does not contain ${reference}`);
+  }
+}
+
+const manifestPath = join(dist, "site.webmanifest");
+if (existsSync(manifestPath)) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  for (const icon of manifest.icons ?? []) {
+    required(join(dist, icon.src));
+  }
 }
 
 for (const [source, output] of canonicalCopies) {

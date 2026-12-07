@@ -140,7 +140,7 @@ three-oceans/
 ├── playwright.config.ts
 ├── .github/workflows/      # CI, release, and release-smoke workflows
 ├── doc/
-├── public/CNAME            # custom-domain record for three-oceans.ca
+├── public/                 # CNAME, favicon, app icons, and web manifest
 ├── scripts/                # license, artifact, and legal checks
 ├── src/
 │   ├── model/              # pure engine: no DOM, IO, or clock
