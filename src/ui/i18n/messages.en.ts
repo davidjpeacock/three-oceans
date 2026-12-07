@@ -651,8 +651,6 @@ export const en = {
     warningsHeading: (count: number) => `Warnings (${count})`,
     warningsIntro:
       "These do not block the projection, but review them before relying on the results.",
-    warningsShown: (count: number) =>
-      `${count} ${count === 1 ? "warning is" : "warnings are"} shown above.`,
     nav: {
       you: "You",
       assumptions: "Assumptions",

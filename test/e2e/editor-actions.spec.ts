@@ -25,16 +25,12 @@ async function fillValidPlan(page: import("@playwright/test").Page): Promise<voi
   await page.getByLabel("Annual return (%)").fill("5");
 }
 
-function dockButton(page: import("@playwright/test").Page) {
-  return page.getByRole("button", { name: "View results" });
-}
-
-test.describe("editor action dock", () => {
+test.describe("editor section bar", () => {
   for (const viewport of [
     { width: 1280, height: 900 },
     { width: 390, height: 844 },
   ]) {
-    test(`stays in view while scrolling at ${viewport.width}px`, async ({
+    test(`keeps the actions in the sticky bar at ${viewport.width}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -46,12 +42,25 @@ test.describe("editor action dock", () => {
         banner.getByRole("button", { name: "View results" }),
       ).toHaveCount(0);
 
-      const button = dockButton(page);
-      await expect(button).toBeVisible();
+      const nav = page.getByRole("navigation", {
+        name: "Plan form sections",
+      });
+      const bar = nav.locator("xpath=..");
+      const view = bar.getByRole("button", { name: "View results" });
+      const back = bar.getByRole("button", { name: "Back to samples" });
+
+      await expect(view).toBeVisible();
+      await expect(back).toBeVisible();
+
+      if (viewport.width <= 640) {
+        expect(await back.innerText()).toBe("← Samples");
+      } else {
+        expect(await back.innerText()).toBe("Back to samples");
+      }
 
       const assertInView = async () => {
-        const box = await button.boundingBox();
-        if (!box) throw new Error("missing dock button box");
+        const box = await view.boundingBox();
+        if (!box) throw new Error("missing view results button box");
         expect(box.y).toBeGreaterThanOrEqual(0);
         expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
       };
@@ -63,16 +72,18 @@ test.describe("editor action dock", () => {
       await page.waitForTimeout(300);
       await assertInView();
 
-      await page.evaluate(() =>
-        window.scrollTo(0, document.documentElement.scrollHeight),
-      );
+      await page.evaluate(() => {
+        document.querySelector("#plan-form")?.scrollIntoView({
+          block: "end",
+        });
+      });
       await page.waitForTimeout(300);
       await assertInView();
 
       const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
       expect(bodyWidth).toBeLessThanOrEqual(viewport.width + 1);
 
-      await button.click();
+      await view.click();
       await expect(
         page.getByRole("heading", {
           level: 1,
@@ -81,4 +92,36 @@ test.describe("editor action dock", () => {
       ).toBeVisible();
     });
   }
+
+  test("lands section links below the sticky bar", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openEditor(page);
+    await fillValidPlan(page);
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+    });
+
+    const nav = page.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    await nav.getByRole("link", { name: /Accounts/ }).click();
+    await page.waitForTimeout(300);
+
+    const geometry = await page.evaluate(() => {
+      const nav = document.querySelector(
+        'nav[aria-label="Plan form sections"]',
+      );
+      const bar = nav?.parentElement;
+      const target = document.querySelector("#accounts");
+      if (!nav || !bar || !target) throw new Error("missing geometry targets");
+      return {
+        barBottom: bar.getBoundingClientRect().bottom,
+        targetTop: target.getBoundingClientRect().top,
+      };
+    });
+
+    expect(geometry.targetTop).toBeGreaterThanOrEqual(
+      Math.max(0, geometry.barBottom) - 1,
+    );
+  });
 });

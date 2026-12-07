@@ -1,12 +1,21 @@
-.nav {
+.bar {
   position: sticky;
   top: 4.6rem;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   margin: 1rem 0 1.25rem;
+  padding: 0.3rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--paper) 90%, transparent);
   backdrop-filter: blur(10px);
+}
+
+.nav {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -19,7 +28,7 @@
   display: flex;
   gap: 0.15rem;
   margin: 0;
-  padding: 0.3rem;
+  padding: 0;
   list-style: none;
 }
 
@@ -27,6 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2rem;
   padding: 0.38rem 0.7rem;
   border-radius: 999px;
   color: var(--ink-soft);
@@ -39,6 +49,15 @@
 .nav a:hover {
   background: var(--accent-wash);
   color: var(--ink);
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
 }
 
 .count {
@@ -56,8 +75,7 @@
 }
 
 @media (max-width: 860px) {
-  .nav {
-    position: sticky;
+  .bar {
     top: var(--section-nav-top, 0px);
     border-radius: var(--radius-md);
     transition: top 180ms ease;
@@ -69,7 +87,7 @@
 }
 
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
-  .nav {
+  .bar {
     transition: none;
   }
 }

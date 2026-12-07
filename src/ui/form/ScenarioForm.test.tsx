@@ -112,8 +112,14 @@ describe("ScenarioForm", () => {
       />,
     );
 
+    const nav = screen.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    const bar = nav.parentElement;
+    if (!bar) throw new Error("missing section bar");
+
     fireEvent.click(
-      screen.getByRole("button", { name: "View results" }),
+      within(bar).getByRole("button", { name: "View results" }),
     );
 
     expect(onViewResults).not.toHaveBeenCalled();
@@ -131,11 +137,19 @@ describe("ScenarioForm", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "View results" }));
+    const nav = screen.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    const bar = nav.parentElement;
+    if (!bar) throw new Error("missing section bar");
+
+    fireEvent.click(
+      within(bar).getByRole("button", { name: "View results" }),
+    );
     expect(onViewResults).toHaveBeenCalledOnce();
   });
 
-  it("keeps the view results action in the dock, not the header", () => {
+  it("puts the view results action in the section bar, not the header", () => {
     renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
     const topbar = screen
@@ -145,12 +159,26 @@ describe("ScenarioForm", () => {
     expect(
       within(topbar).queryByRole("button", { name: "View results" }),
     ).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "View results" }),
-    ).toHaveAttribute("type", "submit");
-    expect(
-      screen.getByRole("button", { name: "View results" }),
-    ).toHaveAttribute("form", "plan-form");
+
+    const nav = screen.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    const bar = nav.parentElement;
+    if (!bar) throw new Error("missing section bar");
+    const navAction = within(bar).getByRole("button", {
+      name: "View results",
+    });
+    expect(navAction).toHaveAttribute("type", "button");
+
+    const buttons = screen.getAllByRole("button", { name: "View results" });
+    expect(buttons).toHaveLength(2);
+    expect(buttons[1]).toHaveAttribute("type", "submit");
+
+    const back = within(bar).getByRole("button", {
+      name: "Back to samples",
+    });
+    expect(within(back).getByText("Back to samples")).toBeInTheDocument();
+    expect(within(back).getByText("← Samples")).toBeInTheDocument();
   });
 
   it("renders warnings without blocking results", () => {

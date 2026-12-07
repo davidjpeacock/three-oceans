@@ -749,6 +749,24 @@ export function ScenarioForm({
       <SectionNav
         label={copy.navLabel}
         screenOnly
+        actions={
+          <>
+            <Button
+              small
+              variant="quiet"
+              aria-label={copy.backToSamples}
+              onClick={onBackToGallery}
+            >
+              <span className={styles.backFull}>{copy.backToSamples}</span>
+              <span className={styles.backCompact} aria-hidden="true">
+                ← {messages.nav.samples}
+              </span>
+            </Button>
+            <Button small variant="primary" onClick={handleViewResults}>
+              {copy.viewResults}
+            </Button>
+          </>
+        }
         items={navSections.map((section) => ({
           href: `#${section.id}`,
           label: section.label,
@@ -1781,20 +1799,13 @@ export function ScenarioForm({
             </div>
           </FormSection>
         ) : null}
-      </form>
 
-      <div className={`${styles.actionDock} screen-only`}>
-        <div className={styles.actionPill}>
-          {evaluation.warnings.length > 0 ? (
-            <p className={styles.formWarning}>
-              {copy.warningsShown(evaluation.warnings.length)}
-            </p>
-          ) : null}
-          <Button variant="primary" type="submit" form="plan-form">
+        <div className={styles.formActions}>
+          <Button variant="primary" type="submit">
             {copy.viewResults}
           </Button>
         </div>
-      </div>
+      </form>
       {pendingConfirm ? (
         <ConfirmDialog
           title={pendingConfirm.title}
