@@ -98,15 +98,18 @@ The full command reference, including the license and artifact checks, is in
   policy.
 - **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL
   license.
+- **[Model scope and glossary](doc/USER_GUIDE.md#glossary)** — the public
+  model-scope page is generated from `doc/METHODOLOGY.md` section 6 and this
+  glossary.
 - **[Financial & Tax Disclaimer](DISCLAIMER.md)**.
 - **[License](LICENSE)** — the full GPL-3.0-only text.
 - **[Notice](NOTICE)** — project ownership and SPDX identifier.
 - **[Third-party notices](THIRD_PARTY_NOTICES.md)** — dependencies, fonts, and
   licenses.
 
-The running app shows the same disclaimer, license, and notice links in its
-shared footer. The build writes readable copies of those pages under `legal/`
-and copies the canonical files into `dist/`.
+The running app shows the model-scope, disclaimer, license, and notice links in
+its shared footer. The build writes `about.html`, readable copies of the legal
+pages under `legal/`, and the canonical files into `dist/`.
 
 ---
 

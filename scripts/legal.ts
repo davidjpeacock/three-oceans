@@ -290,7 +290,7 @@ export function renderMarkdown(
   return blocks.join("\n");
 }
 
-const PAGE_STYLES = `
+export const PAGE_STYLES = `
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
@@ -354,14 +354,65 @@ const PAGE_STYLES = `
     }
 `;
 
-function legalNav(): string {
-  return `<nav class="legal-nav" aria-label="Three Oceans legal pages">
-      <a href="../">Three Oceans</a>
-      <a href="license.html">License</a>
-      <a href="disclaimer.html">Disclaimer</a>
-      <a href="third-party-notices.html">Third-party notices</a>
-      <a href="../NOTICE">Notice</a>
+export type PageLocation = "legal" | "root";
+
+/** The shared page navigation, relative to the page's output directory. */
+export function siteNav(location: PageLocation): string {
+  const home = location === "legal" ? "../" : "./";
+  const about = location === "legal" ? "../about.html" : "about.html";
+  const legal = location === "legal" ? "" : "legal/";
+  const notice = location === "legal" ? "../NOTICE" : "NOTICE";
+
+  return `<nav class="legal-nav" aria-label="Three Oceans pages">
+      <a href="${home}">Three Oceans</a>
+      <a href="${about}">What the model does</a>
+      <a href="${legal}license.html">License</a>
+      <a href="${legal}disclaimer.html">Disclaimer</a>
+      <a href="${legal}third-party-notices.html">Third-party notices</a>
+      <a href="${notice}">Notice</a>
     </nav>`;
+}
+
+export type PageShellOptions = {
+  readonly title: string;
+  readonly summary: string;
+  readonly nav: string;
+  readonly body: string;
+  /** Trusted HTML for the generated-from line. */
+  readonly source?: string;
+};
+
+/** Shared document shell for the generated static pages. */
+export function renderPageShell({
+  title,
+  summary,
+  nav,
+  body,
+  source,
+}: PageShellOptions): string {
+  return `<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>${escapeHtml(title)} — Three Oceans</title>
+    <style>${PAGE_STYLES}  </style>
+  </head>
+  <body>
+    <main>
+      ${nav}
+      <h1>${escapeHtml(title)}</h1>
+      <p class="legal-summary">${escapeHtml(summary)}</p>
+      ${body}
+      ${source ?? ""}
+    </main>
+    <footer class="page-footer">
+      <p>Three Oceans — Canadian Retirement &amp; Debt Wayfinder · GPL-3.0-only</p>
+    </footer>
+  </body>
+</html>
+`;
 }
 
 /**
@@ -405,32 +456,16 @@ export function renderLegalPage(page: LegalPage, source: string): string {
           resolveHref: resolveLegalHref,
         });
 
-  return `<!doctype html>
-<html lang="en-CA">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
-    <title>${escapeHtml(page.title)} — Three Oceans</title>
-    <style>${PAGE_STYLES}  </style>
-  </head>
-  <body>
-    <main>
-      ${legalNav()}
-      <h1>${escapeHtml(page.title)}</h1>
-      <p class="legal-summary">${escapeHtml(page.summary)}</p>
-      ${body}
-      <p class="legal-source">
+  return renderPageShell({
+    title: page.title,
+    summary: page.summary,
+    nav: siteNav("legal"),
+    body,
+    source: `<p class="legal-source">
         Generated from <a href="../${escapeHtml(page.source)}">${escapeHtml(page.source)}</a>
         when the site was built.
-      </p>
-    </main>
-    <footer class="page-footer">
-      <p>Three Oceans — Canadian Retirement &amp; Debt Wayfinder · GPL-3.0-only</p>
-    </footer>
-  </body>
-</html>
-`;
+      </p>`,
+  });
 }
 
 /** Reads the canonical files under `root` and returns the build artifacts. */

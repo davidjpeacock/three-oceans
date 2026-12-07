@@ -75,6 +75,52 @@ test("opens every legal page from the shared footer", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("opens the model scope page from the shared footer", async ({ page }) => {
+  await page.goto("/");
+
+  const footer = page.getByRole("contentinfo");
+  await footer.getByRole("link", { name: "What the model does" }).click();
+  await expect(page).toHaveURL(/\/about\.html$/);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "What Three Oceans does — and doesn't do",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What it does not model" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Words on the results screen" }),
+  ).toBeVisible();
+  await expect(page.getByText("Single-individual model")).toBeVisible();
+  await expect(page.getByText("OAS clawback")).toBeVisible();
+
+  await page.getByRole("link", { name: "Three Oceans" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+  ).toBeVisible();
+});
+
+test("prints the model scope page without site navigation", async ({
+  page,
+}) => {
+  await page.goto("/about.html");
+  await page.emulateMedia({ media: "print" });
+
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "What Three Oceans does — and doesn't do",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "What it does not model" }),
+  ).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Three Oceans pages" })).toBeHidden();
+  await expect(page.getByRole("contentinfo")).toBeHidden();
+});
+
 test("serves the canonical legal files unchanged", async ({ request }) => {
   for (const [served, source] of CANONICAL_FILES) {
     const response = await request.get(served);
@@ -101,6 +147,7 @@ test("makes no third-party requests across the legal surfaces", async ({
   await footer.getByRole("link", { name: "License" }).click();
   await page.getByRole("link", { name: "Third-party notices" }).click();
   await page.getByRole("link", { name: "Disclaimer" }).click();
+  await page.getByRole("link", { name: "What the model does" }).click();
   await page.getByRole("link", { name: "Three Oceans" }).click();
 
   await expect(

@@ -146,7 +146,9 @@ test.describe("mobile validation", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "New plan" }).click();
+    await page.getByRole("button", { name: "Samples", exact: true }).click();
+    await page.getByRole("button", { name: /Start a new plan/ }).click();
+    await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("button", { name: "View results" }).first().click();
 
     await expect(

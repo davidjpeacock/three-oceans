@@ -1,12 +1,15 @@
+import type { ValidationProblem } from "../../schema/scenario";
 import { Button } from "../app/Button";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
 import { formatTimestamp } from "../format";
+import { fieldLabel, type PlanDraft } from "./draft";
 import styles from "./PlanStatus.module.css";
 
 type PlanStatusProps = {
   readonly autosave: AutosaveState;
   readonly lastFile: LastFileState;
-  readonly errorCount: number;
+  readonly errors: readonly ValidationProblem[];
+  readonly draft: PlanDraft;
   readonly exportDisabled: boolean;
   readonly onExport: () => void;
 };
@@ -33,10 +36,18 @@ function autosaveText(autosave: AutosaveState): string {
 export function PlanStatus({
   autosave,
   lastFile,
-  errorCount,
+  errors,
+  draft,
   exportDisabled,
   onExport,
 }: PlanStatusProps) {
+  const first = errors[0];
+  const nextLabel = first ? fieldLabel(first.path, draft) : "";
+  let nextDetail = first?.message ?? "";
+  if (first && nextDetail.startsWith(`${nextLabel}: `)) {
+    nextDetail = nextDetail.slice(nextLabel.length + 2);
+  }
+
   const fileText = lastFile
     ? sentence(
         `${
@@ -55,10 +66,13 @@ export function PlanStatus({
           <strong>{fileText}</strong> The file is the durable save; browser
           storage is only scratch space.
         </p>
-        {errorCount > 0 ? (
+        {first ? (
           <p className={styles.errors}>
-            {errorCount} {errorCount === 1 ? "field needs" : "fields need"}{" "}
-            attention before this plan can be exported.
+            Next: <strong>{nextLabel}</strong> — {nextDetail}{" "}
+            {errors.length === 1
+              ? "This field needs attention"
+              : `${errors.length} fields need attention`}{" "}
+            before this plan can be exported.
           </p>
         ) : null}
       </div>

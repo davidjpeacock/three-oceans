@@ -27,6 +27,9 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Read the full disclaimer" }),
     ).toHaveAttribute("href", "/legal/disclaimer.html");
+    expect(
+      screen.getByRole("link", { name: "What the model does" }),
+    ).toHaveAttribute("href", "/about.html");
   });
 
   it("keeps a nested base path and tolerates a missing trailing slash", () => {
@@ -39,6 +42,9 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Read the full disclaimer" }),
     ).toHaveAttribute("href", "/three-oceans/legal/disclaimer.html");
+    expect(
+      screen.getByRole("link", { name: "What the model does" }),
+    ).toHaveAttribute("href", "/three-oceans/about.html");
   });
 
   it("renders the GitHub source link when a source URL exists", () => {

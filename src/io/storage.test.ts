@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { SAMPLE_SCENARIO } from "../schema/samples";
 import {
+  ORIENTATION_STORAGE_KEY,
   PLAN_STORAGE_KEY,
+  clearOrientationDismissed,
   clearStoredPlan,
+  readOrientationDismissed,
   readStoredPlan,
+  writeOrientationDismissed,
   writeStoredPlan,
 } from "./storage";
 
@@ -109,6 +113,42 @@ describe("plan storage", () => {
     storage.setItem(PLAN_STORAGE_KEY, "stub");
     clearStoredPlan(storage);
     expect(readStoredPlan(storage).status).toBe("empty");
+  });
+});
+
+describe("orientation storage", () => {
+  it("round-trips the dismissal without touching the plan envelope", () => {
+    const storage = new MemoryStorage();
+    expect(readOrientationDismissed(storage)).toBe(false);
+
+    expect(
+      writeOrientationDismissed("2026-12-03T15:05:00.000Z", storage).ok,
+    ).toBe(true);
+    expect(readOrientationDismissed(storage)).toBe(true);
+    expect(storage.getItem(PLAN_STORAGE_KEY)).toBeNull();
+
+    clearOrientationDismissed(storage);
+    expect(readOrientationDismissed(storage)).toBe(false);
+  });
+
+  it("treats damaged or unknown-version preferences as not dismissed", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(ORIENTATION_STORAGE_KEY, "{not json");
+    expect(readOrientationDismissed(storage)).toBe(false);
+
+    storage.setItem(
+      ORIENTATION_STORAGE_KEY,
+      JSON.stringify({ storageVersion: 99, dismissedAt: "x" }),
+    );
+    expect(readOrientationDismissed(storage)).toBe(false);
+  });
+
+  it("shows the note when storage is unavailable", () => {
+    expect(readOrientationDismissed(null)).toBe(false);
+    expect(
+      writeOrientationDismissed("2026-12-03T15:05:00.000Z", null).ok,
+    ).toBe(false);
+    expect(() => clearOrientationDismissed(null)).not.toThrow();
   });
 });
 

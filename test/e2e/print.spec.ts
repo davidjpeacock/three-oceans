@@ -48,6 +48,9 @@ test("prints the report without screen chrome", async ({ page }) => {
   await expect(footer).toContainText(
     "Source code: https://github.com/davidjpeacock/three-oceans",
   );
+  await expect(
+    footer.getByRole("link", { name: "What the model does" }),
+  ).toBeHidden();
 
   await expect(
     page.getByRole("navigation", { name: "Skip links" }),

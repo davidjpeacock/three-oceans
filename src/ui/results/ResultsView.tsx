@@ -29,6 +29,8 @@ type ResultsViewProps = {
   readonly isSample?: boolean;
   /** Primary actions rendered in the mobile hero. */
   readonly heroActions?: ReactNode;
+  /** First-visit caption rendered in the mobile hero. */
+  readonly firstRunNote?: ReactNode;
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
@@ -63,6 +65,7 @@ export function ResultsView({
   actions,
   isSample = false,
   heroActions,
+  firstRunNote,
   notice,
   primaryNav,
   onHome,
@@ -146,6 +149,7 @@ export function ResultsView({
               Sample plan — synthetic figures, not your plan.
             </p>
           ) : null}
+          {mobile && firstRunNote ? firstRunNote : null}
           {heroActions ? (
             <div className={styles.heroActions}>{heroActions}</div>
           ) : null}

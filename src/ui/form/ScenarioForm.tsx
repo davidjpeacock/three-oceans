@@ -70,6 +70,8 @@ type ScenarioFormProps = {
   readonly lastFile: LastFileState;
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
+  readonly focusIdentity?: boolean;
+  readonly onFocusIdentityHandled?: () => void;
   readonly onDraftChange: (draft: PlanDraft) => void;
   readonly onViewResults: () => void;
   readonly onBackToGallery: () => void;
@@ -395,6 +397,8 @@ export function ScenarioForm({
   lastFile,
   notice,
   primaryNav,
+  focusIdentity = false,
+  onFocusIdentityHandled,
   onDraftChange,
   onViewResults,
   onBackToGallery,
@@ -419,6 +423,12 @@ export function ScenarioForm({
     summaryRef.current.focus();
     setFocusSummary(false);
   }, [focusSummary]);
+
+  useEffect(() => {
+    if (!focusIdentity) return;
+    document.getElementById(fieldId("you.birthDate"))?.focus();
+    onFocusIdentityHandled?.();
+  }, [focusIdentity, onFocusIdentityHandled]);
 
   const errorMap = new Map(
     evaluation.errors.map((error) => [error.path, error.message]),
@@ -743,7 +753,8 @@ export function ScenarioForm({
       <PlanStatus
         autosave={autosave}
         lastFile={lastFile}
-        errorCount={evaluation.errors.length}
+        errors={evaluation.errors}
+        draft={draft}
         exportDisabled={evaluation.errors.length > 0}
         onExport={onExport}
       />

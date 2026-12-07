@@ -2,22 +2,28 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
+import { ABOUT_PAGE, buildAboutArtifacts } from "./scripts/about.ts";
 import { LEGAL_ASSETS, LEGAL_PAGES, buildLegalArtifacts } from "./scripts/legal.ts";
 
+function allArtifacts() {
+  return [...buildLegalArtifacts(process.cwd()), ...buildAboutArtifacts(process.cwd())];
+}
+
 /**
- * Emits the generated legal pages and the canonical legal files into `dist/`,
- * and serves the same pages from the dev server. Keeping this in the build
- * means the deployed artifact always matches the repository copies.
+ * Emits the generated legal and model-scope pages plus the canonical legal
+ * files into `dist/`, and serves the same pages from the dev server. Keeping
+ * this in the build means the deployed artifact always matches the repository
+ * copies.
  */
-function legalArtifacts(): Plugin {
+function siteArtifacts(): Plugin {
   return {
-    name: "three-oceans-legal-artifacts",
+    name: "three-oceans-site-artifacts",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = (request.url ?? "").split("?")[0] ?? "";
-        const page = LEGAL_PAGES.find((entry) =>
-          path.endsWith(`/${entry.output}`),
-        );
+        const page =
+          LEGAL_PAGES.find((entry) => path.endsWith(`/${entry.output}`)) ??
+          (path.endsWith(`/${ABOUT_PAGE.output}`) ? ABOUT_PAGE : undefined);
         const asset = page
           ? undefined
           : LEGAL_ASSETS.find((entry) => path.endsWith(`/${entry.output}`));
@@ -27,7 +33,7 @@ function legalArtifacts(): Plugin {
           return;
         }
 
-        const artifact = buildLegalArtifacts(process.cwd()).find(
+        const artifact = allArtifacts().find(
           (entry) => entry.path === (page?.output ?? asset?.output),
         );
         if (!artifact) {
@@ -47,7 +53,7 @@ function legalArtifacts(): Plugin {
       });
     },
     generateBundle() {
-      for (const artifact of buildLegalArtifacts(process.cwd())) {
+      for (const artifact of allArtifacts()) {
         this.emitFile({
           type: "asset",
           fileName: artifact.path,
@@ -60,7 +66,7 @@ function legalArtifacts(): Plugin {
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), legalArtifacts()],
+  plugins: [react(), siteArtifacts()],
   test: {
     environment: "jsdom",
     globals: true,
