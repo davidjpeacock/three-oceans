@@ -2,6 +2,7 @@ import type { Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
 import { formatMoney, formatValue } from "../format";
+import { columnLabel } from "../i18n/columns";
 import styles from "./TimelinePrintGrid.module.css";
 
 function PrintTable({
@@ -26,7 +27,7 @@ function PrintTable({
           <tr>
             {columns.map((column) => (
               <th key={column.id} scope="col">
-                {column.label}
+                {columnLabel(column)}
               </th>
             ))}
           </tr>

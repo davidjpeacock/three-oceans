@@ -1,9 +1,10 @@
 import { useState } from "react";
 
-import type { Column } from "../../model/columns";
+import { columnGroupKey, type Column } from "../../model/columns";
 import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
 import { formatMoney, formatValue } from "../format";
+import { columnGroupLabel, columnLabel } from "../i18n/columns";
 import styles from "./TimelineCards.module.css";
 
 const HEADER_COLUMNS = new Set(["timeline.period", "timeline.year", "timeline.age"]);
@@ -28,13 +29,16 @@ function detailColumns(
   return columnsForView(view, section, "desktop").filter((column) => {
     if (HEADER_COLUMNS.has(column.id)) return false;
     if (shown.has(column.id)) return false;
-    if (column.group === "Chart series") return false;
+    if (column.group.kind === "core" && column.group.key === "chartSeries") {
+      return false;
+    }
     return periods.some((period) => period.values[column.id] !== undefined);
   });
 }
 
 type DetailGroup = {
-  readonly name: string;
+  readonly key: string;
+  readonly label: string;
   readonly columns: readonly Column[];
 };
 
@@ -42,20 +46,28 @@ function groupsForPeriod(
   period: MobilePeriod,
   columns: readonly Column[],
 ): DetailGroup[] {
-  const groups = new Map<string, Column[]>();
+  const groups = new Map<string, DetailGroup>();
 
   columns.forEach((column) => {
     const value = period.values[column.id];
     if (value === undefined || value === "") return;
-    const existing = groups.get(column.group);
-    if (existing) existing.push(column);
-    else groups.set(column.group, [column]);
+    const key = columnGroupKey(column.group);
+    const existing = groups.get(key);
+    if (existing) {
+      groups.set(key, {
+        ...existing,
+        columns: [...existing.columns, column],
+      });
+    } else {
+      groups.set(key, {
+        key,
+        label: columnGroupLabel(column.group),
+        columns: [column],
+      });
+    }
   });
 
-  return [...groups].map(([name, groupColumns]) => ({
-    name,
-    columns: groupColumns,
-  }));
+  return [...groups.values()];
 }
 
 function PeriodCard({
@@ -94,7 +106,7 @@ function PeriodCard({
         <dl className={styles.metrics}>
           {visible.map((column) => (
             <div key={column.id} className={styles.metric}>
-              <dt>{column.label}</dt>
+              <dt>{columnLabel(column)}</dt>
               <dd data-format={column.format}>
                 {formatValue(period.values[column.id], column.format)}
               </dd>
@@ -132,12 +144,12 @@ function PeriodCard({
                 Accounts, flows, tax, and debt for {period.year}.
               </p>
               {groups.map((group) => (
-                <section key={group.name} className={styles.detailGroup}>
-                  <h4 className={styles.detailHeading}>{group.name}</h4>
+                <section key={group.key} className={styles.detailGroup}>
+                  <h4 className={styles.detailHeading}>{group.label}</h4>
                   <dl className={styles.detailList}>
                     {group.columns.map((column) => (
                       <div key={column.id} className={styles.detailRow}>
-                        <dt>{column.label}</dt>
+                        <dt>{columnLabel(column)}</dt>
                         <dd data-format={column.format}>
                           {formatValue(period.values[column.id], column.format)}
                         </dd>

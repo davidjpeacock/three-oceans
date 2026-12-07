@@ -1,0 +1,132 @@
+import type {
+  AccountColumnField,
+  AccountDrawField,
+  Column,
+  ColumnGroup,
+  CoreColumnKey,
+  CoreGroupKey,
+  DebtColumnField,
+} from "../../model/columns";
+
+export type ColumnMessages = {
+  readonly core: Readonly<Record<CoreColumnKey, string>>;
+  readonly accountField: Readonly<Record<AccountColumnField, string>>;
+  readonly accountDrawField: Readonly<Record<AccountDrawField, string>>;
+  readonly loanField: Readonly<Record<DebtColumnField, string>>;
+  readonly loanBaselineField: Readonly<Record<DebtColumnField, string>>;
+  readonly group: Readonly<Record<CoreGroupKey, string>>;
+};
+
+export const COLUMN_MESSAGES_EN = {
+  core: {
+    "timeline.period": "Period",
+    "timeline.year": "Year",
+    "timeline.month": "Month",
+    "timeline.age": "Age",
+    "portfolio.balance": "Net worth",
+    "portfolio.netFlow": "Portfolio cash flow",
+    "portfolio.growth": "Portfolio growth",
+    "summary.netIncome": "After-tax income",
+    "series.targetNet": "Target after-tax income",
+    "summary.totalGross": "Total gross income",
+    "summary.tax": "Estimated tax",
+    "summary.portfolioWithdrawal": "Portfolio withdrawal",
+    "summary.totalEndBalance": "Remaining portfolio",
+    "gov.cpp": "CPP/QPP",
+    "gov.oas": "OAS",
+    "gov.total": "Government benefits",
+    "series.government": "Government benefits",
+    "series.dbPension": "DB pension",
+    "series.lifDraw": "LIF draw",
+    "series.rrifDraw": "RRIF draw",
+    "series.rrspDraw": "RRSP draw",
+    "series.tfsaDraw": "TFSA draw",
+    "series.totalGross": "Total gross",
+    "series.tax": "Tax",
+    "series.netIncome": "Net income",
+    "series.totalEndBalance": "Total ending balance",
+    "series.lifEndBalance": "LIF ending balance",
+    "series.rrifEndBalance": "RRIF ending balance",
+    "series.rrspEndBalance": "RRSP ending balance",
+    "series.tfsaEndBalance": "TFSA ending balance",
+    "pension.lifetime": "DB lifetime",
+    "pension.bridge": "DB bridge",
+    "pension.total": "DB pension total",
+    "debt.total.remainingDebt": "Debt remaining",
+    "debt.total.cumulativeInterest": "Cumulative debt interest",
+    "debt.total.payment": "Debt payment",
+    "debt.total.principal": "Debt principal",
+    "debt.total.interest": "Debt interest",
+    "debtBaseline.total.remainingDebt": "Minimums-only remaining debt",
+    "debtBaseline.total.payment": "Minimums-only debt payment",
+    "debtBaseline.total.principal": "Minimums-only debt principal",
+    "debtBaseline.total.interest": "Minimums-only debt interest",
+    "debtBaseline.total.cumulativeInterest":
+      "Minimums-only cumulative interest",
+  },
+  accountField: {
+    balance: "balance",
+    netFlow: "cash flow",
+    growth: "growth",
+  },
+  accountDrawField: {
+    startBalance: "Starting balance",
+    craMinRate: "CRA minimum %",
+    craMin: "CRA minimum",
+    lifMaxRate: "LIF maximum %",
+    minDraw: "Minimum draw",
+    maxDraw: "LIF maximum",
+    extraDraw: "Extra draw",
+    overflowDraw: "Overflow draw",
+    endBalance: "Ending balance",
+    withdrawal: "TFSA withdrawal",
+  },
+  loanField: {
+    paid: "paid",
+    principal: "principal",
+    interest: "interest",
+    endBalance: "ending balance",
+  },
+  loanBaselineField: {
+    paid: "minimums-only paid",
+    principal: "minimums-only principal",
+    interest: "minimums-only interest",
+    endBalance: "minimums-only balance",
+  },
+  group: {
+    timeline: "Timeline",
+    summary: "Summary",
+    preRetirement: "Pre-retirement",
+    government: "Government",
+    dbPension: "DB Pension",
+    chartSeries: "Chart series",
+    debt: "Debt",
+    debtBaseline: "Debt baseline",
+  },
+} satisfies ColumnMessages;
+
+export function columnLabel(
+  column: Column,
+  messages: ColumnMessages = COLUMN_MESSAGES_EN,
+): string {
+  const label = column.label;
+  switch (label.kind) {
+    case "core":
+      return messages.core[label.key];
+    case "account":
+      return `${label.name} ${messages.accountField[label.field]}`;
+    case "accountDraw":
+      return `${label.name} ${messages.accountDrawField[label.field]}`;
+    case "loan":
+      return `${label.name} ${messages.loanField[label.field]}`;
+    case "loanBaseline":
+      return `${label.name} ${messages.loanBaselineField[label.field]}`;
+  }
+}
+
+export function columnGroupLabel(
+  group: ColumnGroup,
+  messages: ColumnMessages = COLUMN_MESSAGES_EN,
+): string {
+  return group.kind === "core" ? messages.group[group.key] : group.name;
+}

@@ -135,12 +135,14 @@ export function columnsForView(
   );
 
   return sectionColumns.filter((column) => {
-    if (column.group === "Government" && !view.hasGovernmentBenefits) {
+    const groupKey =
+      column.group.kind === "core" ? column.group.key : null;
+    if (groupKey === "government" && !view.hasGovernmentBenefits) {
       return false;
     }
 
     const optionalGroup =
-      column.group === "Government" || column.group === "DB Pension";
+      groupKey === "government" || groupKey === "dbPension";
     if (optionalGroup) {
       return view.timeline.rows.some((row) => {
         const value = row.values[column.id];

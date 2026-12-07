@@ -22,14 +22,124 @@ export type MobilePriority = 0 | 1 | 2 | 3;
 export type PrintPriority = 0 | 1 | 2;
 
 /**
+ * Stable identities for columns that exist regardless of the scenario shape.
+ * The id doubles as the translation key; the UI catalogue owns the text.
+ */
+export type CoreColumnKey =
+  | "timeline.period"
+  | "timeline.year"
+  | "timeline.month"
+  | "timeline.age"
+  | "portfolio.balance"
+  | "portfolio.netFlow"
+  | "portfolio.growth"
+  | "summary.netIncome"
+  | "series.targetNet"
+  | "summary.totalGross"
+  | "summary.tax"
+  | "summary.portfolioWithdrawal"
+  | "summary.totalEndBalance"
+  | "gov.cpp"
+  | "gov.oas"
+  | "gov.total"
+  | "series.government"
+  | "series.dbPension"
+  | "series.lifDraw"
+  | "series.rrifDraw"
+  | "series.rrspDraw"
+  | "series.tfsaDraw"
+  | "series.totalGross"
+  | "series.tax"
+  | "series.netIncome"
+  | "series.totalEndBalance"
+  | "series.lifEndBalance"
+  | "series.rrifEndBalance"
+  | "series.rrspEndBalance"
+  | "series.tfsaEndBalance"
+  | "pension.lifetime"
+  | "pension.bridge"
+  | "pension.total"
+  | "debt.total.remainingDebt"
+  | "debt.total.cumulativeInterest"
+  | "debt.total.payment"
+  | "debt.total.principal"
+  | "debt.total.interest"
+  | "debtBaseline.total.remainingDebt"
+  | "debtBaseline.total.payment"
+  | "debtBaseline.total.principal"
+  | "debtBaseline.total.interest"
+  | "debtBaseline.total.cumulativeInterest";
+
+export type AccountColumnField = "balance" | "netFlow" | "growth";
+
+export type AccountDrawField =
+  | "startBalance"
+  | "craMinRate"
+  | "craMin"
+  | "lifMaxRate"
+  | "minDraw"
+  | "maxDraw"
+  | "extraDraw"
+  | "overflowDraw"
+  | "endBalance"
+  | "withdrawal";
+
+export type DebtColumnField =
+  | "paid"
+  | "principal"
+  | "interest"
+  | "endBalance";
+
+/**
+ * Groups have a stable key so filtering and grouping never depend on display
+ * text. Account groups keep the account data that the label needs.
+ */
+export type CoreGroupKey =
+  | "timeline"
+  | "summary"
+  | "preRetirement"
+  | "government"
+  | "dbPension"
+  | "chartSeries"
+  | "debt"
+  | "debtBaseline";
+
+export type ColumnGroup =
+  | { readonly kind: "core"; readonly key: CoreGroupKey }
+  | { readonly kind: "account"; readonly id: string; readonly name: string };
+
+export type ColumnLabel =
+  | { readonly kind: "core"; readonly key: CoreColumnKey }
+  | {
+      readonly kind: "account";
+      readonly name: string;
+      readonly field: AccountColumnField;
+    }
+  | {
+      readonly kind: "accountDraw";
+      readonly name: string;
+      readonly field: AccountDrawField;
+    }
+  | {
+      readonly kind: "loan";
+      readonly name: string;
+      readonly field: DebtColumnField;
+    }
+  | {
+      readonly kind: "loanBaseline";
+      readonly name: string;
+      readonly field: DebtColumnField;
+    };
+
+/**
  * The column registry replaces every positional `startCol` / `balCol` /
  * `chartDataStartColumn` in the old workbook code. Desktop grids, mobile cards,
  * print, chart series, and CSV all filter and render from this one description.
  */
 export type Column = {
   readonly id: string;
-  readonly label: string;
-  readonly group: string;
+  readonly label: ColumnLabel;
+  readonly group: ColumnGroup;
   readonly section: ColumnSection;
   readonly format: ColumnFormat;
   readonly chart?: ColumnChart;
@@ -44,6 +154,10 @@ export type ColumnRegistryInput = {
   readonly loans: readonly DebtLoan[];
   readonly hasDbPensions: boolean;
 };
+
+export function columnGroupKey(group: ColumnGroup): string {
+  return group.kind === "core" ? `core:${group.key}` : `account:${group.id}`;
+}
 
 export function accountColumnId(accountId: string, field: string): string;
 export function accountColumnId(
@@ -70,11 +184,30 @@ export function baselineDebtColumnId(loanId: string, field: string): string {
   return `debtBaseline.${loanId}.${field}`;
 }
 
-export const CORE_COLUMNS: readonly Column[] = [
+type CoreColumnSpec = Omit<Column, "label" | "group"> & {
+  readonly id: CoreColumnKey;
+  readonly group: CoreGroupKey;
+};
+
+function coreColumn(spec: CoreColumnSpec): Column {
+  return {
+    ...spec,
+    label: { kind: "core", key: spec.id },
+    group: { kind: "core", key: spec.group },
+  };
+}
+
+function addCoreColumn(
+  add: (column: Column) => void,
+  spec: CoreColumnSpec,
+): void {
+  add(coreColumn(spec));
+}
+
+const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
   {
     id: "timeline.period",
-    label: "Period",
-    group: "Timeline",
+    group: "timeline",
     section: "all",
     format: "period",
     mobile: 0,
@@ -83,8 +216,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "timeline.year",
-    label: "Year",
-    group: "Timeline",
+    group: "timeline",
     section: "all",
     format: "text",
     mobile: 3,
@@ -93,8 +225,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   {
     // Chart coordinate for monthly overview points, not a table column.
     id: "timeline.month",
-    label: "Month",
-    group: "Timeline",
+    group: "timeline",
     section: "all",
     format: "text",
     mobile: 3,
@@ -102,8 +233,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "timeline.age",
-    label: "Age",
-    group: "Timeline",
+    group: "timeline",
     section: "all",
     format: "age",
     mobile: 0,
@@ -112,8 +242,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "portfolio.balance",
-    label: "Net worth",
-    group: "Summary",
+    group: "summary",
     section: "all",
     format: "money",
     chart: "line",
@@ -123,8 +252,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "portfolio.netFlow",
-    label: "Portfolio cash flow",
-    group: "Pre-retirement",
+    group: "preRetirement",
     section: "accumulation",
     format: "money",
     mobile: 3,
@@ -132,8 +260,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "portfolio.growth",
-    label: "Portfolio growth",
-    group: "Pre-retirement",
+    group: "preRetirement",
     section: "accumulation",
     format: "money",
     mobile: 3,
@@ -141,8 +268,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "summary.netIncome",
-    label: "After-tax income",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     chart: "line",
@@ -152,8 +278,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "series.targetNet",
-    label: "Target after-tax income",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     chart: "line",
@@ -163,8 +288,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "summary.totalGross",
-    label: "Total gross income",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     mobile: 2,
@@ -173,8 +297,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "summary.tax",
-    label: "Estimated tax",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     mobile: 2,
@@ -183,8 +306,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "summary.portfolioWithdrawal",
-    label: "Portfolio withdrawal",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     mobile: 3,
@@ -192,8 +314,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "summary.totalEndBalance",
-    label: "Remaining portfolio",
-    group: "Summary",
+    group: "summary",
     section: "drawdown",
     format: "money",
     mobile: 3,
@@ -201,8 +322,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "gov.cpp",
-    label: "CPP/QPP",
-    group: "Government",
+    group: "government",
     section: "drawdown",
     format: "money",
     mobile: 2,
@@ -211,8 +331,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "gov.oas",
-    label: "OAS",
-    group: "Government",
+    group: "government",
     section: "drawdown",
     format: "money",
     mobile: 2,
@@ -221,8 +340,7 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
   {
     id: "gov.total",
-    label: "Government benefits",
-    group: "Government",
+    group: "government",
     section: "drawdown",
     format: "money",
     mobile: 2,
@@ -231,20 +349,10 @@ export const CORE_COLUMNS: readonly Column[] = [
   },
 ];
 
-const DRAW_FIELD_LABELS: Readonly<Record<string, string>> = {
-  startBalance: "Starting balance",
-  craMinRate: "CRA minimum %",
-  craMin: "CRA minimum",
-  lifMaxRate: "LIF maximum %",
-  minDraw: "Minimum draw",
-  maxDraw: "LIF maximum",
-  extraDraw: "Extra draw",
-  overflowDraw: "Overflow draw",
-  endBalance: "Ending balance",
-  withdrawal: "TFSA withdrawal",
-};
+export const CORE_COLUMNS: readonly Column[] =
+  CORE_COLUMN_SPECS.map(coreColumn);
 
-function drawFields(type: DrawdownAccount["type"]): string[] {
+function drawFields(type: DrawdownAccount["type"]): AccountDrawField[] {
   if (type === "RRSP" || type === "RRIF") {
     return [
       "startBalance",
@@ -270,6 +378,33 @@ function drawFields(type: DrawdownAccount["type"]): string[] {
   return ["startBalance", "withdrawal", "endBalance"];
 }
 
+const SERIES_COLUMNS: ReadonlyArray<
+  readonly [CoreColumnKey, ColumnChart | undefined]
+> = [
+  ["series.government", "bar"],
+  ["series.dbPension", "bar"],
+  ["series.lifDraw", "bar"],
+  ["series.rrifDraw", "bar"],
+  ["series.rrspDraw", "bar"],
+  ["series.tfsaDraw", "bar"],
+  ["series.totalGross", "bar"],
+  ["series.tax", "bar"],
+  ["series.netIncome", "line"],
+  ["series.targetNet", "line"],
+  ["series.totalEndBalance", "line"],
+  ["series.lifEndBalance", "line"],
+  ["series.rrifEndBalance", "line"],
+  ["series.rrspEndBalance", "line"],
+  ["series.tfsaEndBalance", "line"],
+];
+
+const DEBT_FIELDS: readonly DebtColumnField[] = [
+  "paid",
+  "principal",
+  "interest",
+  "endBalance",
+];
+
 export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
   const columns: Column[] = [];
   const seen = new Set<string>();
@@ -285,30 +420,11 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     input.drawdownAccounts.length > 0 || input.hasDbPensions;
 
   if (hasDrawdown) {
-    const series: Array<[string, string, ColumnChart | undefined]> = [
-      ["series.government", "Government benefits", "bar"],
-      ["series.dbPension", "DB pension", "bar"],
-      ["series.lifDraw", "LIF draw", "bar"],
-      ["series.rrifDraw", "RRIF draw", "bar"],
-      ["series.rrspDraw", "RRSP draw", "bar"],
-      ["series.tfsaDraw", "TFSA draw", "bar"],
-      ["series.totalGross", "Total gross", "bar"],
-      ["series.tax", "Tax", "bar"],
-      ["series.netIncome", "Net income", "line"],
-      ["series.targetNet", "Target net income", "line"],
-      ["series.totalEndBalance", "Total ending balance", "line"],
-      ["series.lifEndBalance", "LIF ending balance", "line"],
-      ["series.rrifEndBalance", "RRIF ending balance", "line"],
-      ["series.rrspEndBalance", "RRSP ending balance", "line"],
-      ["series.tfsaEndBalance", "TFSA ending balance", "line"],
-    ];
-
-    series.forEach(([id, label, chart]) => {
+    SERIES_COLUMNS.forEach(([id, chart]) => {
       if (id === "series.dbPension" && !input.hasDbPensions) return;
-      add({
+      addCoreColumn(add, {
         id,
-        label,
-        group: "Chart series",
+        group: "chartSeries",
         section: "drawdown",
         format: "money",
         ...(chart ? { chart } : {}),
@@ -319,30 +435,27 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
   }
 
   if (input.hasDbPensions) {
-    add({
+    addCoreColumn(add, {
       id: "pension.lifetime",
-      label: "DB lifetime",
-      group: "DB Pension",
+      group: "dbPension",
       section: "drawdown",
       format: "money",
       mobile: 2,
       print: 2,
       defaultVisible: true,
     });
-    add({
+    addCoreColumn(add, {
       id: "pension.bridge",
-      label: "DB bridge",
-      group: "DB Pension",
+      group: "dbPension",
       section: "drawdown",
       format: "money",
       mobile: 2,
       print: 2,
       defaultVisible: true,
     });
-    add({
+    addCoreColumn(add, {
       id: "pension.total",
-      label: "DB pension total",
-      group: "DB Pension",
+      group: "dbPension",
       section: "drawdown",
       format: "money",
       mobile: 2,
@@ -354,8 +467,8 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
   input.accounts.forEach((account) => {
     add({
       id: accountColumnId(account.id, "balance"),
-      label: `${account.name} balance`,
-      group: "Pre-retirement",
+      label: { kind: "account", name: account.name, field: "balance" },
+      group: { kind: "core", key: "preRetirement" },
       section: "accumulation",
       format: "money",
       chart: "line",
@@ -364,8 +477,8 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     });
     add({
       id: accountColumnId(account.id, "netFlow"),
-      label: `${account.name} cash flow`,
-      group: "Pre-retirement",
+      label: { kind: "account", name: account.name, field: "netFlow" },
+      group: { kind: "core", key: "preRetirement" },
       section: "accumulation",
       format: "money",
       mobile: 3,
@@ -373,8 +486,8 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     });
     add({
       id: accountColumnId(account.id, "growth"),
-      label: `${account.name} growth`,
-      group: "Pre-retirement",
+      label: { kind: "account", name: account.name, field: "growth" },
+      group: { kind: "core", key: "preRetirement" },
       section: "accumulation",
       format: "money",
       mobile: 3,
@@ -386,8 +499,8 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     drawFields(account.type).forEach((field) => {
       add({
         id: `account.${account.key}.${field}`,
-        label: `${account.name} ${DRAW_FIELD_LABELS[field] ?? field}`,
-        group: account.name,
+        label: { kind: "accountDraw", name: account.name, field },
+        group: { kind: "account", id: account.key, name: account.name },
         section: "drawdown",
         format:
           field === "craMinRate" || field === "lifMaxRate"
@@ -402,23 +515,22 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
 
   if (input.loans.length > 0) {
     input.loans.forEach((loan) => {
-      const fields = ["paid", "principal", "interest", "endBalance"] as const;
-      fields.forEach((field) => {
+      DEBT_FIELDS.forEach((field) => {
         add({
           id: debtColumnId(loan.id, field),
-          label: `${loan.name} ${field === "endBalance" ? "ending balance" : field}`,
-          group: "Debt",
+          label: { kind: "loan", name: loan.name, field },
+          group: { kind: "core", key: "debt" },
           section: "all",
           format: "money",
           mobile: 3,
           defaultVisible: true,
         });
       });
-      fields.forEach((field) => {
+      DEBT_FIELDS.forEach((field) => {
         add({
           id: baselineDebtColumnId(loan.id, field),
-          label: `${loan.name} minimums-only ${field === "endBalance" ? "balance" : field}`,
-          group: "Debt baseline",
+          label: { kind: "loanBaseline", name: loan.name, field },
+          group: { kind: "core", key: "debtBaseline" },
           section: "all",
           format: "money",
           ...(field === "endBalance" ? { chart: "line" as const } : {}),
@@ -428,10 +540,9 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       });
     });
 
-    add({
+    addCoreColumn(add, {
       id: "debt.total.remainingDebt",
-      label: "Debt remaining",
-      group: "Debt",
+      group: "debt",
       section: "all",
       format: "money",
       chart: "area",
@@ -439,10 +550,9 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       print: 0,
       defaultVisible: true,
     });
-    add({
+    addCoreColumn(add, {
       id: "debt.total.cumulativeInterest",
-      label: "Cumulative debt interest",
-      group: "Debt",
+      group: "debt",
       section: "all",
       format: "money",
       chart: "line",
@@ -450,74 +560,66 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       print: 0,
       defaultVisible: true,
     });
-    add({
+    addCoreColumn(add, {
       id: "debt.total.payment",
-      label: "Debt payment",
-      group: "Debt",
+      group: "debt",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debt.total.principal",
-      label: "Debt principal",
-      group: "Debt",
+      group: "debt",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debt.total.interest",
-      label: "Debt interest",
-      group: "Debt",
+      group: "debt",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debtBaseline.total.remainingDebt",
-      label: "Minimums-only remaining debt",
-      group: "Debt baseline",
+      group: "debtBaseline",
       section: "all",
       format: "money",
       chart: "line",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debtBaseline.total.payment",
-      label: "Minimums-only debt payment",
-      group: "Debt baseline",
+      group: "debtBaseline",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debtBaseline.total.principal",
-      label: "Minimums-only debt principal",
-      group: "Debt baseline",
+      group: "debtBaseline",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debtBaseline.total.interest",
-      label: "Minimums-only debt interest",
-      group: "Debt baseline",
+      group: "debtBaseline",
       section: "all",
       format: "money",
       mobile: 3,
       defaultVisible: false,
     });
-    add({
+    addCoreColumn(add, {
       id: "debtBaseline.total.cumulativeInterest",
-      label: "Minimums-only cumulative interest",
-      group: "Debt baseline",
+      group: "debtBaseline",
       section: "all",
       format: "money",
       mobile: 3,

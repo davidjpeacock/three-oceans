@@ -1,27 +1,35 @@
 import { useId } from "react";
 
-import type { Column } from "../../model/columns";
+import { columnGroupKey, type Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
 import { formatMoney, formatValue } from "../format";
+import { columnGroupLabel, columnLabel } from "../i18n/columns";
 import styles from "./TimelineTable.module.css";
 
 type ColumnGroup = {
-  readonly name: string;
+  readonly key: string;
+  readonly label: string;
   readonly columns: readonly Column[];
 };
 
 function groupColumns(columns: readonly Column[]): ColumnGroup[] {
   const groups: ColumnGroup[] = [];
   columns.forEach((column) => {
+    const key = columnGroupKey(column.group);
     const current = groups[groups.length - 1];
-    if (current && current.name === column.group) {
+    if (current && current.key === key) {
       groups[groups.length - 1] = {
-        name: current.name,
+        key: current.key,
+        label: current.label,
         columns: [...current.columns, column],
       };
       return;
     }
-    groups.push({ name: column.group, columns: [column] });
+    groups.push({
+      key,
+      label: columnGroupLabel(column.group),
+      columns: [column],
+    });
   });
   return groups;
 }
@@ -61,12 +69,12 @@ export function TimelineTable({
             <tr className={styles.groupRow}>
               {groups.map((group, index) => (
                 <th
-                  key={group.name}
+                  key={group.key}
                   scope="colgroup"
                   colSpan={group.columns.length}
                   className={index === 0 ? styles.stickyGroup : undefined}
                 >
-                  {group.name}
+                  {group.label}
                 </th>
               ))}
             </tr>
@@ -77,7 +85,7 @@ export function TimelineTable({
                   scope="col"
                   className={index === 0 ? styles.stickyColumn : undefined}
                 >
-                  {column.label}
+                  {columnLabel(column)}
                 </th>
               ))}
             </tr>
