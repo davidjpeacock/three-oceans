@@ -729,9 +729,6 @@ export function ScenarioForm({
             <li>{draft.identity.province || copy.provinceNotSet}</li>
             <li>{copy.accountCount(draft.accounts.length)}</li>
           </ul>
-          <Button small variant="quiet" onClick={onBackToGallery}>
-            {copy.backToSamples}
-          </Button>
         </div>
       </section>
 
@@ -762,7 +759,12 @@ export function ScenarioForm({
                 ← {messages.nav.samples}
               </span>
             </Button>
-            <Button small variant="primary" onClick={handleViewResults}>
+            <Button
+              small
+              variant="primary"
+              type="submit"
+              form="plan-form"
+            >
               {copy.viewResults}
             </Button>
           </>
@@ -1799,12 +1801,6 @@ export function ScenarioForm({
             </div>
           </FormSection>
         ) : null}
-
-        <div className={styles.formActions}>
-          <Button variant="primary" type="submit">
-            {copy.viewResults}
-          </Button>
-        </div>
       </form>
       {pendingConfirm ? (
         <ConfirmDialog

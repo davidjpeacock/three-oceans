@@ -168,11 +168,11 @@ describe("ScenarioForm", () => {
     const navAction = within(bar).getByRole("button", {
       name: "View results",
     });
-    expect(navAction).toHaveAttribute("type", "button");
+    expect(navAction).toHaveAttribute("type", "submit");
+    expect(navAction).toHaveAttribute("form", "plan-form");
 
     const buttons = screen.getAllByRole("button", { name: "View results" });
-    expect(buttons).toHaveLength(2);
-    expect(buttons[1]).toHaveAttribute("type", "submit");
+    expect(buttons).toHaveLength(1);
 
     const back = within(bar).getByRole("button", {
       name: "Back to samples",
