@@ -73,6 +73,20 @@
     box-shadow: none;
   }
 
+  /* Three-card plans fill one printed row instead of leaving an empty cell. */
+  .summary:has(> .card:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .summary:has(> .card:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The mobile cover is screen-only; every summary card belongs in print. */
+  .mobileHidden {
+    display: block;
+  }
+
   .card {
     break-inside: avoid;
     page-break-inside: avoid;

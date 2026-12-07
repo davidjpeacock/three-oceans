@@ -347,6 +347,80 @@ test("prints the report on white surfaces", async ({ page }) => {
   expect(backgrounds.summaryCard).toBe("rgb(255, 255, 255)");
 });
 
+test("fills a three-card print summary across one row", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Late starter/ }).click();
+  await page.emulateMedia({ media: "print" });
+
+  for (const [format, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+    await page.setViewportSize({ width, height: 1000 });
+
+    const summary = page.getByRole("region", { name: "Plan summary" });
+    const cards = summary.locator("article");
+    await expect(cards, format).toHaveCount(3);
+
+    const geometry = await summary.evaluate((element) => {
+      const section = element.getBoundingClientRect();
+      const rects = [...element.querySelectorAll("article")].map((card) => {
+        const rect = card.getBoundingClientRect();
+        return {
+          top: rect.top,
+          left: rect.left,
+          right: rect.right,
+        };
+      });
+
+      return {
+        columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+        sectionLeft: section.left,
+        sectionRight: section.right,
+        rects,
+      };
+    });
+
+    expect(geometry.columns, format).toBe(3);
+    expect(
+      new Set(geometry.rects.map((rect) => Math.round(rect.top))).size,
+      format,
+    ).toBe(1);
+    expect(geometry.rects[0]?.left, format).toBeGreaterThanOrEqual(
+      geometry.sectionLeft,
+    );
+    expect(
+      geometry.sectionRight - (geometry.rects.at(-1)?.right ?? 0),
+      format,
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
+test("keeps a four-card print summary two-by-two", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: /Public-sector pension/ }).click();
+  await page.emulateMedia({ media: "print" });
+
+  for (const [format, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+    await page.setViewportSize({ width, height: 1000 });
+
+    const summary = page.getByRole("region", { name: "Plan summary" });
+    const cards = summary.locator("article");
+    await expect(cards, format).toHaveCount(4);
+
+    const geometry = await summary.evaluate((element) => ({
+      columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      rows: new Set(
+        [...element.querySelectorAll("article")].map((card) =>
+          Math.round(card.getBoundingClientRect().top),
+        ),
+      ).size,
+    }));
+
+    expect(geometry.columns, format).toBe(2);
+    expect(geometry.rows, format).toBe(2);
+  }
+});
+
 test("keeps the drawdown print grid inside Letter and A4 widths", async ({
   page,
 }) => {
