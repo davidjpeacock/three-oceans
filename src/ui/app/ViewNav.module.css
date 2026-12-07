@@ -164,3 +164,10 @@
     display: block;
   }
 }
+
+@media (max-width: 430px) {
+  .menuSummary,
+  .navAction {
+    padding-inline: 0.45rem;
+  }
+}

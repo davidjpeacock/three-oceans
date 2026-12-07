@@ -68,6 +68,34 @@ test.describe("mobile header", () => {
     ).toBeVisible();
   });
 
+  test("keeps the samples and More controls clear at narrow widths", async ({
+    page,
+  }) => {
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+
+      const samples = page.getByRole("button", {
+        name: "Samples",
+        exact: true,
+      });
+      const more = page.getByRole("button", { name: "More" });
+      const samplesBox = await samples.boundingBox();
+      const moreBox = await more.boundingBox();
+      if (!samplesBox || !moreBox) throw new Error("missing header control");
+
+      expect(
+        samplesBox.x + samplesBox.width,
+        `Samples overlaps More at ${width}px`,
+      ).toBeLessThanOrEqual(moreBox.x);
+
+      const bodyWidth = await page.evaluate(
+        () => document.body.scrollWidth,
+      );
+      expect(bodyWidth).toBeLessThanOrEqual(width + 1);
+    }
+  });
+
   test("lands section anchors below the header", async ({ page }) => {
     await page.goto("/");
 

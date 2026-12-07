@@ -253,6 +253,23 @@
   }
 }
 
+@media (max-width: 430px) {
+  .topbar {
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
+  }
+
+  .moreToggle {
+    padding-inline: 0.45rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandCopy {
+    display: none;
+  }
+}
+
 @media print {
   .app {
     background: #fff;
