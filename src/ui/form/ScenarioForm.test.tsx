@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { useMemo, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -165,6 +165,32 @@ describe("ScenarioForm", () => {
     const month = screen.getByLabelText("Month");
     fireEvent.change(month, { target: { value: "2029-07" } });
     expect(month).toHaveValue("2029-07");
+  });
+
+  it("confirms before removing an account with linked records", () => {
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    const remove = () =>
+      screen.getByRole("button", { name: "Remove account Personal RRSP" });
+
+    fireEvent.click(remove());
+    let dialog = screen.getByRole("dialog", { name: "Remove this account?" });
+    expect(
+      within(dialog).getByText(/removes 1 linked dated amount/i),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(
+      screen.getByRole("heading", { name: "Personal RRSP" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(remove());
+    dialog = screen.getByRole("dialog", { name: "Remove this account?" });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Remove account" }),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Personal RRSP" }),
+    ).not.toBeInTheDocument();
   });
 
   it("adds and removes an empty account without leaving a stale reference", () => {

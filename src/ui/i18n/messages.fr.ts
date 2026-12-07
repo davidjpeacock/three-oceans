@@ -52,6 +52,7 @@ export const fr: Messages = {
     notReached: "Non atteint",
     yes: "Oui",
     no: "Non",
+    cancel: "Annuler",
   },
   columns: {
     core: {
@@ -242,16 +243,28 @@ export const fr: Messages = {
     },
   },
   notices: {
-    replaceConfirm:
-      "Remplacer le plan actuel par ce point de départ? Téléchargez une copie d'abord si vous en avez besoin.",
+    replaceTitle: "Remplacer votre plan actuel?",
+    replaceSample: (name: string) =>
+      `Cette action remplacera votre plan enregistré par une copie de « ${name} ».`,
+    replaceStrategy: (name: string, strategy: string) =>
+      `Passer cet exemple à ${strategy} remplacera votre plan enregistré par une copie de « ${name} ».`,
+    replaceBlank:
+      "Cette action remplacera votre plan enregistré par un plan vide.",
+    replaceImport:
+      "Cette action remplacera votre plan enregistré par le plan importé.",
+    replaceAction: "Remplacer mon plan",
+    replaceCancel: "Garder mon plan",
     sampleCopiedTitle: "Exemple copié dans votre plan",
     sampleCopied: (name: string) =>
       `Vous travaillez maintenant avec une copie de « ${name} ». Modifiez les champs ou téléchargez le JSON quand vous êtes prêt.`,
     emptyStartedTitle: "Plan vide créé",
     emptyStarted:
       "Commencez par votre date de naissance et votre province. Ajoutez des comptes, des dettes, des rentes et des événements seulement s'ils s'appliquent.",
-    discardConfirm:
-      "Supprimer le brouillon enregistré? Cela le retire de ce navigateur; un fichier JSON téléchargé n'est pas touché.",
+    discardTitle: "Supprimer le brouillon enregistré?",
+    discardDescription:
+      "Cette action retire le brouillon enregistré de ce navigateur. Un fichier JSON téléchargé n'est pas touché.",
+    discardAction: "Supprimer le brouillon",
+    discardCancel: "Garder le brouillon",
     discardedTitle: "Brouillon enregistré supprimé",
     discarded: "Ce navigateur ne contient plus de brouillon enregistré.",
     tooLargeTitle: "Ce fichier est trop volumineux",
@@ -613,6 +626,10 @@ export const fr: Messages = {
     },
     unknownAccount: (id: string) => `Compte inconnu (${id})`,
     unknownLoan: (id: string) => `Prêt inconnu (${id})`,
+    removeAccountTitle: "Supprimer ce compte?",
+    removeLoanTitle: "Supprimer ce prêt?",
+    removeAccountAction: "Supprimer le compte",
+    removeLoanAction: "Supprimer le prêt",
     removeAccountConfirm: (linked: string) =>
       `Supprimer ce compte supprime aussi ${linked}. Continuer?`,
     removeLoanConfirm: (targets: number) =>

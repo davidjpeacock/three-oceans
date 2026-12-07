@@ -20,6 +20,7 @@ import {
 import type { Scenario, ValidationProblem } from "./schema/scenario";
 import { Badge } from "./ui/app/Badge";
 import { Button } from "./ui/app/Button";
+import { ConfirmDialog } from "./ui/app/ConfirmDialog";
 import { FileActions } from "./ui/app/FileActions";
 import { Notice } from "./ui/app/Notice";
 import type {
@@ -69,6 +70,14 @@ type WorkspaceNotice = {
   readonly message?: string;
   readonly problems?: readonly ValidationProblem[];
 } | null;
+
+type PendingConfirm = {
+  readonly title: string;
+  readonly description: string;
+  readonly confirmLabel: string;
+  readonly cancelLabel: string;
+  readonly onConfirm: () => void;
+};
 
 type InitialWorkspace = {
   readonly draft: PlanDraft | null;
@@ -277,6 +286,9 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   const [focusIdentity, setFocusIdentity] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [notice, setNotice] = useState<WorkspaceNotice>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
+    null,
+  );
 
   const draftRef = useRef<PlanDraft | null>(draft);
   const lastFileRef = useRef<LastFileState>(lastFile);
@@ -433,6 +445,30 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setStorageIssue(null);
   }
 
+  function requestReplace(
+    action: Omit<PendingConfirm, "confirmLabel" | "cancelLabel">,
+  ): void {
+    if (!draft) {
+      action.onConfirm();
+      return;
+    }
+    setPendingConfirm({
+      ...action,
+      confirmLabel: messages.notices.replaceAction,
+      cancelLabel: messages.notices.replaceCancel,
+    });
+  }
+
+  function confirmPending(): void {
+    const action = pendingConfirm;
+    setPendingConfirm(null);
+    action?.onConfirm();
+  }
+
+  function cancelPending(): void {
+    setPendingConfirm(null);
+  }
+
   /**
    * Copy a sample into the user's plan, optionally applying a new payoff
    * strategy, then continue in the requested view. The sample itself stays
@@ -445,8 +481,6 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       readonly destination: "editor" | "results";
     },
   ): void {
-    if (!confirmReplace()) return;
-
     const scenario: Scenario = options.strategy
       ? {
           ...sample.scenario,
@@ -470,9 +504,22 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
 
   function changeStrategy(next: DebtStrategy): void {
     if (resultSample) {
-      adoptSample(resultSample, {
-        strategy: next,
-        destination: "results",
+      const strategyLabel =
+        next === "Snowball"
+          ? messages.debt.strategySnowball
+          : messages.debt.strategyAvalanche;
+      requestReplace({
+        title: messages.notices.replaceTitle,
+        description: messages.notices.replaceStrategy(
+          sampleText(resultSample, messages).name,
+          strategyLabel,
+        ),
+        onConfirm: () => {
+          adoptSample(resultSample, {
+            strategy: next,
+            destination: "results",
+          });
+        },
       });
       return;
     }
@@ -483,22 +530,22 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     });
   }
 
-  function confirmReplace(): boolean {
-    if (!draft) return true;
-    return window.confirm(messages.notices.replaceConfirm);
-  }
-
   function showSample(sample: SampleScenario): void {
     setActiveSampleId(sample.id);
     navigate("results", sample.id);
   }
 
   function customizeSample(sample: SampleScenario): void {
-    adoptSample(sample, { destination: "editor" });
+    requestReplace({
+      title: messages.notices.replaceTitle,
+      description: messages.notices.replaceSample(
+        sampleText(sample, messages).name,
+      ),
+      onConfirm: () => adoptSample(sample, { destination: "editor" }),
+    });
   }
 
-  function startBlank(): void {
-    if (!confirmReplace()) return;
+  function applyBlankPlan(): void {
     setDraft(createBlankDraft(now()));
     setFocusIdentity(true);
     setFormKey((key) => key + 1);
@@ -513,6 +560,14 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     navigate("editor", null);
   }
 
+  function startBlank(): void {
+    requestReplace({
+      title: messages.notices.replaceTitle,
+      description: messages.notices.replaceBlank,
+      onConfirm: applyBlankPlan,
+    });
+  }
+
   function dismissOrientation(): void {
     setOrientationDismissed(true);
     // A failed write only costs the persistence, not the dismissal itself.
@@ -524,11 +579,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     navigate("editor", null);
   }
 
-  function discardSaved(): void {
-    if (!window.confirm(messages.notices.discardConfirm)) {
-      return;
-    }
-
+  function applyDiscardSaved(): void {
     clearStoredPlan();
     setDraft(null);
     setLastFile(null);
@@ -541,6 +592,16 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       message: messages.notices.discarded,
     });
     navigate("results", null);
+  }
+
+  function discardSaved(): void {
+    setPendingConfirm({
+      title: messages.notices.discardTitle,
+      description: messages.notices.discardDescription,
+      confirmLabel: messages.notices.discardAction,
+      cancelLabel: messages.notices.discardCancel,
+      onConfirm: applyDiscardSaved,
+    });
   }
 
   async function importFile(file: File): Promise<void> {
@@ -590,24 +651,30 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       return;
     }
 
-    if (!confirmReplace()) return;
+    const applyImport = (): void => {
+      setDraft(draftFromScenario(result.scenario));
+      setFocusIdentity(false);
+      setFormKey((key) => key + 1);
+      setAutosave({ status: "pending" });
+      setLastFile({ at: now(), action: "imported" });
+      setStorageIssue(null);
+      setActiveSampleId(null);
+      setNotice({
+        tone: "success",
+        title: messages.notices.importedTitle,
+        message:
+          result.warnings.length > 0
+            ? messages.notices.importedWarnings(result.warnings.length)
+            : messages.notices.importedReady,
+      });
+      navigate("editor", null);
+    };
 
-    setDraft(draftFromScenario(result.scenario));
-    setFocusIdentity(false);
-    setFormKey((key) => key + 1);
-    setAutosave({ status: "pending" });
-    setLastFile({ at: now(), action: "imported" });
-    setStorageIssue(null);
-    setActiveSampleId(null);
-    setNotice({
-      tone: "success",
-      title: messages.notices.importedTitle,
-      message:
-        result.warnings.length > 0
-          ? messages.notices.importedWarnings(result.warnings.length)
-          : messages.notices.importedReady,
+    requestReplace({
+      title: messages.notices.replaceTitle,
+      description: messages.notices.replaceImport,
+      onConfirm: applyImport,
     });
-    navigate("editor", null);
   }
 
   function exportFile(): void {
@@ -698,6 +765,16 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     <>
       {storageNotice}
       {noticeNode}
+      {pendingConfirm ? (
+        <ConfirmDialog
+          title={pendingConfirm.title}
+          description={pendingConfirm.description}
+          confirmLabel={pendingConfirm.confirmLabel}
+          cancelLabel={pendingConfirm.cancelLabel}
+          onConfirm={confirmPending}
+          onCancel={cancelPending}
+        />
+      ) : null}
     </>
   );
 
