@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 
+import type { DebtStrategy } from "../../model/debt";
 import type { Scenario } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
 import { SectionNav } from "../app/SectionNav";
@@ -35,6 +36,10 @@ type ResultsViewProps = {
   readonly notice?: ReactNode;
   readonly primaryNav?: ReactNode;
   readonly onHome?: () => void;
+  /** Present only when the displayed plan can be edited. */
+  readonly onStrategyChange?:
+    | ((strategy: DebtStrategy) => void)
+    | undefined;
 };
 
 function SectionHeader({
@@ -70,6 +75,7 @@ export function ResultsView({
   notice,
   primaryNav,
   onHome,
+  onStrategyChange,
 }: ResultsViewProps) {
   const messages = useMessages();
   const format = useFormatters();
@@ -368,7 +374,7 @@ export function ResultsView({
 
         {view.hasDebt ? (
           <div className={styles.section} id="debt" tabIndex={-1}>
-            <DebtPanel view={view} />
+            <DebtPanel view={view} onStrategyChange={onStrategyChange} />
           </div>
         ) : null}
 

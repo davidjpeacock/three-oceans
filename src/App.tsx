@@ -10,6 +10,7 @@ import {
   writeStoredPlan,
 } from "./io/storage";
 import { formatLocalDate } from "./model/dates";
+import type { DebtStrategy } from "./model/debt";
 import {
   DEFAULT_SAMPLE_ID,
   SAMPLE_SCENARIOS,
@@ -432,6 +433,19 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setStorageIssue(null);
   }
 
+  /**
+   * The debt card can change the payoff strategy only for a plan the user
+   * owns. Samples stay immutable; the card disables the control and points at
+   * the customize action instead.
+   */
+  function changeStrategy(next: DebtStrategy): void {
+    if (!draft || resultSample) return;
+    changeDraft({
+      ...draft,
+      debts: { ...draft.debts, strategy: next },
+    });
+  }
+
   function confirmReplace(): boolean {
     if (!draft) return true;
     return window.confirm(messages.notices.replaceConfirm);
@@ -724,6 +738,9 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
           )
         }
         isSample={resultSample !== null}
+        onStrategyChange={
+          resultSample === null ? changeStrategy : undefined
+        }
         heroActions={
           resultSample ? (
             <>

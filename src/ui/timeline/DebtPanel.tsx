@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -9,6 +9,7 @@ import {
   type TooltipContentProps,
 } from "recharts";
 
+import type { DebtStrategy } from "../../model/debt";
 import type { DebtLoanSummary } from "../../model/timeline";
 import type { ScenarioView } from "../results/buildView";
 import { useFormatters, useMessages } from "../i18n/context";
@@ -474,12 +475,64 @@ function InterestChart({
   );
 }
 
+const DEBT_STRATEGIES: readonly DebtStrategy[] = ["Avalanche", "Snowball"];
+
+function StrategySwitch({
+  strategy,
+  onStrategyChange,
+}: {
+  readonly strategy: DebtStrategy;
+  readonly onStrategyChange?: ((strategy: DebtStrategy) => void) | undefined;
+}) {
+  const messages = useMessages();
+  const copy = messages.debt;
+  const labelId = useId();
+  const hintId = useId();
+  const locked = onStrategyChange === undefined;
+
+  return (
+    <div className={styles.strategyControl}>
+      <span id={labelId} className={styles.strategyLabel}>
+        {copy.strategyLabel}
+      </span>
+      <div
+        className={styles.strategySwitch}
+        role="group"
+        aria-labelledby={labelId}
+        aria-describedby={locked ? hintId : undefined}
+      >
+        {DEBT_STRATEGIES.map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={styles.strategyButton}
+            aria-pressed={strategy === value}
+            disabled={locked}
+            onClick={() => onStrategyChange?.(value)}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
+      {locked ? (
+        <p id={hintId} className={styles.strategyHint}>
+          {copy.strategyLocked}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function LoanTable({
   loans,
   names,
+  strategy,
+  onStrategyChange,
 }: {
   readonly loans: readonly DebtLoanSummary[];
   readonly names: ReadonlyMap<string, string>;
+  readonly strategy: DebtStrategy;
+  readonly onStrategyChange?: ((strategy: DebtStrategy) => void) | undefined;
 }) {
   const messages = useMessages();
   const format = useFormatters();
@@ -488,7 +541,13 @@ function LoanTable({
 
   return (
     <div className={styles.loans}>
-      <h3>{copy.loans}</h3>
+      <div className={styles.loansHeader}>
+        <h3>{copy.loans}</h3>
+        <StrategySwitch
+          strategy={strategy}
+          onStrategyChange={onStrategyChange}
+        />
+      </div>
       <div
         className={styles.tableScroll}
         role="region"
@@ -505,7 +564,6 @@ function LoanTable({
               <th scope="col">{copy.minimumPayment}</th>
               <th scope="col">{copy.payoffDate}</th>
               <th scope="col">{copy.interestPaid}</th>
-              <th scope="col">{copy.payoffOrder}</th>
             </tr>
           </thead>
           <tbody>
@@ -521,7 +579,6 @@ function LoanTable({
                     : copy.notReached}
                 </td>
                 <td>{format.money(loan.totalInterest)}</td>
-                <td>{loan.payoffOrder ?? "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -531,7 +588,13 @@ function LoanTable({
   );
 }
 
-export function DebtPanel({ view }: { readonly view: ScenarioView }) {
+export function DebtPanel({
+  view,
+  onStrategyChange,
+}: {
+  readonly view: ScenarioView;
+  readonly onStrategyChange?: ((strategy: DebtStrategy) => void) | undefined;
+}) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
@@ -592,7 +655,12 @@ export function DebtPanel({ view }: { readonly view: ScenarioView }) {
         </div>
       </div>
 
-      <LoanTable loans={loans} names={names} />
+      <LoanTable
+        loans={loans}
+        names={names}
+        strategy={view.scenario.debts.strategy}
+        onStrategyChange={onStrategyChange}
+      />
 
       <div
         className={`${styles.viewSwitch} screen-only`}

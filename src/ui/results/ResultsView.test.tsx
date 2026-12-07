@@ -1,5 +1,5 @@
-import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
@@ -136,6 +136,24 @@ describe("ResultsView", () => {
         /Educational modelling only. Not financial/i,
       ),
     ).toBeInTheDocument();
+  });
+
+  it("forwards a payoff strategy change to the plan owner", () => {
+    const onStrategyChange = vi.fn();
+    renderWithI18n(
+      <ResultsView
+        scenario={SAMPLE_SCENARIO}
+        today={TODAY}
+        title="The pension plan"
+        description="A synthetic plan."
+        onStrategyChange={onStrategyChange}
+      />,
+    );
+
+    const group = screen.getByRole("group", { name: "Payoff strategy" });
+    fireEvent.click(within(group).getByRole("button", { name: "Snowball" }));
+
+    expect(onStrategyChange).toHaveBeenCalledWith("Snowball");
   });
 
   it("does not render a debt section when the plan has no debts", () => {
