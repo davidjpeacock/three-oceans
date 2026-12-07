@@ -1,0 +1,433 @@
+import type { Scenario } from "../schema/scenario";
+import { buildDebtModel } from "./debt";
+import {
+  buildDrawdown,
+  type DrawdownResult,
+} from "./drawdown";
+import { inflationFactorForYear } from "./dates";
+import type { OutputValue } from "./output";
+import {
+  buildProjection,
+  type ProjectionResult,
+  type ProjectionRolloverPlan,
+} from "./projection";
+
+/**
+ * Solver policy for the income-capacity report. These values are part of the
+ * documented rule in `doc/METHODOLOGY.md`; change them together with the
+ * methodology and the proof suite.
+ */
+export const CAPACITY_SOLVER = {
+  /** Safety cap for every bisection; a converged solve stops earlier. */
+  maxIterations: 60,
+  /** A year meets the target when net income is this close to it. */
+  incomeTolerance: 0.5,
+  /** Income and monthly-contribution bisections stop within one dollar. */
+  moneyPrecision: 1,
+  /** Uniform contribution scaling is reported unreachable past this factor. */
+  contributionScaleCap: 100,
+  /** The return delta is capped at this many percentage points. */
+  returnDeltaCap: 0.1,
+  /** Return bisections stop within one basis point (0.01 percentage point). */
+  returnPrecision: 0.0001,
+} as const;
+
+export type CapacityShortfall = {
+  readonly year: number;
+  readonly age: number;
+  /** After-tax gap for the year, in today's dollars. */
+  readonly shortfall: number;
+};
+
+export type CapacityContributionSolve = {
+  readonly currentMonthly: number;
+  readonly requiredMonthly: number;
+  readonly extraMonthly: number;
+  readonly reachable: boolean;
+  readonly hasContributions: boolean;
+};
+
+export type CapacityReturnSolve = {
+  readonly requiredDelta: number;
+  readonly reachable: boolean;
+  readonly hasReturns: boolean;
+};
+
+export type CapacityReport = {
+  readonly planEndAge: number;
+  readonly hasTarget: boolean;
+  readonly targetIncome: number;
+  /** Maximum constant after-tax income the current inputs sustain, today's dollars. */
+  readonly sustainableIncome: number;
+  /** Target minus sustainable income; positive means a capacity gap. */
+  readonly targetGap: number;
+  readonly meetsTarget: boolean;
+  readonly shortfalls: readonly CapacityShortfall[];
+  readonly firstShortfall: CapacityShortfall | null;
+  /** Terminal portfolio balance in today's dollars. */
+  readonly endingBalance: number;
+  readonly contributions: CapacityContributionSolve;
+  readonly returns: CapacityReturnSolve;
+};
+
+export type CapacityBase = {
+  readonly projection: ProjectionResult;
+  readonly drawdown: DrawdownResult;
+  readonly rollover: ProjectionRolloverPlan;
+};
+
+function numeric(value: OutputValue | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function withTarget(scenario: Scenario, target: number): Scenario {
+  return {
+    ...scenario,
+    assumptions: {
+      ...scenario.assumptions,
+      desiredAfterTaxIncome: target,
+    },
+  };
+}
+
+function withContributionTotal(
+  scenario: Scenario,
+  totalMonthly: number,
+  currentMonthly: number,
+): Scenario {
+  if (currentMonthly <= 0) return scenario;
+  const factor = totalMonthly / currentMonthly;
+  return {
+    ...scenario,
+    accounts: scenario.accounts.map((account) => ({
+      ...account,
+      monthlyContribution: account.monthlyContribution * factor,
+    })),
+  };
+}
+
+function withReturnDelta(scenario: Scenario, delta: number): Scenario {
+  return {
+    ...scenario,
+    accounts: scenario.accounts.map((account) => ({
+      ...account,
+      annualReturn: Math.min(1, account.annualReturn + delta),
+    })),
+  };
+}
+
+function rebuild(
+  scenario: Scenario,
+  today: string,
+  rollover: ProjectionRolloverPlan,
+): DrawdownResult {
+  const projection = buildProjection(scenario, today, rollover);
+  return buildDrawdown(scenario, today, projection);
+}
+
+function drawdownAt(
+  scenario: Scenario,
+  today: string,
+  projection: ProjectionResult,
+  target: number,
+): DrawdownResult {
+  return buildDrawdown(withTarget(scenario, target), today, projection);
+}
+
+/** The shared criterion: every drawdown year reaches its indexed target. */
+function meetsTarget(drawdown: DrawdownResult): boolean {
+  return drawdown.rows.every((row) => {
+    const net = numeric(row.values["summary.netIncome"]);
+    const target = numeric(row.values["series.targetNet"]);
+    return target - net <= CAPACITY_SOLVER.incomeTolerance;
+  });
+}
+
+function shortfallsFor(
+  drawdown: DrawdownResult,
+  inflationRate: number,
+): CapacityShortfall[] {
+  const shortfalls: CapacityShortfall[] = [];
+  drawdown.rows.forEach((row) => {
+    const net = numeric(row.values["summary.netIncome"]);
+    const target = numeric(row.values["series.targetNet"]);
+    const gap = target - net;
+    if (gap <= CAPACITY_SOLVER.incomeTolerance) return;
+    const year = numeric(row.values["timeline.year"]);
+    const factor = inflationFactorForYear(
+      inflationRate,
+      year,
+      drawdown.baseCalendarYear,
+    );
+    shortfalls.push({
+      year,
+      age: numeric(row.values["timeline.age"]),
+      shortfall: gap / factor,
+    });
+  });
+  return shortfalls;
+}
+
+function totalDrawdownBalance(drawdown: DrawdownResult): number {
+  return drawdown.accounts.reduce(
+    (total, account) => total + account.initialBalance,
+    0,
+  );
+}
+
+/**
+ * Maximum constant target that still satisfies the criterion. The upper bound
+ * is provably infeasible: no drawdown year can pay more than its opening
+ * balance plus government and DB income, and tax is non-negative.
+ */
+function solveSustainableIncome(
+  scenario: Scenario,
+  today: string,
+  projection: ProjectionResult,
+  drawdown: DrawdownResult,
+): number {
+  const firstRow = drawdown.rows[0];
+  const firstYear = numeric(firstRow?.values["timeline.year"]);
+  const firstFactor = inflationFactorForYear(
+    scenario.assumptions.inflationRate,
+    firstYear,
+    drawdown.baseCalendarYear,
+  );
+  const firstBenefits =
+    numeric(firstRow?.values["gov.total"]) +
+    numeric(firstRow?.values["pension.total"]);
+  const upper =
+    (totalDrawdownBalance(drawdown) + firstBenefits) / firstFactor +
+    CAPACITY_SOLVER.moneyPrecision;
+
+  const met = (target: number): boolean =>
+    meetsTarget(drawdownAt(scenario, today, projection, target));
+
+  if (!met(0)) return 0;
+  if (met(upper)) return Math.floor(upper);
+
+  let low = 0;
+  let high = upper;
+  for (
+    let iteration = 0;
+    iteration < CAPACITY_SOLVER.maxIterations &&
+    high - low > CAPACITY_SOLVER.moneyPrecision;
+    iteration += 1
+  ) {
+    const mid = (low + high) / 2;
+    if (met(mid)) low = mid;
+    else high = mid;
+  }
+  return Math.max(0, Math.floor(low));
+}
+
+function solveContributions(
+  scenario: Scenario,
+  today: string,
+  rollover: ProjectionRolloverPlan,
+  currentMonthly: number,
+): CapacityContributionSolve {
+  if (currentMonthly <= 0) {
+    return {
+      currentMonthly: 0,
+      requiredMonthly: 0,
+      extraMonthly: 0,
+      reachable: false,
+      hasContributions: false,
+    };
+  }
+
+  const metAt = (totalMonthly: number): boolean =>
+    meetsTarget(
+      rebuild(
+        withContributionTotal(scenario, totalMonthly, currentMonthly),
+        today,
+        rollover,
+      ),
+    );
+
+  const unchanged: CapacityContributionSolve = {
+    currentMonthly,
+    requiredMonthly: currentMonthly,
+    extraMonthly: 0,
+    reachable: true,
+    hasContributions: true,
+  };
+  if (metAt(currentMonthly)) return unchanged;
+
+  const cap = currentMonthly * CAPACITY_SOLVER.contributionScaleCap;
+  if (!metAt(cap)) {
+    return {
+      currentMonthly,
+      requiredMonthly: 0,
+      extraMonthly: 0,
+      reachable: false,
+      hasContributions: true,
+    };
+  }
+
+  let low = currentMonthly;
+  let high = cap;
+  for (
+    let iteration = 0;
+    iteration < CAPACITY_SOLVER.maxIterations &&
+    high - low > CAPACITY_SOLVER.moneyPrecision;
+    iteration += 1
+  ) {
+    const mid = (low + high) / 2;
+    if (metAt(mid)) high = mid;
+    else low = mid;
+  }
+
+  const requiredMonthly = Math.ceil(high);
+  return {
+    currentMonthly,
+    requiredMonthly,
+    extraMonthly: Math.max(0, requiredMonthly - currentMonthly),
+    reachable: true,
+    hasContributions: true,
+  };
+}
+
+function solveReturns(
+  scenario: Scenario,
+  today: string,
+  rollover: ProjectionRolloverPlan,
+): CapacityReturnSolve {
+  if (scenario.accounts.length === 0) {
+    return { requiredDelta: 0, reachable: false, hasReturns: false };
+  }
+
+  const highestReturn = Math.max(
+    ...scenario.accounts.map((account) => account.annualReturn),
+  );
+  const cap = Math.min(
+    CAPACITY_SOLVER.returnDeltaCap,
+    Math.max(0, 1 - highestReturn),
+  );
+  if (cap <= 0) {
+    return { requiredDelta: 0, reachable: false, hasReturns: true };
+  }
+
+  const metAt = (delta: number): boolean =>
+    meetsTarget(
+      rebuild(withReturnDelta(scenario, delta), today, rollover),
+    );
+
+  if (metAt(0)) {
+    return { requiredDelta: 0, reachable: true, hasReturns: true };
+  }
+  if (!metAt(cap)) {
+    return { requiredDelta: 0, reachable: false, hasReturns: true };
+  }
+
+  let low = 0;
+  let high = cap;
+  for (
+    let iteration = 0;
+    iteration < CAPACITY_SOLVER.maxIterations &&
+    high - low > CAPACITY_SOLVER.returnPrecision;
+    iteration += 1
+  ) {
+    const mid = (low + high) / 2;
+    if (metAt(mid)) high = mid;
+    else low = mid;
+  }
+
+  const requiredDelta =
+    Math.ceil(high / CAPACITY_SOLVER.returnPrecision) *
+    CAPACITY_SOLVER.returnPrecision;
+  return { requiredDelta, reachable: true, hasReturns: true };
+}
+
+/**
+ * Derived output over the existing projection and drawdown. It never changes an
+ * existing financial result: the criterion is the documented indexed target
+ * checked in every drawdown year, and the solves rerun the same pure engine
+ * with one input changed at a time.
+ *
+ * Returns `null` when the plan has no drawdown.
+ */
+export function buildCapacityReport(
+  scenario: Scenario,
+  today: string,
+  base?: CapacityBase,
+): CapacityReport | null {
+  const rollover =
+    base?.rollover ?? buildDebtModel(scenario, today).rollover.projection;
+  const projection =
+    base?.projection ?? buildProjection(scenario, today, rollover);
+  const drawdown =
+    base?.drawdown ?? buildDrawdown(scenario, today, projection);
+
+  if (drawdown.empty) return null;
+
+  const targetIncome = Math.max(
+    0,
+    scenario.assumptions.desiredAfterTaxIncome,
+  );
+  const hasTarget = targetIncome > 0;
+  const shortfalls = hasTarget
+    ? shortfallsFor(drawdown, scenario.assumptions.inflationRate)
+    : [];
+  const meets = shortfalls.length === 0;
+
+  const lastRow = drawdown.rows[drawdown.rows.length - 1];
+  const lastYear = numeric(lastRow?.values["timeline.year"]);
+  const lastFactor = inflationFactorForYear(
+    scenario.assumptions.inflationRate,
+    lastYear,
+    drawdown.baseCalendarYear,
+  );
+  const endingBalance =
+    numeric(lastRow?.values["summary.totalEndBalance"]) / lastFactor;
+
+  const sustainableIncome = solveSustainableIncome(
+    scenario,
+    today,
+    projection,
+    drawdown,
+  );
+
+  const currentMonthly = scenario.accounts.reduce(
+    (total, account) => total + account.monthlyContribution,
+    0,
+  );
+
+  let contributions: CapacityContributionSolve = {
+    currentMonthly,
+    requiredMonthly: currentMonthly,
+    extraMonthly: 0,
+    reachable: true,
+    hasContributions: currentMonthly > 0,
+  };
+  let returns: CapacityReturnSolve = {
+    requiredDelta: 0,
+    reachable: true,
+    hasReturns: scenario.accounts.length > 0,
+  };
+
+  if (hasTarget && !meets) {
+    contributions = solveContributions(
+      scenario,
+      today,
+      rollover,
+      currentMonthly,
+    );
+    returns = solveReturns(scenario, today, rollover);
+  }
+
+  return {
+    planEndAge: scenario.you.planEndAge,
+    hasTarget,
+    targetIncome,
+    sustainableIncome,
+    targetGap: hasTarget ? targetIncome - sustainableIncome : 0,
+    meetsTarget: meets,
+    shortfalls,
+    firstShortfall: shortfalls[0] ?? null,
+    endingBalance,
+    contributions,
+    returns,
+  };
+}

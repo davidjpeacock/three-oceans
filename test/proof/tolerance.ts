@@ -9,6 +9,8 @@
  * - `money`: iterative money sums over a bounded number of months.
  * - `tax`: tax totals accumulated from bracket intervals.
  * - `bisectionNet`: the net-income target reached by a 40-step bisection.
+ * - `solverMoney`: a dollar-precision capacity bisection plus its conservative
+ *   floor.
  *
  * Absolute and relative limits are combined so a large balance cannot hide a
  * small relative error and a near-zero cancellation cannot demand impossible
@@ -20,6 +22,7 @@ export const PROOF_TOLERANCE = {
   money: 1e-6,
   tax: 1e-7,
   bisectionNet: 1e-4,
+  solverMoney: 2,
 } as const;
 
 export type ProofTolerance = keyof typeof PROOF_TOLERANCE;

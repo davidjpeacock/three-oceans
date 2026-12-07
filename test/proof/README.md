@@ -34,6 +34,8 @@ rule, not by calling the engine:
   an independent recurrence for zero-floor cases.
 - `reference/drawdown.ts` — single-account first-year reference using the tax
   and LIF references.
+- `reference/capacity.ts` — the annuity-due closed form for a tax-free,
+  benefit-free constant income that exhausts the opening balance.
 
 Shared inputs are the tax data in `src/model/tax-config.ts` (the rule itself),
 the scenario types, and the date helpers. The engine entry points are the
@@ -56,6 +58,7 @@ looser generated-input helper's blanket `0.05` allowance.
 | Iterative money sums up to 360 months | `1e-6` | Accumulated rounding |
 | Tax totals from bracket intervals | `1e-7` | Many interval additions |
 | Bisection target net | `1e-4` | 40–60 iteration solve |
+| Capacity solve | `2` | Dollar-precision bisection plus its conservative floor |
 
 Every check combines the absolute tolerance with `1e-12 × max(1, |actual|,
 |expected|)` so large balances cannot hide a relative error and near-zero
@@ -84,13 +87,14 @@ cancellation is not held to an impossible absolute limit.
 | DB pension indexing | Indexing-share closed form and bridge stop | Indexing mutant |
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
 | LIRA split | Locked/unlocked shares and caps | — (covered by drawdown proof) |
+| Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
 | Timeline coverage and ages | Contiguous periods, no overlap, age monotonicity, markers | Period-coverage mutant |
 | Timeline source conservation | Opening balances, annual balance source, debt alignment, assumptions | — (covered by conservation proof) |
 | Registry completeness | Every output id has a column; every column is exercised; hidden month column stays hidden | Registry-gap mutant |
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains thirty controls. Each control runs the same
+`mutation-controls.test.ts` contains thirty-one controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records
