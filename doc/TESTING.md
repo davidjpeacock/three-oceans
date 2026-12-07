@@ -81,6 +81,9 @@ See [RELEASING.md](RELEASING.md) for the release gate and the rehearsal paths.
 - **Rollover:** non-negative allocations; pool conservation for valid targets;
   zero allocation for invalid targets; only matched accounts receive targeted
   funds.
+- **Capacity:** finite non-negative figures; target state matches the shortfall
+  list; sorted shortfall years; solve caps respected; deterministic output; and
+  capacity never falls as contributions rise.
 
 Runs default to seed `20261130`. Override with:
 
@@ -110,10 +113,14 @@ changing an invariant.
 - **Drawdown:** single-account reference cases, CRA minimum and LIF cap
   boundaries, conversion timing, TFSA shielding and registered overflow, DB
   indexing, LIRA splits, and cash-flow/tax conservation.
+- **Capacity:** an annuity-due closed form where tax and benefits are zero,
+  bracket completeness at the solver's upper bound, terminal-balance
+  monotonicity in the target, and shortfall flags derived from the documented
+  criterion in today's dollars.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** thirty deliberate rule mutations, each with a detector
+- **Negative controls:** thirty-one deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see
@@ -147,8 +154,10 @@ Component tests live beside the UI:
   and JSON import errors;
 - `src/io/print.test.ts` covers the browser print-dialog call;
 - `src/ui/results/ResultsView.test.tsx` covers section presence, chart table
-  fallbacks, the print masthead, mobile periods, and the "only filled sections"
-  rule;
+  fallbacks, the print masthead, mobile periods, the income reality check and
+  shortfall markings, and the "only filled sections" rule;
+- `src/ui/results/IncomeRealityCheck.test.tsx` covers met, shortfall, unset, and
+  no-drawdown states plus the print copy of the expanded detail;
 - `test/unit/timeline.test.ts` covers the print column priority (totals kept,
   component columns dropped);
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the

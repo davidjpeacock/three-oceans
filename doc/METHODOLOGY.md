@@ -148,3 +148,49 @@ tests, generated-input property invariants, and the mathematical proof suite in
 than from frozen outputs and is the numeric gate. See [TESTING.md](TESTING.md)
 and [`test/proof/README.md`](../test/proof/README.md) for the coverage matrix and
 tolerance policy.
+
+## 8. Income capacity and shortfall flags
+
+`src/model/capacity.ts`
+
+The summary's income reality check is derived output over the existing
+projection and drawdown. It never changes an existing financial result. The
+criterion is the documented indexed target in every drawdown year: a year is met
+when `summary.netIncome + $0.50 >= series.targetNet`. A plan meets the target
+only when every drawdown year is met, which is stricter than the first-year
+card.
+
+- **Sustainable income:** the largest constant target, in today's dollars, that
+  still meets the criterion. Bisection runs on `[0, upper]`, where `upper` is
+  `(opening drawdown balances + first-year government and DB income) /
+  first-year inflation factor + $1`. That bound is infeasible because no year
+  can withdraw more than its opening balance and tax is non-negative. The solve
+  stops within `$1` or 60 iterations and reports the floor. The base projection
+  is reused because the target does not affect accumulation.
+- **Contributions:** every account's `monthlyContribution` is scaled by the same
+  factor, preserving the mix. Bisection runs on the total monthly contribution
+  from `current` to `100 × current` with `$1` precision. If the plan has no
+  contributions, or the cap does not meet the criterion, the report says
+  contributions alone cannot close the gap.
+- **Return:** one nominal delta is added to every account's `annualReturn`,
+  capped at `+10` percentage points and at the schema maximum of 100%. Bisection
+  runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not
+  meet the criterion, the target is not reachable within modelled returns at the
+  current contributions.
+- **Shortfalls:** every drawdown year below the indexed target is listed with its
+  age and the gap converted to today's dollars by that year's inflation factor.
+  The first entry is the first shortfall age. The terminal balance is also
+  reported in today's dollars. The timeline, mobile cards, and print grid mark
+  these years; the mark is textual as well as coloured, and the print grid adds a
+  legend.
+- **LIF exception:** the boundary of the sustainable solve is where the criterion
+  first fails. When a LIF maximum caps withdrawals, the terminal balance can
+  remain positive at that boundary; the report states that balance rather than
+  lowering capacity to a spend-down point that the withdrawal cap makes
+  unreachable.
+- With no target, the income solve still runs and the contribution and return
+  solves are skipped. A plan with no drawdown has no report.
+
+These are derived figures only. The copy describes mechanics and carries the
+project's not-advice framing; it names no vehicle, product, provider, or
+allocation.
