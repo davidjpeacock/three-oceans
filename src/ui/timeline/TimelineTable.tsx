@@ -3,7 +3,12 @@ import { useId } from "react";
 import { columnGroupKey, type Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
 import { formatMoney, formatValue } from "../format";
-import { columnGroupLabel, columnLabel } from "../i18n/columns";
+import {
+  columnGroupLabel,
+  columnLabel,
+  type ColumnMessages,
+} from "../i18n/columns";
+import { useMessages } from "../i18n/context";
 import styles from "./TimelineTable.module.css";
 
 type ColumnGroup = {
@@ -12,7 +17,10 @@ type ColumnGroup = {
   readonly columns: readonly Column[];
 };
 
-function groupColumns(columns: readonly Column[]): ColumnGroup[] {
+function groupColumns(
+  columns: readonly Column[],
+  messages: ColumnMessages,
+): ColumnGroup[] {
   const groups: ColumnGroup[] = [];
   columns.forEach((column) => {
     const key = columnGroupKey(column.group);
@@ -27,7 +35,7 @@ function groupColumns(columns: readonly Column[]): ColumnGroup[] {
     }
     groups.push({
       key,
-      label: columnGroupLabel(column.group),
+      label: columnGroupLabel(column.group, messages),
       columns: [column],
     });
   });
@@ -50,7 +58,8 @@ export function TimelineTable({
   ariaLabel,
   shortfalls,
 }: TimelineTableProps) {
-  const groups = groupColumns(columns);
+  const columnMessages = useMessages().columns;
+  const groups = groupColumns(columns, columnMessages);
   const captionId = useId();
 
   return (
@@ -85,7 +94,7 @@ export function TimelineTable({
                   scope="col"
                   className={index === 0 ? styles.stickyColumn : undefined}
                 >
-                  {columnLabel(column)}
+                  {columnLabel(column, columnMessages)}
                 </th>
               ))}
             </tr>

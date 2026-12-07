@@ -1,19 +1,16 @@
-import {
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
+import { renderWithI18n } from "../i18n/test-support";
 import { ResultsView } from "./ResultsView";
 
 const TODAY = "2026-12-03";
 
 function renderSample() {
-  render(
+  renderWithI18n(
     <ResultsView
       scenario={SAMPLE_SCENARIO}
       today={TODAY}
@@ -56,7 +53,7 @@ describe("ResultsView", () => {
   });
 
   it("marks a sample in the hero and the print masthead", () => {
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={SAMPLE_SCENARIO}
         today={TODAY}
@@ -86,7 +83,7 @@ describe("ResultsView", () => {
     );
     if (!sample) throw new Error("missing already-retired sample");
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={sample.scenario}
         today="2026-12-07"
@@ -106,7 +103,7 @@ describe("ResultsView", () => {
   });
 
   it("puts the primary sample actions in the content", () => {
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={SAMPLE_SCENARIO}
         today={TODAY}
@@ -150,7 +147,7 @@ describe("ResultsView", () => {
       },
     };
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={scenario}
         today={TODAY}
@@ -173,7 +170,7 @@ describe("ResultsView", () => {
       pensions: [],
     };
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={scenario}
         today={TODAY}
@@ -209,7 +206,7 @@ describe("ResultsView", () => {
       ],
     };
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={scenario}
         today={TODAY}
@@ -254,7 +251,7 @@ describe("ResultsView", () => {
       },
     };
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={scenario}
         today={TODAY}
@@ -296,7 +293,7 @@ describe("ResultsView", () => {
       },
     };
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={scenario}
         today={TODAY}
@@ -355,7 +352,7 @@ describe("ResultsView", () => {
     );
     if (!shortfall) throw new Error("missing shortfall sample");
 
-    render(
+    renderWithI18n(
       <ResultsView
         scenario={shortfall.scenario}
         today={TODAY}

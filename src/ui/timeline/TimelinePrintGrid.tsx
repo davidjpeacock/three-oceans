@@ -3,6 +3,7 @@ import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
 import { formatMoney, formatValue } from "../format";
 import { columnLabel } from "../i18n/columns";
+import { useMessages } from "../i18n/context";
 import styles from "./TimelinePrintGrid.module.css";
 
 function PrintTable({
@@ -14,6 +15,7 @@ function PrintTable({
   readonly columns: readonly Column[];
   readonly periods: readonly MobilePeriod[];
 }) {
+  const columnMessages = useMessages().columns;
   if (periods.length === 0 || columns.length === 0) return null;
   const hasShortfall = periods.some(
     (period) => period.shortfall !== undefined,
@@ -27,7 +29,7 @@ function PrintTable({
           <tr>
             {columns.map((column) => (
               <th key={column.id} scope="col">
-                {columnLabel(column)}
+                {columnLabel(column, columnMessages)}
               </th>
             ))}
           </tr>
