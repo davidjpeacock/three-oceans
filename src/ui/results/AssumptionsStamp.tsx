@@ -1,38 +1,38 @@
 import type { ScenarioView } from "./buildView";
-import { formatMoney } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import styles from "./AssumptionsStamp.module.css";
 
 export function AssumptionsStamp({ view }: { readonly view: ScenarioView }) {
+  const messages = useMessages();
+  const format = useFormatters();
   const { assumptions } = view.timeline;
+  const copy = messages.results.assumptions;
 
   const items = [
-    { label: "Province", value: assumptions.province },
-    { label: "Tax year", value: String(assumptions.taxYear) },
+    { label: copy.province, value: assumptions.province },
+    { label: copy.taxYear, value: String(assumptions.taxYear) },
     {
-      label: "CRA minimums",
+      label: copy.craMinimums,
       value: assumptions.craMinimumTableVersion,
     },
     {
-      label: "OAS clawback",
-      value: `${assumptions.oasClawbackThresholdYear} · ${formatMoney(
+      label: copy.oasClawback,
+      value: `${assumptions.oasClawbackThresholdYear} · ${format.money(
         assumptions.oasClawbackThreshold,
       )}`,
     },
-    { label: "Engine", value: assumptions.engineVersion },
-    { label: "Schema", value: `v${assumptions.schemaVersion}` },
-    { label: "Today", value: view.today },
-    { label: "Scenario updated", value: view.scenario.updatedAt.slice(0, 10) },
+    { label: copy.engine, value: assumptions.engineVersion },
+    { label: copy.schema, value: `v${assumptions.schemaVersion}` },
+    { label: copy.today, value: view.today },
+    { label: copy.updated, value: view.scenario.updatedAt.slice(0, 10) },
   ];
 
   return (
     <section className={styles.stamp} aria-labelledby="assumptions-heading">
       <header>
-        <p className={styles.eyebrow}>Assumptions</p>
-        <h2 id="assumptions-heading">What this projection is built on</h2>
-        <p className={styles.description}>
-          The tax year, table versions, and engine that produced these numbers.
-          A tax-year update is a data release, not a model change.
-        </p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
+        <h2 id="assumptions-heading">{copy.title}</h2>
+        <p className={styles.description}>{copy.description}</p>
       </header>
       <dl className={styles.grid}>
         {items.map((item) => (

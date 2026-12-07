@@ -16,7 +16,7 @@ import { DebtPanel } from "../timeline/DebtPanel";
 import { TimelineCards } from "../timeline/TimelineCards";
 import { TimelinePrintGrid } from "../timeline/TimelinePrintGrid";
 import { TimelineTable } from "../timeline/TimelineTable";
-import { formatYearMonth } from "../format";
+import { useFormatters, useMessages } from "../i18n/context";
 import styles from "./ResultsView.module.css";
 
 type ResultsViewProps = {
@@ -71,20 +71,42 @@ export function ResultsView({
   primaryNav,
   onHome,
 }: ResultsViewProps) {
+  const messages = useMessages();
+  const format = useFormatters();
   const view = useMemo(
     () => buildScenarioView(scenario, today),
     [scenario, today],
   );
   const mobile = useMediaQuery("(max-width: 760px)");
-  const cover = mobile ? buildCover(view) : null;
+  const cover = mobile ? buildCover(view, messages, format) : null;
 
   const hasTimeline = view.timeline.rows.length > 0;
   const navItems = [
-    { href: "#overview", label: "Overview", show: hasTimeline },
-    { href: "#timeline", label: "Timeline", show: hasTimeline },
-    { href: "#retirement", label: "Retirement", show: view.hasDrawdown },
-    { href: "#debt", label: "Debt", show: view.hasDebt },
-    { href: "#assumptions", label: "Assumptions", show: true },
+    {
+      href: "#overview",
+      label: messages.results.nav.overview,
+      show: hasTimeline,
+    },
+    {
+      href: "#timeline",
+      label: messages.results.nav.timeline,
+      show: hasTimeline,
+    },
+    {
+      href: "#retirement",
+      label: messages.results.nav.retirement,
+      show: view.hasDrawdown,
+    },
+    {
+      href: "#debt",
+      label: messages.results.nav.debt,
+      show: view.hasDebt,
+    },
+    {
+      href: "#assumptions",
+      label: messages.results.nav.assumptions,
+      show: true,
+    },
   ].filter((item) => item.show);
 
   const accumulationColumns = columnsForView(
@@ -100,36 +122,48 @@ export function ResultsView({
     ]),
   );
 
+  const planState = isDebtOnlyScenario(view.scenario)
+    ? messages.results.debtPayoff
+    : view.timeline.retired
+      ? [
+          messages.results.retiredAt(view.scenario.you.planStartAge),
+          messages.results.modeledFromAge(
+            view.timeline.markers.retirement.age,
+          ),
+          messages.results.planToAge(view.scenario.you.planEndAge),
+        ].join(" · ")
+      : [
+          messages.results.retirementAt(view.scenario.you.planStartAge),
+          messages.results.planToAge(view.scenario.you.planEndAge),
+        ].join(" · ");
+
   return (
     <AppShell
       skipHref="#summary"
-      skipLabel="Skip to plan summary"
+      skipLabel={messages.results.skipToSummary}
       actions={actions}
       primaryNav={primaryNav}
       onHome={onHome}
     >
       <header className={`print-only ${styles.printMasthead}`}>
-        <p className={styles.printBrand}>
-          Three Oceans · Canadian Retirement &amp; Debt Wayfinder
-        </p>
+        <p className={styles.printBrand}>{messages.results.printBrand}</p>
         <p className={styles.printTitle}>{title}</p>
         <p className={styles.printDescription}>{description}</p>
         {isSample ? (
           <p className={styles.printSample}>
-            Sample plan — synthetic figures, not your plan.
+            {messages.results.printSample}
           </p>
         ) : null}
         <p className={styles.printMeta}>
-          {view.scenario.you.province} · {view.scenario.settings.currency} ·{" "}
-          {isDebtOnlyScenario(view.scenario)
-            ? "Debt payoff"
-            : view.timeline.retired
-              ? `Retired at ${view.scenario.you.planStartAge} · modeled from age ${view.timeline.markers.retirement.age} · Plan to age ${view.scenario.you.planEndAge}`
-              : `Retirement at ${view.scenario.you.planStartAge} · Plan to age ${view.scenario.you.planEndAge}`}{" "}
-          · Prepared {view.today}
+          {messages.results.printMeta([
+            view.scenario.you.province,
+            view.scenario.settings.currency,
+            planState,
+            messages.results.prepared(view.today),
+          ])}
         </p>
         <p className={styles.printDisclaimer}>
-          Educational modelling only. Not financial, tax, or legal advice.
+          {messages.footer.disclaimer}
         </p>
       </header>
 
@@ -137,12 +171,12 @@ export function ResultsView({
           <div className={styles.heroHeading}>
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowKind}>
-                Canadian retirement &amp; debt model ·{" "}
+                {messages.results.kind} ·{" "}
               </span>
               {view.scenario.you.province} ·{" "}
               {isDebtOnlyScenario(view.scenario)
-                ? "Debt payoff"
-                : `Plan to age ${view.scenario.you.planEndAge}`}
+                ? messages.results.debtPayoff
+                : messages.results.planToAge(view.scenario.you.planEndAge)}
             </p>
             {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
             <h1 id="page-title" className={styles.title}>
@@ -152,9 +186,7 @@ export function ResultsView({
           <p className={styles.lede}>{description}</p>
           {cover ? <CoverStat cover={cover} /> : null}
           {isSample ? (
-            <p className={styles.sampleNote}>
-              Sample plan — synthetic figures, not your plan.
-            </p>
+            <p className={styles.sampleNote}>{messages.results.sampleNote}</p>
           ) : null}
           {mobile && firstRunNote ? firstRunNote : null}
           {heroActions ? (
@@ -163,27 +195,38 @@ export function ResultsView({
           <div className={styles.heroFooter}>
             <ul className={styles.meta}>
               {isDebtOnlyScenario(view.scenario) ? (
-                <li>Debt payoff only</li>
+                <li>{messages.results.debtPayoffOnly}</li>
               ) : view.timeline.retired ? (
                 <li>
-                  Retired at {view.scenario.you.planStartAge} · modeled from age{" "}
-                  {view.timeline.markers.retirement.age}
+                  {messages.results.retiredAt(
+                    view.scenario.you.planStartAge,
+                  )}{" "}
+                  ·{" "}
+                  {messages.results.modeledFromAge(
+                    view.timeline.markers.retirement.age,
+                  )}
                 </li>
               ) : (
-                <li>Retirement at {view.scenario.you.planStartAge}</li>
+                <li>
+                  {messages.results.retirementAt(
+                    view.scenario.you.planStartAge,
+                  )}
+                </li>
               )}
-              <li>{formatYearMonth(`${view.today.slice(0, 7)}`)} today</li>
+              <li>
+                {messages.results.today(
+                  format.yearMonth(`${view.today.slice(0, 7)}`),
+                )}
+              </li>
               <li>{view.scenario.settings.currency}</li>
             </ul>
-            <p className={styles.privacy}>
-              Everything is calculated in your browser; nothing is uploaded.
-            </p>
+            <p className={styles.privacy}>{messages.results.privacy}</p>
           </div>
         </section>
 
         <SectionNav
           items={navItems.map(({ href, label }) => ({ href, label }))}
-          label="Result sections"
+          label={messages.results.resultSections}
           screenOnly
         />
 
@@ -198,11 +241,8 @@ export function ResultsView({
 
         {!hasTimeline && !view.hasDebt ? (
           <section className={styles.empty} aria-labelledby="empty-heading">
-            <h2 id="empty-heading">Nothing to project yet</h2>
-            <p>
-              Add an account or a defined-benefit pension to see a timeline.
-              Return to the plan editor to add the missing parts.
-            </p>
+            <h2 id="empty-heading">{messages.results.emptyTitle}</h2>
+            <p>{messages.results.emptyBody}</p>
           </section>
         ) : null}
 
@@ -216,9 +256,9 @@ export function ResultsView({
             >
               <SectionHeader
                 id="overview-heading"
-                eyebrow="Overview"
-                title="The whole plan, in one line"
-                description="Net worth from today through the retirement drawdown, with the moments that change the shape of the plan marked."
+                eyebrow={messages.results.overview.eyebrow}
+                title={messages.results.overview.title}
+                description={messages.results.overview.description}
               />
               <OverviewChart view={view} />
               <IncomeRealityCheck view={view} />
@@ -232,9 +272,9 @@ export function ResultsView({
             >
               <SectionHeader
                 id="timeline-heading"
-                eyebrow="Timeline"
-                title="Every period, end to end"
-                description="Monthly before retirement, annual during drawdown. Remaining balances keep growing during drawdown. Only the parts of the plan that apply are shown."
+                eyebrow={messages.results.timeline.eyebrow}
+                title={messages.results.timeline.title}
+                description={messages.results.timeline.description}
               />
               <div className="screen-only">
                 {view.hasAccumulation ? (
@@ -242,20 +282,26 @@ export function ResultsView({
                     <TimelineTable
                       rows={view.accumulationYearRows}
                       columns={accumulationColumns}
-                      caption="Annual pre-retirement — December position"
-                      ariaLabel="Annual pre-retirement timeline"
+                      caption={
+                        messages.results.timeline.accumulationCaption
+                      }
+                      ariaLabel={messages.results.timeline.accumulationAria}
                     />
                     <details className={styles.monthlyDetail}>
                       <summary>
-                        Monthly detail
-                        <span>{view.monthlyRows.length} months</span>
+                        {messages.results.timeline.monthlySummary}
+                        <span>
+                          {messages.results.timeline.months(
+                            view.monthlyRows.length,
+                          )}
+                        </span>
                       </summary>
                       <div className={styles.monthlyTable}>
                         <TimelineTable
                           rows={view.monthlyRows}
                           columns={accumulationColumns}
-                          caption="Monthly pre-retirement detail"
-                          ariaLabel="Monthly pre-retirement detail timeline"
+                          caption={messages.results.timeline.monthlyCaption}
+                          ariaLabel={messages.results.timeline.monthlyAria}
                         />
                       </div>
                     </details>
@@ -266,7 +312,9 @@ export function ResultsView({
                   <div className={styles.boundary}>
                     <span className={styles.boundaryRule} aria-hidden="true" />
                     <p>
-                      <strong>Retirement begins</strong>
+                      <strong>
+                        {messages.results.timeline.retirementBegins}
+                      </strong>
                       <span>
                         {view.timeline.markers.retirement.year} · age{" "}
                         {view.timeline.markers.retirement.age}
@@ -279,15 +327,15 @@ export function ResultsView({
                   <>
                     {shortfalls.size > 0 ? (
                       <p className={styles.shortfallLegend}>
-                        Highlighted years fall below the after-tax target.{" "}
+                        {messages.results.timeline.shortfallLegend}{" "}
                         <span aria-hidden="true">†</span>
                       </p>
                     ) : null}
                     <TimelineTable
                       rows={view.annualRows}
                       columns={drawdownColumns}
-                      caption="Annual retirement drawdown"
-                      ariaLabel="Annual retirement drawdown timeline"
+                      caption={messages.results.timeline.drawdownCaption}
+                      ariaLabel={messages.results.timeline.drawdownAria}
                       shortfalls={shortfalls}
                     />
                   </>
@@ -308,9 +356,9 @@ export function ResultsView({
               >
                 <SectionHeader
                   id="retirement-heading"
-                  eyebrow="Retirement"
-                  title="Inside the drawdown"
-                  description="Where the income comes from, what tax takes, and how the portfolio is spent down."
+                  eyebrow={messages.results.retirement.eyebrow}
+                  title={messages.results.retirement.title}
+                  description={messages.results.retirement.description}
                 />
                 <DetailCharts view={view} />
               </section>

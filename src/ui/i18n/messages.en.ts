@@ -149,6 +149,174 @@ export const en = {
     SK: "Saskatchewan",
     YT: "Yukon",
   },
+  capacity: {
+    contributions: "Contributions",
+    return: "Return",
+    income: "Income",
+    noExtraContributions: "No additional monthly contributions are needed.",
+    noContributions:
+      "Contributions alone cannot close the gap: the plan has no monthly contributions to scale.",
+    contributionsCapped:
+      "Scaling current contributions within the modelled cap does not close the gap.",
+    addMonthly: (extra: string, total: string) =>
+      `Add ${extra} a month, bringing total monthly contributions to ${total}.`,
+    noReturnChange: "No return change is needed.",
+    noReturns:
+      "The plan has no investment accounts whose return could change.",
+    returnsUnreachable:
+      "The target is not reachable within modelled returns at current contributions.",
+    addReturn: (delta: string) =>
+      `Add ${delta}/yr on every account's current return.`,
+    incomeMatches: (target: string) =>
+      `Sustainable income matches the ${target} target.`,
+    incomeAbove: (surplus: string, target: string) =>
+      `Sustainable income is ${surplus} a year above the ${target} target.`,
+    incomeGap: (target: string, sustainable: string, gap: string) =>
+      `Target ${target} · sustainable ${sustainable} · gap ${gap} a year, in today's dollars.`,
+    assumptions: (taxYear: number, endAge: number) =>
+      `Assumes nominal returns, ${taxYear} tax rules, the target indexed to inflation, and the plan to age ${endAge}. Mechanics only; not financial, tax, or legal advice.`,
+    noTarget:
+      "Set a desired after-tax income in the plan editor to compare it with what the plan can sustain.",
+    targetMet: (target: string, endAge: number) =>
+      `The ${target} target is met in every drawdown year, through age ${endAge}.`,
+    eyebrow: "Income reality check",
+    title: "What the plan can sustain",
+    leadBefore: "At the current inputs, this plan can pay about ",
+    leadAfter: (endAge: number) =>
+      ` a year after tax, in today's dollars, through age ${endAge}.`,
+    whatWouldItTake: "What would it take?",
+    assumptionDriven: "Assumption-driven",
+    shortfall: {
+      oneYear: (target: string, age: number | null) =>
+        `The ${target} target is not met in the drawdown year${
+          age === null ? "" : `, at age ${age}`
+        }.`,
+      anyYear: (target: string, years: number) =>
+        `The ${target} target is not met in any of the ${years} drawdown years.`,
+      oneOf: (target: string, age: number | null) =>
+        `The ${target} target is not met in 1 of the drawdown years${
+          age === null ? "" : `, at age ${age}`
+        }.`,
+      countOf: (
+        target: string,
+        count: number,
+        years: number,
+        age: number | null,
+      ) =>
+        `The ${target} target is not met in ${count} of ${years} drawdown years${
+          age === null ? "" : `; the first is at age ${age}`
+        }.`,
+      endsAt: (amount: string) =>
+        `The portfolio ends at ${amount} in today's dollars.`,
+    },
+  },
+  summary: {
+    planSummary: "Plan summary",
+    noTarget: "No after-tax target set",
+    targetMet: "Target met",
+    shortfall: (amount: string, target: string) =>
+      `Shortfall ${amount} · target ${target}`,
+    firstYearIncome: "First-year income",
+    monthlyPayment: "Monthly payment",
+    minimumsTopUp: "Minimums plus top-up",
+    strategy: "Strategy",
+    rolloverEnabled: "Rollover enabled",
+    rolloverOff: "Rollover off",
+    planHorizon: "Plan horizon",
+    horizon: (start: number, end: number) => `Age ${start} → ${end}`,
+    drawdownRetired: "Annual drawdown from today's balances",
+    drawdown: "Monthly before retirement, annual during drawdown",
+    projectionOnly: "Projection-only plan",
+    preRetirement: "Pre-retirement projection",
+  },
+  cover: {
+    debtFree: "Debt-free",
+    debtRemaining: "Debt remaining",
+    endOfHorizon: "At the end of the horizon",
+    startingDebt: "Starting debt",
+    loans: (count: number) => `${count} ${count === 1 ? "loan" : "loans"}`,
+    portfolioToday: "Portfolio today",
+    portfolioAtRetirement: "Portfolio at retirement",
+    retiredAt: (age: number) => `Retired at ${age}`,
+    atAge: (age: number) => `At age ${age}`,
+    projectedBalance: "Projected balance",
+    atYear: (year: string) => `At ${year}`,
+  },
+  results: {
+    skipToSummary: "Skip to plan summary",
+    nav: {
+      overview: "Overview",
+      timeline: "Timeline",
+      retirement: "Retirement",
+      debt: "Debt",
+      assumptions: "Assumptions",
+    },
+    resultSections: "Result sections",
+    printBrand: "Three Oceans · Canadian Retirement & Debt Wayfinder",
+    sampleNote: "Sample plan — synthetic figures, not your plan.",
+    printSample:
+      "Sample plan — synthetic figures, not your plan.",
+    kind: "Canadian retirement & debt model",
+    debtPayoff: "Debt payoff",
+    debtPayoffOnly: "Debt payoff only",
+    planToAge: (age: number) => `Plan to age ${age}`,
+    retiredAt: (age: number) => `Retired at ${age}`,
+    retirementAt: (age: number) => `Retirement at ${age}`,
+    modeledFromAge: (age: number) => `modeled from age ${age}`,
+    printMeta: (parts: readonly string[]) => parts.join(" · "),
+    prepared: (date: string) => `Prepared ${date}`,
+    today: (date: string) => `${date} today`,
+    privacy:
+      "Everything is calculated in your browser; nothing is uploaded.",
+    emptyTitle: "Nothing to project yet",
+    emptyBody:
+      "Add an account or a defined-benefit pension to see a timeline. Return to the plan editor to add the missing parts.",
+    overview: {
+      eyebrow: "Overview",
+      title: "The whole plan, in one line",
+      description:
+        "Net worth from today through the retirement drawdown, with the moments that change the shape of the plan marked.",
+    },
+    timeline: {
+      eyebrow: "Timeline",
+      title: "Every period, end to end",
+      description:
+        "Monthly before retirement, annual during drawdown. Remaining balances keep growing during drawdown. Only the parts of the plan that apply are shown.",
+      accumulationCaption: "Annual pre-retirement — December position",
+      accumulationAria: "Annual pre-retirement timeline",
+      monthlySummary: "Monthly detail",
+      months: (count: number) => `${count} months`,
+      monthlyCaption: "Monthly pre-retirement detail",
+      monthlyAria: "Monthly pre-retirement detail timeline",
+      retirementBegins: "Retirement begins",
+      shortfallLegend:
+        "Highlighted years fall below the after-tax target.",
+      drawdownCaption: "Annual retirement drawdown",
+      drawdownAria: "Annual retirement drawdown timeline",
+    },
+    retirement: {
+      eyebrow: "Retirement",
+      title: "Inside the drawdown",
+      description:
+        "Where the income comes from, what tax takes, and how the portfolio is spent down.",
+    },
+    assumptionsTitle: "Assumptions",
+    assumptions: {
+      eyebrow: "Assumptions",
+      title: "What this projection is built on",
+      description:
+        "The tax year, table versions, and engine that produced these numbers. A tax-year update is a data release, not a model change.",
+      province: "Province",
+      taxYear: "Tax year",
+      craMinimums: "CRA minimums",
+      oasClawback: "OAS clawback",
+      engine: "Engine",
+      schema: "Schema",
+      today: "Today",
+      updated: "Scenario updated",
+    },
+    coverAria: "Plan at a glance",
+  },
   form: {
     skipToForm: "Skip to the plan form",
     exportHint: "Fix the validation errors before downloading the plan.",
