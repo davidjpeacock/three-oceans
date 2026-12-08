@@ -3,6 +3,11 @@ import { columnsForSection, columnsForSurface } from "../../model/columns";
 import type { Column } from "../../model/columns";
 import { buildDebtModel } from "../../model/debt";
 import { buildDrawdown, type DrawdownAccount } from "../../model/drawdown";
+import {
+  buildHomeModel,
+  validateHomeModel,
+  type HomePurchaseModel,
+} from "../../model/home";
 import { buildProjection } from "../../model/projection";
 import {
   buildTimeline,
@@ -36,9 +41,12 @@ export type ScenarioView = {
   readonly hasAccumulation: boolean;
   readonly hasDrawdown: boolean;
   readonly hasDebt: boolean;
+  readonly hasHome: boolean;
   readonly hasDbPensions: boolean;
   readonly hasGovernmentBenefits: boolean;
   readonly capacity: CapacityReport | null;
+  readonly home: HomePurchaseModel;
+  readonly homeFhsaBalances: Readonly<Record<string, number>>;
   readonly lastBalance: number;
 };
 
@@ -78,18 +86,49 @@ export function buildScenarioView(
   today: string,
 ): ScenarioView {
   const debt = buildDebtModel(scenario, today);
-  const projection = buildProjection(
+  const home = buildHomeModel(scenario, today);
+  const baseProjection = buildProjection(
     scenario,
     today,
     debt.rollover.projection,
   );
-  const drawdown = buildDrawdown(scenario, today, projection);
+  const projection = buildProjection(
+    scenario,
+    today,
+    debt.rollover.projection,
+    home,
+  );
+  const homeProblems = validateHomeModel(
+    scenario,
+    today,
+    baseProjection,
+    projection,
+  );
+  const drawdown = buildDrawdown(
+    scenario,
+    today,
+    projection,
+    undefined,
+    home,
+  );
   const capacity = buildCapacityReport(scenario, today, {
     projection,
     drawdown,
     rollover: debt.rollover.projection,
+    home,
   });
   const timeline = buildTimeline({ scenario, projection, drawdown, debt });
+  const lastProjectionIndex = projection.months.length - 1;
+  const homeFhsaBalances = Object.fromEntries(
+    scenario.accounts
+      .filter((account) => account.type === "FHSA")
+      .map((account) => [
+        account.id,
+        projection.accountBalances.get(account.id)?.[lastProjectionIndex] ??
+          projection.openingBalances[account.id] ??
+          0,
+      ]),
+  );
 
   const monthlyRows = timeline.rows.filter(
     (row) => row.resolution === "monthly",
@@ -110,11 +149,18 @@ export function buildScenarioView(
     hasAccumulation: monthlyRows.length > 0,
     hasDrawdown: annualRows.length > 0,
     hasDebt: timeline.debtSeries.length > 0,
+    hasHome:
+      home.hbp.participations.length > 0 ||
+      home.fhsa.withdrawals.length > 0 ||
+      home.transfers.length > 0 ||
+      scenario.accounts.some((account) => account.type === "FHSA"),
     hasDbPensions: drawdown.hasDbPensions,
     hasGovernmentBenefits:
       scenario.assumptions.cpp.baseAt65 > 0 ||
       scenario.assumptions.oas.baseAt65 > 0,
     capacity,
+    home: { ...home, problems: [...home.problems, ...homeProblems] },
+    homeFhsaBalances,
     lastBalance: numeric(lastRow?.values["portfolio.balance"]),
   };
 }

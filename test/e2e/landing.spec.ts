@@ -199,14 +199,16 @@ test("expands a chart into a dialog and restores focus", async ({ page }) => {
   await page.goto("/");
 
   const expand = page.getByRole("button", {
-    name: "Expand chart: Net worth over time",
+    name: "Expand chart: Portfolio balance over time",
   });
   await expand.click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(
-    dialog.getByRole("heading", { name: "Net worth over time" }),
+    dialog.getByRole("heading", {
+      name: "Portfolio balance over time",
+    }),
   ).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "Close expanded chart" }),
@@ -386,7 +388,9 @@ test.describe("mobile", () => {
     await page.goto("/");
 
     await page
-      .getByRole("button", { name: "Expand chart: Net worth over time" })
+      .getByRole("button", {
+        name: "Expand chart: Portfolio balance over time",
+      })
       .click();
 
     const dialog = page.getByRole("dialog");

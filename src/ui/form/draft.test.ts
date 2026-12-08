@@ -124,6 +124,37 @@ describe("form draft evaluation", () => {
     expect(parsePlanDraft(draft)).toEqual({ ok: true, draft });
     expect(parsePlanDraft({ draftVersion: 1 }).ok).toBe(false);
   });
+
+  it("loads a pre-home draft without the new fields", () => {
+    const current = createBlankDraft(NOW);
+    const legacy = {
+      ...current,
+      schemaVersion: 2,
+      accounts: [
+        {
+          id: "a_1",
+          type: "RRSP",
+          name: "RRSP",
+          vehicle: "",
+          startBalance: "1000",
+          monthlyContribution: "0",
+          annualReturn: "5",
+          retirement: false,
+        },
+      ],
+    } as Record<string, unknown>;
+    delete legacy["transfers"];
+    delete legacy["homePurchases"];
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.draft.schemaVersion).toBe(3);
+      expect(parsed.draft.transfers).toEqual([]);
+      expect(parsed.draft.homePurchases).toEqual([]);
+      expect(parsed.draft.accounts[0]?.openedOn).toBe("");
+    }
+  });
 });
 
 describe("draft referential cleanup", () => {

@@ -24,6 +24,7 @@ export type AccountDraft = {
   monthlyContribution: string;
   annualReturn: string;
   retirement: boolean;
+  openedOn: string;
 };
 
 export type LoanDraft = {
@@ -57,9 +58,28 @@ export type EventDraft = {
   account: string;
 };
 
+export type TransferDraft = {
+  id: string;
+  date: string;
+  fromAccount: string;
+  toAccount: string;
+  amount: string;
+};
+
+export type HomePurchaseDraft = {
+  id: string;
+  date: string;
+  program: "HBP" | "FHSA";
+  account: string;
+  amount: string;
+  repaymentMode: "minimum" | "custom" | "none";
+  annualAmount: string;
+  repaymentAccount: string;
+};
+
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 2;
+  schemaVersion: 3;
   updatedAt: string;
   identity: {
     birthDate: string;
@@ -95,6 +115,8 @@ export type PlanDraft = {
   };
   pensions: PensionDraft[];
   events: EventDraft[];
+  transfers: TransferDraft[];
+  homePurchases: HomePurchaseDraft[];
 };
 
 export type FormEvaluation = {
@@ -122,6 +144,7 @@ const accountDraftSchema = z
     monthlyContribution: text,
     annualReturn: text,
     retirement: z.boolean(),
+    openedOn: text.default(""),
   })
   .strict();
 
@@ -164,14 +187,37 @@ const eventDraftSchema = z
   })
   .strict();
 
+const transferDraftSchema = z
+  .object({
+    id: text,
+    date: text,
+    fromAccount: text,
+    toAccount: text,
+    amount: text,
+  })
+  .strict();
+
+const homePurchaseDraftSchema = z
+  .object({
+    id: text,
+    date: text,
+    program: z.enum(["HBP", "FHSA"]),
+    account: text,
+    amount: text,
+    repaymentMode: z.enum(["minimum", "custom", "none"]),
+    annualAmount: text,
+    repaymentAccount: text,
+  })
+  .strict();
+
 const planDraftSchema = z
   .object({
     draftVersion: z.literal(1),
     // Drafts written before the schema bump still load; the candidate always
     // uses the current schema version.
     schemaVersion: z
-      .union([z.literal(1), z.literal(2)])
-      .transform(() => 2 as const),
+      .union([z.literal(1), z.literal(2), z.literal(3)])
+      .transform(() => 3 as const),
     updatedAt: text,
     identity: z
       .object({
@@ -215,6 +261,8 @@ const planDraftSchema = z
       .strict(),
     pensions: z.array(pensionDraftSchema),
     events: z.array(eventDraftSchema),
+    transfers: z.array(transferDraftSchema).default([]),
+    homePurchases: z.array(homePurchaseDraftSchema).default([]),
   })
   .strict();
 
@@ -239,7 +287,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 2,
+    schemaVersion: 3,
     updatedAt: nowIso,
     identity: {
       birthDate: "",
@@ -275,13 +323,15 @@ export function createBlankDraft(nowIso: string): PlanDraft {
     },
     pensions: [],
     events: [],
+    transfers: [],
+    homePurchases: [],
   };
 }
 
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 2,
+    schemaVersion: 3,
     updatedAt: scenario.updatedAt,
     identity: {
       birthDate: scenario.you.birthDate,
@@ -315,6 +365,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       annualReturn: percentText(account.annualReturn),
       retirement:
         account.type === "TFSA" ? account.retirement : false,
+      openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
     })),
     debts: {
       loans: scenario.debts.loans.map((loan) => ({
@@ -352,6 +403,39 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       amount: moneyText(event.amount),
       account: event.account,
     })),
+    transfers: scenario.transfers.map((transfer) => ({
+      id: transfer.id,
+      date: transfer.date,
+      fromAccount: transfer.fromAccount,
+      toAccount: transfer.toAccount,
+      amount: moneyText(transfer.amount),
+    })),
+    homePurchases: scenario.homePurchases.map((purchase) =>
+      purchase.program === "HBP"
+        ? {
+            id: purchase.id,
+            date: purchase.date,
+            program: "HBP" as const,
+            account: purchase.account,
+            amount: moneyText(purchase.amount),
+            repaymentMode: purchase.repayment.mode,
+            annualAmount:
+              purchase.repayment.mode === "custom"
+                ? moneyText(purchase.repayment.annualAmount)
+                : "",
+            repaymentAccount: purchase.repaymentAccount ?? "",
+          }
+        : {
+            id: purchase.id,
+            date: purchase.date,
+            program: "FHSA" as const,
+            account: purchase.account,
+            amount: moneyText(purchase.amount),
+            repaymentMode: "minimum" as const,
+            annualAmount: "",
+            repaymentAccount: "",
+          },
+    ),
   };
 }
 
@@ -410,6 +494,15 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
     return { ...base, type: "TFSA", retirement: account.retirement };
   }
 
+  if (account.type === "FHSA") {
+    const openedOn = account.openedOn.trim();
+    return {
+      ...base,
+      type: "FHSA",
+      ...(openedOn ? { openedOn } : {}),
+    };
+  }
+
   return { ...base, type: account.type };
 }
 
@@ -434,7 +527,7 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     updatedAt: draft.updatedAt,
     settings: { currency: "CAD" },
     you: {
@@ -509,6 +602,42 @@ function buildCandidate(
       amount: amountField(event.amount, "required"),
       account: event.account,
     })),
+    transfers: draft.transfers.map((transfer) => ({
+      id: transfer.id,
+      date: transfer.date.trim(),
+      fromAccount: transfer.fromAccount,
+      toAccount: transfer.toAccount,
+      amount: amountField(transfer.amount, "required"),
+    })),
+    homePurchases: draft.homePurchases.map((purchase) => {
+      if (purchase.program === "FHSA") {
+        return {
+          id: purchase.id,
+          date: purchase.date.trim(),
+          program: "FHSA",
+          account: purchase.account,
+          amount: amountField(purchase.amount, "required"),
+        };
+      }
+      const repayment =
+        purchase.repaymentMode === "custom"
+          ? {
+              mode: "custom",
+              annualAmount: amountField(purchase.annualAmount, "required"),
+            }
+          : { mode: purchase.repaymentMode };
+      return {
+        id: purchase.id,
+        date: purchase.date.trim(),
+        program: "HBP",
+        account: purchase.account,
+        amount: amountField(purchase.amount, "required"),
+        repayment,
+        ...(purchase.repaymentAccount.trim()
+          ? { repaymentAccount: purchase.repaymentAccount }
+          : {}),
+      };
+    }),
   };
 
   return { candidate, errors };
@@ -699,6 +828,32 @@ export function fieldLabel(
     )} · ${lookup(copy.event, eventMatch[2] ?? "", copy.field)}`;
   }
 
+  const transferMatch = /^transfers\.(\d+)\.(\w+)$/.exec(path);
+  if (transferMatch) {
+    return `${messages.form.item.transfer(
+      Number(transferMatch[1]) + 1,
+    )} · ${lookup(copy.transfer, transferMatch[2] ?? "", copy.field)}`;
+  }
+
+  const homeMatch = /^homePurchases\.(\d+)\.(\w+)$/.exec(path);
+  if (homeMatch) {
+    return `${messages.form.item.homePurchase(
+      Number(homeMatch[1]) + 1,
+    )} · ${lookup(copy.homePurchase, homeMatch[2] ?? "", copy.field)}`;
+  }
+
+  const homeRepaymentMatch =
+    /^homePurchases\.(\d+)\.repayment\.(\w+)$/.exec(path);
+  if (homeRepaymentMatch) {
+    return `${messages.form.item.homePurchase(
+      Number(homeRepaymentMatch[1]) + 1,
+    )} · ${lookup(
+      copy.homePurchase,
+      homeRepaymentMatch[2] ?? "",
+      copy.field,
+    )}`;
+  }
+
   const accountItem = /^accounts\.(\d+)$/.exec(path);
   if (accountItem) {
     return messages.form.item.account(Number(accountItem[1]) + 1);
@@ -722,7 +877,8 @@ export type FormSectionId =
   | "accounts"
   | "debts"
   | "pensions"
-  | "events";
+  | "events"
+  | "home";
 
 export function sectionForPath(path: string): FormSectionId {
   if (path.startsWith("you.")) return "identity";
@@ -731,6 +887,9 @@ export function sectionForPath(path: string): FormSectionId {
   if (path.startsWith("debts.")) return "debts";
   if (path.startsWith("pensions.")) return "pensions";
   if (path.startsWith("events.")) return "events";
+  if (path.startsWith("transfers.") || path.startsWith("homePurchases.")) {
+    return "home";
+  }
   return "identity";
 }
 
@@ -754,6 +913,7 @@ export function newAccountDraft(id: string): AccountDraft {
     monthlyContribution: "0",
     annualReturn: "",
     retirement: true,
+    openedOn: "",
   };
 }
 
@@ -780,6 +940,36 @@ export function newEventDraft(id: string, account: string): EventDraft {
   return { id, date: "", amount: "", account };
 }
 
+export function newTransferDraft(
+  id: string,
+  fromAccount: string,
+): TransferDraft {
+  return {
+    id,
+    date: "",
+    fromAccount,
+    toAccount: "",
+    amount: "",
+  };
+}
+
+export function newHomePurchaseDraft(
+  id: string,
+  program: "HBP" | "FHSA",
+  account: string,
+): HomePurchaseDraft {
+  return {
+    id,
+    date: "",
+    program,
+    account,
+    amount: "",
+    repaymentMode: "minimum",
+    annualAmount: "",
+    repaymentAccount: "",
+  };
+}
+
 export function removeAccountFromDraft(
   draft: PlanDraft,
   accountId: string,
@@ -789,6 +979,15 @@ export function removeAccountFromDraft(
   readonly rolloverReset: boolean;
 } {
   const events = draft.events.filter((event) => event.account !== accountId);
+  const transfers = draft.transfers.filter(
+    (transfer) =>
+      transfer.fromAccount !== accountId && transfer.toAccount !== accountId,
+  );
+  const homePurchases = draft.homePurchases.filter(
+    (purchase) =>
+      purchase.account !== accountId &&
+      purchase.repaymentAccount !== accountId,
+  );
   const rolloverReset = draft.debts.rollover.account === accountId;
 
   return {
@@ -796,6 +995,8 @@ export function removeAccountFromDraft(
       ...draft,
       accounts: draft.accounts.filter((account) => account.id !== accountId),
       events,
+      transfers,
+      homePurchases,
       debts: {
         ...draft.debts,
         rollover: rolloverReset
@@ -803,7 +1004,11 @@ export function removeAccountFromDraft(
           : draft.debts.rollover,
       },
     },
-    removedEvents: draft.events.length - events.length,
+    removedEvents:
+      draft.events.length -
+      events.length +
+      (draft.transfers.length - transfers.length) +
+      (draft.homePurchases.length - homePurchases.length),
     rolloverReset,
   };
 }

@@ -23,7 +23,7 @@ export const COLUMN_MESSAGES_EN = {
     "timeline.year": "Year",
     "timeline.month": "Month",
     "timeline.age": "Age",
-    "portfolio.balance": "Net worth",
+    "portfolio.balance": "Portfolio balance",
     "portfolio.netFlow": "Portfolio cash flow",
     "portfolio.growth": "Portfolio growth",
     "summary.netIncome": "After-tax income",

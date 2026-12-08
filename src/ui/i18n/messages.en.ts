@@ -162,7 +162,7 @@ export const en = {
           "The reduction of Old Age Security benefits when income exceeds the annual threshold.",
       },
       {
-        term: "Net worth",
+        term: "Portfolio balance",
         definition:
           "The projected portfolio balance shown in the overview chart. Debt is tracked separately.",
       },
@@ -319,6 +319,43 @@ export const en = {
       formatMonth: "Use a YYYY-MM month.",
       formatTimestamp: "Use an ISO 8601 timestamp with an offset.",
       unrecognizedKeys: (keys: string) => `Unknown fields: ${keys}.`,
+      unknownTransferAccount: (id: string) =>
+        `Unknown transfer account id "${id}".`,
+      unknownHomeAccount: (id: string) =>
+        `Unknown home-purchase account id "${id}".`,
+      homeAccountType: (program: string, type: string) =>
+        `An ${program} withdrawal must come from an ${type} account.`,
+      homeRepaymentAccount: (type: string) =>
+        `HBP repayments must be made to an ${type} account.`,
+      transferDirection: (from: string, to: string) =>
+        `A direct transfer from ${from} to ${to} is not modelled.`,
+      fhsaOpenedOn: (minimum: string, age: number) =>
+        minimum
+          ? `FHSAs are available for arrangements entered after ${minimum}.`
+          : `An FHSA can only be opened at age ${age} or older.`,
+      hbpAge: (age: number) =>
+        `An HBP withdrawal must happen by the end of the year you turn ${age}.`,
+      rrspConversionAge: (age: number) =>
+        `An RRSP to FHSA transfer must happen before the RRSP conversion age (${age}).`,
+      homeSourceBalance: (
+        account: string,
+        date: string,
+        requested: string,
+        available: string,
+      ) =>
+        `The ${account} balance in ${date} is ${available}, below the ${requested} requested.`,
+      fhsaAtDrawdown: (year: number) =>
+        `The FHSA still has a balance at drawdown (${year}). Schedule a transfer or withdrawal first.`,
+      fhsaAfterWithdrawal: (year: number, deadline: number) =>
+        `This FHSA withdrawal in ${year} is after the ${deadline} participation deadline.`,
+      homeDate: (date: string) =>
+        `${date} is before the projection start. Enter a future month.`,
+      homeModeConflict: (id: string) =>
+        `HBP events in the same participation use the settings from ${id}.`,
+      homeBeforeDrawdown: (year: number) =>
+        `Home purchases and transfers must happen before drawdown starts in ${year}.`,
+      homeRetired:
+        "Home purchases are modelled in the accumulation phase; this plan is already retired.",
     },
     field: "Field",
     plan: "Plan",
@@ -376,6 +413,21 @@ export const en = {
       date: "Event date",
       amount: "Event amount",
       account: "Event account",
+    },
+    transfer: {
+      date: "Transfer date",
+      fromAccount: "Transfer from",
+      toAccount: "Transfer to",
+      amount: "Transfer amount",
+    },
+    homePurchase: {
+      date: "Purchase date",
+      program: "Program",
+      account: "Source account",
+      amount: "Withdrawal amount",
+      repaymentMode: "Repayment mode",
+      annualAmount: "Custom annual amount",
+      repaymentAccount: "Repayment account",
     },
   },
   provinces: {
@@ -542,12 +594,12 @@ export const en = {
       "Visual enlargement of the chart. The chart data table remains in the card.",
     overview: {
       tooltip: (year: number, age: number) => `${year} · age ${age}`,
-      netWorth: "Net worth",
+      netWorth: "Portfolio balance",
       debtFree: "Debt-free",
       drawdownStart: "Drawdown start",
       retirement: "Retirement",
       planEnd: "Plan end",
-      title: "Net worth over time",
+      title: "Portfolio balance over time",
       descriptionRetiredDrawdown:
         "Drawdown from today's balances, with debt freedom in the same view.",
       descriptionDrawdown:
@@ -557,10 +609,11 @@ export const en = {
       descriptionAccumulation:
         "The pre-retirement projection, before any retirement drawdown begins.",
       captionRetiredDrawdown:
-        "Net worth by period, annual through the drawdown years.",
-      captionRetiredOnly: "Net worth by month for a projection-only plan.",
+        "Portfolio balance by period, annual through the drawdown years.",
+      captionRetiredOnly:
+        "Portfolio balance by month for a projection-only plan.",
       captionDefault:
-        "Net worth by period. Monthly before retirement, annual in retirement.",
+        "Portfolio balance by period. Monthly before retirement, annual in retirement.",
     },
   },
   detailCharts: {
@@ -671,6 +724,7 @@ export const en = {
       timeline: "Timeline",
       retirement: "Retirement",
       debt: "Debt",
+      home: "Home purchases",
       assumptions: "Assumptions",
     },
     resultSections: "Result sections",
@@ -696,7 +750,7 @@ export const en = {
       eyebrow: "Overview",
       title: "The whole plan, in one line",
       description:
-        "Net worth from today through the retirement drawdown, with the moments that change the shape of the plan marked.",
+        "Portfolio balance from today through the retirement drawdown, with the moments that change the shape of the plan marked. The home is not counted as an asset.",
     },
     timeline: {
       eyebrow: "Timeline",
@@ -720,6 +774,59 @@ export const en = {
       title: "Inside the drawdown",
       description:
         "Where the income comes from, what tax takes, and how the portfolio is spent down.",
+    },
+    home: {
+      eyebrow: "Home purchases",
+      title: "Home Buyers' Plan and FHSA",
+      description:
+        "The amounts you entered, the HBP repayment schedule, and the FHSA participation deadline. Eligibility and contribution room are not checked.",
+      hbpTitle: "Home Buyers' Plan",
+      fhsaTitle: "First Home Savings Account",
+      transfersTitle: "Transfers",
+      participation: (index: number) => `Participation ${index}`,
+      from: "From",
+      repaidTo: "Repaid to",
+      withdrawn: "Withdrawn",
+      repaymentStart: "Repayment starts",
+      mode: "Repayment",
+      year: "Year",
+      required: "Required",
+      designated: "Repayment",
+      shortfall: "Taxable shortfall",
+      balance: "Balance",
+      total: "Total",
+      hbpEnding: "Ending HBP balance",
+      shortfallNote:
+        "A shortfall is added to taxable income in that year.",
+      fhsaWithdrawn: "Qualifying withdrawals",
+      fhsaDeadline: "Participation period ends",
+      fhsaDeadlineReason: {
+        "first-withdrawal":
+          "the year after the first qualifying withdrawal",
+        "fifteen-years": "15 years after the first FHSA was opened",
+        "age-71": "the year you turn 71",
+      },
+      fhsaRemaining: "Remaining FHSA balance",
+      noFhsa: "No FHSA withdrawals or transfers.",
+      transferDate: "Date",
+      transferFrom: "From",
+      transferTo: "To",
+      transferAmount: "Amount",
+      transferTreatment: "Treatment",
+      treatment: {
+        fhsaToRrsp: "Tax-free FHSA to RRSP/RRIF",
+        rrspToFhsa: "Tax-free RRSP to FHSA; not deductible",
+        fhsaToFhsa: "Tax-free FHSA to FHSA",
+        other: "Not modelled",
+      },
+      problemsTitle: "Home-purchase notes",
+      eligibilityNote:
+        "The app does not check first-time-buyer status, separation, residency, prior HBP use, or whether an FHSA withdrawal is qualifying.",
+      roomNote:
+        "The app does not calculate FHSA participation room or RRSP deduction room. Transfers must fit your own room.",
+      limitsNote: (hbp: string, annual: string, lifetime: string) =>
+        `Guidance only: the HBP maximum is ${hbp} per participation; the FHSA annual limit is ${annual} and the lifetime limit is ${lifetime}.`,
+      none: "No home purchases or transfers.",
     },
     assumptionsTitle: "Assumptions",
     assumptions: {
@@ -764,6 +871,7 @@ export const en = {
       debts: "Debts",
       pensions: "Pensions",
       datedAmounts: "Dated amounts",
+      home: "Home purchases",
     },
     sections: {
       identity: {
@@ -810,6 +918,15 @@ export const en = {
         summary: (count: number) =>
           `${count} ${count === 1 ? "dated amount" : "dated amounts"}`,
       },
+      home: {
+        title: "Home purchases & FHSA transfers",
+        description:
+          "Model an HBP or FHSA home purchase and the transfers between an FHSA and an RRSP/RRIF. The app computes the balances and repayment schedule; it does not check eligibility or contribution room.",
+        summary: (purchases: number, transfers: number) =>
+          `${purchases} ${
+            purchases === 1 ? "home purchase" : "home purchases"
+          } · ${transfers} ${transfers === 1 ? "transfer" : "transfers"}`,
+      },
     },
     fields: {
       birthDate: "Birth date",
@@ -834,7 +951,14 @@ export const en = {
       startBalance: "Starting balance",
       monthlyContribution: "Monthly contribution",
       annualReturn: "Annual return (%)",
+      openedOn: "First FHSA opened (YYYY-MM)",
       tfsaRetirement: "This TFSA is earmarked for retirement",
+      transferFrom: "Transfer from",
+      transferTo: "Transfer to",
+      homeProgram: "Program",
+      repaymentMode: "Repayment",
+      annualAmount: "Custom annual repayment",
+      repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
       monthlyTopUp: "Monthly top-up",
       rolloverEnabled:
@@ -884,6 +1008,14 @@ export const en = {
       month: "YYYY-MM. Applied in the selected month; days are not modelled.",
       eventAmount: "Positive adds; negative withdraws.",
       eventAccount: "Choose the account this amount belongs to.",
+      openedOn:
+        "Optional. Starts the 15-year FHSA participation period; the app does not calculate contribution room.",
+      transfer:
+        "Direct transfers only. FHSA to RRSP/RRIF and RRSP to FHSA are tax-free; the app does not check room.",
+      homePurchase:
+        "Assumes you meet the CRA conditions. The app does not check first-time-buyer status, prior participation, or limits.",
+      repayment:
+        "Minimum uses the remaining balance over the years left. Custom is a nominal annual amount; a shortfall above the minimum is taxable income.",
     },
     placeholders: {
       province: "Choose a province",
@@ -898,6 +1030,12 @@ export const en = {
       allDebts: "All debts",
       years: "Years",
       months: "Months",
+      hbp: "Home Buyers' Plan (RRSP)",
+      fhsa: "FHSA qualifying withdrawal",
+      minimum: "Minimum required",
+      custom: "Custom annual amount",
+      none: "Repay nothing",
+      sameAsSource: "Same as source account",
     },
     buttons: {
       addAccount: "Add account",
@@ -907,18 +1045,26 @@ export const en = {
       addDebt: "Add debt",
       addDefinedBenefit: "Add defined-benefit pension",
       addDatedAmount: "Add a dated amount",
+      addHomePurchase: "Add a home purchase",
+      addTransfer: "Add a transfer",
       removeAccount: (title: string) => `Remove account ${title}`,
       removeLoan: (title: string) => `Remove loan ${title}`,
       removeLumpSum: (index: number) => `Remove lump sum ${index}`,
       removePension: (title: string) => `Remove pension ${title}`,
       removeDatedAmount: (index: number) => `Remove dated amount ${index}`,
+      removeHomePurchase: (index: number) => `Remove home purchase ${index}`,
+      removeTransfer: (index: number) => `Remove transfer ${index}`,
     },
     loans: "Loans",
     lumpSums: "Lump sums",
+    homePurchases: "Home purchases",
+    transfers: "Transfers",
     noLoans: "No loans added yet.",
     noLumpSums: "No lump sums added yet.",
+    noHomePurchases: "No home purchases added yet.",
+    noTransfers: "No transfers added yet.",
     emptyAccounts:
-      "No accounts yet. Add an RRSP, TFSA, LIRA, LIF, RRIF, or taxable account to start the projection.",
+      "No accounts yet. Add an RRSP, TFSA, FHSA, LIRA, LIF, RRIF, or taxable account to start the projection.",
     accountLegalHint: "This is the account's legal identity, not a label.",
     accountTypeHints: {
       RRSP: "Registered retirement savings plan.",
@@ -926,6 +1072,7 @@ export const en = {
       LIRA: "Locked-in retirement account.",
       LIF: "Life income fund.",
       TFSA: "Tax-free savings account.",
+      FHSA: "First Home Savings Account. Projection-only; transfer or withdraw before drawdown.",
       "Non-Registered": "Taxable account. Projection-only in v1.",
     },
     typeRequired: "Type required",
@@ -960,6 +1107,8 @@ export const en = {
       lumpSum: (index: number) => `Lump sum ${index}`,
       pension: (index: number) => `Pension ${index}`,
       datedAmount: (index: number) => `Dated amount ${index}`,
+      homePurchase: (index: number) => `Home purchase ${index}`,
+      transfer: (index: number) => `Transfer ${index}`,
       field: "Field",
       plan: "Plan",
     },

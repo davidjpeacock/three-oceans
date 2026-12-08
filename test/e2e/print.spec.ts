@@ -114,7 +114,7 @@ test("arranges the printed chart cards for paper", async ({ page }) => {
     height: 1000,
   });
 
-  const overview = chartCard(page, "Net worth over time");
+  const overview = chartCard(page, "Portfolio balance over time");
   const income = chartCard(page, "Income by source");
   const tax = chartCard(page, "Gross, tax, and net");
   const composition = chartCard(page, "Portfolio composition");
@@ -260,7 +260,7 @@ test("keeps print charts filling their cards from a mobile viewport", async ({
   });
 
   for (const title of [
-    "Net worth over time",
+    "Portfolio balance over time",
     "Income by source",
     "Gross, tax, and net",
     "Portfolio composition",

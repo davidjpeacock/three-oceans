@@ -38,7 +38,7 @@ describe("TimelineCards", () => {
       within(detail as HTMLElement).getByText("Personal RRSP cash flow"),
     ).toBeInTheDocument();
     expect(
-      within(detail as HTMLElement).queryByText("Net worth"),
+      within(detail as HTMLElement).queryByText("Portfolio balance"),
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Hide details"));

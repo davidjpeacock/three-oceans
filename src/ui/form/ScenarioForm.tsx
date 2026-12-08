@@ -22,9 +22,11 @@ import {
   fieldLabel,
   newAccountDraft,
   newEventDraft,
+  newHomePurchaseDraft,
   newLoanDraft,
   newLumpSumDraft,
   newPensionDraft,
+  newTransferDraft,
   nextDraftId,
   removeAccountFromDraft,
   removeLoanFromDraft,
@@ -33,10 +35,12 @@ import {
   type EventDraft,
   type FormEvaluation,
   type FormSectionId,
+  type HomePurchaseDraft,
   type LoanDraft,
   type LumpSumDraft,
   type PensionDraft,
   type PlanDraft,
+  type TransferDraft,
 } from "./draft";
 import styles from "./ScenarioForm.module.css";
 
@@ -403,6 +407,7 @@ export function ScenarioForm({
     debts: true,
     pensions: true,
     events: true,
+    home: true,
   });
   const [focusSummary, setFocusSummary] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
@@ -499,6 +504,88 @@ export function ScenarioForm({
         eventIndex === index ? { ...event, ...patch } : event,
       ),
     });
+  }
+
+  function updateTransfer(index: number, patch: Partial<TransferDraft>): void {
+    update({
+      ...draft,
+      transfers: draft.transfers.map((transfer, transferIndex) =>
+        transferIndex === index ? { ...transfer, ...patch } : transfer,
+      ),
+    });
+  }
+
+  function updateHomePurchase(
+    index: number,
+    patch: Partial<HomePurchaseDraft>,
+  ): void {
+    update({
+      ...draft,
+      homePurchases: draft.homePurchases.map((purchase, purchaseIndex) => {
+        if (purchaseIndex !== index) return purchase;
+        const next = { ...purchase, ...patch };
+        if (patch.program && patch.program !== purchase.program) {
+          const options =
+            patch.program === "HBP"
+              ? draft.accounts.filter((account) => account.type === "RRSP")
+              : draft.accounts.filter((account) => account.type === "FHSA");
+          next.account = options[0]?.id ?? "";
+          next.repaymentAccount = "";
+        }
+        return next;
+      }),
+    });
+  }
+
+  function addTransfer(): void {
+    const accounts = draft.accounts;
+    if (accounts.length === 0) return;
+    const id = nextDraftId(
+      "t",
+      draft.transfers.map((transfer) => transfer.id),
+    );
+    const from =
+      accounts.find(
+        (account) => account.type === "FHSA" || account.type === "RRSP",
+      ) ?? accounts[0];
+    if (!from) return;
+    const to =
+      accounts.find(
+        (account) =>
+          account.id !== from.id &&
+          (account.type === "RRSP" ||
+            account.type === "RRIF" ||
+            account.type === "FHSA"),
+      ) ?? from;
+    update({
+      ...draft,
+      transfers: [
+        ...draft.transfers,
+        { ...newTransferDraft(id, from.id), toAccount: to.id },
+      ],
+    });
+    setOpen((previous) => ({ ...previous, home: true }));
+  }
+
+  function addHomePurchase(program: "HBP" | "FHSA"): void {
+    const options =
+      program === "HBP"
+        ? draft.accounts.filter((account) => account.type === "RRSP")
+        : draft.accounts.filter((account) => account.type === "FHSA");
+    const account = options[0];
+    if (!account) return;
+    const id = nextDraftId(
+      "h",
+      draft.homePurchases.map((purchase) => purchase.id),
+    );
+    update({
+      ...draft,
+      homePurchases: [
+        ...draft.homePurchases,
+        newHomePurchaseDraft(id, program, account.id),
+      ],
+    });
+    setOpen((previous) => ({ ...previous, home: true }));
   }
 
   function addAccount(): void {
@@ -657,6 +744,11 @@ export function ScenarioForm({
     (Number(draft.debts.monthlyTopUp) || 0) > 0;
   const hasPensions = draft.pensions.length > 0;
   const hasEvents = draft.events.length > 0;
+  const hasFhsa = draft.accounts.some((account) => account.type === "FHSA");
+  const hasHome =
+    hasFhsa ||
+    draft.homePurchases.length > 0 ||
+    draft.transfers.length > 0;
 
   const navSections: Array<{
     id: FormSectionId;
@@ -696,6 +788,17 @@ export function ScenarioForm({
             id: "events" as const,
             label: copy.nav.datedAmounts,
             count: String(draft.events.length),
+          },
+        ]
+      : []),
+    ...(hasHome
+      ? [
+          {
+            id: "home" as const,
+            label: copy.nav.home,
+            count: String(
+              draft.homePurchases.length + draft.transfers.length,
+            ),
           },
         ]
       : []),
@@ -1261,6 +1364,22 @@ export function ScenarioForm({
                     />
                   </div>
 
+                  {account.type === "FHSA" ? (
+                    <MonthField
+                      path={`accounts.${index}.openedOn`}
+                      label={copy.fields.openedOn}
+                      value={account.openedOn}
+                      onChange={(value) =>
+                        updateAccount(index, { openedOn: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`accounts.${index}.openedOn`)
+                      }
+                      error={errorFor(`accounts.${index}.openedOn`)}
+                      hint={copy.hints.openedOn}
+                    />
+                  ) : null}
+
                   {account.type === "TFSA" ? (
                     <CheckboxField
                       path={`accounts.${index}.retirement`}
@@ -1290,7 +1409,7 @@ export function ScenarioForm({
           </div>
         </FormSection>
 
-        {(!hasDebts || !hasPensions || !hasEvents) ? (
+        {(!hasDebts || !hasPensions || !hasEvents || !hasHome) ? (
           <aside className={styles.modules} aria-label={copy.modules.label}>
             <div>
               <p className={styles.modulesTitle}>{copy.modules.title}</p>
@@ -1314,6 +1433,26 @@ export function ScenarioForm({
                   disabled={draft.accounts.length === 0}
                 >
                   {copy.buttons.addDatedAmount}
+                </Button>
+              ) : null}
+              {!hasHome ? (
+                <Button
+                  small
+                  onClick={() =>
+                    addHomePurchase(hasRrsp ? "HBP" : "FHSA")
+                  }
+                  disabled={!hasRrsp && !hasFhsa}
+                >
+                  {copy.buttons.addHomePurchase}
+                </Button>
+              ) : null}
+              {!hasHome ? (
+                <Button
+                  small
+                  onClick={addTransfer}
+                  disabled={draft.accounts.length < 2}
+                >
+                  {copy.buttons.addTransfer}
                 </Button>
               ) : null}
             </div>
@@ -1714,6 +1853,346 @@ export function ScenarioForm({
             </div>
             <div className={styles.addRow}>
               <Button onClick={addPension}>{copy.buttons.addPension}</Button>
+            </div>
+          </FormSection>
+        ) : null}
+
+        {hasHome ? (
+          <FormSection
+            id="home"
+            title={copy.sections.home.title}
+            description={copy.sections.home.description}
+            summary={copy.sections.home.summary(
+              draft.homePurchases.length,
+              draft.transfers.length,
+            )}
+            open={open.home}
+            onToggle={() =>
+              setOpen((previous) => ({ ...previous, home: !previous.home }))
+            }
+          >
+            <h3 className={styles.subheading}>{copy.homePurchases}</h3>
+            {draft.homePurchases.length === 0 ? (
+              <p className={styles.inlineNote}>{copy.noHomePurchases}</p>
+            ) : null}
+            <div className={styles.items}>
+              {draft.homePurchases.map((purchase, index) => {
+                const sourceOptions = (
+                  purchase.program === "HBP"
+                    ? draft.accounts.filter(
+                        (account) => account.type === "RRSP",
+                      )
+                    : draft.accounts.filter(
+                        (account) => account.type === "FHSA",
+                      )
+                ).map((account) => ({
+                  value: account.id,
+                  label: account.name.trim() || account.id,
+                }));
+                const repaymentOptions = draft.accounts
+                  .filter((account) => account.type === "RRSP")
+                  .map((account) => ({
+                    value: account.id,
+                    label: account.name.trim() || account.id,
+                  }));
+                return (
+                  <article
+                    key={`${purchase.id}-${index}`}
+                    className={styles.item}
+                  >
+                    <ItemHeader
+                      title={copy.item.homePurchase(index + 1)}
+                      badge={purchase.date || copy.dateRequired}
+                      onRemove={() =>
+                        update({
+                          ...draft,
+                          homePurchases: draft.homePurchases.filter(
+                            (_, purchaseIndex) => purchaseIndex !== index,
+                          ),
+                        })
+                      }
+                      removeLabel={copy.buttons.removeHomePurchase(index + 1)}
+                    />
+                    <div className={styles.row}>
+                      <MonthField
+                        path={`homePurchases.${index}.date`}
+                        label={copy.fields.month}
+                        required
+                        value={purchase.date}
+                        onChange={(value) =>
+                          updateHomePurchase(index, { date: value })
+                        }
+                        onBlur={() =>
+                          markTouched(`homePurchases.${index}.date`)
+                        }
+                        error={errorFor(`homePurchases.${index}.date`)}
+                        hint={copy.hints.month}
+                      />
+                      <SelectField
+                        path={`homePurchases.${index}.program`}
+                        label={copy.fields.homeProgram}
+                        value={purchase.program}
+                        options={[
+                          { value: "HBP", label: copy.options.hbp },
+                          { value: "FHSA", label: copy.options.fhsa },
+                        ]}
+                        onChange={(value) =>
+                          updateHomePurchase(index, {
+                            program: value === "FHSA" ? "FHSA" : "HBP",
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(`homePurchases.${index}.program`)
+                        }
+                        error={errorFor(`homePurchases.${index}.program`)}
+                      />
+                    </div>
+                    <div className={styles.row}>
+                      <SelectField
+                        path={`homePurchases.${index}.account`}
+                        label={copy.fields.account}
+                        value={purchase.account}
+                        placeholder={copy.placeholders.account}
+                        options={sourceOptions}
+                        onChange={(value) =>
+                          updateHomePurchase(index, { account: value })
+                        }
+                        onBlur={() =>
+                          markTouched(`homePurchases.${index}.account`)
+                        }
+                        error={errorFor(`homePurchases.${index}.account`)}
+                      />
+                      <TextField
+                        path={`homePurchases.${index}.amount`}
+                        label={copy.fields.amount}
+                        required
+                        value={purchase.amount}
+                        inputMode="decimal"
+                        onChange={(value) =>
+                          updateHomePurchase(index, { amount: value })
+                        }
+                        onBlur={() =>
+                          markTouched(`homePurchases.${index}.amount`)
+                        }
+                        error={errorFor(`homePurchases.${index}.amount`)}
+                        hint={copy.hints.homePurchase}
+                      />
+                    </div>
+                    {purchase.program === "HBP" ? (
+                      <>
+                        <div className={styles.row}>
+                          <SelectField
+                            path={`homePurchases.${index}.repayment.mode`}
+                            label={copy.fields.repaymentMode}
+                            value={purchase.repaymentMode}
+                            options={[
+                              {
+                                value: "minimum",
+                                label: copy.options.minimum,
+                              },
+                              { value: "custom", label: copy.options.custom },
+                              { value: "none", label: copy.options.none },
+                            ]}
+                            onChange={(value) =>
+                              updateHomePurchase(index, {
+                                repaymentMode:
+                                  value === "custom"
+                                    ? "custom"
+                                    : value === "none"
+                                      ? "none"
+                                      : "minimum",
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `homePurchases.${index}.repayment.mode`,
+                              )
+                            }
+                            error={errorFor(
+                              `homePurchases.${index}.repayment.mode`,
+                            )}
+                            hint={copy.hints.repayment}
+                          />
+                          {purchase.repaymentMode === "custom" ? (
+                            <TextField
+                              path={`homePurchases.${index}.repayment.annualAmount`}
+                              label={copy.fields.annualAmount}
+                              required
+                              value={purchase.annualAmount}
+                              inputMode="decimal"
+                              onChange={(value) =>
+                                updateHomePurchase(index, {
+                                  annualAmount: value,
+                                })
+                              }
+                              onBlur={() =>
+                                markTouched(
+                                  `homePurchases.${index}.repayment.annualAmount`,
+                                )
+                              }
+                              error={errorFor(
+                                `homePurchases.${index}.repayment.annualAmount`,
+                              )}
+                            />
+                          ) : null}
+                        </div>
+                        <SelectField
+                          path={`homePurchases.${index}.repaymentAccount`}
+                          label={copy.fields.repaymentAccount}
+                          value={purchase.repaymentAccount}
+                          options={[
+                            {
+                              value: "",
+                              label: copy.options.sameAsSource,
+                            },
+                            ...repaymentOptions,
+                          ]}
+                          onChange={(value) =>
+                            updateHomePurchase(index, {
+                              repaymentAccount: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `homePurchases.${index}.repaymentAccount`,
+                            )
+                          }
+                          error={errorFor(
+                            `homePurchases.${index}.repaymentAccount`,
+                          )}
+                        />
+                      </>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+            <div className={styles.addRow}>
+              <Button
+                small
+                onClick={() => addHomePurchase("HBP")}
+                disabled={
+                  !draft.accounts.some(
+                    (account) => account.type === "RRSP",
+                  )
+                }
+              >
+                {copy.buttons.addHomePurchase} (HBP)
+              </Button>
+              <Button
+                small
+                onClick={() => addHomePurchase("FHSA")}
+                disabled={
+                  !draft.accounts.some(
+                    (account) => account.type === "FHSA",
+                  )
+                }
+              >
+                {copy.buttons.addHomePurchase} (FHSA)
+              </Button>
+            </div>
+
+            <h3 className={styles.subheading}>{copy.transfers}</h3>
+            {draft.transfers.length === 0 ? (
+              <p className={styles.inlineNote}>{copy.noTransfers}</p>
+            ) : null}
+            <div className={styles.items}>
+              {draft.transfers.map((transfer, index) => (
+                <article
+                  key={`${transfer.id}-${index}`}
+                  className={styles.item}
+                >
+                  <ItemHeader
+                    title={copy.item.transfer(index + 1)}
+                    badge={transfer.date || copy.dateRequired}
+                    onRemove={() =>
+                      update({
+                        ...draft,
+                        transfers: draft.transfers.filter(
+                          (_, transferIndex) => transferIndex !== index,
+                        ),
+                      })
+                    }
+                    removeLabel={copy.buttons.removeTransfer(index + 1)}
+                  />
+                  <div className={styles.row}>
+                    <MonthField
+                      path={`transfers.${index}.date`}
+                      label={copy.fields.month}
+                      required
+                      value={transfer.date}
+                      onChange={(value) =>
+                        updateTransfer(index, { date: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`transfers.${index}.date`)
+                      }
+                      error={errorFor(`transfers.${index}.date`)}
+                      hint={copy.hints.month}
+                    />
+                    <TextField
+                      path={`transfers.${index}.amount`}
+                      label={copy.fields.amount}
+                      required
+                      value={transfer.amount}
+                      inputMode="decimal"
+                      onChange={(value) =>
+                        updateTransfer(index, { amount: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`transfers.${index}.amount`)
+                      }
+                      error={errorFor(`transfers.${index}.amount`)}
+                      hint={copy.hints.transfer}
+                    />
+                  </div>
+                  <div className={styles.row}>
+                    <SelectField
+                      path={`transfers.${index}.fromAccount`}
+                      label={copy.fields.transferFrom}
+                      value={transfer.fromAccount}
+                      placeholder={copy.placeholders.account}
+                      options={draft.accounts.map((account) => ({
+                        value: account.id,
+                        label: account.name.trim() || account.id,
+                      }))}
+                      onChange={(value) =>
+                        updateTransfer(index, { fromAccount: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`transfers.${index}.fromAccount`)
+                      }
+                      error={errorFor(`transfers.${index}.fromAccount`)}
+                    />
+                    <SelectField
+                      path={`transfers.${index}.toAccount`}
+                      label={copy.fields.transferTo}
+                      value={transfer.toAccount}
+                      placeholder={copy.placeholders.account}
+                      options={draft.accounts.map((account) => ({
+                        value: account.id,
+                        label: account.name.trim() || account.id,
+                      }))}
+                      onChange={(value) =>
+                        updateTransfer(index, { toAccount: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`transfers.${index}.toAccount`)
+                      }
+                      error={errorFor(`transfers.${index}.toAccount`)}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className={styles.addRow}>
+              <Button
+                small
+                onClick={addTransfer}
+                disabled={draft.accounts.length < 2}
+              >
+                {copy.buttons.addTransfer}
+              </Button>
             </div>
           </FormSection>
         ) : null}

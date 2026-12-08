@@ -65,7 +65,7 @@ export const fr: Messages = {
       "timeline.year": "Année",
       "timeline.month": "Mois",
       "timeline.age": "Âge",
-      "portfolio.balance": "Valeur nette",
+      "portfolio.balance": "Solde du portefeuille",
       "portfolio.netFlow": "Flux de trésorerie du portefeuille",
       "portfolio.growth": "Croissance du portefeuille",
       "summary.netIncome": "Revenu après impôt",
@@ -247,7 +247,7 @@ export const fr: Messages = {
           "La réduction des prestations de la Sécurité de la vieillesse lorsque le revenu dépasse le seuil annuel.",
       },
       {
-        term: "Valeur nette",
+        term: "Solde du portefeuille",
         definition:
           "Le solde projeté du portefeuille affiché dans le graphique d'ensemble. La dette est suivie séparément.",
       },
@@ -428,6 +428,7 @@ export const fr: Messages = {
       timeline: "Chronologie",
       retirement: "Retraite",
       debt: "Dette",
+      home: "Achats de propriété",
       assumptions: "Hypothèses",
     },
     resultSections: "Sections des résultats",
@@ -478,6 +479,59 @@ export const fr: Messages = {
       description:
         "D'où vient le revenu, ce que l'impôt prélève et comment le portefeuille est dépensé.",
     },
+    home: {
+      eyebrow: "Achats de propriété",
+      title: "Régime d'accession à la propriété et CELIAPP",
+      description:
+        "Les montants saisis, l'échéancier de remboursement du RAP et l'échéance de participation du CELIAPP. L'admissibilité et les droits de cotisation ne sont pas vérifiés.",
+      hbpTitle: "Régime d'accession à la propriété",
+      fhsaTitle: "Compte d'épargne libre d'impôt pour l'achat d'une première propriété",
+      transfersTitle: "Transferts",
+      participation: (index: number) => `Participation ${index}`,
+      from: "Provenance",
+      repaidTo: "Remboursé à",
+      withdrawn: "Retiré",
+      repaymentStart: "Début du remboursement",
+      mode: "Remboursement",
+      year: "Année",
+      required: "Requis",
+      designated: "Remboursement",
+      shortfall: "Manque imposable",
+      balance: "Solde",
+      total: "Total",
+      hbpEnding: "Solde RAP à la fin",
+      shortfallNote:
+        "Un manque est ajouté au revenu imposable de cette année.",
+      fhsaWithdrawn: "Retraits admissibles",
+      fhsaDeadline: "Fin de la période de participation",
+      fhsaDeadlineReason: {
+        "first-withdrawal":
+          "l'année suivant le premier retrait admissible",
+        "fifteen-years": "15 ans après l'ouverture du premier CELIAPP",
+        "age-71": "l'année de vos 71 ans",
+      },
+      fhsaRemaining: "Solde CELIAPP restant",
+      noFhsa: "Aucun retrait ni transfert de CELIAPP.",
+      transferDate: "Date",
+      transferFrom: "De",
+      transferTo: "Vers",
+      transferAmount: "Montant",
+      transferTreatment: "Traitement",
+      treatment: {
+        fhsaToRrsp: "CELIAPP vers REER/FERR, libre d'impôt",
+        rrspToFhsa: "REER vers CELIAPP, libre d'impôt; non déductible",
+        fhsaToFhsa: "CELIAPP vers CELIAPP, libre d'impôt",
+        other: "Non modélisé",
+      },
+      problemsTitle: "Notes sur les achats de propriété",
+      eligibilityNote:
+        "L'application ne vérifie pas le statut de premier acheteur, la séparation, la résidence, une participation antérieure au RAP ni le caractère admissible d'un retrait CELIAPP.",
+      roomNote:
+        "L'application ne calcule pas les droits de participation CELIAPP ni les droits de déduction REER. Les transferts doivent respecter vos propres droits.",
+      limitsNote: (hbp: string, annual: string, lifetime: string) =>
+        `À titre indicatif : le maximum du RAP est de ${hbp} par participation; le plafond annuel du CELIAPP est de ${annual} et le plafond à vie de ${lifetime}.`,
+      none: "Aucun achat de propriété ni transfert.",
+    },
     assumptionsTitle: "Hypothèses",
     assumptions: {
       eyebrow: "Hypothèses",
@@ -522,6 +576,7 @@ export const fr: Messages = {
       debts: "Dettes",
       pensions: "Rentes",
       datedAmounts: "Montants datés",
+      home: "Achats de propriété",
     },
     sections: {
       identity: {
@@ -568,6 +623,15 @@ export const fr: Messages = {
         summary: (count: number) =>
           `${count} ${count === 1 ? "montant daté" : "montants datés"}`,
       },
+      home: {
+        title: "Achats de propriété et transferts de CELIAPP",
+        description:
+          "Modélisez un achat sous le RAP ou avec un CELIAPP, ainsi que les transferts entre un CELIAPP et un REER/FERR. L'application calcule les soldes et l'échéancier de remboursement; elle ne vérifie pas l'admissibilité ni les droits de cotisation.",
+        summary: (purchases: number, transfers: number) =>
+          `${purchases} ${
+            purchases === 1 ? "achat" : "achats"
+          } · ${transfers} ${transfers === 1 ? "transfert" : "transferts"}`,
+      },
     },
     fields: {
       birthDate: "Date de naissance",
@@ -592,7 +656,14 @@ export const fr: Messages = {
       startBalance: "Solde de départ",
       monthlyContribution: "Cotisation mensuelle",
       annualReturn: "Rendement annuel (%)",
+      openedOn: "Premier CELIAPP ouvert (AAAA-MM)",
       tfsaRetirement: "Ce CELI est réservé à la retraite",
+      transferFrom: "Transfert depuis",
+      transferTo: "Transfert vers",
+      homeProgram: "Programme",
+      repaymentMode: "Remboursement",
+      annualAmount: "Remboursement annuel personnalisé",
+      repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
       rolloverEnabled:
@@ -644,6 +715,14 @@ export const fr: Messages = {
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       eventAmount: "Positif ajoute; négatif retire.",
       eventAccount: "Choisissez le compte auquel ce montant appartient.",
+      openedOn:
+        "Facultatif. Démarre la période de participation de 15 ans du CELIAPP; l'application ne calcule pas les droits de cotisation.",
+      transfer:
+        "Transferts directs seulement. CELIAPP vers REER/FERR et REER vers CELIAPP sont libres d'impôt; l'application ne vérifie pas les droits.",
+      homePurchase:
+        "Présume que vous respectez les conditions de l'ARC. L'application ne vérifie pas le statut de premier acheteur, la participation antérieure ni les plafonds.",
+      repayment:
+        "Le minimum répartit le solde restant sur les années restantes. Le montant personnalisé est nominal; un manque au-dessus du minimum devient un revenu imposable.",
     },
     placeholders: {
       province: "Choisissez une province",
@@ -658,6 +737,12 @@ export const fr: Messages = {
       allDebts: "Toutes les dettes",
       years: "Années",
       months: "Mois",
+      hbp: "Régime d'accession à la propriété (REER)",
+      fhsa: "Retrait admissible d'un CELIAPP",
+      minimum: "Minimum requis",
+      custom: "Montant annuel personnalisé",
+      none: "Ne rien rembourser",
+      sameAsSource: "Même compte que la source",
     },
     buttons: {
       addAccount: "Ajouter un compte",
@@ -667,6 +752,8 @@ export const fr: Messages = {
       addDebt: "Ajouter une dette",
       addDefinedBenefit: "Ajouter une rente à prestations déterminées",
       addDatedAmount: "Ajouter un montant daté",
+      addHomePurchase: "Ajouter un achat de propriété",
+      addTransfer: "Ajouter un transfert",
       removeAccount: (title: string) => `Supprimer le compte ${title}`,
       removeLoan: (title: string) => `Supprimer le prêt ${title}`,
       removeLumpSum: (index: number) =>
@@ -674,13 +761,21 @@ export const fr: Messages = {
       removePension: (title: string) => `Supprimer la rente ${title}`,
       removeDatedAmount: (index: number) =>
         `Supprimer le montant daté ${index}`,
+      removeHomePurchase: (index: number) =>
+        `Supprimer l'achat de propriété ${index}`,
+      removeTransfer: (index: number) =>
+        `Supprimer le transfert ${index}`,
     },
     loans: "Prêts",
     lumpSums: "Sommes forfaitaires",
+    homePurchases: "Achats de propriété",
+    transfers: "Transferts",
     noLoans: "Aucun prêt ajouté pour l'instant.",
     noLumpSums: "Aucune somme forfaitaire ajoutée pour l'instant.",
+    noHomePurchases: "Aucun achat de propriété ajouté pour l'instant.",
+    noTransfers: "Aucun transfert ajouté pour l'instant.",
     emptyAccounts:
-      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CRI, un FRV, un FERR ou un compte imposable pour commencer la projection.",
+      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CELIAPP, un CRI, un FRV, un FERR ou un compte imposable pour commencer la projection.",
     accountLegalHint:
       "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
     accountTypeHints: {
@@ -689,6 +784,8 @@ export const fr: Messages = {
       LIRA: "Compte de retraite immobilisé.",
       LIF: "Fonds de revenu viager.",
       TFSA: "Compte d'épargne libre d'impôt.",
+      FHSA:
+        "Compte d'épargne libre d'impôt pour l'achat d'une première propriété. Projection seulement; transférez ou retirez avant le décaissement.",
       "Non-Registered": "Compte imposable. Projection seulement dans la v1.",
     },
     typeRequired: "Type requis",
@@ -723,6 +820,8 @@ export const fr: Messages = {
       lumpSum: (index: number) => `Somme forfaitaire ${index}`,
       pension: (index: number) => `Rente ${index}`,
       datedAmount: (index: number) => `Montant daté ${index}`,
+      homePurchase: (index: number) => `Achat de propriété ${index}`,
+      transfer: (index: number) => `Transfert ${index}`,
       field: "Champ",
       plan: "Plan",
     },
@@ -860,12 +959,12 @@ export const fr: Messages = {
       "Agrandissement visuel du graphique. Le tableau de données reste dans la carte.",
     overview: {
       tooltip: (year: number, age: number) => `${year} · ${age} ans`,
-      netWorth: "Valeur nette",
+      netWorth: "Solde du portefeuille",
       debtFree: "Sans dette",
       drawdownStart: "Début du décaissement",
       retirement: "Retraite",
       planEnd: "Fin du plan",
-      title: "Valeur nette dans le temps",
+      title: "Solde du portefeuille dans le temps",
       descriptionRetiredDrawdown:
         "Décaissement à partir des soldes d'aujourd'hui, avec la dette éteinte dans la même vue.",
       descriptionDrawdown:
@@ -875,11 +974,11 @@ export const fr: Messages = {
       descriptionAccumulation:
         "La projection avant la retraite, avant le début du décaissement.",
       captionRetiredDrawdown:
-        "Valeur nette par période, annuelle pendant les années de décaissement.",
+        "Solde du portefeuille par période, annuel pendant les années de décaissement.",
       captionRetiredOnly:
-        "Valeur nette par mois pour un plan de projection seulement.",
+        "Solde du portefeuille par mois pour un plan de projection seulement.",
       captionDefault:
-        "Valeur nette par période. Mensuelle avant la retraite, annuelle à la retraite.",
+        "Solde du portefeuille par période. Mensuel avant la retraite, annuel à la retraite.",
     },
   },
   detailCharts: {
@@ -1050,6 +1149,43 @@ export const fr: Messages = {
       formatTimestamp:
         "Utilisez un horodatage ISO 8601 avec un décalage.",
       unrecognizedKeys: (keys: string) => `Champs inconnus : ${keys}.`,
+      unknownTransferAccount: (id: string) =>
+        `Identifiant de compte de transfert inconnu « ${id} ».`,
+      unknownHomeAccount: (id: string) =>
+        `Identifiant de compte d'achat de propriété inconnu « ${id} ».`,
+      homeAccountType: (program: string, type: string) =>
+        `Un retrait ${program} doit provenir d'un compte ${type}.`,
+      homeRepaymentAccount: (type: string) =>
+        `Les remboursements du RAP doivent être versés dans un compte ${type}.`,
+      transferDirection: (from: string, to: string) =>
+        `Un transfert direct de ${from} vers ${to} n'est pas modélisé.`,
+      fhsaOpenedOn: (minimum: string, age: number) =>
+        minimum
+          ? `Les CELIAPP sont disponibles pour les arrangements conclus après ${minimum}.`
+          : `Un CELIAPP ne peut être ouvert qu'à partir de ${age} ans.`,
+      hbpAge: (age: number) =>
+        `Un retrait du RAP doit avoir lieu au plus tard à la fin de l'année où vous atteignez ${age} ans.`,
+      rrspConversionAge: (age: number) =>
+        `Un transfert REER vers CELIAPP doit avoir lieu avant l'âge de conversion du REER (${age}).`,
+      homeSourceBalance: (
+        account: string,
+        date: string,
+        requested: string,
+        available: string,
+      ) =>
+        `Le solde de ${account} en ${date} est de ${available}, sous le montant demandé de ${requested}.`,
+      fhsaAtDrawdown: (year: number) =>
+        `Le CELIAPP a encore un solde au début du décaissement (${year}). Planifiez un transfert ou un retrait d'abord.`,
+      fhsaAfterWithdrawal: (year: number, deadline: number) =>
+        `Ce retrait CELIAPP en ${year} dépasse l'échéance de participation de ${deadline}.`,
+      homeDate: (date: string) =>
+        `${date} précède le début de la projection. Entrez un mois futur.`,
+      homeModeConflict: (id: string) =>
+        `Les événements RAP de la même participation utilisent les paramètres de ${id}.`,
+      homeBeforeDrawdown: (year: number) =>
+        `Les achats de propriété et les transferts doivent avoir lieu avant le début du décaissement en ${year}.`,
+      homeRetired:
+        "Les achats de propriété sont modélisés pendant la phase d'accumulation; ce plan est déjà à la retraite.",
     },
     fields: {
       birthDate: "Date de naissance",
@@ -1105,6 +1241,21 @@ export const fr: Messages = {
       date: "Date de l'événement",
       amount: "Montant de l'événement",
       account: "Compte de l'événement",
+    },
+    transfer: {
+      date: "Date du transfert",
+      fromAccount: "Transfert depuis",
+      toAccount: "Transfert vers",
+      amount: "Montant du transfert",
+    },
+    homePurchase: {
+      date: "Date de l'achat",
+      program: "Programme",
+      account: "Compte source",
+      amount: "Montant du retrait",
+      repaymentMode: "Mode de remboursement",
+      annualAmount: "Montant annuel personnalisé",
+      repaymentAccount: "Compte de remboursement",
     },
   },
   provinces: {

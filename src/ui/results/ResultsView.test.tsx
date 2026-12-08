@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createEmptyScenario } from "../../schema/defaults";
 import { SAMPLE_SCENARIOS, SAMPLE_SCENARIO } from "../../schema/samples";
-import type { Scenario } from "../../schema/scenario";
+import { scenarioSchema, type Scenario } from "../../schema/scenario";
 import { renderWithI18n } from "../i18n/test-support";
 import { ResultsView } from "./ResultsView";
 
@@ -20,6 +20,56 @@ function renderSample() {
       onStrategyChange={strategyChange}
     />,
   );
+}
+
+function homeScenario(): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: "2026-12-03T15:04:05-05:00",
+    birthDate: "1980-06-15",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+  return scenarioSchema.parse({
+    ...base,
+    accounts: [
+      {
+        id: "rrsp",
+        name: "RRSP",
+        vehicle: "VEQT",
+        startBalance: 200_000,
+        monthlyContribution: 0,
+        annualReturn: 0.05,
+        type: "RRSP",
+      },
+      {
+        id: "fhsa",
+        name: "FHSA",
+        vehicle: "Cash",
+        startBalance: 40_000,
+        monthlyContribution: 0,
+        annualReturn: 0.02,
+        type: "FHSA",
+        openedOn: "2024-05",
+      },
+    ],
+    homePurchases: [
+      {
+        id: "h1",
+        date: "2027-06",
+        program: "HBP",
+        account: "rrsp",
+        amount: 60_000,
+        repayment: { mode: "minimum" },
+      },
+      {
+        id: "f1",
+        date: "2027-06",
+        program: "FHSA",
+        account: "fhsa",
+        amount: 40_000,
+      },
+    ],
+  });
 }
 
 describe("ResultsView", () => {
@@ -45,6 +95,36 @@ describe("ResultsView", () => {
       screen.getByRole("heading", {
         name: /what this projection is built on/i,
       }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the home-purchase panel with the HBP schedule and FHSA deadline", () => {
+    renderWithI18n(
+      <ResultsView
+        scenario={homeScenario()}
+        today={TODAY}
+        title="The home plan"
+        description="A synthetic plan."
+        onStrategyChange={strategyChange}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: /home buyers' plan and fhsa/i }),
+    ).toBeInTheDocument();
+    const table = screen.getByRole("table", {
+      name: /home buyers' plan — participation 1/i,
+    });
+    expect(within(table).getByText("2032")).toBeInTheDocument();
+    expect(within(table).getAllByText("$4,000").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/the year after the first qualifying withdrawal/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/does not check first-time-buyer status/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Home purchases" }),
     ).toBeInTheDocument();
   });
 
@@ -423,7 +503,9 @@ describe("ResultsView", () => {
     expect(
       screen.getByRole("heading", { name: "Tout le plan, en une ligne" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Valeur nette").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("Solde du portefeuille").length,
+    ).toBeGreaterThan(0);
     expect(screen.queryByText("Net worth")).not.toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: "Sections des résultats" }),
