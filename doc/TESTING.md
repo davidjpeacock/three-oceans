@@ -212,6 +212,9 @@ they cover.
 - JSON export, re-import, and round-trip equality;
 - unreadable import handling;
 - the mobile card layout without horizontal scrolling;
+- the first-home purchase sample: mobile HBP cards with hidden tables, no
+  horizontal overflow, a centered expanded chart dialog, the printed table, and
+  the desktop table view;
 - the mobile cover, primary sample actions, sample statement, and the compact
   auto-hiding header at portrait and landscape widths, including the always
   visible brand tagline in both locales, the Plans menu, the More panel, and

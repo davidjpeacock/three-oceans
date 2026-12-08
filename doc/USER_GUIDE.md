@@ -228,11 +228,13 @@ and the payoff charts.
   overview and income charts span the full results width; the tax and
   composition charts sit side by side beneath them, and stack on narrow screens.
 - **Home purchase panel:** the HBP withdrawal, repayment start, mode, source and
-  repayment accounts, the annual required/repayment/shortfall/balance table, and
-  the ending HBP balance. It also lists FHSA qualifying withdrawals, the
+  repayment accounts, the annual required/repayment/shortfall/balance schedule,
+  and the ending HBP balance. It also lists FHSA qualifying withdrawals, the
   participation deadline, the remaining FHSA balance, and every modelled
   transfer with its treatment. Notes repeat that eligibility, prior
-  participation, and contribution room are not checked.
+  participation, and contribution room are not checked. On mobile the panel uses
+  one card per HBP repayment year and cards for the FHSA withdrawals and
+  transfers; the tables are the desktop and printed view.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
   each loan's payoff date and interest, and its **Payoff strategy** switch changes
   Avalanche/Snowball. Changing it on a sample copies that sample into your plan.
@@ -246,8 +248,11 @@ highlighted and carry a text marker, so the flag does not depend on colour. The
 timeline cards repeat the shortfall amount, and the printed grid adds a legend
 for its marker.
 
-Tables scroll inside their own pane: the header and first column stay visible so
-the period and columns remain in context. Each chart has an **Expand** control
+The timeline tables scroll inside their own pane: the header and first column
+stay visible so the period and columns remain in context. The home purchase
+panel does not use tables on mobile; its HBP schedule, FHSA withdrawals, and
+transfers become cards, while the desktop and printed views keep the tables.
+Each chart has an **Expand** control
 (and a desktop chart click) that opens a larger chart dialog. Close it with the
 close button, Escape, or by clicking outside; desktop users can click the chart
 again. On mobile the dialog fills the screen and shows a rotate hint in portrait;
@@ -270,7 +275,8 @@ detail, assumptions stamp, the detail charts, the print-grid tables, the debt
 panel, the footer legal line, the disclaimer, and the source URL. Shortfall years keep their
 text marker and the print grid adds a legend. Screen navigation, expand
 controls, and the chart data-table disclosures are omitted; the print grid
-replaces the screen tables and mobile cards. The results arrangement carries into
+replaces the screen tables and mobile cards. The home purchase panel prints its
+tables and omits its mobile cards. The results arrangement carries into
 print: the overview and income charts use the full report width, while the tax,
 composition, and debt charts are two-up to save paper. The full-width charts are
 sized for the paper rather than the device, so printing from a phone still fills

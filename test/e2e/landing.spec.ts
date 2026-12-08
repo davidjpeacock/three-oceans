@@ -6,6 +6,15 @@ function chartCard(page: Page, title: string) {
     .filter({ has: page.getByRole("heading", { name: title }) });
 }
 
+async function openFirstHomeSample(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /First home purchase/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "First home purchase" }),
+  ).toBeVisible();
+}
+
 async function chartFill(card: ReturnType<typeof chartCard>) {
   return card.evaluate((figure) => {
     const canvas = figure.querySelector("div[aria-hidden=true]");
@@ -56,6 +65,23 @@ test("lands on the default sample results and switches samples", async ({
       name: "Single renter with a car loan",
     }),
   ).toBeVisible();
+});
+
+test("shows the home purchase schedule as a table on desktop", async ({
+  page,
+}) => {
+  await openFirstHomeSample(page);
+
+  await expect(
+    page.getByRole("table", {
+      name: "Home Buyers' Plan — Participation 1",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", {
+      name: "Home Buyers' Plan — Participation 1",
+    }),
+  ).toBeHidden();
 });
 
 test("shows a debt-only sample without retirement surfaces", async ({
@@ -403,5 +429,59 @@ test.describe("mobile", () => {
       .getByRole("button", { name: "Close expanded chart" })
       .click();
     await expect(dialog).not.toBeVisible();
+  });
+
+  test("shows the home purchase sample as cards without overflow", async ({
+    page,
+  }) => {
+    await openFirstHomeSample(page);
+
+    const cards = page.getByRole("list", {
+      name: "Home Buyers' Plan — Participation 1",
+    });
+    await cards.scrollIntoViewIfNeeded();
+    await expect(cards).toBeVisible();
+    await expect(
+      page.getByRole("table", {
+        name: "Home Buyers' Plan — Participation 1",
+      }),
+    ).toBeHidden();
+    await expect(cards.getByText("2032")).toBeVisible();
+    await expect(cards.getByText("$2,333").first()).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+
+    await page
+      .getByRole("button", {
+        name: "Expand chart: Portfolio balance over time",
+      })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.boundingBox();
+    const viewport = page.viewportSize();
+    if (!box || !viewport) throw new Error("missing dialog geometry");
+    expect(
+      Math.abs(box.x + box.width / 2 - viewport.width / 2),
+    ).toBeLessThanOrEqual(4);
+    expect(
+      Math.abs(box.y + box.height / 2 - viewport.height / 2),
+    ).toBeLessThanOrEqual(4);
+    await dialog
+      .getByRole("button", { name: "Close expanded chart" })
+      .click();
+    await expect(dialog).not.toBeVisible();
+
+    await page.emulateMedia({ media: "print" });
+    await expect(
+      page.getByRole("table", {
+        name: "Home Buyers' Plan — Participation 1",
+      }),
+    ).toBeVisible();
+    await expect(cards).toBeHidden();
   });
 });
