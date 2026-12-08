@@ -5,6 +5,7 @@ const ALWAYS_IN_DRAWDOWN: ReadonlySet<AccountType> = new Set([
   "RRIF",
   "LIRA",
   "LIF",
+  "DC",
 ]);
 
 /**
@@ -18,6 +19,7 @@ export function entersDrawdown(account: Account): boolean {
     case "RRIF":
     case "LIRA":
     case "LIF":
+    case "DC":
       return ALWAYS_IN_DRAWDOWN.has(account.type);
     case "TFSA":
       return account.retirement;

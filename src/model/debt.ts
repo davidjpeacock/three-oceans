@@ -370,6 +370,11 @@ export function annualDebtPayments(
   return payments;
 }
 
+/** Locked DC balances cannot receive freed debt payments. */
+export function acceptsDebtRollover(account: Account): boolean {
+  return !(account.type === "DC" && account.conversion === "LIF");
+}
+
 export function evaluateRolloverMatch(
   accounts: readonly Account[],
   accountTarget: string,
@@ -394,6 +399,7 @@ export function evaluateRolloverMatch(
 
   const matchedAccountIds = accounts
     .filter((account) => {
+      if (!acceptsDebtRollover(account)) return false;
       const accountMatches =
         !hasExplicitAccount ||
         account.id.trim().toLowerCase() === rawAccount.toLowerCase();
@@ -425,12 +431,13 @@ export function allocateDebtRollover(
   match: DebtRolloverMatch,
 ): Record<string, number> {
   const allocations: Record<string, number> = {};
-  if (!(pool > 0) || accounts.length === 0) return allocations;
+  const eligible = accounts.filter(acceptsDebtRollover);
+  if (!(pool > 0) || eligible.length === 0) return allocations;
 
   if (match.isTargeted) {
     if (!match.isValid) return allocations;
 
-    const matched = accounts.filter((account) =>
+    const matched = eligible.filter((account) =>
       match.matchedAccountIds.includes(account.id),
     );
     const totalMatchedBalance = matched.reduce(
@@ -454,10 +461,10 @@ export function allocateDebtRollover(
   // Proportional mode: TFSA cap priority, then starting-balance share.
   let remaining = pool;
   const tfsaMonthlyCap = 7000 / 12;
-  const tfsaAccounts = accounts.filter((account) => account.type === "TFSA");
+  const tfsaAccounts = eligible.filter((account) => account.type === "TFSA");
 
   if (tfsaAccounts.length > 0) {
-    if (accounts.length === tfsaAccounts.length) {
+    if (eligible.length === tfsaAccounts.length) {
       const perTfsa = remaining / tfsaAccounts.length;
       tfsaAccounts.forEach((account) => {
         allocations[account.id] = perTfsa;
@@ -474,20 +481,20 @@ export function allocateDebtRollover(
   }
 
   if (remaining > 0.0001) {
-    const totalStartBalance = accounts.reduce(
+    const totalStartBalance = eligible.reduce(
       (sum, account) => sum + Math.max(0, account.startBalance),
       0,
     );
     if (totalStartBalance > 0) {
-      accounts.forEach((account) => {
+      eligible.forEach((account) => {
         const share =
           Math.max(0, account.startBalance) / totalStartBalance;
         allocations[account.id] =
           (allocations[account.id] ?? 0) + remaining * share;
       });
     } else {
-      const evenShare = remaining / accounts.length;
-      accounts.forEach((account) => {
+      const evenShare = remaining / eligible.length;
+      eligible.forEach((account) => {
         allocations[account.id] =
           (allocations[account.id] ?? 0) + evenShare;
       });

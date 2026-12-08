@@ -21,7 +21,7 @@ function baseScenario(): Scenario {
 }
 
 function account(overrides: Record<string, unknown>): Account {
-  return accountSchema.parse({
+  const base: Record<string, unknown> = {
     id: "a_1",
     name: "Portfolio",
     vehicle: "VEQT",
@@ -30,13 +30,18 @@ function account(overrides: Record<string, unknown>): Account {
     annualReturn: 0.07,
     type: "RRSP",
     ...overrides,
-  });
+  };
+  if (base["type"] === "DC") {
+    base["employerMonthlyContribution"] ??= 0;
+    base["conversion"] ??= "LIF";
+  }
+  return accountSchema.parse(base);
 }
 
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(3);
+    expect(scenario.schemaVersion).toBe(4);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -116,9 +121,35 @@ describe("scenario schema", () => {
 
 describe("drawdown inclusion", () => {
   it("always includes registered retirement accounts", () => {
-    for (const type of ["RRSP", "RRIF", "LIRA", "LIF"] as const) {
+    for (const type of ["RRSP", "RRIF", "LIRA", "LIF", "DC"] as const) {
       expect(entersDrawdown(account({ type }))).toBe(true);
     }
+  });
+
+  it("parses a DC account with employer contributions and a conversion", () => {
+    const parsed = account({
+      type: "DC",
+      employerMonthlyContribution: 250,
+      conversion: "RRSP",
+    });
+    expect(parsed.type).toBe("DC");
+    if (parsed.type === "DC") {
+      expect(parsed.employerMonthlyContribution).toBe(250);
+      expect(parsed.conversion).toBe("RRSP");
+    }
+  });
+
+  it("requires a conversion target on a DC account", () => {
+    const result = accountSchema.safeParse({
+      id: "a_dc",
+      name: "Workplace DC",
+      type: "DC",
+      startBalance: 1000,
+      monthlyContribution: 100,
+      employerMonthlyContribution: 100,
+      annualReturn: 0.05,
+    });
+    expect(result.success).toBe(false);
   });
 
   it("follows the TFSA retirement intent flag", () => {
@@ -257,6 +288,50 @@ describe("validation", () => {
     expect(result.errors[0]).toHaveProperty("message");
   });
 
+  it("applies the LIRA unlock percentage to a locked DC account", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ id: "a_dc", type: "DC", conversion: "LIF" }),
+    ];
+    scenario.you.liraUnlockPercent = 0.25;
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).not.toContain(
+      "liraUnlockNoAccount",
+    );
+  });
+
+  it("warns when an unlock percentage has no locked account", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [account({ id: "a_rrsp", type: "RRSP" })];
+    scenario.you.liraUnlockPercent = 0.25;
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "liraUnlockNoAccount",
+    );
+  });
+
+  it("warns when a locked DC account is the debt rollover target", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ id: "a_dc", type: "DC", conversion: "LIF" }),
+    ];
+    scenario.debts.rollover = {
+      enabled: true,
+      account: "a_dc",
+      vehicle: "Any",
+    };
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "rolloverLockedAccount",
+    );
+  });
+
   it("warns about duplicate ids and dangling references", () => {
     const scenario = baseScenario();
     scenario.accounts = [
@@ -278,12 +353,12 @@ describe("validation", () => {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(3);
+    expect(scenario.schemaVersion).toBe(4);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 4 }),
+      migrate({ ...baseScenario(), schemaVersion: 5 }),
     ).toThrow(ScenarioMigrationError);
   });
 
@@ -296,9 +371,20 @@ describe("migration chain", () => {
     delete legacy["homePurchases"];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(3);
+    expect(scenario.schemaVersion).toBe(4);
     expect(scenario.transfers).toEqual([]);
     expect(scenario.homePurchases).toEqual([]);
+  });
+
+  it("migrates version 3 without changing the scenario shape", () => {
+    const legacy = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    legacy["schemaVersion"] = 3;
+
+    const scenario = migrate(legacy);
+    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.accounts).toEqual([]);
   });
 
   it("migrates version 1 by dropping the unused formatting locale", () => {
@@ -308,7 +394,7 @@ describe("migration chain", () => {
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(3);
+    expect(scenario.schemaVersion).toBe(4);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 

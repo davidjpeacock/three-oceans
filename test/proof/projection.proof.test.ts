@@ -115,6 +115,36 @@ describe("projection proof: closed forms", () => {
       "first-month net flow",
     );
   });
+
+  it("compounds employee and employer DC contributions together", () => {
+    for (const annualReturn of [0, 0.06]) {
+      for (const months of [1, 12, 60]) {
+        const projection = buildProjection(
+          baseScenario({
+            ...NO_EXTENSION,
+            horizon: { length: months, unit: "Months" },
+            accounts: [
+              account("a_1", "DC", {
+                conversion: "LIF",
+                startBalance: 1_000,
+                monthlyContribution: 100,
+                employerMonthlyContribution: 50,
+                annualReturn,
+              }),
+            ],
+          }),
+          TODAY,
+        );
+        for (let month = 1; month <= months; month += 1) {
+          assertProofClose(
+            projection.months[month - 1]?.balances.a_1 ?? 0,
+            compoundBalance(1_000, 150, annualReturn, month),
+            `DC employer balance ${annualReturn}/${month}`,
+          );
+        }
+      }
+    }
+  });
 });
 
 describe("projection proof: event timing", () => {

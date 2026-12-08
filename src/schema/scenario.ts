@@ -1,5 +1,5 @@
 import { liraUnlockCapFor } from "../model/tax-config";
-import { isValidLocalDate } from "../model/dates";
+import { isValidLocalDate, turnedAgeForYear } from "../model/dates";
 import { parseLocalDate } from "../model/parse";
 import { z } from "zod";
 
@@ -8,6 +8,7 @@ export const ACCOUNT_TYPES = [
   "RRIF",
   "LIRA",
   "LIF",
+  "DC",
   "TFSA",
   "FHSA",
   "Non-Registered",
@@ -138,6 +139,16 @@ const lifAccountSchema = z
   .object({ ...accountBaseShape, type: z.literal("LIF") })
   .strict();
 
+const dcAccountSchema = z
+  .object({
+    ...accountBaseShape,
+    type: z.literal("DC"),
+    employerMonthlyContribution: z.number().nonnegative(),
+    /** The drawdown behaviour the plan converts into at retirement. */
+    conversion: z.enum(["LIF", "RRSP"]),
+  })
+  .strict();
+
 const tfsaAccountSchema = z
   .object({
     ...accountBaseShape,
@@ -164,6 +175,7 @@ export const accountSchema = z.discriminatedUnion("type", [
   rrifAccountSchema,
   liraAccountSchema,
   lifAccountSchema,
+  dcAccountSchema,
   tfsaAccountSchema,
   fhsaAccountSchema,
   nonRegisteredAccountSchema,
@@ -295,7 +307,7 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(3),
+    schemaVersion: z.literal(4),
     updatedAt: updatedAtSchema,
     settings: settingsSchema,
     you: youSchema,
@@ -319,6 +331,7 @@ export type ValidationProblemCode =
   | "planEnd"
   | "liraUnlockNoAccount"
   | "liraUnlockCap"
+  | "rolloverLockedAccount"
   | "invalidType"
   | "invalidValue"
   | "tooSmall"
@@ -574,6 +587,23 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     });
   }
 
+  if (
+    scenario.debts.rollover.enabled &&
+    scenario.debts.rollover.account !== "Proportional"
+  ) {
+    const target = scenario.accounts.find(
+      (account) => account.id === scenario.debts.rollover.account,
+    );
+    if (target?.type === "DC" && target.conversion === "LIF") {
+      warnings.push({
+        path: "debts.rollover.account",
+        message: `"${target.name}" is locked and cannot receive debt rollover.`,
+        code: "rolloverLockedAccount",
+        params: { id: target.id, name: target.name },
+      });
+    }
+  }
+
   if (scenario.you.planStartAge >= scenario.you.planEndAge) {
     warnings.push({
       path: "you.planEndAge",
@@ -582,32 +612,62 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     });
   }
 
+  const hasLiraSource = scenario.accounts.some(
+    (account) => account.type === "LIRA" || account.type === "LIF",
+  );
+  const lockedDcSources = scenario.accounts.filter(
+    (account) => account.type === "DC" && account.conversion === "LIF",
+  );
+
   if (
     scenario.you.liraUnlockPercent > 0 &&
-    !scenario.accounts.some(
-      (account) => account.type === "LIRA" || account.type === "LIF",
-    )
+    !hasLiraSource &&
+    lockedDcSources.length === 0
   ) {
     warnings.push({
       path: "you.liraUnlockPercent",
-      message: "A LIRA unlock percentage has no LIRA or LIF account to apply to.",
+      message:
+        "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
       code: "liraUnlockNoAccount",
     });
   }
 
-  const unlockCap = liraUnlockCapFor(
-    scenario.you.lifJurisdiction,
-    scenario.you.liraConversionAge,
+  const unlockCaps: Array<{ age: number; cap: number }> = [];
+  if (hasLiraSource) {
+    unlockCaps.push({
+      age: scenario.you.liraConversionAge,
+      cap: liraUnlockCapFor(
+        scenario.you.lifJurisdiction,
+        scenario.you.liraConversionAge,
+      ),
+    });
+  }
+  if (lockedDcSources.length > 0) {
+    const dcConversionAge = birthDate
+      ? turnedAgeForYear(birthDate, scenario.you.planStartAge)
+      : scenario.you.planStartAge;
+    unlockCaps.push({
+      age: dcConversionAge,
+      cap: liraUnlockCapFor(scenario.you.lifJurisdiction, dcConversionAge),
+    });
+  }
+  const bindingCap = unlockCaps.reduce<{ age: number; cap: number } | null>(
+    (lowest, entry) =>
+      lowest === null || entry.cap < lowest.cap ? entry : lowest,
+    null,
   );
-  if (scenario.you.liraUnlockPercent > unlockCap) {
+  if (
+    bindingCap !== null &&
+    scenario.you.liraUnlockPercent > bindingCap.cap
+  ) {
     warnings.push({
       path: "you.liraUnlockPercent",
-      message: `${scenario.you.lifJurisdiction} permits at most ${Math.round(unlockCap * 100)}% unlocking at conversion age ${scenario.you.liraConversionAge}.`,
+      message: `${scenario.you.lifJurisdiction} permits at most ${Math.round(bindingCap.cap * 100)}% unlocking at conversion age ${bindingCap.age}.`,
       code: "liraUnlockCap",
       params: {
         jurisdiction: scenario.you.lifJurisdiction,
-        percent: Math.round(unlockCap * 100),
-        age: scenario.you.liraConversionAge,
+        percent: Math.round(bindingCap.cap * 100),
+        age: bindingCap.age,
       },
     });
   }
