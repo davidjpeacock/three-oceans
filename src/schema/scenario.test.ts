@@ -36,7 +36,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(2);
+    expect(scenario.schemaVersion).toBe(3);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -131,6 +131,120 @@ describe("drawdown inclusion", () => {
   it("keeps non-registered accounts projection-only in v1", () => {
     expect(entersDrawdown(account({ type: "Non-Registered" }))).toBe(false);
   });
+
+  it("keeps FHSAs projection-only until they are resolved", () => {
+    expect(entersDrawdown(account({ type: "FHSA" }))).toBe(false);
+  });
+});
+
+describe("home purchases and transfers", () => {
+  it("parses an FHSA, an HBP purchase, and a direct transfer", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ id: "a_1", type: "RRSP" }),
+      account({ id: "a_2", type: "FHSA", openedOn: "2024-05" }),
+    ];
+    scenario.homePurchases = [
+      {
+        id: "h_1",
+        date: "2027-06",
+        program: "HBP",
+        account: "a_1",
+        amount: 60_000,
+        repayment: { mode: "minimum" },
+      },
+      {
+        id: "h_2",
+        date: "2027-06",
+        program: "FHSA",
+        account: "a_2",
+        amount: 40_000,
+      },
+    ];
+    scenario.transfers = [
+      {
+        id: "t_1",
+        date: "2028-01",
+        fromAccount: "a_2",
+        toAccount: "a_1",
+        amount: 10_000,
+      },
+    ];
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.data?.accounts).toHaveLength(2);
+    expect(result.data?.homePurchases).toHaveLength(2);
+    expect(result.data?.transfers).toHaveLength(1);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("rejects openedOn on a non-FHSA account", () => {
+    const parsed = accountSchema.safeParse({
+      id: "a_1",
+      name: "RRSP",
+      type: "RRSP",
+      startBalance: 1000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+      openedOn: "2024-05",
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("warns when an HBP withdrawal comes from a non-RRSP account", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [account({ id: "a_1", type: "FHSA" })];
+    scenario.homePurchases = [
+      {
+        id: "h_1",
+        date: "2027-06",
+        program: "HBP",
+        account: "a_1",
+        amount: 10_000,
+        repayment: { mode: "minimum" },
+      },
+    ];
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "homeAccountType",
+    );
+  });
+
+  it("warns about an unsupported transfer direction", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [account({ id: "a_1", type: "RRSP" })];
+    scenario.transfers = [
+      {
+        id: "t_1",
+        date: "2027-06",
+        fromAccount: "a_1",
+        toAccount: "a_1",
+        amount: 1000,
+      },
+    ];
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "transferDirection",
+    );
+  });
+
+  it("warns when an FHSA is opened before the owner turns 18", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ id: "a_1", type: "FHSA", openedOn: "1996-01" }),
+    ];
+
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "fhsaOpenedOn",
+    );
+  });
 });
 
 describe("validation", () => {
@@ -164,13 +278,27 @@ describe("validation", () => {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(2);
+    expect(scenario.schemaVersion).toBe(3);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 3 }),
+      migrate({ ...baseScenario(), schemaVersion: 4 }),
     ).toThrow(ScenarioMigrationError);
+  });
+
+  it("migrates version 2 by adding the empty home arrays", () => {
+    const legacy = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    legacy["schemaVersion"] = 2;
+    delete legacy["transfers"];
+    delete legacy["homePurchases"];
+
+    const scenario = migrate(legacy);
+    expect(scenario.schemaVersion).toBe(3);
+    expect(scenario.transfers).toEqual([]);
+    expect(scenario.homePurchases).toEqual([]);
   });
 
   it("migrates version 1 by dropping the unused formatting locale", () => {
@@ -180,7 +308,7 @@ describe("migration chain", () => {
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(2);
+    expect(scenario.schemaVersion).toBe(3);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 
