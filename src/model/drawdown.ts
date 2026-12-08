@@ -33,6 +33,8 @@ export type DrawdownAccount = {
   readonly qualifier: DrawdownQualifier;
   readonly name: string;
   readonly type: DrawdownAccountType;
+  /** Optional instrument or product label, copied from the scenario account. */
+  readonly vehicle?: string | undefined;
   readonly annualReturn: number;
   readonly initialBalance: number;
   readonly conversionTurnAge: number | null;
@@ -127,6 +129,7 @@ function splitLockedBalance(
       qualifier: qualifiers.locked,
       name: `${account.name} (Locked)`,
       type: "LIRA",
+      vehicle: account.vehicle,
       annualReturn: account.annualReturn,
       initialBalance: startingBalance * lockedShare,
       conversionTurnAge: lockedConversionTurnAge,
@@ -140,6 +143,7 @@ function splitLockedBalance(
     qualifier: qualifiers.unlocked,
     name: `${account.name} (Unlocked)`,
     type: "RRSP",
+    vehicle: account.vehicle,
     annualReturn: account.annualReturn,
     initialBalance: startingBalance * unlockShare,
     conversionTurnAge: unlockedConversionTurnAge,
@@ -212,6 +216,7 @@ function buildDrawdownAccounts(
           qualifier: null,
           name: account.name,
           type: "LIRA",
+          vehicle: account.vehicle,
           annualReturn: account.annualReturn,
           initialBalance: startingBalance,
           conversionTurnAge: firstTurnedAge,
@@ -227,6 +232,7 @@ function buildDrawdownAccounts(
         qualifier: null,
         name: account.name,
         type: "RRSP",
+        vehicle: account.vehicle,
         annualReturn: account.annualReturn,
         initialBalance: startingBalance,
         conversionTurnAge: rrspConversionAge,
@@ -252,6 +258,7 @@ function buildDrawdownAccounts(
       qualifier: null,
       name: account.name,
       type,
+      vehicle: account.vehicle,
       annualReturn: account.annualReturn,
       initialBalance: startingBalance,
       conversionTurnAge,
