@@ -64,6 +64,9 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   sums, and cascading overpayment;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
+- home-purchase schedules: HBP start-year offsets, minimum/custom/none
+  repayment, shortfalls, age-71 spreading, repeat participation, FHSA deadlines,
+  and transfer conservation;
 - time determinism and clock-boundary fixtures.
 
 ## 2. Property tests
@@ -84,6 +87,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - **Capacity:** finite non-negative figures; target state matches the shortfall
   list; sorted shortfall years; solve caps respected; deterministic output; and
   capacity never falls as contributions rise.
+- **Home purchases:** non-negative schedule values, row continuity, full recovery
+  through repayments plus shortfalls, and transfer conservation with no income.
 
 Runs default to seed `20261130`. Override with:
 
@@ -117,6 +122,9 @@ changing an invariant.
   bracket completeness at the solver's upper bound, terminal-balance
   monotonicity in the target, and shortfall flags derived from the documented
   criterion in today's dollars.
+- **Home purchases:** the statutory start-year offset across the year domain, the
+  repayment recurrence for minimum/custom/none, row continuity and full recovery,
+  the FHSA earliest-trigger deadline, and transfer conservation.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
