@@ -22,9 +22,11 @@ export type AccountDraft = {
   vehicle: string;
   startBalance: string;
   monthlyContribution: string;
+  employerMonthlyContribution: string;
   annualReturn: string;
   retirement: boolean;
   openedOn: string;
+  conversion: "LIF" | "RRSP" | "";
 };
 
 export type LoanDraft = {
@@ -79,7 +81,7 @@ export type HomePurchaseDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 3;
+  schemaVersion: 4;
   updatedAt: string;
   identity: {
     birthDate: string;
@@ -142,9 +144,13 @@ const accountDraftSchema = z
     vehicle: text,
     startBalance: text,
     monthlyContribution: text,
+    employerMonthlyContribution: text.default(""),
     annualReturn: text,
     retirement: z.boolean(),
     openedOn: text.default(""),
+    conversion: z
+      .union([z.literal("LIF"), z.literal("RRSP"), z.literal("")])
+      .default(""),
   })
   .strict();
 
@@ -216,8 +222,8 @@ const planDraftSchema = z
     // Drafts written before the schema bump still load; the candidate always
     // uses the current schema version.
     schemaVersion: z
-      .union([z.literal(1), z.literal(2), z.literal(3)])
-      .transform(() => 3 as const),
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+      .transform(() => 4 as const),
     updatedAt: text,
     identity: z
       .object({
@@ -287,7 +293,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 3,
+    schemaVersion: 4,
     updatedAt: nowIso,
     identity: {
       birthDate: "",
@@ -331,7 +337,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 3,
+    schemaVersion: 4,
     updatedAt: scenario.updatedAt,
     identity: {
       birthDate: scenario.you.birthDate,
@@ -362,10 +368,15 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       vehicle: trimOrEmpty(account.vehicle),
       startBalance: moneyText(account.startBalance),
       monthlyContribution: moneyText(account.monthlyContribution),
+      employerMonthlyContribution:
+        account.type === "DC"
+          ? moneyText(account.employerMonthlyContribution)
+          : "",
       annualReturn: percentText(account.annualReturn),
       retirement:
         account.type === "TFSA" ? account.retirement : false,
       openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
+      conversion: account.type === "DC" ? account.conversion : "",
     })),
     debts: {
       loans: scenario.debts.loans.map((loan) => ({
@@ -490,6 +501,18 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   const vehicle = account.vehicle.trim();
   if (vehicle) base["vehicle"] = vehicle;
 
+  if (account.type === "DC") {
+    return {
+      ...base,
+      type: "DC",
+      employerMonthlyContribution: amountField(
+        account.employerMonthlyContribution,
+        "zero",
+      ),
+      conversion: account.conversion,
+    };
+  }
+
   if (account.type === "TFSA") {
     return { ...base, type: "TFSA", retirement: account.retirement };
   }
@@ -523,11 +546,18 @@ function buildCandidate(
       });
       return [];
     }
+    if (account.type === "DC" && !account.conversion) {
+      errors.push({
+        path: `accounts.${index}.conversion`,
+        message: messages.validation.chooseDcConversion,
+      });
+      return [];
+    }
     return [accountCandidate(account)];
   });
 
   const candidate = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     updatedAt: draft.updatedAt,
     settings: { currency: "CAD" },
     you: {
@@ -911,9 +941,11 @@ export function newAccountDraft(id: string): AccountDraft {
     vehicle: "",
     startBalance: "",
     monthlyContribution: "0",
+    employerMonthlyContribution: "0",
     annualReturn: "",
     retirement: true,
     openedOn: "",
+    conversion: "",
   };
 }
 

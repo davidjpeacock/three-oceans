@@ -32,6 +32,11 @@ export const en = {
       description:
         "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
     },
+    "workplace-dc-pension": {
+      name: "Workplace DC pension",
+      description:
+        "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
+    },
     "retiring-with-mortgage": {
       name: "Retiring with a mortgage",
       description:
@@ -121,10 +126,11 @@ export const en = {
     scopeHeading: "What it does not model",
     scope: [
       "Single-individual model; no spousal income splitting or survivor benefits.",
-      "Drawdown covers registered retirement accounts, TFSAs, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are a future modelling feature.",
+      "Drawdown covers registered retirement accounts, TFSAs, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are a future modelling feature.",
       "Ontario Health Premium thresholds are nominal and not inflation-indexed.",
       "Global RRSP/LIRA conversion ages; no partial conversions or per-account maturity dates. Split accounts if different dates are required.",
-      "LIRA unlocking is modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
+      "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers and annuity purchases are not modelled.",
+      "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
       "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion.",
       "LIF maximum schedules and CRA factors use fixed tables; verify against the applicable jurisdiction.",
       "Age credit, pension income credit, and provincial low-income reductions are not modelled, making tax estimates slightly conservative.",
@@ -140,6 +146,11 @@ export const en = {
         term: "LIRA / LIF",
         definition:
           "A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and maximums set by the jurisdiction.",
+      },
+      {
+        term: "DC pension",
+        definition:
+          "A defined-contribution pension plan. Employee and employer contributions accumulate, then the balance converts to a LIF or an unlocked RRSP at retirement.",
       },
       {
         term: "TFSA",
@@ -308,15 +319,18 @@ export const en = {
     invalidType: "enter a valid value.",
     invalidValue: "choose a valid option.",
     chooseAccountType: "Choose an account type.",
+    chooseDcConversion: "Choose how the DC pension converts at retirement.",
     draftNotReadable: "The saved draft is not readable.",
     problems: {
       duplicateId: (id: string) => `Duplicate id "${id}".`,
       unknownAccount: (id: string) => `Unknown account id "${id}".`,
+      rolloverLockedAccount: (name: string) =>
+        `The locked DC pension "${name}" cannot receive debt rollover.`,
       unknownLoan: (id: string) => `Unknown loan id "${id}".`,
       planEnd:
         "Plan end age must be later than the plan start age.",
       liraUnlockNoAccount:
-        "A LIRA unlock percentage has no LIRA or LIF account to apply to.",
+        "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
       liraUnlockCap: (
         jurisdiction: string,
         percent: number,
@@ -398,6 +412,8 @@ export const en = {
       vehicle: "Vehicle",
       startBalance: "Starting balance",
       monthlyContribution: "Monthly contribution",
+      employerMonthlyContribution: "Employer contribution",
+      conversion: "Retirement conversion",
       annualReturn: "Annual return",
       retirement: "Retirement intent",
     },
@@ -970,6 +986,9 @@ export const en = {
       vehicle: "Vehicle or product (optional)",
       startBalance: "Starting balance",
       monthlyContribution: "Monthly contribution",
+      employeeContribution: "Your monthly contribution",
+      employerContribution: "Employer monthly contribution",
+      dcConversion: "At retirement, convert to",
       annualReturn: "Annual return (%)",
       openedOn: "First FHSA opened (YYYY-MM)",
       tfsaRetirement: "This TFSA is earmarked for retirement",
@@ -1005,7 +1024,8 @@ export const en = {
       province: "Selects the tax rules.",
       lifJurisdiction:
         "Can be federal even when residence is provincial.",
-      liraUnlock: "Capped by jurisdiction and conversion age.",
+      liraUnlock:
+        "Capped by jurisdiction and conversion age; applies to LIRAs and locked DC balances.",
       planStartAge:
         "50–109. Once your age today reaches this value, drawdown starts January 1 of next year.",
       rrspConversion: "Age at which RRSPs are treated as RRIF income.",
@@ -1019,6 +1039,10 @@ export const en = {
         "For display and debt-rollover matching; no tax meaning.",
       monthlyContribution:
         "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
+      employerContribution:
+        "Paid by the employer. Included in the balance and portfolio cash flow; the extra-contribution solver leaves it fixed.",
+      dcConversion:
+        "LIF uses your LIF jurisdiction and LIRA unlock percentage. RRSP treats the balance as an unlocked RRSP until the RRSP conversion age.",
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
       monthlyTopUp: "Extra payment added to the debt pool.",
@@ -1041,6 +1065,7 @@ export const en = {
       province: "Choose a province",
       jurisdiction: "Choose a jurisdiction",
       accountType: "Choose a type",
+      dcConversion: "Choose a conversion",
       account: "Choose an account",
     },
     options: {
@@ -1052,6 +1077,10 @@ export const en = {
       months: "Months",
       hbp: "Home Buyers' Plan (RRSP)",
       fhsa: "FHSA qualifying withdrawal",
+      dcLif: "LIF — locked",
+      dcRrsp: "RRSP — unlocked",
+      lockedRolloverTarget:
+        "locked DC pension — cannot receive rollover",
       minimum: "Minimum required",
       custom: "Custom annual amount",
       none: "Repay nothing",
@@ -1084,13 +1113,14 @@ export const en = {
     noHomePurchases: "No home purchases added yet.",
     noTransfers: "No transfers added yet.",
     emptyAccounts:
-      "No accounts yet. Add an RRSP, TFSA, FHSA, LIRA, LIF, RRIF, or taxable account to start the projection.",
+      "No accounts yet. Add an RRSP, TFSA, FHSA, LIRA, LIF, DC pension, RRIF, or taxable account to start the projection.",
     accountLegalHint: "This is the account's legal identity, not a label.",
     accountTypeHints: {
       RRSP: "Registered retirement savings plan.",
       RRIF: "Registered retirement income fund.",
       LIRA: "Locked-in retirement account.",
       LIF: "Life income fund.",
+      DC: "Defined contribution pension plan. Employee and employer contributions accumulate; the balance converts at retirement.",
       TFSA: "Tax-free savings account.",
       FHSA: "First Home Savings Account. Projection-only; transfer or withdraw before drawdown.",
       "Non-Registered": "Taxable account. Projection-only in v1.",

@@ -64,6 +64,60 @@ describe("form draft evaluation", () => {
     );
   });
 
+  it("requires a DC conversion target", () => {
+    const draft = createBlankDraft(NOW);
+    draft.identity.birthDate = "1978-05-15";
+    draft.identity.province = "ON";
+    draft.identity.lifJurisdiction = "ON";
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        employerMonthlyContribution: "100",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual(
+      expect.arrayContaining([
+        {
+          path: "accounts.0.conversion",
+          message: "Choose how the DC pension converts at retirement.",
+        },
+      ]),
+    );
+  });
+
+  it("maps DC employer contributions and conversion to the scenario", () => {
+    const draft = createBlankDraft(NOW);
+    draft.identity.birthDate = "1978-05-15";
+    draft.identity.province = "ON";
+    draft.identity.lifJurisdiction = "ON";
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        monthlyContribution: "100",
+        employerMonthlyContribution: "50",
+        conversion: "RRSP",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]).toMatchObject({
+      type: "DC",
+      employerMonthlyContribution: 50,
+      conversion: "RRSP",
+    });
+  });
+
   it("treats blank contributions as zero but requires a balance", () => {
     const draft = createBlankDraft(NOW);
     draft.identity.birthDate = "1978-05-15";
@@ -149,10 +203,12 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(3);
+      expect(parsed.draft.schemaVersion).toBe(4);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);
       expect(parsed.draft.accounts[0]?.openedOn).toBe("");
+      expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");
+      expect(parsed.draft.accounts[0]?.conversion).toBe("");
     }
   });
 });

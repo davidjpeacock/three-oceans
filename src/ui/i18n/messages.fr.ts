@@ -27,6 +27,11 @@ export const fr: Messages = {
       description:
         "Une rente immobilisée d'un ancien employeur, un nouveau REER et un petit CELI.",
     },
+    "workplace-dc-pension": {
+      name: "Rente CD en milieu de travail",
+      description:
+        "Un régime de retraite à cotisations déterminées avec cotisations de l'employeur, un petit CELI et une conversion en FRV immobilisé à la retraite.",
+    },
     "retiring-with-mortgage": {
       name: "Retraite avec un prêt hypothécaire",
       description:
@@ -206,10 +211,11 @@ export const fr: Messages = {
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
       "Modèle pour une seule personne ; aucun fractionnement du revenu entre conjoints ni prestations de survivant.",
-      "Le décaissement couvre les comptes de retraite enregistrés, les CELI et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; l'ordre des gains en capital, des dividendes et des intérêts est une fonction de modélisation à venir.",
+      "Le décaissement couvre les comptes de retraite enregistrés, les CELI, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; l'ordre des gains en capital, des dividendes et des intérêts est une fonction de modélisation à venir.",
       "Les seuils du Régime de santé de l'Ontario sont nominaux et ne sont pas indexés à l'inflation.",
       "Âges de conversion REER/CRI globaux ; aucune conversion partielle ni date d'échéance par compte. Séparez les comptes si des dates différentes sont nécessaires.",
-      "Le déblocage d'un CRI est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
+      "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR et l'achat de rentes ne sont pas modélisés.",
+      "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
       "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année.",
       "Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
       "Le crédit en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés, ce qui rend les estimations fiscales légèrement prudentes.",
@@ -225,6 +231,11 @@ export const fr: Messages = {
         term: "CRI / FRV",
         definition:
           "Un compte de retraite immobilisé, et le fonds de revenu viager qu'il peut devenir. Les retraits d'un FRV sont assujettis à des minimums et des maximums annuels fixés par la juridiction.",
+      },
+      {
+        term: "Rente CD",
+        definition:
+          "Un régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur s'accumulent, puis le solde se convertit en FRV ou en REER non immobilisé à la retraite.",
       },
       {
         term: "CELI",
@@ -677,6 +688,9 @@ export const fr: Messages = {
       vehicle: "Véhicule ou produit (facultatif)",
       startBalance: "Solde de départ",
       monthlyContribution: "Cotisation mensuelle",
+      employeeContribution: "Votre cotisation mensuelle",
+      employerContribution: "Cotisation mensuelle de l'employeur",
+      dcConversion: "À la retraite, convertir en",
       annualReturn: "Rendement annuel (%)",
       openedOn: "Premier CELIAPP ouvert (AAAA-MM)",
       tfsaRetirement: "Ce CELI est réservé à la retraite",
@@ -712,7 +726,8 @@ export const fr: Messages = {
       province: "Détermine les règles fiscales.",
       lifJurisdiction:
         "Peut être fédérale même si la résidence est provinciale.",
-      liraUnlock: "Plafonné selon la juridiction et l'âge de conversion.",
+      liraUnlock:
+        "Plafonné selon la juridiction et l'âge de conversion; s'applique aux CRI et aux soldes CD immobilisés.",
       planStartAge:
         "50 à 109. Lorsque votre âge atteint cette valeur, le décaissement commence le 1er janvier suivant.",
       rrspConversion: "Âge auquel les REER sont traités comme un revenu de FERR.",
@@ -727,6 +742,10 @@ export const fr: Messages = {
         "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
       monthlyContribution:
         "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
+      employerContribution:
+        "Payée par l'employeur. Incluse dans le solde et les flux de trésorerie du portefeuille; le solveur de cotisation supplémentaire la laisse fixe.",
+      dcConversion:
+        "FRV utilise votre juridiction de FRV et votre pourcentage de déblocage du CRI. REER traite le solde comme un REER non immobilisé jusqu'à l'âge de conversion du REER.",
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
       monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
@@ -750,6 +769,7 @@ export const fr: Messages = {
       province: "Choisissez une province",
       jurisdiction: "Choisissez une juridiction",
       accountType: "Choisissez un type",
+      dcConversion: "Choisissez une conversion",
       account: "Choisissez un compte",
     },
     options: {
@@ -761,6 +781,10 @@ export const fr: Messages = {
       months: "Mois",
       hbp: "Régime d'accession à la propriété (REER)",
       fhsa: "Retrait admissible d'un CELIAPP",
+      dcLif: "FRV — immobilisé",
+      dcRrsp: "REER — non immobilisé",
+      lockedRolloverTarget:
+        "rente CD immobilisée — ne peut pas recevoir de réaffectation",
       minimum: "Minimum requis",
       custom: "Montant annuel personnalisé",
       none: "Ne rien rembourser",
@@ -797,7 +821,7 @@ export const fr: Messages = {
     noHomePurchases: "Aucun achat de propriété ajouté pour l'instant.",
     noTransfers: "Aucun transfert ajouté pour l'instant.",
     emptyAccounts:
-      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CELIAPP, un CRI, un FRV, un FERR ou un compte imposable pour commencer la projection.",
+      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CELIAPP, un CRI, un FRV, une rente CD, un FERR ou un compte imposable pour commencer la projection.",
     accountLegalHint:
       "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
     accountTypeHints: {
@@ -805,6 +829,7 @@ export const fr: Messages = {
       RRIF: "Fonds enregistré de revenu de retraite.",
       LIRA: "Compte de retraite immobilisé.",
       LIF: "Fonds de revenu viager.",
+      DC: "Régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur s'accumulent; le solde se convertit à la retraite.",
       TFSA: "Compte d'épargne libre d'impôt.",
       FHSA:
         "Compte d'épargne libre d'impôt pour l'achat d'une première propriété. Projection seulement; transférez ou retirez avant le décaissement.",
@@ -1147,6 +1172,8 @@ export const fr: Messages = {
     invalidType: "entrez une valeur valide.",
     invalidValue: "choisissez une option valide.",
     chooseAccountType: "Choisissez un type de compte.",
+    chooseDcConversion:
+      "Choisissez comment la rente CD se convertit à la retraite.",
     draftNotReadable: "Le brouillon enregistré n'est pas lisible.",
     field: "Champ",
     plan: "Plan",
@@ -1154,10 +1181,12 @@ export const fr: Messages = {
       duplicateId: (id: string) => `Identifiant en double « ${id} ».`,
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
+      rolloverLockedAccount: (name: string) =>
+        `La rente CD immobilisée « ${name} » ne peut pas recevoir de réaffectation de dette.`,
       planEnd:
         "L'âge de fin du plan doit être postérieur à l'âge de début.",
       liraUnlockNoAccount:
-        "Un pourcentage de déblocage du CRI n'a aucun compte CRI ou FRV auquel s'appliquer.",
+        "Un pourcentage de déblocage du CRI n'a aucun compte CRI, FRV ou CD immobilisé auquel s'appliquer.",
       liraUnlockCap: (
         jurisdiction: string,
         percent: number,
@@ -1238,6 +1267,8 @@ export const fr: Messages = {
       vehicle: "Véhicule",
       startBalance: "Solde de départ",
       monthlyContribution: "Cotisation mensuelle",
+      employerMonthlyContribution: "Cotisation de l'employeur",
+      conversion: "Conversion à la retraite",
       annualReturn: "Rendement annuel",
       retirement: "Intention de retraite",
     },

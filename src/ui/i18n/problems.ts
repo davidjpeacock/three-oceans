@@ -24,6 +24,8 @@ export function problemDetail(
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":
       return copy.unknownLoan(param(problem, "id"));
+    case "rolloverLockedAccount":
+      return copy.rolloverLockedAccount(param(problem, "name"));
     case "planEnd":
       return copy.planEnd;
     case "liraUnlockNoAccount":
