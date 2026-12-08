@@ -40,6 +40,33 @@ function transferTreatment(
   return "other";
 }
 
+function Metric({
+  label,
+  value,
+  text = false,
+  wide = false,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly text?: boolean;
+  readonly wide?: boolean;
+}) {
+  return (
+    <div
+      className={[
+        styles.metric,
+        text ? styles.metricText : "",
+        wide ? styles.metricWide : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
 function HbpRepaymentCard({
   row,
   participation,
@@ -77,14 +104,11 @@ function HbpRepaymentCard({
         </p>
       ) : null}
       <dl className={styles.metrics}>
-        <div className={styles.metric}>
-          <dt>{copy.designated}</dt>
-          <dd>{format.money(row.designated)}</dd>
-        </div>
-        <div className={styles.metric}>
-          <dt>{copy.balance}</dt>
-          <dd>{format.money(row.balanceEnd)}</dd>
-        </div>
+        <Metric
+          label={copy.designated}
+          value={format.money(row.designated)}
+        />
+        <Metric label={copy.balance} value={format.money(row.balanceEnd)} />
       </dl>
       <button
         type="button"
@@ -108,14 +132,14 @@ function HbpRepaymentCard({
         >
           <p className={styles.detailIntro}>{copy.detailIntro(label)}</p>
           <dl className={styles.metrics}>
-            <div className={styles.metric}>
-              <dt>{copy.required}</dt>
-              <dd>{format.money(row.required)}</dd>
-            </div>
-            <div className={styles.metric}>
-              <dt>{copy.shortfall}</dt>
-              <dd>{format.money(row.shortfall)}</dd>
-            </div>
+            <Metric
+              label={copy.required}
+              value={format.money(row.required)}
+            />
+            <Metric
+              label={copy.shortfall}
+              value={format.money(row.shortfall)}
+            />
           </dl>
         </div>
       ) : null}
@@ -141,14 +165,14 @@ function HbpTotalCard({
         <p className={styles.year}>{copy.total}</p>
       </header>
       <dl className={styles.metrics}>
-        <div className={styles.metric}>
-          <dt>{copy.designated}</dt>
-          <dd>{format.money(participation.totalDesignated)}</dd>
-        </div>
-        <div className={styles.metric}>
-          <dt>{copy.hbpEnding}</dt>
-          <dd>{format.money(participation.endingBalance)}</dd>
-        </div>
+        <Metric
+          label={copy.designated}
+          value={format.money(participation.totalDesignated)}
+        />
+        <Metric
+          label={copy.hbpEnding}
+          value={format.money(participation.endingBalance)}
+        />
       </dl>
       <button
         type="button"
@@ -174,14 +198,14 @@ function HbpTotalCard({
             {copy.detailIntro(copy.total)}
           </p>
           <dl className={styles.metrics}>
-            <div className={styles.metric}>
-              <dt>{copy.shortfall}</dt>
-              <dd>{format.money(participation.totalShortfall)}</dd>
-            </div>
-            <div className={styles.metric}>
-              <dt>{copy.withdrawn}</dt>
-              <dd>{format.money(participation.totalWithdrawn)}</dd>
-            </div>
+            <Metric
+              label={copy.shortfall}
+              value={format.money(participation.totalShortfall)}
+            />
+            <Metric
+              label={copy.withdrawn}
+              value={format.money(participation.totalWithdrawn)}
+            />
           </dl>
         </div>
       ) : null}
@@ -210,10 +234,10 @@ function FhsaWithdrawalCard({
         <p className={styles.year}>{label}</p>
       </header>
       <dl className={styles.metrics}>
-        <div className={styles.metric}>
-          <dt>{copy.transferAmount}</dt>
-          <dd>{format.money(withdrawal.amount)}</dd>
-        </div>
+        <Metric
+          label={copy.transferAmount}
+          value={format.money(withdrawal.amount)}
+        />
       </dl>
       <button
         type="button"
@@ -237,10 +261,11 @@ function FhsaWithdrawalCard({
         >
           <p className={styles.detailIntro}>{copy.detailIntro(label)}</p>
           <dl className={styles.metrics}>
-            <div className={styles.metric}>
-              <dt>{copy.from}</dt>
-              <dd>{accountName(view, withdrawal.account)}</dd>
-            </div>
+            <Metric
+              label={copy.from}
+              value={accountName(view, withdrawal.account)}
+              text
+            />
           </dl>
         </div>
       ) : null}
@@ -269,10 +294,10 @@ function TransferCard({
         <p className={styles.year}>{label}</p>
       </header>
       <dl className={styles.metrics}>
-        <div className={styles.metric}>
-          <dt>{copy.transferAmount}</dt>
-          <dd>{format.money(transfer.amount)}</dd>
-        </div>
+        <Metric
+          label={copy.transferAmount}
+          value={format.money(transfer.amount)}
+        />
       </dl>
       <button
         type="button"
@@ -296,18 +321,22 @@ function TransferCard({
         >
           <p className={styles.detailIntro}>{copy.detailIntro(label)}</p>
           <dl className={styles.metrics}>
-            <div className={styles.metric}>
-              <dt>{copy.transferFrom}</dt>
-              <dd>{accountName(view, transfer.fromAccount)}</dd>
-            </div>
-            <div className={styles.metric}>
-              <dt>{copy.transferTo}</dt>
-              <dd>{accountName(view, transfer.toAccount)}</dd>
-            </div>
-            <div className={`${styles.metric} ${styles.metricWide}`}>
-              <dt>{copy.transferTreatment}</dt>
-              <dd>{copy.treatment[transferTreatment(view, transfer)]}</dd>
-            </div>
+            <Metric
+              label={copy.transferFrom}
+              value={accountName(view, transfer.fromAccount)}
+              text
+            />
+            <Metric
+              label={copy.transferTo}
+              value={accountName(view, transfer.toAccount)}
+              text
+            />
+            <Metric
+              label={copy.transferTreatment}
+              value={copy.treatment[transferTreatment(view, transfer)]}
+              text
+              wide
+            />
           </dl>
         </div>
       ) : null}
