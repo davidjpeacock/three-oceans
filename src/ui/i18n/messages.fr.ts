@@ -42,6 +42,11 @@ export const fr: Messages = {
       description:
         "Un CELIAPP et un retrait du RAP d'un REER financent une première propriété, avec un petit transfert de CELIAPP et un échéancier de remboursement du RAP sur 15 ans.",
     },
+    "first-home-near-retirement": {
+      name: "Premier achat près de la retraite",
+      description:
+        "Un premier achat tardif financé par un CELIAPP et un retrait de 60 000 $ du RAP, dont les remboursements chevauchent une retraite anticipée et un portefeuille REER/CELI plus important.",
+    },
   },
   meta: {
     title: "Three Oceans — Guide canadien de la retraite et de l'endettement",
@@ -519,6 +524,16 @@ export const fr: Messages = {
       },
       fhsaRemaining: "Solde CELIAPP restant",
       noFhsa: "Aucun retrait ni transfert de CELIAPP.",
+      showDetails: "Afficher les détails",
+      hideDetails: "Masquer les détails",
+      detailToggleAria: (open: boolean, label: string) =>
+        `${open ? "Masquer" : "Afficher"} les détails pour ${label}`,
+      detailAria: (label: string) => `Détails pour ${label}`,
+      detailIntro: (label: string) => `Détail supplémentaire pour ${label}.`,
+      duringDrawdown: "Pendant le décaissement",
+      overlapsDrawdown: "Chevauchement avec le décaissement",
+      overlapsDrawdownRange: (first: number, last: number) =>
+        `${first}–${last}`,
       transferDate: "Date",
       transferFrom: "De",
       transferTo: "Vers",

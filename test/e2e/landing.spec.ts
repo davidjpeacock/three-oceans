@@ -6,13 +6,17 @@ function chartCard(page: Page, title: string) {
     .filter({ has: page.getByRole("heading", { name: title }) });
 }
 
-async function openFirstHomeSample(page: Page) {
+async function openSample(page: Page, name: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();
-  await page.getByRole("button", { name: /First home purchase/ }).click();
+  await page.getByRole("button", { name: new RegExp(name) }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "First home purchase" }),
+    page.getByRole("heading", { level: 1, name }),
   ).toBeVisible();
+}
+
+async function openFirstHomeSample(page: Page) {
+  await openSample(page, "First home purchase");
 }
 
 async function chartFill(card: ReturnType<typeof chartCard>) {
@@ -449,6 +453,16 @@ test.describe("mobile", () => {
     await expect(cards.getByText("2032")).toBeVisible();
     await expect(cards.getByText("$2,333").first()).toBeVisible();
 
+    const firstCard = cards.getByRole("listitem").first();
+    await firstCard
+      .getByRole("button", { name: /Show details/ })
+      .click();
+    await expect(firstCard.getByRole("region")).toBeVisible();
+    await expect(firstCard.getByText("Required")).toBeVisible();
+    await expect(
+      firstCard.getByRole("button", { name: /Hide details/ }),
+    ).toHaveAttribute("aria-expanded", "true");
+
     const overflow = await page.evaluate(() => ({
       body: document.body.scrollWidth,
       viewport: window.innerWidth,
@@ -465,12 +479,25 @@ test.describe("mobile", () => {
     const box = await dialog.boundingBox();
     const viewport = page.viewportSize();
     if (!box || !viewport) throw new Error("missing dialog geometry");
+    expect(box.x).toBeGreaterThanOrEqual(8);
+    expect(box.y).toBeGreaterThanOrEqual(8);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width - 8);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 8);
     expect(
       Math.abs(box.x + box.width / 2 - viewport.width / 2),
     ).toBeLessThanOrEqual(4);
     expect(
       Math.abs(box.y + box.height / 2 - viewport.height / 2),
     ).toBeLessThanOrEqual(4);
+    const border = await dialog.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        width: Number.parseFloat(style.borderTopWidth),
+        radius: Number.parseFloat(style.borderTopLeftRadius),
+      };
+    });
+    expect(border.width).toBeGreaterThan(0);
+    expect(border.radius).toBeGreaterThan(0);
     await dialog
       .getByRole("button", { name: "Close expanded chart" })
       .click();
@@ -483,5 +510,26 @@ test.describe("mobile", () => {
       }),
     ).toBeVisible();
     await expect(cards).toBeHidden();
+  });
+
+  test("marks HBP repayment years that overlap drawdown", async ({
+    page,
+  }) => {
+    await openSample(page, "First home near retirement");
+
+    const cards = page.getByRole("list", {
+      name: "Home Buyers' Plan — Participation 1",
+    });
+    await cards.scrollIntoViewIfNeeded();
+    await expect(cards).toBeVisible();
+    await expect(page.getByText("Drawdown overlap")).toBeVisible();
+    await expect(page.getByText("2036–2046")).toBeVisible();
+    await expect(cards.getByText("During drawdown")).toHaveCount(11);
+
+    const overflow = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
   });
 });
