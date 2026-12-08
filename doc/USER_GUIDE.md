@@ -27,7 +27,10 @@ The glossary and translation review rules are in [I18N.md](I18N.md).
 The app opens on the **Public-sector pension** sample results, so the summary
 cards, timeline, and charts are visible immediately. The gallery also includes
 an **Already retired** sample with a RRIF, CPP, and OAS already in force, which
-starts the drawdown from today's balances. The header is the main navigation:
+starts the drawdown from today's balances, and a **First home purchase** sample
+that combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan
+withdrawal, a small FHSA rollover, and the 15-year HBP repayment schedule. The
+header is the main navigation:
 
 - **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
   plan** when one exists, then the **Sample scenarios** list and **Browse all

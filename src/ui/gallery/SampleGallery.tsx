@@ -81,6 +81,10 @@ function sampleFacts(
     facts.push(copy.pensions(scenario.pensions.length));
   }
 
+  if (scenario.homePurchases.length > 0) {
+    facts.push(copy.homePurchases(scenario.homePurchases.length));
+  }
+
   return facts;
 }
 
