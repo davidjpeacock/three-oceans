@@ -42,6 +42,11 @@ export const en = {
       description:
         "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     },
+    "first-home-purchase": {
+      name: "First home purchase",
+      description:
+        "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
+    },
   } as Readonly<Record<string, SampleCopy>>,
   meta: {
     title: "Three Oceans — Canadian Retirement & Debt Wayfinder",
@@ -1149,6 +1154,8 @@ export const en = {
     debts: (count: number) => `${count} ${count === 1 ? "debt" : "debts"}`,
     pensions: (count: number) =>
       `${count} DB ${count === 1 ? "pension" : "pensions"}`,
+    homePurchases: (count: number) =>
+      `${count} ${count === 1 ? "home purchase" : "home purchases"}`,
     noAccounts: "No accounts yet",
     debtPayoffFocus: "debt payoff focus",
     retirementAt: (age: number) => `retirement at ${age}`,

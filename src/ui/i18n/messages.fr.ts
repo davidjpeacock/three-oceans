@@ -37,6 +37,11 @@ export const fr: Messages = {
       description:
         "Un FERR, le RPC et la SV déjà en vigueur, avec un décaissement à partir des soldes d'aujourd'hui.",
     },
+    "first-home-purchase": {
+      name: "Premier achat de propriété",
+      description:
+        "Un CELIAPP et un retrait du RAP d'un REER financent une première propriété, avec un petit transfert de CELIAPP et un échéancier de remboursement du RAP sur 15 ans.",
+    },
   },
   meta: {
     title: "Three Oceans — Guide canadien de la retraite et de l'endettement",
@@ -415,6 +420,8 @@ export const fr: Messages = {
     debts: (count: number) => `${count} ${count === 1 ? "dette" : "dettes"}`,
     pensions: (count: number) =>
       `${count} ${count === 1 ? "rente PD" : "rentes PD"}`,
+    homePurchases: (count: number) =>
+      `${count} ${count === 1 ? "achat de propriété" : "achats de propriété"}`,
     noAccounts: "Aucun compte pour l'instant",
     debtPayoffFocus: "axé sur le remboursement de dettes",
     retirementAt: (age: number) => `retraite à ${age} ans`,

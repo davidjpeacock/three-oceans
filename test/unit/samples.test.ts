@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildDebtModel } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
+import { buildHomeModel } from "../../src/model/home";
 import { buildProjection } from "../../src/model/projection";
 import { buildTimeline } from "../../src/model/timeline";
 import { SAMPLE_SCENARIOS } from "../../src/schema/samples";
@@ -31,6 +32,25 @@ describe("sample scenarios", () => {
       );
       expect(roundTripped).toEqual(sample.scenario);
     }
+  });
+
+  it("models the first-home-purchase sample", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "first-home-purchase",
+    );
+    if (!sample) throw new Error("missing first-home-purchase sample");
+
+    const home = buildHomeModel(sample.scenario, TODAY);
+    expect(home.hbp.participations).toHaveLength(1);
+    expect(home.hbp.participations[0]?.startYear).toBe(2032);
+    expect(home.hbp.participations[0]?.rows[0]?.required).toBeCloseTo(
+      35000 / 15,
+      6,
+    );
+    expect(home.fhsa.withdrawals).toHaveLength(1);
+    expect(home.fhsa.deadlines[0]?.deadlineYear).toBe(2028);
+    expect(home.transfers).toHaveLength(1);
+    expect(home.problems).toEqual([]);
   });
 
   it("opens the already-retired sample from today's balances", () => {
