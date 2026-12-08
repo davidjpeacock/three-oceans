@@ -557,16 +557,19 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
         rowNumber(row, "pension.total") +
         rowNumber(row, "series.lifDraw") +
         rowNumber(row, "series.rrifDraw") +
-        rowNumber(row, "series.rrspDraw");
+        rowNumber(row, "series.rrspDraw") +
+        rowNumber(row, "series.unlockedLiraDraw");
       const withdrawalTotal =
         rowNumber(row, "series.lifDraw") +
         rowNumber(row, "series.rrifDraw") +
         rowNumber(row, "series.rrspDraw") +
+        rowNumber(row, "series.unlockedLiraDraw") +
         rowNumber(row, "series.tfsaDraw");
       const endingTotal =
         rowNumber(row, "series.lifEndBalance") +
         rowNumber(row, "series.rrifEndBalance") +
         rowNumber(row, "series.rrspEndBalance") +
+        rowNumber(row, "series.unlockedLiraEndBalance") +
         rowNumber(row, "series.tfsaEndBalance");
 
       assertProofClose(net, gross - tax, `net = gross - tax at ${index}`);

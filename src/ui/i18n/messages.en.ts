@@ -543,6 +543,7 @@ export const en = {
     lif: "LIF",
     rrif: "RRIF",
     rrsp: "RRSP",
+    unlockedLira: "Unlocked LIRA",
     tfsa: "TFSA",
     netIncome: "Net income",
     target: "Target",

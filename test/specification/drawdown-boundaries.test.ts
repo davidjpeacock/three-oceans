@@ -290,6 +290,52 @@ describe("LIRA split specification", () => {
     );
   });
 
+  it("attributes an unlocked LIRA draw to its own series", () => {
+    const input = scenario({
+      accounts: [
+        account("a_rrsp", "RRSP", 20000),
+        account("a_lira", "LIRA", 500000),
+      ],
+      you: {
+        planStartAge: 65,
+        planEndAge: 70,
+        rrspConversionAge: 71,
+        liraConversionAge: 65,
+        liraUnlockPercent: 0.5,
+      },
+      assumptions: {
+        desiredAfterTaxIncome: 80000,
+        inflationRate: 0,
+      },
+    });
+    const result = drawdown(input);
+    const rows = result.rows;
+    const depletedIndex = rows.findIndex(
+      (row) =>
+        Number(row.values["account.a_rrsp.startBalance"] ?? 0) <= 0.005,
+    );
+
+    expect(depletedIndex).toBeGreaterThan(0);
+    const row = rows[depletedIndex];
+    expect(row).toBeDefined();
+    expect(Number(row?.values["series.rrspDraw"] ?? 0)).toBeCloseTo(0, 6);
+    expect(
+      Number(row?.values["series.rrspEndBalance"] ?? 0),
+    ).toBeCloseTo(0, 6);
+    expect(
+      Number(row?.values["series.unlockedLiraDraw"] ?? 0),
+    ).toBeGreaterThan(0);
+    expect(
+      Number(row?.values["series.unlockedLiraEndBalance"] ?? 0),
+    ).toBeGreaterThan(0);
+    expect(
+      Number(row?.values["series.unlockedLiraEndBalance"] ?? 0),
+    ).toBeCloseTo(
+      Number(row?.values["account.a_lira.unlocked.endBalance"] ?? 0),
+      6,
+    );
+  });
+
   it("keeps a single LIRA when unlocking is zero", () => {
     const input = scenario({
       accounts: [account("a_1", "LIRA", 500000)],
