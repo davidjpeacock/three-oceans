@@ -6,6 +6,7 @@ import {
   ComposedChart,
   Line,
   LineChart,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -95,6 +96,14 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
     return entry;
   });
 
+  const firstYear = Number(data[0]?.year ?? 0);
+  const lastYear = Number(data[data.length - 1]?.year ?? 0);
+  const debtFreeYear = view.timeline.markers.debtFree?.year;
+  const showDebtFree =
+    debtFreeYear !== undefined &&
+    debtFreeYear >= firstYear &&
+    debtFreeYear <= lastYear;
+
   const legend: ChartLegendItem[] = [
     ...sources.map((source) => ({
       label: source.label,
@@ -103,6 +112,9 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
     ...(hasNet ? [{ label: copy.netIncome, color: chartColors.net }] : []),
     ...(hasTarget
       ? [{ label: copy.target, color: chartColors.target, dashed: true }]
+      : []),
+    ...(showDebtFree
+      ? [{ label: copy.debtFree, color: chartColors.debt, dashed: true }]
       : []),
   ];
 
@@ -174,6 +186,14 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             formatter={(value: unknown) => moneyTooltip(value, format)}
             contentStyle={chartTooltipStyle}
           />
+          {showDebtFree ? (
+            <ReferenceLine
+              x={debtFreeYear}
+              stroke={chartColors.debt}
+              strokeDasharray="3 3"
+              strokeWidth={1.5}
+            />
+          ) : null}
           {sources.map((source) => (
             <Bar
               key={source.dataKey}
@@ -197,7 +217,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
           ) : null}
           {hasTarget ? (
             <Line
-              type="monotone"
+              type="stepAfter"
               dataKey="target"
               name={copy.target}
               stroke={chartColors.target}

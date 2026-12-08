@@ -368,6 +368,72 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     }),
   },
   {
+    id: "retiring-with-mortgage",
+    name: "Retiring with a mortgage",
+    description:
+      "A mortgage still being paid after retirement, so the target is higher until it clears.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 2,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD" },
+      you: {
+        birthDate: "1964-06-15",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 65,
+        planEndAge: 90,
+        rrspConversionAge: 71,
+        liraConversionAge: 71,
+        liraUnlockPercent: 0,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 58000,
+        cpp: { baseAt65: 14000, startAge: 65 },
+        oas: { baseAt65: 8500, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_rrsp",
+          name: "Workplace RRSP",
+          type: "RRSP",
+          vehicle: "VGRO",
+          startBalance: 780000,
+          monthlyContribution: 900,
+          annualReturn: 0.055,
+        },
+        {
+          id: "a_tfsa",
+          name: "Family TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "XGRO",
+          startBalance: 220000,
+          monthlyContribution: 400,
+          annualReturn: 0.05,
+        },
+      ],
+      debts: {
+        loans: [
+          {
+            id: "l_mortgage",
+            name: "Mortgage",
+            balance: 180000,
+            minPayment: 1050,
+            rate: 0.045,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: 350,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+    }),
+  },
+  {
     id: "already-retired",
     name: "Already retired",
     description:

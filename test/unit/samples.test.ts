@@ -76,6 +76,65 @@ describe("sample scenarios", () => {
     );
   });
 
+  it("models a mortgage that outlives retirement and then steps down", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "retiring-with-mortgage",
+    );
+    if (!sample) throw new Error("missing retiring-with-mortgage sample");
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+    const timeline = buildTimeline({
+      scenario: sample.scenario,
+      projection,
+      drawdown,
+      debt,
+    });
+
+    const debtFree = timeline.markers.debtFree;
+    expect(debtFree).not.toBeNull();
+    if (!debtFree) throw new Error("missing debt-free marker");
+
+    expect(debtFree.year).toBeGreaterThan(
+      drawdown.firstDrawdownCalendarYear,
+    );
+    expect(
+      drawdown.debtPaymentsByYear.get(drawdown.firstDrawdownCalendarYear),
+    ).toBeGreaterThan(0);
+
+    const firstTarget = Number(
+      drawdown.rows[0]?.values["series.targetNet"] ?? 0,
+    );
+    const firstBase =
+      sample.scenario.assumptions.desiredAfterTaxIncome *
+      Math.pow(
+        1 + sample.scenario.assumptions.inflationRate,
+        drawdown.firstDrawdownCalendarYear - drawdown.baseCalendarYear,
+      );
+    expect(firstTarget).toBeGreaterThan(firstBase);
+
+    const ongoing = drawdown.rows.find(
+      (row) => Number(row.values["timeline.year"] ?? 0) > debtFree.year,
+    );
+    if (!ongoing) throw new Error("missing ongoing year");
+    const ongoingYear = Number(ongoing.values["timeline.year"] ?? 0);
+    const ongoingBase =
+      sample.scenario.assumptions.desiredAfterTaxIncome *
+      Math.pow(
+        1 + sample.scenario.assumptions.inflationRate,
+        ongoingYear - drawdown.baseCalendarYear,
+      );
+    expect(Number(ongoing.values["series.targetNet"] ?? 0)).toBeCloseTo(
+      ongoingBase,
+      6,
+    );
+  });
+
   it("keeps the multi-loan samples sensitive to the payoff strategy", () => {
     for (const id of ["public-sector-pension", "debt-payoff-only"]) {
       const sample = SAMPLE_SCENARIOS.find((entry) => entry.id === id);

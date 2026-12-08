@@ -27,6 +27,11 @@ export const fr: Messages = {
       description:
         "Une rente immobilisée d'un ancien employeur, un nouveau REER et un petit CELI.",
     },
+    "retiring-with-mortgage": {
+      name: "Retraite avec un prêt hypothécaire",
+      description:
+        "Un prêt hypothécaire encore en cours après la retraite, donc la cible est plus élevée jusqu'à son remboursement.",
+    },
     "already-retired": {
       name: "Déjà à la retraite",
       description:
@@ -752,11 +757,23 @@ export const fr: Messages = {
       "Indiquez un revenu après impôt souhaité dans l'éditeur du plan pour le comparer à ce que le plan peut soutenir.",
     targetMet: (target: string, endAge: number) =>
       `La cible de ${target} est atteinte chaque année de décaissement, jusqu'à ${endAge} ans.`,
+    targetMetWithDebt: (target: string, endAge: number) =>
+      `La cible continue de ${target} et les paiements de dette modélisés sont atteints chaque année de décaissement, jusqu'à ${endAge} ans.`,
+    debtPhaseThrough: (
+      endYear: string,
+      nextYear: string,
+      ongoingTarget: string,
+    ) =>
+      `La cible comprend les paiements de dette modélisés jusqu'en ${endYear}. À partir de ${nextYear}, la cible continue est de ${ongoingTarget} par année en dollars d'aujourd'hui.`,
+    debtPhaseToPlanEnd:
+      "La cible comprend les paiements de dette modélisés jusqu'à la fin du plan; la phase continue inférieure ne s'applique pas dans ce plan.",
     eyebrow: "Vérification de la réalité du revenu",
     title: "Ce que le plan peut soutenir",
     leadBefore: "Avec les données actuelles, ce plan peut verser environ ",
     leadAfter: (endAge: number) =>
       ` par année après impôt, en dollars d'aujourd'hui, jusqu'à ${endAge} ans.`,
+    leadAfterWithDebt: (endAge: number) =>
+      ` par année après impôt pour les dépenses courantes, en dollars d'aujourd'hui, jusqu'à ${endAge} ans; les paiements de dette s'ajoutent pendant qu'ils durent.`,
     whatWouldItTake: "Que faudrait-il?",
     assumptionDriven: "Selon les hypothèses",
     shortfall: {
@@ -777,6 +794,20 @@ export const fr: Messages = {
         age: number | null,
       ) =>
         `La cible de ${target} n'est pas atteinte dans ${count} des ${years} années de décaissement${
+          age === null ? "" : `; la première est à ${age} ans`
+        }.`,
+      steppedOneYear: (age: number | null) =>
+        `La cible par étapes n'est pas atteinte dans l'année de décaissement${
+          age === null ? "" : `, à ${age} ans`
+        }.`,
+      steppedAnyYear: (years: number) =>
+        `La cible par étapes n'est atteinte dans aucune des ${years} années de décaissement.`,
+      steppedOneOf: (age: number | null) =>
+        `La cible par étapes n'est pas atteinte dans 1 des années de décaissement${
+          age === null ? "" : `, à ${age} ans`
+        }.`,
+      steppedCountOf: (count: number, years: number, age: number | null) =>
+        `La cible par étapes n'est pas atteinte dans ${count} des ${years} années de décaissement${
           age === null ? "" : `; la première est à ${age} ans`
         }.`,
       endsAt: (amount: string) =>
@@ -866,6 +897,7 @@ export const fr: Messages = {
     tfsa: "CELI",
     netIncome: "Revenu net",
     target: "Cible",
+    debtFree: "Sans dette",
     taxEyebrow: "Impôt",
     taxTitle: "Brut, impôt et net",
     taxDescription:

@@ -319,6 +319,57 @@ export function simulateDebtPayoff(
   };
 }
 
+/**
+ * Actual debt payments by calendar year, from the same accelerated simulation
+ * the debt panel uses. The drawdown target adds this to the indexed lifestyle
+ * target while a loan is outstanding. A mid-year payoff therefore contributes
+ * only the payments made in that calendar year.
+ *
+ * The simulation stops at 360 months. When debt remains at that cap, carry the
+ * configured monthly budget forward so a long plan never shows a false step
+ * down while the balance is still outstanding.
+ */
+export function annualDebtPayments(
+  scenario: Scenario,
+  today: string,
+  endYear: number,
+): ReadonlyMap<number, number> {
+  const payments = new Map<number, number>();
+  if (scenario.debts.loans.length === 0) return payments;
+
+  const sim = simulateDebtPayoff(
+    loanInputs(scenario),
+    scenario.debts.strategy,
+    Math.max(0, scenario.debts.monthlyTopUp),
+    scenario.debts.lumpSums,
+    today,
+  );
+
+  const add = (year: number, amount: number) => {
+    if (year > endYear) return;
+    payments.set(year, (payments.get(year) ?? 0) + amount);
+  };
+
+  sim.rows.forEach((row) => {
+    add(Number(row.ym.slice(0, 4)), row.totalPayment);
+  });
+
+  const lastRow = sim.rows[sim.rows.length - 1];
+  if (lastRow && lastRow.remainingDebt > 0.005) {
+    const lastYear = Number(lastRow.ym.slice(0, 4));
+    const lastMonth = Number(lastRow.ym.slice(5, 7));
+    const remainingMonths = 12 - lastMonth;
+    if (remainingMonths > 0) {
+      add(lastYear, sim.effectiveBudget * remainingMonths);
+    }
+    for (let year = lastYear + 1; year <= endYear; year += 1) {
+      add(year, sim.effectiveBudget * 12);
+    }
+  }
+
+  return payments;
+}
+
 export function evaluateRolloverMatch(
   accounts: readonly Account[],
   accountTarget: string,

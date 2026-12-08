@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDebtModel } from "../../src/model/debt";
+import { annualDebtPayments, buildDebtModel } from "../../src/model/debt";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Account, Debts, Loan, Scenario } from "../../src/schema/scenario";
@@ -100,6 +100,55 @@ describe("debt simulation", () => {
     expect(model.scalars["debt.interestSaved"]).toBeGreaterThanOrEqual(0);
     expect(model.scalars["debt.monthsSaved"]).toBeGreaterThanOrEqual(0);
     expect(model.rows[0]?.values).toHaveProperty("debt.l_1.paid");
+  });
+});
+
+describe("annual debt payments", () => {
+  it("sums actual payments by calendar year", () => {
+    const payments = annualDebtPayments(
+      scenario({
+        loans: [
+          loan("l_1", {
+            balance: 36_000,
+            minPayment: 1_000,
+            rate: 0,
+          }),
+        ],
+      }),
+      "2026-01-15",
+      2060,
+    );
+
+    expect(payments.get(2026)).toBe(11_000);
+    expect(payments.get(2027)).toBe(12_000);
+    expect(payments.get(2028)).toBe(12_000);
+    expect(payments.get(2029)).toBe(1_000);
+    expect(payments.get(2030) ?? 0).toBe(0);
+  });
+
+  it("returns an empty map with no loans", () => {
+    expect(
+      annualDebtPayments(scenario(), "2026-01-15", 2060).size,
+    ).toBe(0);
+  });
+
+  it("carries the configured budget after the 360-month cap", () => {
+    const payments = annualDebtPayments(
+      scenario({
+        loans: [
+          loan("l_1", {
+            balance: 10_000_000,
+            minPayment: 1_000,
+            rate: 0.2,
+          }),
+        ],
+      }),
+      "2026-01-15",
+      2066,
+    );
+
+    expect(payments.get(2060)).toBe(12_000);
+    expect(payments.get(2066)).toBe(12_000);
   });
 });
 

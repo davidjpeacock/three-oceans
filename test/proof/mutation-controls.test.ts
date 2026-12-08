@@ -616,6 +616,49 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "drawdown-debt-phase",
+    rule: "debt-funded target phase",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        birthDate: "1961-06-15",
+        planStartAge: 65,
+        planEndAge: 68,
+        desiredAfterTaxIncome: 60_000,
+        inflationRate: 0,
+        accounts: [
+          account("a_1", "TFSA", {
+            startBalance: 400_000,
+            monthlyContribution: 0,
+            annualReturn: 0,
+          }),
+        ],
+        debts: {
+          strategy: "Avalanche",
+          monthlyTopUp: 0,
+          loans: [
+            loan("l_1", {
+              balance: 36_000,
+              minPayment: 1_000,
+              rate: 0,
+            }),
+          ],
+        },
+      });
+      const projection = buildProjection(scenario, TODAY);
+      const drawdown = buildDrawdown(scenario, TODAY, projection);
+      const row = drawdown.rows.find(
+        (entry) => entry.values["timeline.year"] === 2029,
+      );
+      if (!row) throw new Error("missing payoff year");
+
+      // The loan clears in January 2029, so that year carries one payment.
+      // The mutation uses a full year of payments instead.
+      expect(Number(row.values["series.targetNet"] ?? 0)).toBe(
+        mutate ? 72_000 : 61_000,
+      );
+    },
+  },
+  {
     id: "timeline-period-coverage",
     rule: "monthly period coverage",
     check: (mutate) => {

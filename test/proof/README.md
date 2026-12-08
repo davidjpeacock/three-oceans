@@ -86,6 +86,7 @@ cancellation is not held to an impossible absolute limit.
 | TFSA shield and overflow | Threshold stop, TFSA fill, registered overflow, clawback tax | Shield mutant |
 | DB pension indexing | Indexing-share closed form and bridge stop | Indexing mutant |
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
+| Debt-funded target phase | Indexed lifestyle target plus the payment made in each calendar year; mid-year payoff; no-step cases; 360-month carry | Full-year payment mutant |
 | LIRA split | Locked/unlocked shares and caps | — (covered by drawdown proof) |
 | Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
 | Timeline coverage and ages | Contiguous periods, retired plan starts in drawdown, no overlap, age monotonicity, markers | Period-coverage mutant |
@@ -94,7 +95,7 @@ cancellation is not held to an impossible absolute limit.
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains thirty-one controls. Each control runs the same
+`mutation-controls.test.ts` contains thirty-two controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records

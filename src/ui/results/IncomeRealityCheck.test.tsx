@@ -90,6 +90,9 @@ function reportStub(
     planEndAge: 92,
     hasTarget: true,
     targetIncome: 52_000,
+    hasDebtTarget: false,
+    debtTargetEndYear: null,
+    debtTargetEndsAtPlanEnd: false,
     sustainableIncome: 51_242,
     targetGap: 758,
     meetsTarget: count === 0,
@@ -138,6 +141,23 @@ describe("shortfallStatus", () => {
       "The $52,000 target is not met in the drawdown year, at age 91. The portfolio ends at $0 in today's dollars.",
     );
   });
+
+  it("names the stepped target when debt payments are included", () => {
+    expect(
+      shortfallStatus(
+        reportStub(2, {
+          hasDebtTarget: true,
+          debtTargetEndYear: 2032,
+          debtTargetEndsAtPlanEnd: false,
+        }),
+        27,
+        en,
+        FORMAT,
+      ),
+    ).toBe(
+      "The stepped target is not met in 2 of 27 drawdown years; the first is at age 91. The portfolio ends at $0 in today's dollars.",
+    );
+  });
 });
 
 describe("IncomeRealityCheck", () => {
@@ -179,6 +199,23 @@ describe("IncomeRealityCheck", () => {
     expect(
       screen.getAllByText(/Contributions alone cannot close the gap/i).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("explains the debt-funded phase and the ongoing target", () => {
+    const mortgage = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "retiring-with-mortgage",
+    );
+    if (!mortgage) throw new Error("missing mortgage sample");
+
+    const { view } = renderFor(mortgage.scenario);
+    const report = view.capacity;
+    if (!report) throw new Error("missing capacity report");
+
+    expect(report.hasDebtTarget).toBe(true);
+    expect(
+      screen.getByText(/The target includes modelled debt payments through/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/ongoing spending/i)).toBeInTheDocument();
   });
 
   it("names the count and denominator for the late starter sample", () => {

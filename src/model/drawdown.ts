@@ -17,6 +17,7 @@ import {
   solveGrossNeededForNet,
 } from "./tax";
 import type { ProjectionResult } from "./projection";
+import { annualDebtPayments } from "./debt";
 import { planSchedule } from "./schedule";
 
 export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
@@ -40,6 +41,8 @@ export type DrawdownResult = {
   readonly accounts: readonly DrawdownAccount[];
   readonly rows: readonly AnnualOutputRow[];
   readonly scalars: Readonly<Record<string, OutputValue>>;
+  /** Actual modelled debt payments by calendar year, or empty. */
+  readonly debtPaymentsByYear: ReadonlyMap<number, number>;
   readonly baseCalendarYear: number;
   readonly firstDrawdownCalendarYear: number;
   readonly startAge: number;
@@ -242,6 +245,7 @@ export function buildDrawdown(
   scenario: Scenario,
   today: string,
   projection: ProjectionResult,
+  debtPayments?: ReadonlyMap<number, number>,
 ): DrawdownResult {
   const baseCalendarYear = todayYearMonth(today).year;
   const birthDate = parseLocalDate(scenario.you.birthDate);
@@ -265,6 +269,7 @@ export function buildDrawdown(
       accounts: [],
       rows: [],
       scalars: { "drawdown.empty": true },
+      debtPaymentsByYear: new Map<number, number>(),
       baseCalendarYear,
       firstDrawdownCalendarYear: firstYear,
       startAge: schedule.startAge,
@@ -274,6 +279,13 @@ export function buildDrawdown(
       retired: schedule.retired,
     };
   }
+
+  const lastDrawdownYear = firstYear + drawdownYearCount - 1;
+  const debtPaymentsByYear =
+    debtPayments ??
+    (scenario.assumptions.desiredAfterTaxIncome > 0
+      ? annualDebtPayments(scenario, today, lastDrawdownYear)
+      : new Map<number, number>());
 
   const cppAdjustmentFactor =
     scenario.assumptions.cpp.startAge < 65
@@ -297,8 +309,10 @@ export function buildDrawdown(
       baseCalendarYear,
     );
 
-    const indexedTargetIncome =
+    const indexedLifestyleTarget =
       scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
+    const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
+    const indexedTargetIncome = indexedLifestyleTarget + debtPayment;
     const indexedClawbackThreshold =
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
@@ -586,6 +600,7 @@ export function buildDrawdown(
     empty: false,
     accounts,
     rows,
+    debtPaymentsByYear,
     scalars: {
       "drawdown.empty": false,
       "drawdown.baseCalendarYear": baseCalendarYear,
