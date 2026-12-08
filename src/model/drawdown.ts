@@ -1,4 +1,4 @@
-import type { Scenario } from "../schema/scenario";
+import type { Account, AccountType, Scenario } from "../schema/scenario";
 import type { AnnualOutputRow, OutputValue } from "./output";
 import {
   inflationFactorForYear,
@@ -24,9 +24,12 @@ export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
 
 export type DrawdownAccount = {
-  /** Stable output key: the account id, plus `.locked`/`.unlocked` for a split LIRA. */
+  /** Stable output key: the account id, plus `.locked`/`.unlocked` for a split source. */
   readonly key: string;
+  /** The legal account that supplied this balance. */
   readonly sourceAccountId: string;
+  /** The legal account type; `type` is the drawdown behaviour. */
+  readonly sourceType: AccountType;
   readonly qualifier: DrawdownQualifier;
   readonly name: string;
   readonly type: DrawdownAccountType;
@@ -95,6 +98,56 @@ type AccountState = {
 
 const DRAW_GROUPS: readonly DrawGroup[] = ["LIF", "RRIF", "RRSP"];
 
+type SplitQualifiers = {
+  readonly locked: DrawdownQualifier;
+  readonly unlocked: DrawdownQualifier;
+};
+
+/**
+ * Split a locked source into a locked LIRA-style share and an unlocked
+ * RRSP-style share. LIRA and DC pensions share this rule; only the conversion
+ * ages and qualifiers differ.
+ */
+function splitLockedBalance(
+  account: Account,
+  startingBalance: number,
+  unlockShare: number,
+  availableFromTurnAge: number,
+  lockedConversionTurnAge: number,
+  unlockedConversionTurnAge: number,
+  qualifiers: SplitQualifiers,
+): DrawdownAccount[] {
+  const accounts: DrawdownAccount[] = [];
+  const lockedShare = 1 - unlockShare;
+  if (lockedShare > 0) {
+    accounts.push({
+      key: `${account.id}.locked`,
+      sourceAccountId: account.id,
+      sourceType: account.type,
+      qualifier: qualifiers.locked,
+      name: `${account.name} (Locked)`,
+      type: "LIRA",
+      annualReturn: account.annualReturn,
+      initialBalance: startingBalance * lockedShare,
+      conversionTurnAge: lockedConversionTurnAge,
+      availableFromTurnAge,
+    });
+  }
+  accounts.push({
+    key: `${account.id}.unlocked`,
+    sourceAccountId: account.id,
+    sourceType: account.type,
+    qualifier: qualifiers.unlocked,
+    name: `${account.name} (Unlocked)`,
+    type: "RRSP",
+    annualReturn: account.annualReturn,
+    initialBalance: startingBalance * unlockShare,
+    conversionTurnAge: unlockedConversionTurnAge,
+    availableFromTurnAge,
+  });
+  return accounts;
+}
+
 function buildDrawdownAccounts(
   scenario: Scenario,
   projection: ProjectionResult,
@@ -117,31 +170,17 @@ function buildDrawdownAccounts(
     const startingBalance = projection.openingBalances[account.id] ?? 0;
 
     if (account.type === "LIRA" && liraUnlock > 0) {
-      const lockedShare = 1 - liraUnlock;
-      if (lockedShare > 0) {
-        accounts.push({
-          key: `${account.id}.locked`,
-          sourceAccountId: account.id,
-          qualifier: "locked",
-          name: `${account.name} (Locked)`,
-          type: "LIRA",
-          annualReturn: account.annualReturn,
-          initialBalance: startingBalance * lockedShare,
-          conversionTurnAge: liraConversionAge,
-          availableFromTurnAge: liraConversionAge,
-        });
-      }
-      accounts.push({
-        key: `${account.id}.unlocked`,
-        sourceAccountId: account.id,
-        qualifier: "unlocked",
-        name: `${account.name} (Unlocked)`,
-        type: "RRSP",
-        annualReturn: account.annualReturn,
-        initialBalance: startingBalance * liraUnlock,
-        conversionTurnAge: rrspConversionAge,
-        availableFromTurnAge: liraConversionAge,
-      });
+      accounts.push(
+        ...splitLockedBalance(
+          account,
+          startingBalance,
+          liraUnlock,
+          liraConversionAge,
+          liraConversionAge,
+          rrspConversionAge,
+          { locked: "locked", unlocked: "unlocked" },
+        ),
+      );
       return;
     }
 
@@ -158,6 +197,7 @@ function buildDrawdownAccounts(
     accounts.push({
       key: account.id,
       sourceAccountId: account.id,
+      sourceType: account.type,
       qualifier: null,
       name: account.name,
       type,
@@ -506,7 +546,7 @@ export function buildDrawdown(
       const totalWithdrawal =
         state.minimumDraw + state.extraDraw + state.overflowDraw;
       const homeContribution =
-        state.account.type === "RRSP" &&
+        state.account.sourceType === "RRSP" &&
         state.account.key === state.account.sourceAccountId
           ? (home.contributionsByYear.get(calendarYear)?.[
               state.account.sourceAccountId
