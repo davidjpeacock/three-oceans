@@ -201,8 +201,9 @@ they cover.
 - unreadable import handling;
 - the mobile card layout without horizontal scrolling;
 - the mobile cover, primary sample actions, sample statement, and the compact
-  auto-hiding header at portrait and landscape widths, including the More panel,
-  the mobile New plan entry, and anchor clearance;
+  auto-hiding header at portrait and landscape widths, including the always
+  visible brand tagline in both locales, the More panel, the mobile New plan
+  entry, and anchor clearance;
 - the first-run note, dismissal persistence, storage-unavailable fallback, the
   in-app model scope and glossary, and Start from scratch focusing Birth date;
 - mobile timeline cards expanded into account, flow, income, tax, and debt

@@ -1,6 +1,6 @@
 .bar {
   position: sticky;
-  top: 4.6rem;
+  top: var(--section-nav-top, 5rem);
   z-index: 5;
   display: flex;
   align-items: center;
@@ -76,7 +76,6 @@
 
 @media (max-width: 860px) {
   .bar {
-    top: var(--section-nav-top, 0px);
     border-radius: var(--radius-md);
     transition: top 180ms ease;
   }

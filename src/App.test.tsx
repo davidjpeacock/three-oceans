@@ -401,7 +401,7 @@ describe("App", () => {
     render(<App today="2026-12-03" now={() => NOW} locale="fr-CA" />);
 
     expect(document.documentElement.lang).toBe("fr-CA");
-    expect(document.title).toContain("Planificateur canadien");
+    expect(document.title).toContain("Guide canadien");
     expect(
       screen.getByRole("link", { name: "Passer au sommaire du plan" }),
     ).toBeInTheDocument();
