@@ -32,6 +32,8 @@ function transferTreatment(
 /**
  * Descriptive home-purchase panel. It reports the entered behaviour and the
  * arithmetic consequences; eligibility and contribution room are not checked.
+ * Mobile uses the same one-card-per-period pattern as the timeline; tables are
+ * desktop and print only.
  */
 export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
@@ -98,40 +100,106 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
                   </dd>
                 </div>
               </dl>
-              <table className={styles.table}>
-                <caption>
-                  {copy.hbpTitle} — {copy.participation(index + 1)}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{copy.year}</th>
-                    <th scope="col">{copy.required}</th>
-                    <th scope="col">{copy.designated}</th>
-                    <th scope="col">{copy.shortfall}</th>
-                    <th scope="col">{copy.balance}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {participation.rows.map((row) => (
-                    <tr key={row.year}>
-                      <th scope="row">{format.year(row.year)}</th>
-                      <td>{format.money(row.required)}</td>
-                      <td>{format.money(row.designated)}</td>
-                      <td>{format.money(row.shortfall)}</td>
-                      <td>{format.money(row.balanceEnd)}</td>
+
+              <ol
+                className={`${styles.cards} screen-only`}
+                aria-label={`${copy.hbpTitle} — ${copy.participation(
+                  index + 1,
+                )}`}
+              >
+                {participation.rows.map((row) => (
+                  <li
+                    key={row.year}
+                    className={styles.card}
+                    data-shortfall={
+                      row.shortfall > 0 ? "true" : undefined
+                    }
+                  >
+                    <header className={styles.cardHeader}>
+                      <p className={styles.year}>{format.year(row.year)}</p>
+                    </header>
+                    {row.shortfall > 0 ? (
+                      <p className={styles.shortfall}>
+                        {copy.shortfall}: {format.money(row.shortfall)}
+                      </p>
+                    ) : null}
+                    <dl className={styles.metrics}>
+                      <div className={styles.metric}>
+                        <dt>{copy.required}</dt>
+                        <dd>{format.money(row.required)}</dd>
+                      </div>
+                      <div className={styles.metric}>
+                        <dt>{copy.designated}</dt>
+                        <dd>{format.money(row.designated)}</dd>
+                      </div>
+                      <div className={styles.metric}>
+                        <dt>{copy.shortfall}</dt>
+                        <dd>{format.money(row.shortfall)}</dd>
+                      </div>
+                      <div className={styles.metric}>
+                        <dt>{copy.balance}</dt>
+                        <dd>{format.money(row.balanceEnd)}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+                <li className={`${styles.card} ${styles.totalCard}`}>
+                  <header className={styles.cardHeader}>
+                    <p className={styles.year}>{copy.total}</p>
+                  </header>
+                  <dl className={styles.metrics}>
+                    <div className={styles.metric}>
+                      <dt>{copy.designated}</dt>
+                      <dd>{format.money(participation.totalDesignated)}</dd>
+                    </div>
+                    <div className={styles.metric}>
+                      <dt>{copy.shortfall}</dt>
+                      <dd>{format.money(participation.totalShortfall)}</dd>
+                    </div>
+                    <div className={styles.metric}>
+                      <dt>{copy.hbpEnding}</dt>
+                      <dd>{format.money(participation.endingBalance)}</dd>
+                    </div>
+                  </dl>
+                </li>
+              </ol>
+
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <caption>
+                    {copy.hbpTitle} — {copy.participation(index + 1)}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{copy.year}</th>
+                      <th scope="col">{copy.required}</th>
+                      <th scope="col">{copy.designated}</th>
+                      <th scope="col">{copy.shortfall}</th>
+                      <th scope="col">{copy.balance}</th>
                     </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th scope="row">{copy.total}</th>
-                    <td />
-                    <td>{format.money(participation.totalDesignated)}</td>
-                    <td>{format.money(participation.totalShortfall)}</td>
-                    <td>{format.money(participation.endingBalance)}</td>
-                  </tr>
-                </tfoot>
-              </table>
+                  </thead>
+                  <tbody>
+                    {participation.rows.map((row) => (
+                      <tr key={row.year}>
+                        <th scope="row">{format.year(row.year)}</th>
+                        <td>{format.money(row.required)}</td>
+                        <td>{format.money(row.designated)}</td>
+                        <td>{format.money(row.shortfall)}</td>
+                        <td>{format.money(row.balanceEnd)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row">{copy.total}</th>
+                      <td />
+                      <td>{format.money(participation.totalDesignated)}</td>
+                      <td>{format.money(participation.totalShortfall)}</td>
+                      <td>{format.money(participation.endingBalance)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
             </div>
           ))}
           <p className={styles.note}>{copy.shortfallNote}</p>
@@ -144,25 +212,59 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
           {home.fhsa.withdrawals.length === 0 ? (
             <p className={styles.note}>{copy.noFhsa}</p>
           ) : (
-            <table className={styles.table}>
-              <caption>{copy.fhsaWithdrawn}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{messages.results.home.transferDate}</th>
-                  <th scope="col">{copy.from}</th>
-                  <th scope="col">{messages.results.home.transferAmount}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <ol
+                className={`${styles.cards} screen-only`}
+                aria-label={copy.fhsaWithdrawn}
+              >
                 {home.fhsa.withdrawals.map((withdrawal) => (
-                  <tr key={withdrawal.id}>
-                    <th scope="row">{format.yearMonth(withdrawal.date)}</th>
-                    <td>{accountName(view, withdrawal.account)}</td>
-                    <td>{format.money(withdrawal.amount)}</td>
-                  </tr>
+                  <li key={withdrawal.id} className={styles.card}>
+                    <header className={styles.cardHeader}>
+                      <p className={styles.year}>
+                        {format.yearMonth(withdrawal.date)}
+                      </p>
+                    </header>
+                    <dl className={styles.metrics}>
+                      <div className={styles.metric}>
+                        <dt>{copy.from}</dt>
+                        <dd>{accountName(view, withdrawal.account)}</dd>
+                      </div>
+                      <div className={styles.metric}>
+                        <dt>{copy.transferAmount}</dt>
+                        <dd>{format.money(withdrawal.amount)}</dd>
+                      </div>
+                    </dl>
+                  </li>
                 ))}
-              </tbody>
-            </table>
+              </ol>
+              <div className={styles.tableWrap}>
+                <table className={`${styles.table} ${styles.textTable}`}>
+                  <caption>{copy.fhsaWithdrawn}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        {messages.results.home.transferDate}
+                      </th>
+                      <th scope="col">{copy.from}</th>
+                      <th scope="col">
+                        {messages.results.home.transferAmount}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {home.fhsa.withdrawals.map((withdrawal) => (
+                      <tr key={withdrawal.id}>
+                        <th scope="row">
+                          {format.yearMonth(withdrawal.date)}
+                        </th>
+                        <td>{accountName(view, withdrawal.account)}</td>
+                        <td>{format.money(withdrawal.amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {home.fhsa.deadlines.map((deadline) => (
@@ -198,29 +300,63 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
       {home.transfers.length > 0 ? (
         <section className={styles.block} aria-labelledby="transfers-heading">
           <h3 id="transfers-heading">{copy.transfersTitle}</h3>
-          <table className={styles.table}>
-            <caption>{copy.transfersTitle}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{copy.transferDate}</th>
-                <th scope="col">{copy.transferFrom}</th>
-                <th scope="col">{copy.transferTo}</th>
-                <th scope="col">{copy.transferAmount}</th>
-                <th scope="col">{copy.transferTreatment}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {home.transfers.map((transfer) => (
-                <tr key={transfer.id}>
-                  <th scope="row">{format.yearMonth(transfer.date)}</th>
-                  <td>{accountName(view, transfer.fromAccount)}</td>
-                  <td>{accountName(view, transfer.toAccount)}</td>
-                  <td>{format.money(transfer.amount)}</td>
-                  <td>{copy.treatment[transferTreatment(view, transfer)]}</td>
+          <ol
+            className={`${styles.cards} screen-only`}
+            aria-label={copy.transfersTitle}
+          >
+            {home.transfers.map((transfer) => (
+              <li key={transfer.id} className={styles.card}>
+                <header className={styles.cardHeader}>
+                  <p className={styles.year}>
+                    {format.yearMonth(transfer.date)}
+                  </p>
+                </header>
+                <dl className={styles.metrics}>
+                  <div className={styles.metric}>
+                    <dt>{copy.transferFrom}</dt>
+                    <dd>{accountName(view, transfer.fromAccount)}</dd>
+                  </div>
+                  <div className={styles.metric}>
+                    <dt>{copy.transferTo}</dt>
+                    <dd>{accountName(view, transfer.toAccount)}</dd>
+                  </div>
+                  <div className={styles.metric}>
+                    <dt>{copy.transferAmount}</dt>
+                    <dd>{format.money(transfer.amount)}</dd>
+                  </div>
+                  <div className={`${styles.metric} ${styles.metricWide}`}>
+                    <dt>{copy.transferTreatment}</dt>
+                    <dd>{copy.treatment[transferTreatment(view, transfer)]}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.tableWrap}>
+            <table className={`${styles.table} ${styles.textTable}`}>
+              <caption>{copy.transfersTitle}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{copy.transferDate}</th>
+                  <th scope="col">{copy.transferFrom}</th>
+                  <th scope="col">{copy.transferTo}</th>
+                  <th scope="col">{copy.transferAmount}</th>
+                  <th scope="col">{copy.transferTreatment}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {home.transfers.map((transfer) => (
+                  <tr key={transfer.id}>
+                    <th scope="row">{format.yearMonth(transfer.date)}</th>
+                    <td>{accountName(view, transfer.fromAccount)}</td>
+                    <td>{accountName(view, transfer.toAccount)}</td>
+                    <td>{format.money(transfer.amount)}</td>
+                    <td>{copy.treatment[transferTreatment(view, transfer)]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       ) : null}
 
