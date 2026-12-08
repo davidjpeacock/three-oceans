@@ -18,7 +18,12 @@ import { useFormatters, useMessages } from "../i18n/context";
 import type { ScenarioView } from "../results/buildView";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
-import { chartAxis, chartColors } from "./chartTheme";
+import {
+  chartAxis,
+  chartColors,
+  chartTooltipWrapperStyle,
+} from "./chartTheme";
+import { useTouchTooltip } from "./useTouchTooltip";
 import styles from "./DetailCharts.module.css";
 
 type DataRow = Record<string, string | number>;
@@ -56,14 +61,6 @@ function yearOf(row: TimelineRow): number {
 function ageOf(row: TimelineRow): number {
   return rowNumber(row, "timeline.age");
 }
-
-/**
- * Recharts clamps the tooltip to the chart plot. Reserve the 64px Y-axis and
- * the 4px left and 12px right margins so the measured tooltip can fit there.
- */
-const DETAIL_TOOLTIP_WRAPPER_STYLE = {
-  maxWidth: "calc(100% - 80px)",
-} as const;
 
 function DetailTooltip({ active, payload }: TooltipContentProps) {
   const messages = useMessages();
@@ -118,6 +115,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.detailCharts;
+  const touch = useTouchTooltip();
   const rows = view.annualRows;
   const sources = INCOME_SOURCES.filter((source) =>
     hasValue(rows, source.source),
@@ -205,7 +203,11 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={640}>
+      <ChartCanvas
+        defaultHeight={310}
+        printWidth={640}
+        interactionProps={touch.interactionProps}
+      >
         <ComposedChart
           data={data}
           accessibilityLayer={false}
@@ -232,9 +234,10 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             width={64}
           />
           <Tooltip
+            {...touch.activeProps}
             content={DetailTooltip}
             offset={6}
-            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+            wrapperStyle={chartTooltipWrapperStyle(64)}
           />
           {showDebtFree ? (
             <ReferenceLine
@@ -287,6 +290,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.detailCharts;
+  const touch = useTouchTooltip();
   const rows = view.annualRows;
   if (
     !hasValue(rows, "series.totalGross") &&
@@ -331,7 +335,11 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={310}
+        printWidth={300}
+        interactionProps={touch.interactionProps}
+      >
         <LineChart
           data={data}
           accessibilityLayer={false}
@@ -358,9 +366,10 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
             width={64}
           />
           <Tooltip
+            {...touch.activeProps}
             content={DetailTooltip}
             offset={6}
-            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+            wrapperStyle={chartTooltipWrapperStyle(64)}
           />
           <Line
             type="monotone"
@@ -399,6 +408,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.detailCharts;
+  const touch = useTouchTooltip();
   const rows = view.annualRows;
   const accounts = view.drawdownAccounts
     .map((account, index) => {
@@ -461,7 +471,11 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={310}
+        printWidth={300}
+        interactionProps={touch.interactionProps}
+      >
         <AreaChart
           data={data}
           accessibilityLayer={false}
@@ -488,9 +502,10 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
             width={64}
           />
           <Tooltip
+            {...touch.activeProps}
             content={DetailTooltip}
             offset={6}
-            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+            wrapperStyle={chartTooltipWrapperStyle(64)}
           />
           {accounts.map((account) => (
             <Area

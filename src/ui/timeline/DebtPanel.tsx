@@ -19,7 +19,9 @@ import {
   chartAxis,
   chartColors,
   chartTooltipStyle,
+  chartTooltipWrapperStyle,
 } from "./chartTheme";
+import { useTouchTooltip } from "./useTouchTooltip";
 import styles from "./DebtPanel.module.css";
 
 type ChartMode = "total" | "loans";
@@ -164,6 +166,7 @@ function DebtPayoffChart({
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
+  const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
   const legend: ChartLegendItem[] =
@@ -240,7 +243,11 @@ function DebtPayoffChart({
         rows,
       }}
     >
-      <ChartCanvas defaultHeight={280} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={280}
+        printWidth={300}
+        interactionProps={touch.interactionProps}
+      >
         <LineChart
           data={points}
           accessibilityLayer={false}
@@ -269,7 +276,12 @@ function DebtPayoffChart({
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={DebtTooltip} contentStyle={chartTooltipStyle} />
+          <Tooltip
+            {...touch.activeProps}
+            content={DebtTooltip}
+            contentStyle={chartTooltipStyle}
+            wrapperStyle={chartTooltipWrapperStyle(64)}
+          />
           {mode === "total" ? (
             <>
               <Line
@@ -336,6 +348,7 @@ function InterestChart({
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
+  const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
   const legend: ChartLegendItem[] =
@@ -403,7 +416,11 @@ function InterestChart({
         rows,
       }}
     >
-      <ChartCanvas defaultHeight={280} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={280}
+        printWidth={300}
+        interactionProps={touch.interactionProps}
+      >
         <LineChart
           data={points}
           accessibilityLayer={false}
@@ -432,7 +449,12 @@ function InterestChart({
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={DebtTooltip} contentStyle={chartTooltipStyle} />
+          <Tooltip
+            {...touch.activeProps}
+            content={DebtTooltip}
+            contentStyle={chartTooltipStyle}
+            wrapperStyle={chartTooltipWrapperStyle(64)}
+          />
           {mode === "total" ? (
             <Line
               type="monotone"

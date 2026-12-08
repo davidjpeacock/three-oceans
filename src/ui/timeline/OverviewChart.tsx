@@ -18,7 +18,9 @@ import {
   chartAxis,
   chartColors,
   chartTooltipStyle,
+  chartTooltipWrapperStyle,
 } from "./chartTheme";
+import { useTouchTooltip } from "./useTouchTooltip";
 import styles from "./OverviewChart.module.css";
 
 type OverviewPoint = {
@@ -88,6 +90,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.charts.overview;
+  const touch = useTouchTooltip();
   const gradientId = `netWorthFill-${useId().replace(/:/g, "")}`;
   const points = buildPoints(view);
   const debtFree = view.timeline.markers.debtFree;
@@ -172,7 +175,11 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ChartCanvas defaultHeight={340} printWidth={640}>
+      <ChartCanvas
+        defaultHeight={340}
+        printWidth={640}
+        interactionProps={touch.interactionProps}
+      >
         <AreaChart
           data={points}
           accessibilityLayer={false}
@@ -215,8 +222,10 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             width={68}
           />
           <Tooltip
+            {...touch.activeProps}
             content={NetWorthTooltip}
             contentStyle={chartTooltipStyle}
+            wrapperStyle={chartTooltipWrapperStyle(68)}
           />
           <Area
             type="monotone"
