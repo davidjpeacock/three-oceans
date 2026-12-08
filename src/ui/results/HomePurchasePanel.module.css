@@ -199,14 +199,17 @@
 .metric dd {
   margin: 0.2rem 0 0;
   color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.metricValue {
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
-.metric.metricText dd {
+.metricTextValue {
   font-family: var(--font-sans);
   font-size: 0.86rem;
   font-variant-numeric: normal;
