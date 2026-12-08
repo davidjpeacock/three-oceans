@@ -88,6 +88,24 @@ test("shows the home purchase schedule as a table on desktop", async ({
   ).toBeHidden();
 });
 
+test("opens the workplace DC pension sample and its form fields", async ({
+  page,
+}) => {
+  await openSample(page, "Workplace DC pension");
+
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
+  await expect(page.getByLabel("Your monthly contribution")).toHaveValue(
+    "700",
+  );
+  await expect(
+    page.getByLabel("Employer monthly contribution"),
+  ).toHaveValue("560");
+  await expect(page.getByLabel("At retirement, convert to")).toHaveValue(
+    "LIF",
+  );
+});
+
 test("shows a debt-only sample without retirement surfaces", async ({
   page,
 }) => {
