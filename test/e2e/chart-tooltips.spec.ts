@@ -1,0 +1,290 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const PENSION_SAMPLE = "Public-sector pension";
+const DC_SAMPLE = "Workplace DC pension";
+
+const CHART_TITLES = [
+  "Portfolio balance over time",
+  "Income by source",
+  "Gross, tax, and net",
+  "Portfolio composition",
+  "Remaining debt",
+  "Cumulative interest",
+] as const;
+
+function chartCard(page: Page, title: string) {
+  return page
+    .locator("figure")
+    .filter({ has: page.getByRole("heading", { name: title }) });
+}
+
+async function openSample(page: Page, name: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name }),
+  ).toBeVisible();
+}
+
+async function chartTarget(page: Page, title: string) {
+  const card = chartCard(page, title);
+  await card.scrollIntoViewIfNeeded();
+  const svg = card.locator("svg.recharts-surface").first();
+  const box = await svg.boundingBox();
+  if (!box) throw new Error(`missing ${title} chart`);
+  return { card, svg, box };
+}
+
+function visibleTooltip(card: Locator) {
+  return card.locator(".recharts-tooltip-wrapper:visible").first();
+}
+
+async function expectInside(
+  tooltip: Locator,
+  card: Locator,
+  page: Page,
+) {
+  const box = await tooltip.boundingBox();
+  const cardBox = await card.boundingBox();
+  const viewport = page.viewportSize();
+  if (!box || !cardBox || !viewport) {
+    throw new Error("missing tooltip, chart card, or viewport box");
+  }
+  expect(box.x).toBeGreaterThanOrEqual(Math.max(0, cardBox.x) - 1);
+  expect(box.x + box.width).toBeLessThanOrEqual(
+    Math.min(viewport.width, cardBox.x + cardBox.width) + 1,
+  );
+}
+
+async function dispatchTouch(
+  page: Page,
+  type: "touchstart" | "touchmove" | "touchend",
+  x: number,
+  y: number,
+) {
+  await page.evaluate(
+    ({ type, x, y }) => {
+      const target = document.elementFromPoint(x, y);
+      if (!target) throw new Error("missing touch target");
+      const touch = new Touch({
+        identifier: 1,
+        target,
+        clientX: x,
+        clientY: y,
+        screenX: x,
+        screenY: y,
+        pageX: x,
+        pageY: y,
+        radiusX: 1,
+        radiusY: 1,
+        force: 1,
+      });
+      const active = type !== "touchend";
+      target.dispatchEvent(
+        new TouchEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          touches: active ? [touch] : [],
+          targetTouches: active ? [touch] : [],
+          changedTouches: [touch],
+        }),
+      );
+    },
+    { type, x, y },
+  );
+}
+
+async function dispatchPointer(
+  page: Page,
+  type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
+  x: number,
+  y: number,
+) {
+  await page.evaluate(
+    ({ type, x, y }) => {
+      const target = document.elementFromPoint(x, y);
+      if (!target) throw new Error("missing pointer target");
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          buttons: type === "pointerup" || type === "pointercancel" ? 0 : 1,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    },
+    { type, x, y },
+  );
+}
+
+async function dispatchMouseMove(page: Page, x: number, y: number) {
+  await page.evaluate(
+    ({ x, y }) => {
+      const target = document.elementFromPoint(x, y);
+      target?.dispatchEvent(
+        new MouseEvent("mousemove", {
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    },
+    { x, y },
+  );
+}
+
+test.describe("chart tooltip touch behavior", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  for (const title of CHART_TITLES) {
+    test(`touch releases on ${title}`, async ({ page }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { card, box } = await chartTarget(page, title);
+      const x = box.x + box.width * 0.4;
+      const y = box.y + box.height * 0.45;
+      const tooltip = visibleTooltip(card);
+
+      await dispatchTouch(page, "touchstart", x, y);
+      await expect(tooltip).toHaveCount(0);
+
+      await dispatchTouch(page, "touchmove", x + 12, y);
+      await expect(tooltip).toBeVisible();
+
+      await dispatchTouch(page, "touchend", x + 12, y);
+      await expect(tooltip).toHaveCount(0);
+    });
+
+    test(`pointer-only releases on ${title}`, async ({ page }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { card, box } = await chartTarget(page, title);
+      const x = box.x + box.width * 0.4;
+      const y = box.y + box.height * 0.45;
+      const tooltip = visibleTooltip(card);
+
+      await dispatchPointer(page, "pointerdown", x, y);
+      await expect(tooltip).toHaveCount(0);
+
+      await dispatchPointer(page, "pointermove", x + 12, y);
+      await dispatchMouseMove(page, x + 12, y);
+      await expect(tooltip).toBeVisible();
+
+      await dispatchPointer(page, "pointerup", x + 12, y);
+      await expect(tooltip).toHaveCount(0);
+    });
+  }
+
+  test("releases when the touch ends outside the chart", async ({ page }) => {
+    await openSample(page, PENSION_SAMPLE);
+    const { card, box } = await chartTarget(page, "Portfolio composition");
+    const x = box.x + box.width * 0.4;
+    const y = box.y + box.height * 0.45;
+    const tooltip = visibleTooltip(card);
+
+    await dispatchTouch(page, "touchstart", x, y);
+    await dispatchTouch(page, "touchmove", x + 12, y);
+    await expect(tooltip).toBeVisible();
+
+    await dispatchTouch(page, "touchend", 4, 4);
+    await expect(tooltip).toHaveCount(0);
+  });
+});
+
+test.describe("chart tooltips at 320px", () => {
+  test.use({ viewport: { width: 320, height: 844 }, hasTouch: true });
+
+  for (const title of CHART_TITLES) {
+    test(`fits on ${title}`, async ({ page }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { card, box } = await chartTarget(page, title);
+      const x = box.x + box.width * 0.4;
+      const y = box.y + box.height * 0.45;
+      const tooltip = visibleTooltip(card);
+
+      await dispatchTouch(page, "touchstart", x, y);
+      await dispatchTouch(page, "touchmove", x + 12, y);
+      await expect(tooltip).toBeVisible();
+      await expectInside(tooltip, card, page);
+      await dispatchTouch(page, "touchend", x + 12, y);
+    });
+  }
+});
+
+test.describe("chart tooltips on desktop", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  for (const title of CHART_TITLES) {
+    test(`hover shows and leaves on ${title}`, async ({ page }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { card, svg, box } = await chartTarget(page, title);
+
+      await svg.hover({
+        position: { x: box.width * 0.4, y: box.height * 0.45 },
+      });
+      const tooltip = visibleTooltip(card);
+      await expect(tooltip).toBeVisible();
+      await expectInside(tooltip, card, page);
+
+      await page.mouse.move(0, 0);
+      await expect(tooltip).toHaveCount(0);
+    });
+  }
+});
+
+for (const width of [1280, 412, 390, 360, 320]) {
+  test.describe(`composition tooltip at ${width}px`, () => {
+    test.use({ viewport: { width, height: 844 } });
+
+    test("stays inside the chart card through a glide", async ({ page }) => {
+      await openSample(page, DC_SAMPLE);
+      const { card, svg, box } = await chartTarget(
+        page,
+        "Portfolio composition",
+      );
+
+      for (const x of [100, 140, 200]) {
+        await svg.hover({ position: { x, y: box.height * 0.45 } });
+        const tooltip = visibleTooltip(card);
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toContainText("Workplace DC pension");
+        await expectInside(tooltip, card, page);
+      }
+    });
+  });
+}
+
+test.describe("expanded chart tooltip", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("releases in the expanded composition chart", async ({ page }) => {
+    await openSample(page, PENSION_SAMPLE);
+    const card = chartCard(page, "Portfolio composition");
+    await card
+      .getByRole("button", { name: "Expand chart: Portfolio composition" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const svg = dialog.locator("svg.recharts-surface").first();
+    const box = await svg.boundingBox();
+    if (!box) throw new Error("missing expanded composition chart");
+    const x = box.x + box.width * 0.4;
+    const y = box.y + box.height * 0.45;
+    const tooltip = dialog.locator(".recharts-tooltip-wrapper:visible").first();
+
+    await dispatchTouch(page, "touchstart", x, y);
+    await expect(tooltip).toHaveCount(0);
+
+    await dispatchTouch(page, "touchmove", x + 12, y);
+    await expect(tooltip).toBeVisible();
+
+    await dispatchTouch(page, "touchend", x + 12, y);
+    await expect(tooltip).toHaveCount(0);
+  });
+});

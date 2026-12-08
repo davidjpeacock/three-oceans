@@ -40,3 +40,11 @@ export const chartTooltipStyle = {
   fontSize: 13,
   padding: "10px 12px",
 } as const;
+
+/**
+ * Recharts clamps the tooltip to the chart plot. The chart margins are 4px
+ * left and 12px right, so reserve the Y-axis width plus 16px.
+ */
+export function chartTooltipWrapperStyle(yAxisWidth: number) {
+  return { maxWidth: `calc(100% - ${yAxisWidth + 16}px)` };
+}

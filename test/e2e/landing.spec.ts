@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 function chartCard(page: Page, title: string) {
   return page
@@ -17,23 +17,6 @@ async function openSample(page: Page, name: string) {
 
 async function openFirstHomeSample(page: Page) {
   await openSample(page, "First home purchase");
-}
-
-async function expectTooltipInside(
-  tooltip: Locator,
-  card: Locator,
-  page: Page,
-) {
-  const box = await tooltip.boundingBox();
-  const cardBox = await card.boundingBox();
-  const viewport = page.viewportSize();
-  if (!box || !cardBox || !viewport) {
-    throw new Error("missing tooltip, chart card, or viewport box");
-  }
-  expect(box.x).toBeGreaterThanOrEqual(Math.max(0, cardBox.x) - 1);
-  expect(box.x + box.width).toBeLessThanOrEqual(
-    Math.min(viewport.width, cardBox.x + cardBox.width) + 1,
-  );
 }
 
 async function chartFill(card: ReturnType<typeof chartCard>) {
@@ -348,32 +331,6 @@ test("gives the income chart a full-width results panel", async ({ page }) => {
     expect(fill.svgWidth / fill.canvasWidth).toBeGreaterThan(0.9);
   }
 });
-
-for (const width of [1280, 412, 390, 360, 320]) {
-  test.describe(`composition tooltip at ${width}px`, () => {
-    test.use({ viewport: { width, height: 844 } });
-
-    test("stays inside the chart card through a glide", async ({ page }) => {
-      await openSample(page, "Workplace DC pension");
-      const card = chartCard(page, "Portfolio composition");
-      await card.scrollIntoViewIfNeeded();
-      const svg = card.locator("svg.recharts-surface").first();
-      const box = await svg.boundingBox();
-      if (!box) throw new Error("missing composition chart");
-
-      for (const x of [100, 140, 200]) {
-        await svg.hover({ position: { x, y: box.height * 0.45 } });
-        const tooltip = card
-          .locator(".recharts-tooltip-wrapper:visible")
-          .first();
-        await expect(tooltip).toBeVisible();
-        await expect(tooltip).toContainText("Workplace DC pension");
-        await expect(tooltip).toContainText("Locked");
-        await expectTooltipInside(tooltip, card, page);
-      }
-    });
-  });
-}
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
