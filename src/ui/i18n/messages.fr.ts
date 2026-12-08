@@ -34,7 +34,7 @@ export const fr: Messages = {
     },
   },
   meta: {
-    title: "Three Oceans — Planificateur canadien de retraite et de remboursement de dettes",
+    title: "Three Oceans — Guide canadien de la retraite et de l'endettement",
     description:
       "Three Oceans modélise le revenu de retraite et le remboursement de dettes au Canada dans votre navigateur. Rien n'est téléversé.",
   },
@@ -145,9 +145,8 @@ export const fr: Messages = {
     skipLinks: "Liens d'évitement",
     skipToContent: "Passer au contenu",
     brandLabel:
-      "Three Oceans — Planificateur canadien de retraite et de remboursement de dettes",
-    brandTagline:
-      "Planificateur canadien de retraite et de remboursement de dettes",
+      "Three Oceans — Guide canadien de la retraite et de l'endettement",
+    brandTagline: "Guide canadien de la retraite et de l'endettement",
     more: "Plus",
   },
   nav: {
@@ -427,7 +426,7 @@ export const fr: Messages = {
     },
     resultSections: "Sections des résultats",
     printBrand:
-      "Three Oceans · Planificateur canadien de retraite et de remboursement de dettes",
+      "Three Oceans · Guide canadien de la retraite et de l'endettement",
     sampleNote: "Plan exemple — chiffres synthétiques, pas votre plan.",
     printSample: "Plan exemple — chiffres synthétiques, pas votre plan.",
     kind: "modèle canadien de retraite et de dettes",

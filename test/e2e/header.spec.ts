@@ -244,4 +244,83 @@ test.describe("desktop header", () => {
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "More" })).toBeHidden();
   });
+
+  test("pins the results section bar below the taller header", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+    });
+
+    const header = page.getByRole("banner");
+    const bar = page
+      .getByRole("navigation", { name: "Result sections" })
+      .locator("xpath=..");
+    const headerBox = await header.boundingBox();
+    if (!headerBox) throw new Error("missing header box");
+
+    await page.evaluate(() => window.scrollTo(0, 2500));
+    await expect
+      .poll(async () => (await bar.boundingBox())?.y ?? -1)
+      .toBeGreaterThanOrEqual(headerBox.height - 1);
+
+    const barBox = await bar.boundingBox();
+    if (!barBox) throw new Error("missing section bar box");
+    expect(barBox.y).toBeLessThanOrEqual(headerBox.height + 24);
+  });
 });
+
+const TAGLINES = {
+  "en-CA": "Canadian Retirement & Debt Wayfinder",
+  "fr-CA": "Guide canadien de la retraite et de l'endettement",
+} as const;
+
+for (const [locale, taglineText] of Object.entries(TAGLINES)) {
+  test.describe(`brand tagline (${locale})`, () => {
+    test.use({ locale });
+
+    test("stays visible, attached, and on one line at every width", async ({
+      page,
+    }) => {
+      for (const width of [
+        320, 360, 390, 430, 560, 760, 861, 1000, 1120, 1180, 1181, 1280,
+      ]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+
+        const headerBox = await page.getByRole("banner").boundingBox();
+        const brandBox = await page
+          .getByRole("link", { name: /Three Oceans/ })
+          .boundingBox();
+        const taglineBox = await page
+          .getByText(taglineText, { exact: true })
+          .boundingBox();
+        if (!headerBox || !brandBox || !taglineBox) {
+          throw new Error(`missing header geometry at ${width}px (${locale})`);
+        }
+
+        expect(taglineBox.height, `tagline wraps at ${width}px`).toBeLessThan(
+          20,
+        );
+        expect(taglineBox.x).toBeGreaterThanOrEqual(headerBox.x);
+        expect(
+          taglineBox.x + taglineBox.width,
+          `tagline overflows the header at ${width}px`,
+        ).toBeLessThanOrEqual(headerBox.x + headerBox.width + 1);
+        expect(
+          taglineBox.y,
+          `tagline is not attached below the wordmark at ${width}px`,
+        ).toBeGreaterThanOrEqual(brandBox.y + brandBox.height - 1);
+        expect(taglineBox.y + taglineBox.height).toBeLessThanOrEqual(
+          headerBox.y + headerBox.height + 1,
+        );
+
+        const bodyWidth = await page.evaluate(
+          () => document.body.scrollWidth,
+        );
+        expect(bodyWidth).toBeLessThanOrEqual(width + 1);
+      }
+    });
+  });
+}

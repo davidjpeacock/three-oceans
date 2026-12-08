@@ -43,9 +43,10 @@ starts the drawdown from today's balances. The header is the main navigation:
 - **More** appears when the header is compact and holds Download, Import, and
   Print.
 
-When the header is compact it is one row. It scrolls out of view as you read
-down the results and returns when you scroll up, move focus into it, or open a
-menu. It stays sticky on desktop. Section links land below the header.
+When the header is compact it has two rows: the controls, then the brand
+tagline tucked under **Three Oceans**. It scrolls out of view as you read down
+the results and returns when you scroll up, move focus into it, or open a menu.
+It stays sticky on desktop. Section links land below the header.
 
 If a valid saved draft exists, the app opens on that plan's results instead. If
 the saved draft has validation errors, it opens in the editor. Browser
@@ -235,7 +236,7 @@ printed text stays at roughly 7pt or larger.
 
 On a phone, the results hero opens with the plan-at-a-glance cover and the
 primary **Make it yours** and **Start from scratch** actions, so the model's
-numbers appear before the explanation. The header collapses to one row and hides
+numbers appear before the explanation. The header keeps its two rows and hides
 while scrolling down; it returns on scroll up or when focused. The results and
 plan-form section menus scroll with the page, pin beneath the header, and return
 to their place under the opening section when you scroll back to the top. The

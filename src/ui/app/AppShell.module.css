@@ -24,12 +24,19 @@
 }
 
 .topbar {
+  --brand-mark: 1.75rem;
+  --brand-gap: 0.55rem;
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand nav end"
+    "tagline tagline tagline";
   align-items: center;
-  gap: 1.25rem;
+  column-gap: 1.25rem;
+  row-gap: 0.08rem;
   padding: 0.9rem clamp(1rem, 4vw, 3rem);
   border-bottom: 1px solid var(--line);
   background: rgba(243, 240, 233, 0.94);
@@ -40,17 +47,10 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: var(--brand-gap);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
-}
-
-.brandCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.08rem;
-  min-width: 0;
 }
 
 .brandName {
@@ -62,6 +62,10 @@
 }
 
 .brandTagline {
+  grid-area: tagline;
+  justify-self: start;
+  max-width: 100%;
+  padding-left: calc(var(--brand-mark) + var(--brand-gap));
   color: var(--muted);
   font-family: var(--font-sans);
   font-size: 0.55rem;
@@ -69,27 +73,27 @@
   letter-spacing: 0.1em;
   line-height: 1.2;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .mark {
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--brand-mark);
+  height: var(--brand-mark);
   color: var(--accent);
 }
 
 .primaryNavSlot {
+  grid-area: nav;
   min-width: 0;
 }
 
 .end {
   display: flex;
-  flex: none;
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
-  margin-left: auto;
+  grid-area: end;
 }
 
 .badgeSlot {
@@ -160,10 +164,14 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1120px) {
+/* French inline actions plus the brand tagline need this room; below it the
+   actions move into More and the header stays on two short rows. */
+@media (max-width: 1180px) {
   .topbar {
-    flex-wrap: nowrap;
-    gap: 0.45rem;
+    --brand-mark: 1.5rem;
+    --brand-gap: 0.4rem;
+    column-gap: 0.45rem;
+    row-gap: 0.08rem;
     padding: 0.55rem 1rem;
     transition: transform 180ms ease;
   }
@@ -172,32 +180,8 @@
     transform: translateY(-100%);
   }
 
-  .brand {
-    gap: 0.4rem;
-  }
-
-  .brandTagline {
-    display: none;
-  }
-
   .brandName {
     font-size: 1rem;
-  }
-
-  .mark {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .primaryNavSlot {
-    flex: 1 1 auto;
-    min-width: 0;
-    order: 0;
-  }
-
-  .end {
-    flex: none;
-    margin-left: auto;
   }
 
   .moreToggle {
@@ -232,7 +216,7 @@
   }
 }
 
-@media (max-width: 1120px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 1180px) and (prefers-reduced-motion: reduce) {
   .topbar {
     transition: none;
   }
@@ -255,7 +239,7 @@
 
 @media (max-width: 430px) {
   .topbar {
-    gap: 0.25rem;
+    column-gap: 0.25rem;
     padding-inline: 0.75rem;
   }
 
@@ -265,23 +249,19 @@
 }
 
 @media (max-width: 380px) {
-  .brand {
-    gap: 0.3rem;
+  .topbar {
+    --brand-mark: 1.2rem;
+    --brand-gap: 0.3rem;
   }
 
   .brandName {
     font-size: 0.9rem;
   }
-
-  .mark {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
 }
 
 @media (max-width: 340px) {
   .topbar {
-    gap: 0.15rem;
+    column-gap: 0.15rem;
     padding-inline: 0.5rem;
   }
 }

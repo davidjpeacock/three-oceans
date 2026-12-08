@@ -75,7 +75,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const messages = useMessages();
-  const mobile = useMediaQuery("(max-width: 1120px)");
+  const mobile = useMediaQuery("(max-width: 1180px)");
   const [hidden, setHidden] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [topbarHeight, setTopbarHeight] = useState(0);
@@ -85,7 +85,7 @@ export function AppShell({
 
   useLayoutEffect(() => {
     const topbar = topbarRef.current;
-    if (!mobile || !topbar) {
+    if (!topbar) {
       setTopbarHeight(0);
       return;
     }
@@ -103,7 +103,7 @@ export function AppShell({
 
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [mobile]);
+  }, []);
 
   useEffect(() => {
     const topbar = topbarRef.current;
@@ -197,13 +197,11 @@ export function AppShell({
           }}
         >
           <Wordmark />
-          <span className={styles.brandCopy}>
-            <span className={styles.brandName}>Three Oceans</span>
-            <span className={styles.brandTagline}>
-              {messages.shell.brandTagline}
-            </span>
-          </span>
+          <span className={styles.brandName}>Three Oceans</span>
         </a>
+        <span className={styles.brandTagline}>
+          {messages.shell.brandTagline}
+        </span>
 
         {primaryNav ? (
           <div className={`${styles.primaryNavSlot} screen-only`}>
@@ -249,13 +247,11 @@ export function AppShell({
         id="main-content"
         tabIndex={-1}
         style={
-          mobile
-            ? ({
-                "--section-nav-top": hidden
-                  ? "0px"
-                  : `calc(${topbarHeight}px + 0.5rem)`,
-              } as CSSProperties)
-            : undefined
+          {
+            "--section-nav-top": hidden
+              ? "0px"
+              : `calc(${topbarHeight}px + 0.5rem)`,
+          } as CSSProperties
         }
       >
         {children}

@@ -10,7 +10,7 @@ test.describe("French locale", () => {
     await page.goto("/");
 
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CA");
-    await expect(page).toHaveTitle(/Planificateur canadien/);
+    await expect(page).toHaveTitle(/Guide canadien/);
     await expect(
       page.getByRole("heading", {
         level: 1,
