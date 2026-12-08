@@ -1,5 +1,6 @@
 import { liraUnlockCapFor } from "../model/tax-config";
 import { isValidLocalDate } from "../model/dates";
+import { parseLocalDate } from "../model/parse";
 import { z } from "zod";
 
 export const ACCOUNT_TYPES = [
@@ -8,6 +9,7 @@ export const ACCOUNT_TYPES = [
   "LIRA",
   "LIF",
   "TFSA",
+  "FHSA",
   "Non-Registered",
 ] as const;
 
@@ -144,6 +146,15 @@ const tfsaAccountSchema = z
   })
   .strict();
 
+const fhsaAccountSchema = z
+  .object({
+    ...accountBaseShape,
+    type: z.literal("FHSA"),
+    /** Month the first FHSA was opened; starts the 15-year clock. */
+    openedOn: monthSchema.optional(),
+  })
+  .strict();
+
 const nonRegisteredAccountSchema = z
   .object({ ...accountBaseShape, type: z.literal("Non-Registered") })
   .strict();
@@ -154,6 +165,7 @@ export const accountSchema = z.discriminatedUnion("type", [
   liraAccountSchema,
   lifAccountSchema,
   tfsaAccountSchema,
+  fhsaAccountSchema,
   nonRegisteredAccountSchema,
 ]);
 
@@ -224,9 +236,66 @@ const eventSchema = z
 
 export type ScenarioEvent = z.infer<typeof eventSchema>;
 
+/**
+ * A direct transfer between registered accounts. The account types determine
+ * the tax treatment; the engine only supports the FHSA/RRSP directions that the
+ * home-purchase model needs.
+ */
+const transferSchema = z
+  .object({
+    id: idSchema,
+    date: monthSchema,
+    fromAccount: idSchema,
+    toAccount: idSchema,
+    amount: z.number().positive(),
+  })
+  .strict();
+
+export type ScenarioTransfer = z.infer<typeof transferSchema>;
+
+const hbpRepaymentSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("minimum") }).strict(),
+  z
+    .object({
+      mode: z.literal("custom"),
+      annualAmount: z.number().positive(),
+    })
+    .strict(),
+  z.object({ mode: z.literal("none") }).strict(),
+]);
+
+const hbpPurchaseSchema = z
+  .object({
+    id: idSchema,
+    date: monthSchema,
+    program: z.literal("HBP"),
+    account: idSchema,
+    amount: z.number().positive(),
+    repayment: hbpRepaymentSchema,
+    repaymentAccount: idSchema.optional(),
+  })
+  .strict();
+
+const fhsaPurchaseSchema = z
+  .object({
+    id: idSchema,
+    date: monthSchema,
+    program: z.literal("FHSA"),
+    account: idSchema,
+    amount: z.number().positive(),
+  })
+  .strict();
+
+const homePurchaseSchema = z.discriminatedUnion("program", [
+  hbpPurchaseSchema,
+  fhsaPurchaseSchema,
+]);
+
+export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
+
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(2),
+    schemaVersion: z.literal(3),
     updatedAt: updatedAtSchema,
     settings: settingsSchema,
     you: youSchema,
@@ -235,6 +304,8 @@ export const scenarioSchema = z
     debts: debtsSchema,
     pensions: z.array(pensionSchema),
     events: z.array(eventSchema),
+    transfers: z.array(transferSchema),
+    homePurchases: z.array(homePurchaseSchema),
   })
   .strict();
 
@@ -255,7 +326,22 @@ export type ValidationProblemCode =
   | "formatDate"
   | "formatMonth"
   | "formatTimestamp"
-  | "unrecognizedKeys";
+  | "unrecognizedKeys"
+  | "unknownTransferAccount"
+  | "unknownHomeAccount"
+  | "homeAccountType"
+  | "homeRepaymentAccount"
+  | "transferDirection"
+  | "fhsaOpenedOn"
+  | "hbpAge"
+  | "rrspConversionAge"
+  | "homeSourceBalance"
+  | "fhsaAtDrawdown"
+  | "fhsaAfterWithdrawal"
+  | "homeDate"
+  | "homeModeConflict"
+  | "homeBeforeDrawdown"
+  | "homeRetired";
 
 export type ValidationProblem = {
   path: string;
@@ -311,6 +397,8 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     ...duplicateIds(scenario.pensions, "pensions"),
     ...duplicateIds(scenario.events, "events"),
     ...duplicateIds(scenario.debts.lumpSums, "debts.lumpSums"),
+    ...duplicateIds(scenario.transfers, "transfers"),
+    ...duplicateIds(scenario.homePurchases, "homePurchases"),
   );
 
   scenario.events.forEach((event, index) => {
@@ -321,6 +409,145 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
         code: "unknownAccount",
         params: { id: event.account },
       });
+    }
+  });
+
+  const accountTypes = new Map(
+    scenario.accounts.map((account) => [account.id, account.type]),
+  );
+  const birthDate = parseLocalDate(scenario.you.birthDate);
+
+  scenario.accounts.forEach((account, index) => {
+    if (account.type !== "FHSA" || !account.openedOn) return;
+    if (account.openedOn < "2023-04") {
+      warnings.push({
+        path: `accounts.${index}.openedOn`,
+        message: "FHSAs are available for arrangements entered after March 2023.",
+        code: "fhsaOpenedOn",
+        params: { minimum: "2023-04" },
+      });
+    }
+    if (birthDate) {
+      const openedYear = Number(account.openedOn.slice(0, 4));
+      const openedMonth = Number(account.openedOn.slice(5, 7));
+      const eligibleYear = birthDate.year + 18;
+      if (
+        openedYear < eligibleYear ||
+        (openedYear === eligibleYear && openedMonth < birthDate.month)
+      ) {
+        warnings.push({
+          path: `accounts.${index}.openedOn`,
+          message: "An FHSA can only be opened at age 18 or older.",
+          code: "fhsaOpenedOn",
+          params: { age: 18 },
+        });
+      }
+    }
+  });
+
+  scenario.transfers.forEach((transfer, index) => {
+    const fromType = accountTypes.get(transfer.fromAccount);
+    const toType = accountTypes.get(transfer.toAccount);
+    if (fromType === undefined) {
+      warnings.push({
+        path: `transfers.${index}.fromAccount`,
+        message: `Unknown account id "${transfer.fromAccount}".`,
+        code: "unknownTransferAccount",
+        params: { id: transfer.fromAccount },
+      });
+    }
+    if (toType === undefined) {
+      warnings.push({
+        path: `transfers.${index}.toAccount`,
+        message: `Unknown account id "${transfer.toAccount}".`,
+        code: "unknownTransferAccount",
+        params: { id: transfer.toAccount },
+      });
+    }
+    if (fromType !== undefined && toType !== undefined) {
+      const allowed =
+        (fromType === "FHSA" &&
+          (toType === "FHSA" || toType === "RRSP" || toType === "RRIF")) ||
+        (fromType === "RRSP" && toType === "FHSA");
+      if (!allowed) {
+        warnings.push({
+          path: `transfers.${index}.toAccount`,
+          message: `A direct transfer from ${fromType} to ${toType} is not modelled.`,
+          code: "transferDirection",
+          params: { from: fromType, to: toType },
+        });
+      }
+      if (
+        fromType === "RRSP" &&
+        toType === "FHSA" &&
+        birthDate &&
+        Number(transfer.date.slice(0, 4)) >
+          birthDate.year + scenario.you.rrspConversionAge
+      ) {
+        warnings.push({
+          path: `transfers.${index}.date`,
+          message:
+            "An RRSP to FHSA transfer must happen before the RRSP conversion age.",
+          code: "rrspConversionAge",
+          params: { age: scenario.you.rrspConversionAge },
+        });
+      }
+    }
+  });
+
+  scenario.homePurchases.forEach((purchase, index) => {
+    const accountType = accountTypes.get(purchase.account);
+    if (accountType === undefined) {
+      warnings.push({
+        path: `homePurchases.${index}.account`,
+        message: `Unknown account id "${purchase.account}".`,
+        code: "unknownHomeAccount",
+        params: { id: purchase.account },
+      });
+    } else if (
+      (purchase.program === "HBP" && accountType !== "RRSP") ||
+      (purchase.program === "FHSA" && accountType !== "FHSA")
+    ) {
+      warnings.push({
+        path: `homePurchases.${index}.account`,
+        message: `A ${purchase.program} withdrawal must come from a ${
+          purchase.program === "HBP" ? "RRSP" : "FHSA"
+        } account.`,
+        code: "homeAccountType",
+        params: {
+          program: purchase.program,
+          type: purchase.program === "HBP" ? "RRSP" : "FHSA",
+        },
+      });
+    }
+
+    if (purchase.program === "HBP") {
+      if (purchase.repaymentAccount !== undefined) {
+        const repaymentType = accountTypes.get(purchase.repaymentAccount);
+        if (repaymentType === undefined) {
+          warnings.push({
+            path: `homePurchases.${index}.repaymentAccount`,
+            message: `Unknown account id "${purchase.repaymentAccount}".`,
+            code: "unknownHomeAccount",
+            params: { id: purchase.repaymentAccount },
+          });
+        } else if (repaymentType !== "RRSP") {
+          warnings.push({
+            path: `homePurchases.${index}.repaymentAccount`,
+            message: "HBP repayments must be made to an RRSP.",
+            code: "homeRepaymentAccount",
+            params: { type: "RRSP" },
+          });
+        }
+      }
+      if (birthDate && Number(purchase.date.slice(0, 4)) > birthDate.year + 71) {
+        warnings.push({
+          path: `homePurchases.${index}.date`,
+          message: "An HBP withdrawal must happen by the end of the year you turn 71.",
+          code: "hbpAge",
+          params: { age: 71 },
+        });
+      }
     }
   });
 

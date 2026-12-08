@@ -1,13 +1,12 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
 /**
- * One function per version. There is nothing to migrate from yet, but the shape
- * is the contract: an input document is upgraded step by step until it reaches
- * SCHEMA_VERSION, then validated once.
+ * One function per version. An input document is upgraded step by step until it
+ * reaches SCHEMA_VERSION, then validated once.
  */
 const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (input) => {
@@ -20,6 +19,12 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     }
     return next;
   },
+  2: (input) => ({
+    ...input,
+    schemaVersion: 3,
+    transfers: input["transfers"] ?? [],
+    homePurchases: input["homePurchases"] ?? [],
+  }),
 };
 
 export type MigrationProblemCode =
