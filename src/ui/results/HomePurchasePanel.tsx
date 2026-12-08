@@ -62,7 +62,9 @@ function Metric({
         .join(" ")}
     >
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className={text ? styles.metricTextValue : styles.metricValue}>
+        {value}
+      </dd>
     </div>
   );
 }
