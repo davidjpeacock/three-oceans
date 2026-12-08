@@ -60,13 +60,13 @@ test.describe("French locale", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    const samples = page.getByRole("button", { name: /^Exemples/ });
+    const plans = page.getByRole("button", { name: "Plans", exact: true });
     const more = page.getByRole("button", { name: "Plus" });
-    const samplesBox = await samples.boundingBox();
+    const plansBox = await plans.boundingBox();
     const moreBox = await more.boundingBox();
-    if (!samplesBox || !moreBox) throw new Error("missing header control");
+    if (!plansBox || !moreBox) throw new Error("missing header control");
 
-    expect(samplesBox.x + samplesBox.width).toBeLessThanOrEqual(moreBox.x);
+    expect(plansBox.x + plansBox.width).toBeLessThanOrEqual(moreBox.x);
 
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
     expect(bodyWidth).toBeLessThanOrEqual(391);

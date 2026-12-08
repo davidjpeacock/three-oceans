@@ -183,7 +183,9 @@ they cover.
 
 `test/e2e/` is configured with Playwright. It covers:
 
-- the default sample results landing and header sample switching;
+- the default sample results landing and header plan switching;
+- the Plans menu order, current plan, New plan and Edit plan actions, and the
+  saved-plan state;
 - the brand tagline at every width in both locales and the progressive results
   eyebrow;
 - the debt-only sample with its debt-focused summary and payoff panel;
@@ -204,8 +206,8 @@ they cover.
 - the mobile card layout without horizontal scrolling;
 - the mobile cover, primary sample actions, sample statement, and the compact
   auto-hiding header at portrait and landscape widths, including the always
-  visible brand tagline in both locales, the More panel, the mobile New plan
-  entry, and anchor clearance;
+  visible brand tagline in both locales, the Plans menu, the More panel, and
+  anchor clearance;
 - the first-run note, dismissal persistence, storage-unavailable fallback, the
   in-app model scope and glossary, and Start from scratch focusing Birth date;
 - mobile timeline cards expanded into account, flow, income, tax, and debt

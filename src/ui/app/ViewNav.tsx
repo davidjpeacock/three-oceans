@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { SampleScenario } from "../../schema/samples";
 import { useMessages } from "../i18n/context";
@@ -38,8 +38,40 @@ export function ViewNav({
 }: ViewNavProps) {
   const messages = useMessages();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [panelLeft, setPanelLeft] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+
+    const button = menuButtonRef.current;
+    const header = button?.closest("header");
+    if (!button || !header) return;
+
+    const update = () => {
+      const buttonRect = button.getBoundingClientRect();
+      const headerRect = header.getBoundingClientRect();
+      const panelWidth = Math.min(320, window.innerWidth - 32);
+      const left = Math.min(
+        Math.max(16, buttonRect.left),
+        window.innerWidth - 16 - panelWidth,
+      );
+      setPanelLeft(left - headerRect.left - header.clientLeft);
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    const observer =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(update)
+        : null;
+    observer?.observe(header);
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -67,70 +99,95 @@ export function ViewNav({
     action();
   }
 
+  const viewingSample = view === "results" && activeSampleId !== null;
+  const canEdit = hasDraft || viewingSample;
   const savedPlanActive =
-    view === "results" && activeSampleId === null && !draftNeedsAttention;
+    view === "results" && !viewingSample && !draftNeedsAttention;
+  const editMeta = draftNeedsAttention
+    ? messages.nav.fixOutstanding
+    : viewingSample
+      ? messages.app.customizeSample
+      : undefined;
 
   return (
     <nav className={styles.nav} aria-label={messages.nav.planViews}>
-      <div
-        ref={menuRef}
-        className={styles.menu}
-        data-active={view === "gallery" ? "true" : undefined}
-      >
+      <div ref={menuRef} className={styles.menu}>
         <button
           ref={menuButtonRef}
           type="button"
           className={styles.menuSummary}
           aria-expanded={menuOpen}
-          aria-controls={menuOpen ? "samples-menu" : undefined}
-          aria-label={messages.nav.samples}
+          aria-controls="plans-menu"
+          aria-label={messages.nav.plans}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {messages.nav.samples}
+          {messages.nav.plans}
           <span className={styles.chevron} aria-hidden="true">
             ▾
           </span>
         </button>
         {menuOpen ? (
-          <div id="samples-menu" className={styles.menuPanel}>
-            {hasDraft ? (
-              <>
-                {draftNeedsAttention ? (
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    onClick={() => choose(onEditPlan)}
-                  >
-                    <span className={styles.menuItemTitle}>
-                      {messages.nav.draftNeedsAttention}
+          <div
+            id="plans-menu"
+            className={styles.menuPanel}
+            style={panelLeft === null ? undefined : { left: panelLeft }}
+          >
+            <button
+              type="button"
+              className={styles.menuItem}
+              onClick={() => choose(onStartNew)}
+            >
+              <span className={styles.menuItemTitle}>
+                {messages.nav.newPlan}
+              </span>
+              <span className={styles.menuItemMeta}>
+                {messages.nav.newPlanMeta}
+              </span>
+            </button>
+
+            {canEdit ? (
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-current={view === "editor" ? "page" : undefined}
+                onClick={() => choose(onEditPlan)}
+              >
+                <span className={styles.menuItemTitle}>
+                  {messages.app.editPlan}
+                  {view === "editor" ? (
+                    <span className={styles.check} aria-hidden="true">
+                      ✓
                     </span>
-                    <span className={styles.menuItemMeta}>
-                      {messages.nav.fixOutstanding}
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    aria-current={savedPlanActive ? "page" : undefined}
-                    onClick={() => choose(onShowSavedPlan)}
-                  >
-                    <span className={styles.menuItemTitle}>
-                      {messages.nav.yourSavedPlan}
-                      {savedPlanActive ? (
-                        <span className={styles.check} aria-hidden="true">
-                          ✓
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className={styles.menuItemMeta}>
-                      {messages.nav.autosavedBrowser}
-                    </span>
-                  </button>
-                )}
-                <div className={styles.divider} />
-              </>
+                  ) : null}
+                </span>
+                {editMeta ? (
+                  <span className={styles.menuItemMeta}>{editMeta}</span>
+                ) : null}
+              </button>
             ) : null}
+
+            {hasDraft && !draftNeedsAttention ? (
+              <button
+                type="button"
+                className={styles.menuItem}
+                aria-current={savedPlanActive ? "page" : undefined}
+                onClick={() => choose(onShowSavedPlan)}
+              >
+                <span className={styles.menuItemTitle}>
+                  {messages.nav.yourSavedPlan}
+                  {savedPlanActive ? (
+                    <span className={styles.check} aria-hidden="true">
+                      ✓
+                    </span>
+                  ) : null}
+                </span>
+                <span className={styles.menuItemMeta}>
+                  {messages.nav.autosavedBrowser}
+                </span>
+              </button>
+            ) : null}
+
+            <div className={styles.divider} />
 
             <p className={styles.menuHeading}>
               {messages.nav.sampleScenarios}
@@ -167,7 +224,6 @@ export function ViewNav({
                 );
               })}
             </ul>
-            <div className={styles.divider} />
             <button
               type="button"
               className={styles.menuItem}
@@ -178,18 +234,6 @@ export function ViewNav({
               </span>
               <span className={styles.menuItemMeta}>
                 {messages.nav.browseMeta}
-              </span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.menuItem} ${styles.mobileOnly}`}
-              onClick={() => choose(onStartNew)}
-            >
-              <span className={styles.menuItemTitle}>
-                {messages.nav.startNew}
-              </span>
-              <span className={styles.menuItemMeta}>
-                {messages.nav.startNewMeta}
               </span>
             </button>
           </div>
@@ -205,9 +249,6 @@ export function ViewNav({
           {messages.nav.backToResults}
         </button>
       ) : null}
-      <button type="button" className={styles.newPlan} onClick={onStartNew}>
-        {messages.nav.newPlan}
-      </button>
     </nav>
   );
 }

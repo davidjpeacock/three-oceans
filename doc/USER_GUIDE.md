@@ -29,17 +29,20 @@ cards, timeline, and charts are visible immediately. The gallery also includes
 an **Already retired** sample with a RRIF, CPP, and OAS already in force, which
 starts the drawdown from today's balances. The header is the main navigation:
 
-- **Samples** opens the sample menu: switch between samples, return to your saved
-  plan, browse all samples, or start a new plan on a phone.
+- **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
+  plan** when one exists, then the **Sample scenarios** list and **Browse all
+  samples**.
+- **New plan** is the first item in **Plans**. It starts a blank plan at every
+  width.
+- **Edit plan** is the second item in **Plans**. On a saved plan it opens the
+  editor; on a sample it copies the sample into your plan and opens the editor.
+  If the draft has errors, **Edit plan** says **Fix the outstanding fields**.
+- **Your saved plan** returns to the saved plan's results. It is hidden while
+  the draft has validation errors.
 - **Back to results** appears on the sample chooser when there is a current
   sample or saved plan to return to.
 - **View results** is the editor's primary action. It sits on the right of the
   sticky plan-form bar, beside **Back to samples**. It is not a header tab.
-- **Edit plan** appears on saved-plan results. On a phone it sits inside the
-  **More** menu. A sample preview offers **Customize this sample** on desktop and
-  **Make it yours** in the mobile hero.
-- **New plan** starts a blank plan. On a phone it sits inside the **Samples**
-  menu.
 - **More** appears when the header is compact and holds Download, Import, and
   Print.
 
@@ -236,18 +239,18 @@ printed text stays at roughly 7pt or larger.
 
 ### Mobile and print
 
-On a phone, the results hero opens with the plan-at-a-glance cover and the
-primary **Make it yours** and **Start from scratch** actions, so the model's
-numbers appear before the explanation. The header keeps its two rows and hides
-while scrolling down; it returns on scroll up or when focused. The results and
-plan-form section menus scroll with the page, pin beneath the header, and return
-to their place under the opening section when you scroll back to the top. The
-editor's section bar keeps the section links on the left and **Back to samples**
-and **View results** on the right; on a phone the back label shortens to
-**Samples** so the section links keep their room. The bar stays available while
-the header is hidden. On saved-plan results, **Edit plan** is in the **More**
-menu on a phone instead of under the cover. Desktop keeps the existing hero and
-sticky header. Desktop shows
+On a phone, the results hero opens with the plan-at-a-glance cover above the
+**Make it yours** and **Start from scratch** actions, so the model's numbers
+appear before the explanation. The same two actions appear on desktop below the
+plan description. The header keeps its two rows and hides while scrolling down;
+it returns on scroll up or when focused. The results and plan-form section menus
+scroll with the page, pin beneath the header, and return to their place under
+the opening section when you scroll back to the top. The editor's section bar
+keeps the section links on the left and **Back to samples** and **View results**
+on the right; on a phone the back label shortens to **Samples** so the section
+links keep their room. The bar stays available while the header is hidden. On
+saved-plan results, **Edit plan** is in the **Plans** menu at every width.
+Desktop shows
 the full column set; mobile shows a card per period with period, age, net worth,
 after-tax income, and other primary columns. Each mobile card has **View accounts
 and debts**, which opens that period's account balances and flows, government and
@@ -262,7 +265,7 @@ rules.
 
 - The first Tab reaches **Skip to plan summary**, which moves focus to the
   summary instead of only scrolling.
-- The **Samples** menu opens with Enter or Space, closes with Escape, and returns
+- The **Plans** menu opens with Enter or Space, closes with Escape, and returns
   focus to the menu button.
 - On a phone, **More** opens the secondary actions with Enter or Space and closes
   with Escape. Moving focus into the header reveals it if it was hidden.

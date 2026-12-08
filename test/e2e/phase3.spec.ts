@@ -6,7 +6,8 @@ test("builds a scenario from empty and reaches the results view", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "New plan" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^New plan/ }).click();
 
   await page.getByLabel("Birth date").fill("1978-05-15");
   await page.getByLabel("Province of residence").selectOption("ON");
@@ -35,7 +36,8 @@ test("autosaves a draft and restores it on the saved plan results", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
 
   await expect(page.getByText(/Autosaved in this browser/i)).toBeVisible();
 
@@ -45,7 +47,7 @@ test("autosaves a draft and restores it on the saved plan results", async ({
   ).toBeVisible();
   await expect(page.getByText("Saved plan")).toBeVisible();
 
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();
   await expect(
     page.getByRole("heading", { name: "Continue your saved plan" }),
@@ -61,7 +63,8 @@ test("round-trips an edited plan through a downloaded JSON file", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
   await page.getByLabel("Account name").first().fill("Edited RRSP");
 
   const downloadPromise = page.waitForEvent("download");
@@ -75,7 +78,7 @@ test("round-trips an edited plan through a downloaded JSON file", async ({
   expect(text).not.toContain('"results"');
   expect(text).not.toContain('"timeline"');
 
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();
   await page
     .getByLabel("Import a Three Oceans JSON file")
@@ -115,7 +118,8 @@ test("moves between results and the editor from the header", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
@@ -125,7 +129,8 @@ test("moves between results and the editor from the header", async ({
     page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit plan" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
@@ -151,8 +156,8 @@ test.describe("mobile validation", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Samples", exact: true }).click();
-    await page.getByRole("button", { name: /Start a new plan/ }).click();
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    await page.getByRole("button", { name: /^New plan/ }).click();
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("button", { name: "View results" }).first().click();
 

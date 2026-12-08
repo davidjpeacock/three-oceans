@@ -69,8 +69,8 @@ export const en = {
   },
   nav: {
     planViews: "Plan views",
+    plans: "Plans",
     samples: "Samples",
-    draftNeedsAttention: "Your draft needs attention",
     fixOutstanding: "Fix the outstanding fields",
     yourSavedPlan: "Your saved plan",
     autosavedBrowser: "Autosaved in this browser",
@@ -79,10 +79,9 @@ export const en = {
     retirementAt: (age: number) => `retirement at ${age}`,
     browseAll: "Browse all samples",
     browseMeta: "Compare starting points and continue a saved draft",
-    startNew: "Start a new plan",
-    startNewMeta: "Begin with your own birthdate and province",
-    backToResults: "Back to results",
     newPlan: "New plan",
+    newPlanMeta: "Begin with your own birthdate and province",
+    backToResults: "Back to results",
   },
   files: {
     downloadJson: "Download JSON",

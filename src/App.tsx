@@ -794,19 +794,27 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         }
       : null;
 
+  const draftNeedsAttention = Boolean(
+    draft && evaluation && evaluation.errors.length > 0,
+  );
+  const displayedSampleId =
+    renderedView === "results" ? (resultSample?.id ?? null) : activeSampleId;
+
   const primaryNav = (
     <ViewNav
       view={renderedView}
       hasDraft={draft !== null}
-      draftNeedsAttention={Boolean(
-        draft && evaluation && evaluation.errors.length > 0,
-      )}
-      activeSampleId={activeSampleId}
+      draftNeedsAttention={draftNeedsAttention}
+      activeSampleId={displayedSampleId}
       canShowResults={canShowResults}
       samples={SAMPLE_SCENARIOS}
       onShowGallery={() => navigate("gallery", activeSampleId)}
       onBackToResults={() => navigate("results", activeSampleId)}
       onEditPlan={() => {
+        if (!draftNeedsAttention && renderedView === "results" && resultSample) {
+          customizeSample(resultSample);
+          return;
+        }
         setActiveSampleId(null);
         navigate("editor", null);
       }}
@@ -894,27 +902,6 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
             <Button small onClick={printReport}>
               {messages.app.printReport}
             </Button>
-            {resultSample ? (
-              <Button
-                small
-                variant="primary"
-                className="header-primary-action"
-                onClick={() => customizeSample(resultSample)}
-              >
-                {messages.app.customizeSample}
-              </Button>
-            ) : (
-              <Button
-                small
-                variant="primary"
-                onClick={() => {
-                  setActiveSampleId(null);
-                  navigate("editor", null);
-                }}
-              >
-                {messages.app.editPlan}
-              </Button>
-            )}
           </>
         }
         onHome={goHome}
