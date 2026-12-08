@@ -463,6 +463,41 @@ test.describe("mobile", () => {
       firstCard.getByRole("button", { name: /Hide details/ }),
     ).toHaveAttribute("aria-expanded", "true");
 
+    const bodyFont = await page.evaluate(
+      () => getComputedStyle(document.body).fontFamily,
+    );
+    const fhsaCards = page.getByRole("list", {
+      name: "Qualifying withdrawals",
+    });
+    const fhsaCard = fhsaCards.getByRole("listitem").first();
+    await fhsaCard.getByRole("button", { name: /Show details/ }).click();
+    const fhsaAccountFont = await fhsaCard
+      .getByText("First-home FHSA")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    const fhsaAmountFont = await fhsaCard
+      .getByText("$40,000")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(fhsaAccountFont).toBe(bodyFont);
+    expect(fhsaAmountFont).not.toBe(bodyFont);
+
+    const transferCards = page.getByRole("list", { name: "Transfers" });
+    const transferCard = transferCards.getByRole("listitem").first();
+    await transferCard
+      .getByRole("button", { name: /Show details/ })
+      .click();
+    const transferAmountFont = await transferCard
+      .getByText("$5,000")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    const transferFromFont = await transferCard
+      .getByText("First-home FHSA")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    const transferTreatmentFont = await transferCard
+      .getByText("Tax-free FHSA to RRSP/RRIF")
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(transferFromFont).toBe(bodyFont);
+    expect(transferTreatmentFont).toBe(bodyFont);
+    expect(transferAmountFont).not.toBe(bodyFont);
+
     const overflow = await page.evaluate(() => ({
       body: document.body.scrollWidth,
       viewport: window.innerWidth,
