@@ -19,6 +19,29 @@ async function openFirstHomeSample(page: Page) {
   await openSample(page, "First home purchase");
 }
 
+async function hoverCompositionChart(page: Page) {
+  const card = chartCard(page, "Portfolio composition");
+  await card.scrollIntoViewIfNeeded();
+  const svg = card.locator("svg.recharts-surface").first();
+  const box = await svg.boundingBox();
+  if (!box) throw new Error("missing composition chart");
+  await svg.hover({
+    position: { x: 100, y: box.height * 0.45 },
+  });
+  const tooltip = card.locator(".recharts-tooltip-wrapper:visible").first();
+  await expect(tooltip).toBeVisible();
+  return { card, tooltip };
+}
+
+function expectInsideViewport(
+  box: { x: number; width: number } | null,
+  viewport: { width: number } | null,
+) {
+  if (!box || !viewport) throw new Error("missing tooltip or viewport box");
+  expect(box.x).toBeGreaterThanOrEqual(-1);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
+}
+
 async function chartFill(card: ReturnType<typeof chartCard>) {
   return card.evaluate((figure) => {
     const canvas = figure.querySelector("div[aria-hidden=true]");
@@ -332,6 +355,18 @@ test("gives the income chart a full-width results panel", async ({ page }) => {
   }
 });
 
+test("keeps the DC composition tooltip inside the viewport", async ({
+  page,
+}) => {
+  await openSample(page, "Workplace DC pension");
+  const { tooltip } = await hoverCompositionChart(page);
+
+  await expect(tooltip).toContainText("Workplace DC pension");
+  await expect(tooltip).toContainText("Locked");
+  await expect(tooltip).toContainText("Unlocked");
+  expectInsideViewport(await tooltip.boundingBox(), page.viewportSize());
+});
+
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -411,6 +446,17 @@ test.describe("mobile", () => {
       viewport: window.innerWidth,
     }));
     expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
+  });
+
+  test("keeps the DC composition tooltip inside the viewport", async ({
+    page,
+  }) => {
+    await openSample(page, "Workplace DC pension");
+    const { tooltip } = await hoverCompositionChart(page);
+
+    await expect(tooltip).toContainText("Locked");
+    await expect(tooltip).toContainText("Unlocked");
+    expectInsideViewport(await tooltip.boundingBox(), page.viewportSize());
   });
 
   test("renders cards without horizontal scrolling", async ({ page }) => {

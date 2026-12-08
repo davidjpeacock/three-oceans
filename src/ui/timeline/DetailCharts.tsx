@@ -10,19 +10,15 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  type TooltipContentProps,
 } from "recharts";
 
 import type { TimelineRow } from "../../model/timeline";
-import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
 import type { ScenarioView } from "../results/buildView";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
-import {
-  chartAxis,
-  chartColors,
-  chartTooltipStyle,
-} from "./chartTheme";
+import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./DetailCharts.module.css";
 
 type DataRow = Record<string, string | number>;
@@ -61,8 +57,53 @@ function ageOf(row: TimelineRow): number {
   return rowNumber(row, "timeline.age");
 }
 
-function moneyTooltip(value: unknown, format: Formatters): string {
-  return format.money(Number(value));
+function DetailTooltip({ active, payload }: TooltipContentProps) {
+  const messages = useMessages();
+  const format = useFormatters();
+  if (!active || !payload || payload.length === 0) return null;
+
+  const point = payload[0]?.payload as DataRow | undefined;
+  const year = Number(point?.year);
+  const age = Number(point?.age);
+  const ageLabel = messages.columns.core["timeline.age"];
+  const header = [
+    Number.isFinite(year) ? format.year(year) : "",
+    Number.isFinite(age) ? `${ageLabel} ${format.value(age, "age")}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const rows = payload.filter((entry) => {
+    const value = Number(entry.value);
+    return Number.isFinite(value) && Math.abs(value) > 0.005;
+  });
+
+  if (rows.length === 0) return null;
+
+  return (
+    <div className={styles.tooltip}>
+      {header ? <p className={styles.tooltipLabel}>{header}</p> : null}
+      {rows.map((entry) => (
+        <p
+          key={String(entry.dataKey ?? entry.name)}
+          className={styles.tooltipRow}
+        >
+          <span className={styles.tooltipName}>
+            <span
+              className={styles.tooltipSwatch}
+              style={
+                entry.color ? { backgroundColor: entry.color } : undefined
+              }
+              aria-hidden="true"
+            />
+            <span>{String(entry.name ?? entry.dataKey ?? "")}</span>
+          </span>
+          <span className={styles.tooltipValue}>
+            {format.money(Number(entry.value))}
+          </span>
+        </p>
+      ))}
+    </div>
+  );
 }
 
 function IncomeChart({ view }: { readonly view: ScenarioView }) {
@@ -182,10 +223,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip
-            formatter={(value: unknown) => moneyTooltip(value, format)}
-            contentStyle={chartTooltipStyle}
-          />
+          <Tooltip content={DetailTooltip} offset={6} />
           {showDebtFree ? (
             <ReferenceLine
               x={debtFreeYear}
@@ -307,10 +345,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip
-            formatter={(value: unknown) => moneyTooltip(value, format)}
-            contentStyle={chartTooltipStyle}
-          />
+          <Tooltip content={DetailTooltip} offset={6} />
           <Line
             type="monotone"
             dataKey="gross"
@@ -436,10 +471,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip
-            formatter={(value: unknown) => moneyTooltip(value, format)}
-            contentStyle={chartTooltipStyle}
-          />
+          <Tooltip content={DetailTooltip} offset={6} />
           {accounts.map((account) => (
             <Area
               key={account.dataKey}
