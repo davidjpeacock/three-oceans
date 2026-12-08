@@ -90,7 +90,7 @@ errors, not silent defaults.
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Horizon** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. A drawdown plan always runs to the drawdown start, so the horizon cannot shorten or lengthen it; it is ignored for an already-retired drawdown plan. |
-| **Desired after-tax income** | Annual after-tax target in today's dollars. The drawdown engine indexes it over time. |
+| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
 | **OAS base at 65** | Annual OAS at age 65; adjusted for start age and the age-75 increase. |
@@ -135,7 +135,14 @@ appear in the first projection row.
 | **Debt lump sums** | Dated amount, optionally targeted at a specific loan. |
 
 Debt is shown in a separate panel and chart. It is not merged into the net-worth
-line. The panel's loan table lists each loan's starting balance, rate, minimum
+line. When a loan remains outstanding during drawdown, the retirement target
+includes that year's actual debt payments, so ordinary lifestyle spending can
+stay level until the debt is cleared. The target steps down in January after the
+debt-free month; a mid-year payoff carries only the payments made in that year.
+If debt remains through plan end, the lower phase does not start. The debt
+ordering, minimums, top-up, lump sums, and rollover rules are unchanged.
+
+The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
 switch changes Avalanche/Snowball. Changing it while viewing a sample copies the
 sample into your plan and keeps you on the results, leaving the original sample
@@ -170,25 +177,28 @@ and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement (or
   **Portfolio today** for an already-retired plan), and target vs projected
-  first-year after-tax income.
+  first-year after-tax income. The first-year target includes debt payments when
+  a loan is still outstanding.
 - **Income reality check:** in the Overview section, below the net-worth chart,
-  the plan reports the maximum constant after-tax income it can sustain through
-  plan end, in today's dollars. When a target is set, it states whether every
-  drawdown year meets the indexed target; when it does not, it names the first
-  shortfall age and the ending balance. **What would it take?** expands to the
-  extra monthly contributions, the uniform return delta, and the income gap,
-  each labelled as an assumption-driven calculation. With no target, the block
-  still reports capacity and invites a target; a plan with no drawdown shows
-  nothing here.
+  the plan reports the maximum constant ongoing after-tax income it can sustain
+  through plan end, in today's dollars. When a target is set, it states whether
+  every drawdown year meets its target, including the higher debt years; when it
+  does not, it names the first shortfall age and the ending balance. A note names
+  the last debt-phase year and the ongoing target that follows. **What would it
+  take?** expands to the extra monthly contributions, the uniform return delta,
+  and the income gap, each labelled as an assumption-driven calculation. With no
+  target, the block still reports capacity and invites a target; a plan with no
+  drawdown shows nothing here.
 - **Mobile cover:** the first view leads with the portfolio at retirement and the
   debt-free date, or with the payoff date and starting debt for a debt-only plan.
   A sample is labelled **Sample plan — synthetic figures, not your plan** on
   screen and in the print masthead.
 - **Overview chart:** net worth over age with retirement, debt-free, and plan-end
   markers.
-- **Detail charts:** portfolio composition; income by source with the target
-  line, separating an unlocked LIRA share from the RRSP series; gross/tax/net;
-  debt remaining vs the minimums-only baseline; cumulative interest. The
+- **Detail charts:** portfolio composition; income by source with the stepped
+  target line and a debt-free marker, separating an unlocked LIRA share from the
+  RRSP series; gross/tax/net; debt remaining vs the minimums-only baseline;
+  cumulative interest. The
   overview and income charts span the full results width; the tax and
   composition charts sit side by side beneath them, and stack on narrow screens.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
@@ -292,7 +302,7 @@ rules.
 - **Non-Registered:** A taxable account. It is projected before retirement but is not part of the drawdown in v1.
 - **DB pension:** A defined-benefit pension that pays a set annual benefit, with optional bridge and indexing.
 - **Drawdown:** The retirement years when the plan spends portfolio and pension income.
-- **After-tax target:** The annual spending target after income tax. The model compares it with projected after-tax income in the first drawdown year.
+- **After-tax target:** The annual spending target after income tax. It is the ongoing lifestyle amount plus, while a loan is outstanding during drawdown, that year's modelled debt payments. The model compares it with projected after-tax income in every drawdown year.
 - **OAS clawback:** The reduction of Old Age Security benefits when income exceeds the annual threshold.
 - **Net worth:** The projected portfolio balance shown in the overview chart. Debt is tracked separately.
 - **Projection:** The pre-retirement growth path before drawdown begins.

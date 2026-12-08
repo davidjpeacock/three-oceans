@@ -108,6 +108,37 @@ inflation-indexed after-tax target.
      (`solveGrossNeededForNet`) across remaining LIF room, RRIF balances, and
      RRSP balances, accounting for marginal tax and OAS clawback together.
 
+### Debt-funded target phase
+
+When a plan sets a desired after-tax income and a loan remains outstanding during
+drawdown, the target has two phases. The drawdown target for calendar year `Y` is:
+
+`targetNet(Y) = desiredAfterTaxIncome × inflationFactor(Y) + debtPayments(Y)`
+
+- `debtPayments(Y)` is the sum of the accelerated debt simulation's actual
+  `totalPayment` for the months in `Y`. It includes loan minimums, the monthly
+  top-up, and lump sums actually applied, and it is nominal.
+- The lifestyle target remains indexed; only the debt add-on is nominal. The
+  add-on therefore shrinks in real terms as a fixed loan payment ages.
+- A mid-year payoff carries only the payments made in that calendar year. The
+  lower ongoing target starts in January of the following year.
+- There is no step when there is no drawdown debt, the debt clears before
+  drawdown begins, or the debt payments are zero.
+- If debt remains outstanding through plan end, the add-on applies in every
+  drawdown year and the lower phase never starts.
+- The debt simulation stops at 360 months. If the balance is still outstanding,
+  the configured monthly budget is carried forward for the rest of the plan so
+  the target does not falsely step down.
+- The phase applies only when `desiredAfterTaxIncome` is greater than zero. A
+  plan with no lifestyle target leaves the drawdown target at zero; the debt
+  panel still reports its own payoff.
+- The debt ordering, minimums, top-up, lump sums, and rollover rules are
+  unchanged. The phase is a derived target, not a second debt simulation.
+
+`series.targetNet` carries the stepped target to the timeline, charts, summary,
+and print. `DrawdownResult.debtPaymentsByYear` exposes the derived payments for
+the capacity report and tests.
+
 The output includes summary rows and chart series keyed by stable column ids.
 Opening balances come from the in-memory projection. For a retired drawdown plan
 the first modeled year is January of next year and the first age is the age on
@@ -179,14 +210,17 @@ tolerance policy.
 `src/model/capacity.ts`
 
 The summary's income reality check is derived output over the existing
-projection and drawdown. It never changes an existing financial result. The
-criterion is the documented indexed target in every drawdown year: a year is met
-when `summary.netIncome + $0.50 >= series.targetNet`. A plan meets the target
-only when every drawdown year is met, which is stricter than the first-year
-card.
+projection and drawdown. The criterion is the documented target in every
+drawdown year: a year is met when
+`summary.netIncome + $0.50 >= series.targetNet`. A plan meets the target only
+when every drawdown year is met, which is stricter than the first-year card.
+When a debt-funded phase applies, `series.targetNet` is the stepped target, so
+the same criterion checks the higher debt years and the lower ongoing years.
 
-- **Sustainable income:** the largest constant target, in today's dollars, that
-  still meets the criterion. Bisection runs on `[0, upper]`, where `upper` is
+- **Sustainable income:** the largest constant ongoing lifestyle target, in
+  today's dollars, that still meets the stepped criterion. The debt add-on stays
+  fixed by the schedule while the solver varies only the lifestyle target.
+  Bisection runs on `[0, upper]`, where `upper` is
   `(opening drawdown balances + first-year government and DB income) /
   first-year inflation factor + $1`. That bound is infeasible because no year
   can withdraw more than its opening balance and tax is non-negative. The solve
@@ -202,19 +236,19 @@ card.
   runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not
   meet the criterion, the target is not reachable within modelled returns at the
   current contributions.
-- **Shortfalls:** every drawdown year below the indexed target is listed with its
-  age and the gap converted to today's dollars by that year's inflation factor.
-  The first entry is the first shortfall age. The terminal balance is also
-  reported in today's dollars. The timeline, mobile cards, and print grid mark
-  these years; the mark is textual as well as coloured, and the print grid adds a
-  legend.
+- **Shortfalls:** every drawdown year below its target is listed with its age and
+  the gap converted to today's dollars by that year's inflation factor. The first
+  entry is the first shortfall age. The terminal balance is also reported in
+  today's dollars. The timeline, mobile cards, and print grid mark these years;
+  the mark is textual as well as coloured, and the print grid adds a legend.
 - **LIF exception:** the boundary of the sustainable solve is where the criterion
   first fails. When a LIF maximum caps withdrawals, the terminal balance can
   remain positive at that boundary; the report states that balance rather than
   lowering capacity to a spend-down point that the withdrawal cap makes
   unreachable.
 - With no target, the income solve still runs and the contribution and return
-  solves are skipped. A plan with no drawdown has no report.
+  solves are skipped. The debt-funded phase is not added because there is no
+  lifestyle target to extend. A plan with no drawdown has no report.
 
 These are derived figures only. The copy describes mechanics and carries the
 project's not-advice framing; it names no vehicle, product, provider, or
