@@ -52,9 +52,10 @@ timezone.
 
 - **Compounding:** nominal annual return `r` becomes the effective monthly rate
   `(1 + r)^(1/12) − 1`.
-- **Timing:** monthly contributions, rollover allocations, and same-month lump
-  sums are applied at the start of the month, with the balance floored at zero,
-  before monthly growth.
+- **Timing:** monthly contributions, rollover allocations, same-month lump sums,
+  home-purchase withdrawals, HBP repayments, and direct transfers are applied at
+  the start of the month, with the balance floored at zero, before monthly
+  growth. The home flows are described in §4.
 - **Horizon:** the projection runs for the configured horizon but auto-extends to
   January of the drawdown start year. For a drawdown plan the horizon cannot
   shorten or lengthen the accumulation timeline; it controls only a
@@ -139,6 +140,13 @@ drawdown, the target has two phases. The drawdown target for calendar year `Y` i
 and print. `DrawdownResult.debtPaymentsByYear` exposes the derived payments for
 the capacity report and tests.
 
+HBP cash repayments follow the same target treatment: the designated repayment
+is added to the year's target, the repayment is contributed to the chosen RRSP
+before growth, and it is not deductible. HBP shortfalls and the age-71 deemed
+amounts are added to taxable income rather than to gross cash income, so they
+raise tax without creating spendable cash. A transfer from an FHSA is not a
+repayment and is never counted against the HBP balance.
+
 The output includes summary rows and chart series keyed by stable column ids.
 Opening balances come from the in-memory projection. For a retired drawdown plan
 the first modeled year is January of next year and the first age is the age on
@@ -146,7 +154,72 @@ that date, so `startAge` advances past `planStartAge`; `planStartAge` remains th
 input retirement age. CRA minimums and LIF maximums above 95 use the existing
 caps in `tax-config.ts`.
 
-## 4. Canadian tax and clawback
+## 4. Home purchases: HBP and FHSA
+
+`src/model/home.ts`, `src/model/home-config.ts`
+
+Home purchases are **user-asserted behaviour, not a compliance engine**. The
+user enters the withdrawal, the repayment choice, and any transfer; the model
+computes the balances, the HBP repayment schedule, the taxable shortfalls, and
+the FHSA deadline. It does not calculate FHSA participation room or RRSP
+deduction room, does not check first-time-buyer status, residency, separation,
+prior HBP participation, or whether an FHSA withdrawal is qualifying. Those are
+assumptions in the plan, not facts the app can know.
+
+### HBP
+
+- A withdrawal from an RRSP is tax-free in the withdrawal year. It reduces the
+  RRSP and opens an HBP balance.
+- All HBP events form **one balance per person**. A new 15-year schedule starts
+  only when the balance is zero at the event date; otherwise the event adds to
+  the existing participation. The first event's repayment settings apply to the
+  participation, and a later conflicting event is reported as a note.
+- The first withdrawal year determines the repayment start year: the second year
+  after the withdrawal, except a first withdrawal in 2022–2028, which starts in
+  the fifth year after. The schedule runs for 15 years.
+- Each year the minimum is `balance / years remaining`. The user chooses
+  **minimum**, a nominal **custom** annual amount, or **none**. The shortfall is
+  `max(0, minimum − repayment)` and is added to taxable income in that year.
+  The balance falls by `repayment + shortfall`, so a non-repayment is included
+  in income rather than silently forgiven.
+- Repayments are non-deductible RRSP contributions and do not affect the RRSP
+  deduction limit. The model adds the designated repayment to the RRSP before
+  growth and includes it in the drawdown target when the repayment falls in
+  retirement. A transfer from an FHSA is never treated as an HBP repayment.
+- After the year the person turns 71, no further RRSP contribution is possible.
+  The model spreads the remaining balance over the remaining years of the
+  repayment period as taxable income. Other age-71 choices are not modelled.
+- The HBP maximum (`$60,000` for withdrawals after 2024-04-16), the 15-year
+  period, and the 2022–2028 relief window are data in `home-config.ts`. The app
+  shows the maximum as guidance; it does not enforce it.
+
+### FHSA
+
+- A qualifying withdrawal is tax-free, has no repayment, and has no minimum
+  holding period. It reduces the FHSA and starts the close/rollover clock.
+- The participation period ends on December 31 of the earliest of: the year
+  after the first qualifying withdrawal, the 15th year after the first FHSA was
+  opened, or the year the person turns 71. The panel shows the earliest trigger.
+- The FHSA is projection-only. The user must schedule an explicit transfer or
+  withdrawal before drawdown; a remaining FHSA balance at drawdown is reported
+  as an input problem. The model does not automatically roll the account over.
+- The app does not model non-qualifying FHSA withdrawals, excess FHSA amounts,
+  the 1% monthly tax, or the FHSA deduction.
+
+### Transfers
+
+Direct transfers are atomic moves, not a withdrawal plus a contribution:
+
+- FHSA → RRSP/RRIF: tax-free, uses no RRSP room, restores no FHSA room.
+- RRSP → FHSA: tax-free, not deductible, uses FHSA participation room in
+  reality, restores no RRSP room. The app does not calculate that room.
+- FHSA → FHSA: tax-free.
+
+Only those directions are modelled. A transfer to a TFSA or from a locked-in
+plan is reported as an unsupported direction. A direct transfer never creates
+taxable income.
+
+## 5. Canadian tax and clawback
 
 `src/model/tax-config.ts` and `src/model/tax.ts`
 
@@ -166,11 +239,12 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 - **CRA minimums:** `CRA_MINIMUM_TABLE_2026` and its version are data in the same
   tax-config module.
 
-## 5. Validation and identity
+## 6. Validation and identity
 
 - Account `type` is a required legal enum; the engine never inspects a name.
-- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF always; TFSA
-  only when `retirement` is true; Non-Registered never.
+- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF always;
+  TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
+  must be transferred or withdrawn before drawdown.
 - Missing birthdate, invalid calendar dates, unknown references, and impossible
   ages are validation problems, not silent repairs. `planStartAge` is 50–109 and
   `planEndAge` is 55–110; the plan start must be before the plan end. A retiree
@@ -178,12 +252,21 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
   clamp.
 - The schema persists inputs only. Results are always recomputed.
 
-## 6. Scope and known simplifications
+## 7. Scope and known simplifications
 
 - Single-individual model; no spousal income splitting or survivor benefits.
 - Drawdown covers registered retirement accounts, TFSAs, and DB pensions.
-  Non-Registered accounts are projection-only; capital gains, dividends, and
-  interest sequencing are a future modelling feature.
+  Non-Registered accounts and FHSAs are projection-only; capital gains,
+  dividends, and interest sequencing are a future modelling feature.
+- Home purchases are modelled before drawdown only. The home is not an asset, so
+  the portfolio balance falls at purchase; the chart is labelled **Portfolio
+  balance** rather than net worth.
+- HBP and FHSA eligibility, contribution room, and the statutory caps are user
+  assertions. The app does not calculate FHSA participation room, RRSP deduction
+  room, or first-time-buyer status.
+- Non-qualifying FHSA withdrawals, excess FHSA amounts, the 1% monthly tax, early
+  HBP repayments, and per-year custom repayment schedules are not modelled. The
+  age-71 HBP rule uses the spread-over-remaining-years option only.
 - Ontario Health Premium thresholds are nominal and not inflation-indexed.
 - Global RRSP/LIRA conversion ages; no partial conversions or per-account
   maturity dates. Split accounts if different dates are required.
@@ -196,7 +279,7 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 - Age credit, pension income credit, and provincial low-income reductions are
   not modelled, making tax estimates slightly conservative.
 
-## 7. Verification
+## 8. Verification
 
 The rules above are checked at several levels: hand-calculated specification
 tests, generated-input property invariants, and the mathematical proof suite in
@@ -205,7 +288,7 @@ than from frozen outputs and is the numeric gate. See [TESTING.md](TESTING.md)
 and [`test/proof/README.md`](../test/proof/README.md) for the coverage matrix and
 tolerance policy.
 
-## 8. Income capacity and shortfall flags
+## 9. Income capacity and shortfall flags
 
 `src/model/capacity.ts`
 

@@ -44,10 +44,15 @@ is a design change, not a refactor.
   `model/dates.ts` and `model/parse.ts`; never timezone-dependent `Date`
   parsing.
 - **Account type is legal fact.** `type` is `RRSP`, `RRIF`, `LIRA`, `LIF`,
-  `TFSA`, or `Non-Registered`. Never infer it from a name or vehicle.
+  `TFSA`, `FHSA`, or `Non-Registered`. Never infer it from a name or vehicle.
 - **Membership is derived once.** `entersDrawdown()` is the only drawdown
-  membership rule. TFSA carries a `retirement` intent flag; `Non-Registered` is
-  projection-only.
+  membership rule. TFSA carries a `retirement` intent flag; `FHSA` and
+  `Non-Registered` are projection-only. An FHSA must be transferred or withdrawn
+  before drawdown.
+- **Home purchases are user-asserted behaviour.** HBP and FHSA eligibility,
+  prior participation, and contribution room are not calculated. The engine
+  computes the entered flows, the HBP schedule, shortfalls, and the FHSA deadline;
+  it never implies compliance.
 - **No silent defaults.** A missing birthdate, province, income, or invalid
   conversion setting is a validation error. Never fabricate a value.
 - **Tax rules are data.** `model/tax-config.ts` owns `TAX_CONFIG_2026`, the OAS

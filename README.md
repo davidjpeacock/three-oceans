@@ -20,14 +20,17 @@ and published from a tag-triggered GitHub Pages workflow.
   investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
   contributions, withdrawals, and debt rollover inflows.
+- **Home purchases:** Home Buyers' Plan and FHSA qualifying withdrawals, HBP
+  repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
+  Eligibility and contribution room are user assertions, not calculations.
 - **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, TFSA, CPP/QPP, OAS,
   and defined-benefit pension cash flow, with the target stepped down when a
   retirement debt is cleared.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.
-- **One timeline:** monthly pre-retirement, annual drawdown, and a separate debt
-  panel, with a net-worth overview and an assumptions stamp. Balances keep
+- **One timeline:** monthly pre-retirement, annual drawdown, separate debt and
+  home-purchase panels, a portfolio-balance overview, and an assumptions stamp. Balances keep
   growing during drawdown; monthly contributions are modelled before retirement.
   An already-retired plan starts from today's balances with no synthetic
   accumulation runway. Drawdown years below the indexed after-tax target are

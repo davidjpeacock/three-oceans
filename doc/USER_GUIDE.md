@@ -110,11 +110,15 @@ balance, a monthly contribution, and an annual return.
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
+| `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
 
 The type is never inferred from the account name or vehicle. A TFSA marked "not
-retirement" contributes to net worth during the pre-retirement projection but
-has no drawdown columns. Non-Registered accounts do not enter drawdown.
+retirement" contributes to portfolio balance during the pre-retirement
+projection but has no drawdown columns. Non-Registered accounts and FHSAs do not
+enter drawdown. The FHSA opening month is optional; it is used only to show the
+15-year participation deadline. The app does not calculate FHSA contribution
+room.
 
 ### Dated contributions and withdrawals
 
@@ -122,6 +126,25 @@ The form labels these as **dated amounts**. They are stored as `YYYY-MM` with an
 amount and an account id. Positive amounts are contributions; negative amounts
 are withdrawals. Amounts dated in the month before projection starts do not
 appear in the first projection row.
+
+### Home purchases and transfers
+
+The **Home purchases & FHSA transfers** section models the behaviour you enter.
+It does **not** check eligibility, prior participation, the FHSA lifetime or
+annual limits, or RRSP deduction room. The app shows the current statutory
+numbers as guidance and assumes you have confirmed the CRA conditions.
+
+| Input | What it does |
+| :--- | :--- |
+| **HBP purchase** | Choose an RRSP, month, and amount. The withdrawal is tax-free. Repayment starts in year + 2, or year + 5 for a first withdrawal in 2022–2028. |
+| **HBP repayment** | **Minimum** pays the remaining balance over the years left; **custom** pays a nominal annual amount; **none** includes the minimum as taxable income. A shortfall above the minimum is also taxable income. Repayments go to the source RRSP unless you choose another RRSP. |
+| **FHSA qualifying withdrawal** | Choose an FHSA, month, and amount. It is tax-free with no repayment. The first withdrawal starts the close/rollover clock. |
+| **Direct transfer** | FHSA → RRSP/RRIF, RRSP → FHSA, or FHSA → FHSA. These are tax-free. An RRSP → FHSA transfer is not deductible and must fit your own FHSA room; the app does not calculate it. |
+
+All home purchases are modelled before drawdown. The FHSA must therefore be
+transferred or withdrawn before retirement starts; if it still has a balance, the
+results panel reports it. HBP repayments may continue into drawdown. The home is
+not counted as an asset, so the **Portfolio balance** series falls at purchase.
 
 ## Debts
 
@@ -134,8 +157,8 @@ appear in the first projection row.
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Dated amount, optionally targeted at a specific loan. |
 
-Debt is shown in a separate panel and chart. It is not merged into the net-worth
-line. When a loan remains outstanding during drawdown, the retirement target
+Debt is shown in a separate panel and chart. It is not merged into the portfolio
+balance line. When a loan remains outstanding during drawdown, the retirement target
 includes that year's actual debt payments, so ordinary lifestyle spending can
 stay level until the debt is cleared. The target steps down in January after the
 debt-free month; a mid-year payoff carries only the payments made in that year.
@@ -179,7 +202,7 @@ and the payoff charts.
   **Portfolio today** for an already-retired plan), and target vs projected
   first-year after-tax income. The first-year target includes debt payments when
   a loan is still outstanding.
-- **Income reality check:** in the Overview section, below the net-worth chart,
+- **Income reality check:** in the Overview section, below the portfolio balance chart,
   the plan reports the maximum constant ongoing after-tax income it can sustain
   through plan end, in today's dollars. When a target is set, it states whether
   every drawdown year meets its target, including the higher debt years; when it
@@ -193,14 +216,20 @@ and the payoff charts.
   debt-free date, or with the payoff date and starting debt for a debt-only plan.
   A sample is labelled **Sample plan — synthetic figures, not your plan** on
   screen and in the print masthead.
-- **Overview chart:** net worth over age with retirement, debt-free, and plan-end
-  markers.
+- **Overview chart:** portfolio balance over age with retirement, debt-free, and
+  plan-end markers. The home is not counted as an asset.
 - **Detail charts:** portfolio composition; income by source with the stepped
   target line and a debt-free marker, separating an unlocked LIRA share from the
   RRSP series; gross/tax/net; debt remaining vs the minimums-only baseline;
   cumulative interest. The
   overview and income charts span the full results width; the tax and
   composition charts sit side by side beneath them, and stack on narrow screens.
+- **Home purchase panel:** the HBP withdrawal, repayment start, mode, source and
+  repayment accounts, the annual required/repayment/shortfall/balance table, and
+  the ending HBP balance. It also lists FHSA qualifying withdrawals, the
+  participation deadline, the remaining FHSA balance, and every modelled
+  transfer with its treatment. Notes repeat that eligibility, prior
+  participation, and contribution room are not checked.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
   each loan's payoff date and interest, and its **Payoff strategy** switch changes
   Avalanche/Snowball. Changing it on a sample copies that sample into your plan.
@@ -261,7 +290,7 @@ on the right; on a phone the back label shortens to **Samples** so the section
 links keep their room. The bar stays available while the header is hidden. On
 saved-plan results, **Edit plan** is in the **Plans** menu at every width.
 Desktop shows
-the full column set; mobile shows a card per period with period, age, net worth,
+the full column set; mobile shows a card per period with period, age, portfolio balance,
 after-tax income, and other primary columns. Each mobile card has **View accounts
 and debts**, which opens that period's account balances and flows, government and
 DB pension income, gross, tax, net income, and debt balances, payments,
@@ -304,7 +333,7 @@ rules.
 - **Drawdown:** The retirement years when the plan spends portfolio and pension income.
 - **After-tax target:** The annual spending target after income tax. It is the ongoing lifestyle amount plus, while a loan is outstanding during drawdown, that year's modelled debt payments. The model compares it with projected after-tax income in every drawdown year.
 - **OAS clawback:** The reduction of Old Age Security benefits when income exceeds the annual threshold.
-- **Net worth:** The projected portfolio balance shown in the overview chart. Debt is tracked separately.
+- **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately.
 - **Projection:** The pre-retirement growth path before drawdown begins.
 
 ## Saving and sharing
