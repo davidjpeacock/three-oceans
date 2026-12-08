@@ -83,6 +83,8 @@ export function ResultsView({
     [scenario, today],
   );
   const mobile = useMediaQuery("(max-width: 760px)");
+  const wideFacts = useMediaQuery("(min-width: 600px)");
+  const ageFacts = useMediaQuery("(min-width: 380px)");
   const cover = mobile ? buildCover(view, messages, format) : null;
 
   const hasTimeline = view.timeline.rows.length > 0;
@@ -142,6 +144,36 @@ export function ResultsView({
           messages.results.planToAge(view.scenario.you.planEndAge),
         ].join(" · ");
 
+  const eyebrowParts: string[] = [view.scenario.you.province];
+  if (isDebtOnlyScenario(view.scenario)) {
+    if (wideFacts) {
+      eyebrowParts.push(
+        messages.app.description.loans(view.scenario.debts.loans.length),
+      );
+    }
+    eyebrowParts.push(messages.results.debtPayoff);
+  } else {
+    if (ageFacts) {
+      eyebrowParts.push(
+        messages.results.retirementAt(view.scenario.you.planStartAge),
+      );
+    }
+    eyebrowParts.push(
+      messages.results.planToAge(view.scenario.you.planEndAge),
+    );
+    if (wideFacts) {
+      eyebrowParts.push(
+        messages.app.description.accounts(view.scenario.accounts.length),
+      );
+      if (view.scenario.debts.loans.length > 0) {
+        eyebrowParts.push(
+          messages.app.description.loans(view.scenario.debts.loans.length),
+        );
+      }
+    }
+  }
+  const eyebrow = eyebrowParts.join(" · ");
+
   return (
     <AppShell
       skipHref="#summary"
@@ -175,15 +207,7 @@ export function ResultsView({
 
       <section className={`${styles.hero} screen-only`} aria-labelledby="page-title">
           <div className={styles.heroHeading}>
-            <p className={styles.eyebrow}>
-              <span className={styles.eyebrowKind}>
-                {messages.results.kind} ·{" "}
-              </span>
-              {view.scenario.you.province} ·{" "}
-              {isDebtOnlyScenario(view.scenario)
-                ? messages.results.debtPayoff
-                : messages.results.planToAge(view.scenario.you.planEndAge)}
-            </p>
+            <p className={styles.eyebrow}>{eyebrow}</p>
             {badge ? <div className={styles.heroBadge}>{badge}</div> : null}
             <h1 id="page-title" className={styles.title}>
               {title}

@@ -646,7 +646,6 @@ export const en = {
     sampleNote: "Sample plan — synthetic figures, not your plan.",
     printSample:
       "Sample plan — synthetic figures, not your plan.",
-    kind: "Canadian retirement & debt model",
     debtPayoff: "Debt payoff",
     debtPayoffOnly: "Debt payoff only",
     planToAge: (age: number) => `Plan to age ${age}`,

@@ -429,7 +429,6 @@ export const fr: Messages = {
       "Three Oceans · Guide canadien de la retraite et de l'endettement",
     sampleNote: "Plan exemple — chiffres synthétiques, pas votre plan.",
     printSample: "Plan exemple — chiffres synthétiques, pas votre plan.",
-    kind: "modèle canadien de retraite et de dettes",
     debtPayoff: "Remboursement de dettes",
     debtPayoffOnly: "Remboursement de dettes seulement",
     planToAge: (age: number) => `Plan jusqu'à ${age} ans`,

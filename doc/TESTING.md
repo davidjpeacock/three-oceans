@@ -184,6 +184,8 @@ they cover.
 `test/e2e/` is configured with Playwright. It covers:
 
 - the default sample results landing and header sample switching;
+- the brand tagline at every width in both locales and the progressive results
+  eyebrow;
 - the debt-only sample with its debt-focused summary and payoff panel;
 - the unified results view and the gallery sample chooser;
 - building a scenario from empty through the form;
