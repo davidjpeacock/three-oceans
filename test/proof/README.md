@@ -37,6 +37,11 @@ rule, not by calling the engine:
 - `reference/capacity.ts` — the annuity-due closed form for a tax-free,
   benefit-free constant income that exhausts the opening balance.
 
+The home-purchase proof derives the HBP start-year offset, the minimum
+repayment recurrence, and the FHSA deadline identity directly from the
+documented rules and `home-config.ts`; it does not call the engine to obtain an
+expected value.
+
 Shared inputs are the tax data in `src/model/tax-config.ts` (the rule itself),
 the scenario types, and the date helpers. The engine entry points are the
 subject under test, never the source of the expected value.
@@ -91,6 +96,8 @@ cancellation is not held to an impossible absolute limit.
 | Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
 | Timeline coverage and ages | Contiguous periods, retired plan starts in drawdown, no overlap, age monotonicity, markers | Period-coverage mutant |
 | Timeline source conservation | Opening balances, annual balance source, debt alignment, assumptions | — (covered by conservation proof) |
+| HBP repayment schedule | Statutory start-year domain, minimum recurrence, row continuity, full recovery | — (covered by specification and property) |
+| FHSA deadline and transfers | Earliest-trigger identity, transfer conservation, no income | — (covered by specification and property) |
 | Registry completeness | Every output id has a column; every column is exercised; hidden month column stays hidden | Registry-gap mutant |
 
 ## Negative controls

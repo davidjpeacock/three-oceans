@@ -4,6 +4,7 @@ import {
   buildDrawdown,
   type DrawdownResult,
 } from "./drawdown";
+import { buildHomeModel, type HomePurchaseModel } from "./home";
 import { inflationFactorForYear } from "./dates";
 import type { OutputValue } from "./output";
 import {
@@ -80,6 +81,7 @@ export type CapacityBase = {
   readonly projection: ProjectionResult;
   readonly drawdown: DrawdownResult;
   readonly rollover: ProjectionRolloverPlan;
+  readonly home?: HomePurchaseModel;
 };
 
 function numeric(value: OutputValue | undefined): number {
@@ -127,9 +129,10 @@ function rebuild(
   today: string,
   rollover: ProjectionRolloverPlan,
   debtPayments: ReadonlyMap<number, number>,
+  home: HomePurchaseModel,
 ): DrawdownResult {
-  const projection = buildProjection(scenario, today, rollover);
-  return buildDrawdown(scenario, today, projection, debtPayments);
+  const projection = buildProjection(scenario, today, rollover, home);
+  return buildDrawdown(scenario, today, projection, debtPayments, home);
 }
 
 function drawdownAt(
@@ -138,12 +141,14 @@ function drawdownAt(
   projection: ProjectionResult,
   target: number,
   debtPayments: ReadonlyMap<number, number>,
+  home: HomePurchaseModel,
 ): DrawdownResult {
   return buildDrawdown(
     withTarget(scenario, target),
     today,
     projection,
     debtPayments,
+    home,
   );
 }
 
@@ -223,6 +228,7 @@ function solveSustainableIncome(
   projection: ProjectionResult,
   drawdown: DrawdownResult,
   debtPayments: ReadonlyMap<number, number>,
+  home: HomePurchaseModel,
 ): number {
   const firstRow = drawdown.rows[0];
   const firstYear = numeric(firstRow?.values["timeline.year"]);
@@ -240,7 +246,7 @@ function solveSustainableIncome(
 
   const met = (target: number): boolean =>
     meetsTarget(
-      drawdownAt(scenario, today, projection, target, debtPayments),
+      drawdownAt(scenario, today, projection, target, debtPayments, home),
     );
 
   if (!met(0)) return 0;
@@ -267,6 +273,7 @@ function solveContributions(
   rollover: ProjectionRolloverPlan,
   currentMonthly: number,
   debtPayments: ReadonlyMap<number, number>,
+  home: HomePurchaseModel,
 ): CapacityContributionSolve {
   if (currentMonthly <= 0) {
     return {
@@ -285,6 +292,7 @@ function solveContributions(
         today,
         rollover,
         debtPayments,
+        home,
       ),
     );
 
@@ -336,6 +344,7 @@ function solveReturns(
   today: string,
   rollover: ProjectionRolloverPlan,
   debtPayments: ReadonlyMap<number, number>,
+  home: HomePurchaseModel,
 ): CapacityReturnSolve {
   if (scenario.accounts.length === 0) {
     return { requiredDelta: 0, reachable: false, hasReturns: false };
@@ -359,6 +368,7 @@ function solveReturns(
         today,
         rollover,
         debtPayments,
+        home,
       ),
     );
 
@@ -403,10 +413,12 @@ export function buildCapacityReport(
 ): CapacityReport | null {
   const rollover =
     base?.rollover ?? buildDebtModel(scenario, today).rollover.projection;
+  const home = base?.home ?? buildHomeModel(scenario, today);
   const projection =
-    base?.projection ?? buildProjection(scenario, today, rollover);
+    base?.projection ?? buildProjection(scenario, today, rollover, home);
   const drawdown =
-    base?.drawdown ?? buildDrawdown(scenario, today, projection);
+    base?.drawdown ??
+    buildDrawdown(scenario, today, projection, undefined, home);
 
   if (drawdown.empty) return null;
 
@@ -438,6 +450,7 @@ export function buildCapacityReport(
     projection,
     drawdown,
     debtPayments,
+    home,
   );
 
   const currentMonthly = scenario.accounts.reduce(
@@ -465,8 +478,15 @@ export function buildCapacityReport(
       rollover,
       currentMonthly,
       debtPayments,
+      home,
     );
-    returns = solveReturns(scenario, today, rollover, debtPayments);
+    returns = solveReturns(
+      scenario,
+      today,
+      rollover,
+      debtPayments,
+      home,
+    );
   }
 
   return {
