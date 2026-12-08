@@ -447,6 +447,11 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
 
   if (accounts.length === 0) return null;
 
+  // Recharts registers each series once and keeps that order while stable data
+  // keys are reused. Remount when the ordered series change so the stack and
+  // tooltip follow the current accounts after a sample or plan switch.
+  const seriesKey = accounts.map((account) => account.dataKey).join("|");
+
   const data: DataRow[] = rows.map((row) => {
     const entry: DataRow = {
       key: String(yearOf(row)),
@@ -499,6 +504,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         interactionProps={touch.interactionProps}
       >
         <AreaChart
+          key={seriesKey}
           data={data}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
