@@ -159,7 +159,9 @@ during drawdown. When retirement has already begun, the timeline starts with
 annual drawdown on January 1 of next year; there are no monthly rows. The
 portfolio card reads **Portfolio today**, the horizon starts at the age reached
 on that date, and the overview legend marks **Drawdown start**. The hero and
-print masthead read **Retired at N · modeled from age M**. A plan with only debts
+print masthead read **Retired at N · modeled from age M**. The line above the
+plan title summarizes the plan: province, retirement age, plan age, and, when
+the width allows, the number of accounts and loans. A plan with only debts
 and no investment or pension timeline shows the debt panel, a debt-free summary,
 and the payoff charts.
 

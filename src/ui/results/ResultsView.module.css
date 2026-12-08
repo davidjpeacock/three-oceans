@@ -19,10 +19,6 @@
   margin: 0;
 }
 
-.eyebrowKind {
-  display: none;
-}
-
 .heroBadge {
   display: flex;
   flex: none;
@@ -38,6 +34,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .title {
@@ -254,10 +251,6 @@
   .eyebrow {
     font-size: 0.64rem;
     letter-spacing: 0.13em;
-  }
-
-  .eyebrowKind {
-    display: inline;
   }
 
   .heroHeading {
