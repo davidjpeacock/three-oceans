@@ -187,10 +187,10 @@ and the payoff charts.
 - **Overview chart:** net worth over age with retirement, debt-free, and plan-end
   markers.
 - **Detail charts:** portfolio composition; income by source with the target
-  line; gross/tax/net; debt remaining vs the minimums-only baseline; cumulative
-  interest. The overview and income charts span the full results width; the tax
-  and composition charts sit side by side beneath them, and stack on narrow
-  screens.
+  line, separating an unlocked LIRA share from the RRSP series; gross/tax/net;
+  debt remaining vs the minimums-only baseline; cumulative interest. The
+  overview and income charts span the full results width; the tax and
+  composition charts sit side by side beneath them, and stack on narrow screens.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
   each loan's payoff date and interest, and its **Payoff strategy** switch changes
   Avalanche/Snowball. Changing it on a sample copies that sample into your plan.

@@ -90,7 +90,9 @@ inflation-indexed after-tax target.
      following year.
    - A LIRA is locked until conversion. The one-time unlock is capped by LIF
      jurisdiction and modelled as a tax-deferred transfer to an unlocked RRSP;
-     the remainder becomes a LIF.
+     the remainder becomes a LIF. The unlocked share keeps its own draw and
+     ending-balance series, so its income and balance are never attributed to a
+     personal RRSP.
    - LIF withdrawals are capped by the jurisdiction's annual maximum. After the
      first LIF year, the cap is the greater of the scheduled percentage or
      prior-year investment earnings where applicable.
