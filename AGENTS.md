@@ -70,8 +70,8 @@ is a design change, not a refactor.
 `src/schema/scenario.ts` is the single definition of a scenario. A field change
 touches the schema, defaults, `migrate()`, validation, the samples, and
 `doc/USER_GUIDE.md` in one change. The schema persists inputs only; results are
-always recomputed. Version and migration rules live in `doc/RELEASING.md` and
-`src/model/version.ts`.
+always recomputed. Version rules live in `doc/RELEASING.md` and
+`src/model/version.ts`; migration rules live in `src/schema/migrate.ts`.
 
 ## 4. UI, print, and accessibility
 

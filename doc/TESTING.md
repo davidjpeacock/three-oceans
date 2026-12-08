@@ -49,7 +49,7 @@ explicit `Typecheck` step runs before the build, which runs `tsc` again.
 The tag run builds `dist/` once, verifies that artifact, and serves the same
 directory to Playwright (`PLAYWRIGHT_SKIP_BUILD`), so the e2e pass covers what
 gets published. The pull-request e2e job builds through the web server instead.
-See [RELEASING.md](RELEASING.md) for the release gate and the rehearsal paths.
+See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 
 ## 1. Specification tests
 
