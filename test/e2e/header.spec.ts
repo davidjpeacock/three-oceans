@@ -13,11 +13,13 @@ test.describe("mobile header", () => {
     if (!initial) throw new Error("missing header box");
     expect(initial.height).toBeLessThanOrEqual(844 * 0.25);
 
-    await expect(page.getByRole("button", { name: "Samples" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Plans", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "More" })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "New plan" }),
-    ).toBeHidden();
+      page.getByRole("button", { name: /^New plan/ }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Download JSON" }),
     ).toBeHidden();
@@ -59,16 +61,98 @@ test.describe("mobile header", () => {
     await expect(header).not.toHaveAttribute("data-hidden", "true");
   });
 
-  test("moves New plan into the samples menu", async ({ page }) => {
+  test("folds the draft warning into Edit plan", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    await page.getByRole("button", { name: /^New plan/ }).click();
+    await page.getByRole("button", { name: "View results" }).first().click();
 
-    await page.getByRole("button", { name: "Samples", exact: true }).click();
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    const editPlan = page.getByRole("button", { name: /^Edit plan/ });
+    await expect(editPlan).toBeVisible();
+    await expect(editPlan).toContainText("Fix the outstanding fields");
     await expect(
-      page.getByRole("button", { name: /Start a new plan/ }),
-    ).toBeVisible();
+      page.getByRole("button", { name: /Your saved plan/ }),
+    ).toHaveCount(0);
   });
 
-  test("keeps Edit plan in More on saved-plan results", async ({ page }) => {
+  test("keeps the Plans panel inside the viewport", async ({ page }) => {
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Plans", exact: true }).click();
+
+      const headerBox = await page.getByRole("banner").boundingBox();
+      const panelBox = await page.locator("#plans-menu").boundingBox();
+      if (!headerBox || !panelBox) throw new Error("missing menu geometry");
+
+      expect(panelBox.x).toBeGreaterThanOrEqual(0);
+      expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width + 1);
+      expect(panelBox.y).toBeGreaterThanOrEqual(
+        headerBox.y + headerBox.height - 1,
+      );
+
+      const bodyWidth = await page.evaluate(
+        () => document.body.scrollWidth,
+      );
+      expect(bodyWidth).toBeLessThanOrEqual(width + 1);
+    }
+  });
+
+  test("opens Plans with New plan and Edit plan first", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    const newPlan = page.getByRole("button", { name: /^New plan/ });
+    const editPlan = page.getByRole("button", { name: /^Edit plan/ });
+    await expect(newPlan).toBeVisible();
+    await expect(editPlan).toBeVisible();
+    await expect(editPlan).toContainText("Customize this sample");
+    await expect(page.getByText("Sample scenarios")).toBeVisible();
+
+    const [newBox, editBox] = await Promise.all([
+      newPlan.boundingBox(),
+      editPlan.boundingBox(),
+    ]);
+    if (!newBox || !editBox) throw new Error("missing Plans menu items");
+    expect(newBox.y).toBeLessThan(editBox.y);
+  });
+
+  test("lists the saved plan between Edit plan and the samples", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Make it yours" }).click();
+
+    const nav = page.getByRole("navigation", {
+      name: "Plan form sections",
+    });
+    await nav
+      .locator("xpath=..")
+      .getByRole("button", { name: "View results" })
+      .click();
+
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    const newPlan = page.getByRole("button", { name: /^New plan/ });
+    const editPlan = page.getByRole("button", { name: /^Edit plan/ });
+    const savedPlan = page.getByRole("button", { name: /Your saved plan/ });
+    await expect(savedPlan).toHaveAttribute("aria-current", "page");
+
+    const [newBox, editBox, savedBox] = await Promise.all([
+      newPlan.boundingBox(),
+      editPlan.boundingBox(),
+      savedPlan.boundingBox(),
+    ]);
+    if (!newBox || !editBox || !savedBox) {
+      throw new Error("missing Plans menu items");
+    }
+    expect(newBox.y).toBeLessThan(editBox.y);
+    expect(editBox.y).toBeLessThan(savedBox.y);
+  });
+
+  test("keeps Edit plan in the Plans menu on saved-plan results", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Make it yours" }).click();
 
@@ -86,34 +170,45 @@ test.describe("mobile header", () => {
         name: "Your retirement plan",
       }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Edit plan" })).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Edit plan/ })).toHaveCount(
+      0,
+    );
 
     await page.getByRole("button", { name: "More" }).click();
-    await page.getByRole("button", { name: "Edit plan" }).click();
+    await expect(
+      page.getByRole("button", { name: "Print report" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Edit plan/ })).toHaveCount(
+      0,
+    );
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    await page.getByRole("button", { name: /^Edit plan/ }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Build your plan" }),
     ).toBeVisible();
   });
 
-  test("keeps the samples and More controls clear at narrow widths", async ({
+  test("keeps the Plans and More controls clear at narrow widths", async ({
     page,
   }) => {
     for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
 
-      const samples = page.getByRole("button", {
-        name: "Samples",
+      const plans = page.getByRole("button", {
+        name: "Plans",
         exact: true,
       });
       const more = page.getByRole("button", { name: "More" });
-      const samplesBox = await samples.boundingBox();
+      const plansBox = await plans.boundingBox();
       const moreBox = await more.boundingBox();
-      if (!samplesBox || !moreBox) throw new Error("missing header control");
+      if (!plansBox || !moreBox) throw new Error("missing header control");
 
       expect(
-        samplesBox.x + samplesBox.width,
-        `Samples overlaps More at ${width}px`,
+        plansBox.x + plansBox.width,
+        `Plans overlaps More at ${width}px`,
       ).toBeLessThanOrEqual(moreBox.x);
 
       await expect(
@@ -238,11 +333,22 @@ test.describe("desktop header", () => {
   test("keeps the sticky bar and visible actions", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("button", { name: "New plan" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Plans", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Download JSON" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Print report" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "More" })).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: /^New plan/ }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^Edit plan/ }),
+    ).toHaveCount(0);
   });
 
   test("pins the results section bar below the taller header", async ({
@@ -284,7 +390,7 @@ for (const [locale, taglineText] of Object.entries(TAGLINES)) {
       page,
     }) => {
       for (const width of [
-        320, 360, 390, 430, 560, 760, 861, 1000, 1120, 1180, 1181, 1280,
+        320, 360, 390, 430, 560, 760, 861, 900, 901, 1000, 1120, 1280,
       ]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/");

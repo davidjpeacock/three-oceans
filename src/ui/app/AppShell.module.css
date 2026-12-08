@@ -164,9 +164,9 @@
   white-space: nowrap;
 }
 
-/* French inline actions plus the brand tagline need this room; below it the
-   actions move into More and the header stays on two short rows. */
-@media (max-width: 1180px) {
+/* Below this width the file actions move into More so the Plans button, the
+   brand, and the language switch keep one row. */
+@media (max-width: 900px) {
   .topbar {
     --brand-mark: 1.5rem;
     --brand-gap: 0.4rem;
@@ -216,7 +216,7 @@
   }
 }
 
-@media (max-width: 1180px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
   .topbar {
     transition: none;
   }

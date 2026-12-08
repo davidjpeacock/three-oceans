@@ -46,7 +46,7 @@ test("lands on the default sample results and switches samples", async ({
   ).toBeVisible();
   await expect(page.getByText("View data table").first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page
     .getByRole("button", { name: /Single renter with a car loan/ })
     .click();
@@ -62,7 +62,7 @@ test("shows a debt-only sample without retirement surfaces", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
 
   await expect(
@@ -85,7 +85,7 @@ test("opens the already-retired sample without an accumulation runway", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Already retired/ }).click();
 
   await expect(
@@ -111,7 +111,7 @@ test("flags drawdown years that fall below the after-tax target", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page
     .getByRole("button", { name: /LIRA across a job change/ })
     .click();
@@ -305,7 +305,7 @@ test.describe("mobile", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Customize this sample" }),
-    ).toBeHidden();
+    ).toHaveCount(0);
 
     const summary = page.getByRole("region", { name: "Plan summary" });
     await expect(

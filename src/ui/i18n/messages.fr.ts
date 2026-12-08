@@ -151,8 +151,8 @@ export const fr: Messages = {
   },
   nav: {
     planViews: "Vues du plan",
+    plans: "Plans",
     samples: "Exemples",
-    draftNeedsAttention: "Votre brouillon demande votre attention",
     fixOutstanding: "Corrigez les champs en attente",
     yourSavedPlan: "Votre plan enregistré",
     autosavedBrowser: "Enregistré automatiquement dans ce navigateur",
@@ -162,10 +162,9 @@ export const fr: Messages = {
     browseAll: "Parcourir tous les exemples",
     browseMeta:
       "Comparez des points de départ et reprenez un brouillon enregistré",
-    startNew: "Créer un nouveau plan",
-    startNewMeta: "Commencez avec votre date de naissance et votre province",
-    backToResults: "Retour aux résultats",
     newPlan: "Nouveau plan",
+    newPlanMeta: "Commencez avec votre date de naissance et votre province",
+    backToResults: "Retour aux résultats",
   },
   files: {
     downloadJson: "Télécharger le JSON",

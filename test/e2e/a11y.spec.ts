@@ -44,14 +44,14 @@ test("results view, chart tables, and expanded dialogs pass axe", async ({
 
 test("the plan replacement confirmation passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
   await page
     .getByRole("group", { name: "Payoff strategy" })
     .getByRole("button", { name: "Snowball" })
     .click();
 
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Public-sector pension/ }).click();
   await page
     .getByRole("group", { name: "Payoff strategy" })
@@ -67,7 +67,8 @@ test("the plan replacement confirmation passes axe", async ({ page }) => {
 
 test("the populated plan form passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Customize this sample" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
@@ -77,7 +78,8 @@ test("the populated plan form passes axe", async ({ page }) => {
 
 test("the validation summary passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "New plan" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^New plan/ }).click();
   await page.getByRole("button", { name: "View results" }).first().click();
   await expect(page.getByRole("alert")).toBeFocused();
 
@@ -86,7 +88,7 @@ test("the validation summary passes axe", async ({ page }) => {
 
 test("the sample gallery passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: /start with a plan/i }),

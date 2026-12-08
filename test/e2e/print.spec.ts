@@ -84,7 +84,7 @@ test("prints shortfall years with a legend and a text marker", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page
     .getByRole("button", { name: /LIRA across a job change/ })
     .click();
@@ -349,7 +349,7 @@ test("prints the report on white surfaces", async ({ page }) => {
 
 test("fills a three-card print summary across one row", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Late starter/ }).click();
   await page.emulateMedia({ media: "print" });
 
@@ -396,7 +396,7 @@ test("fills a three-card print summary across one row", async ({ page }) => {
 
 test("keeps a four-card print summary two-by-two", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Public-sector pension/ }).click();
   await page.emulateMedia({ media: "print" });
 

@@ -2,15 +2,8 @@ import { expect, test } from "@playwright/test";
 
 async function openEditor(page: import("@playwright/test").Page): Promise<void> {
   await page.goto("/");
-
-  const newPlan = page.getByRole("button", { name: "New plan" });
-  if (await newPlan.isVisible()) {
-    await newPlan.click();
-    return;
-  }
-
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
-  await page.getByRole("button", { name: /Start a new plan/ }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^New plan/ }).click();
 }
 
 async function fillValidPlan(page: import("@playwright/test").Page): Promise<void> {

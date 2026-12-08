@@ -4,7 +4,7 @@ test("shows per-loan payoff detail and switches the debt charts by loan", async 
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
 
   const breakdown = page.getByRole("region", {
@@ -46,7 +46,7 @@ test("copies a sample when its payoff strategy changes and keeps both views in s
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
 
   const strategy = page.getByRole("group", { name: "Payoff strategy" });
@@ -62,7 +62,8 @@ test("copies a sample when its payoff strategy changes and keeps both views in s
   await expect(table.getByRole("rowheader").first()).toHaveText("Car loan");
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit plan" }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
   await expect(page.getByLabel("Repayment strategy")).toHaveValue("Snowball");
 
   await page.getByLabel("Repayment strategy").selectOption("Avalanche");
@@ -78,14 +79,14 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
   await page.goto("/");
 
   // Create a saved plan without a prompt.
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Debt payoff only/ }).click();
   let strategy = page.getByRole("group", { name: "Payoff strategy" });
   await strategy.getByRole("button", { name: "Snowball" }).click();
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 
   // Now view another sample while a saved plan exists.
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Public-sector pension/ }).click();
   strategy = page.getByRole("group", { name: "Payoff strategy" });
   await strategy.getByRole("button", { name: "Snowball" }).click();
@@ -120,7 +121,7 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
 
 test("hides the debt controls when there is only one loan", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Samples", exact: true }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page
     .getByRole("button", { name: /Single renter with a car loan/ })
     .click();

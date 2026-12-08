@@ -62,7 +62,7 @@ for (const [locale, facts] of Object.entries(EYEBROW_FACTS)) {
     test("shows debt-only facts without a brand prefix", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto("/");
-      await page.getByRole("button", { name: /^(Samples|Exemples)$/ }).click();
+      await page.getByRole("button", { name: "Plans", exact: true }).click();
       await page
         .getByRole("button", {
           name: /Debt payoff only|Remboursement de dettes seulement/,

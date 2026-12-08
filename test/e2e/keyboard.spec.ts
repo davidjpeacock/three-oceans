@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function openNewPlan(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^New plan/ }).click();
+}
 
 test("the skip link moves focus to the plan summary", async ({ page }) => {
   await page.goto("/");
@@ -11,11 +16,11 @@ test("the skip link moves focus to the plan summary", async ({ page }) => {
   await expect(page.locator("#summary")).toBeFocused();
 });
 
-test("the sample menu opens and closes from the keyboard", async ({ page }) => {
+test("the plan menu opens and closes from the keyboard", async ({ page }) => {
   await page.goto("/");
 
   const menuButton = page.getByRole("button", {
-    name: "Samples",
+    name: "Plans",
     exact: true,
   });
   await menuButton.focus();
@@ -59,7 +64,7 @@ test("the validation summary is reachable and returns to the field", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "New plan" }).click();
+  await openNewPlan(page);
 
   const viewResults = page.getByRole("button", { name: "View results" }).first();
   await viewResults.focus();
@@ -80,7 +85,7 @@ test("the validation summary is reachable and returns to the field", async ({
 
 test("Enter in a field opens the validation summary", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "New plan" }).click();
+  await openNewPlan(page);
 
   await page.getByLabel("Birth date").focus();
   await page.keyboard.press("Enter");

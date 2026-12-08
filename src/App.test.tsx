@@ -51,8 +51,13 @@ afterEach(() => {
   });
 });
 
-function openSamplesMenu() {
-  fireEvent.click(screen.getByRole("button", { name: /^Samples$/ }));
+function openPlansMenu() {
+  fireEvent.click(screen.getByRole("button", { name: /^Plans$/ }));
+}
+
+function startNewPlan() {
+  openPlansMenu();
+  fireEvent.click(screen.getByRole("button", { name: /^New plan/ }));
 }
 
 describe("App", () => {
@@ -80,7 +85,7 @@ describe("App", () => {
       screen.getByRole("heading", { name: /the whole plan, in one line/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Customize this sample" }),
+      screen.getByRole("button", { name: "Make it yours" }),
     ).toBeInTheDocument();
   });
 
@@ -110,7 +115,7 @@ describe("App", () => {
 
   it("switches samples from the header menu", () => {
     renderApp();
-    openSamplesMenu();
+    openPlansMenu();
     fireEvent.click(
       screen.getByRole("button", { name: /Single renter with a car loan/ }),
     );
@@ -125,9 +130,7 @@ describe("App", () => {
 
   it("customizes a sample into the editor and returns to plan results", () => {
     renderApp();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Customize this sample" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Make it yours" }));
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Build your plan" }),
@@ -158,7 +161,7 @@ describe("App", () => {
 
   it("blocks results and explains the missing identity fields", () => {
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "New plan" }));
+    startNewPlan();
     fireEvent.click(
       screen.getAllByRole("button", { name: "View results" })[0]!,
     );
@@ -177,9 +180,7 @@ describe("App", () => {
   it("restores an autosaved draft after a reload and lands on its results", async () => {
     const first = renderApp();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Customize this sample" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Make it yours" }));
     await waitFor(() => {
       expect(screen.getByText(/Autosaved in this browser/i)).toBeInTheDocument();
     });
@@ -195,7 +196,7 @@ describe("App", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Saved plan")).toBeInTheDocument();
 
-    openSamplesMenu();
+    openPlansMenu();
     fireEvent.click(
       screen.getByRole("button", { name: /Browse all samples/ }),
     );
@@ -300,9 +301,7 @@ describe("App", () => {
       .mockImplementation(() => {});
 
     renderApp();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Customize this sample" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Make it yours" }));
     fireEvent.click(screen.getByRole("button", { name: "Download JSON" }));
 
     expect(screen.getByText(/Last saved to file/)).toBeInTheDocument();
@@ -366,12 +365,10 @@ describe("App", () => {
 
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Customize this sample" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Make it yours" }));
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
 
-    openSamplesMenu();
+    openPlansMenu();
     fireEvent.click(screen.getByRole("button", { name: /Browse all samples/ }));
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
 
