@@ -1,24 +1,90 @@
 import {
   useEffect,
+  useRef,
   useState,
   type HTMLAttributes,
   type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
 } from "react";
 
 /**
- * Recharts keeps a touched tooltip active after the finger lifts. Control the
- * public Tooltip `active` prop from pointer and touch events so the tooltip is
- * present only while a non-mouse pointer is down. Document-level release
- * listeners also cover a lift outside the chart and browsers that only send
- * pointer events.
+ * Recharts keeps a touched tooltip active after the finger lifts, and does not
+ * set an active point on touchstart. Control the public Tooltip `active` prop
+ * from pointer and touch events so a held finger shows the tooltip, a glide
+ * updates it, and lifting releases it. Document-level release listeners also
+ * cover a lift outside the chart and browsers that only send pointer events.
  */
 export function useTouchTooltip() {
   const [usingTouch, setUsingTouch] = useState(false);
   const [touchActive, setTouchActive] = useState(false);
+  const usingTouchRef = useRef(false);
+  const touchActiveRef = useRef(false);
+  const sawTouchRef = useRef(false);
+
+  const setTouchMode = (value: boolean) => {
+    if (usingTouchRef.current === value) return;
+    usingTouchRef.current = value;
+    setUsingTouch(value);
+  };
+  const setActive = (value: boolean) => {
+    if (touchActiveRef.current === value) return;
+    touchActiveRef.current = value;
+    setTouchActive(value);
+  };
+
+  const seedMouseMove = (x: number, y: number) => {
+    const target = document.elementFromPoint(x, y);
+    target?.dispatchEvent(
+      new MouseEvent("mousemove", {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  };
+
+  const seedTouchMove = (touch: {
+    readonly identifier: number;
+    readonly clientX: number;
+    readonly clientY: number;
+  }) => {
+    if (typeof Touch === "undefined" || typeof TouchEvent === "undefined") {
+      return;
+    }
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!target) return;
+    const seeded = new Touch({
+      identifier: touch.identifier,
+      target,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+      screenX: touch.clientX,
+      screenY: touch.clientY,
+      pageX: touch.clientX,
+      pageY: touch.clientY,
+      radiusX: 1,
+      radiusY: 1,
+      force: 1,
+    });
+    target.dispatchEvent(
+      new TouchEvent("touchmove", {
+        bubbles: true,
+        cancelable: true,
+        touches: [seeded],
+        targetTouches: [seeded],
+        changedTouches: [seeded],
+      }),
+    );
+  };
 
   useEffect(() => {
     if (!usingTouch) return;
-    const end = () => setTouchActive(false);
+    const end = () => {
+      if (!touchActiveRef.current) return;
+      touchActiveRef.current = false;
+      setTouchActive(false);
+    };
     document.addEventListener("pointerup", end, true);
     document.addEventListener("pointercancel", end, true);
     document.addEventListener("touchend", end, true);
@@ -31,38 +97,51 @@ export function useTouchTooltip() {
     };
   }, [usingTouch]);
 
-  const start = () => {
-    setUsingTouch(true);
-    setTouchActive(false);
+  const startTouch = (event: ReactTouchEvent<HTMLDivElement>) => {
+    sawTouchRef.current = true;
+    setTouchMode(true);
+    setActive(true);
+    const touch = event.changedTouches[0];
+    if (touch) seedTouchMove(touch);
   };
-  const move = () => {
-    setUsingTouch(true);
-    setTouchActive(true);
+  const moveTouch = () => {
+    sawTouchRef.current = true;
+    setTouchMode(true);
+    setActive(true);
   };
-  const end = () => {
-    setTouchActive(false);
-  };
+  const endTouch = () => setActive(false);
 
   const interactionProps: HTMLAttributes<HTMLDivElement> = {
-    onTouchStart: start,
-    onTouchMove: move,
-    onTouchEnd: end,
-    onTouchCancel: end,
+    onTouchStart: startTouch,
+    onTouchMove: moveTouch,
+    onTouchEnd: endTouch,
+    onTouchCancel: endTouch,
     onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse") start();
+      if (event.pointerType === "mouse") return;
+      setTouchMode(true);
+      setActive(true);
+      if (event.pointerType !== "touch" || !sawTouchRef.current) {
+        seedMouseMove(event.clientX, event.clientY);
+      }
     },
     onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
       if (event.pointerType === "mouse") {
-        setUsingTouch(false);
+        setTouchMode(false);
+        setActive(false);
         return;
       }
-      if (event.buttons > 0) move();
+      if (event.buttons === 0) return;
+      setTouchMode(true);
+      setActive(true);
+      if (event.pointerType !== "touch" || !sawTouchRef.current) {
+        seedMouseMove(event.clientX, event.clientY);
+      }
     },
     onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse") end();
+      if (event.pointerType !== "mouse") setActive(false);
     },
     onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse") end();
+      if (event.pointerType !== "mouse") setActive(false);
     },
   };
 

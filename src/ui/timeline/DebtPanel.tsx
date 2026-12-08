@@ -278,6 +278,7 @@ function DebtPayoffChart({
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={DebtTooltip}
             contentStyle={chartTooltipStyle}
             wrapperStyle={chartTooltipWrapperStyle(64)}
@@ -451,6 +452,7 @@ function InterestChart({
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={DebtTooltip}
             contentStyle={chartTooltipStyle}
             wrapperStyle={chartTooltipWrapperStyle(64)}
