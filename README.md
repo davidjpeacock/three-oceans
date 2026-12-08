@@ -21,7 +21,8 @@ and published from a tag-triggered GitHub Pages workflow.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
   contributions, withdrawals, and debt rollover inflows.
 - **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, TFSA, CPP/QPP, OAS,
-  and defined-benefit pension cash flow.
+  and defined-benefit pension cash flow, with the target stepped down when a
+  retirement debt is cleared.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.
