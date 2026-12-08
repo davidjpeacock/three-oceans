@@ -90,6 +90,31 @@ describe("capacity report", () => {
     expect(report.endingBalance).toBeGreaterThan(0);
   });
 
+  it("reports the debt-funded phase for a mortgage that outlives retirement", () => {
+    const report = buildCapacityReport(
+      sample("Retiring with a mortgage"),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.hasTarget).toBe(true);
+    expect(report.hasDebtTarget).toBe(true);
+    expect(report.debtTargetEndYear).not.toBeNull();
+    expect(report.debtTargetEndsAtPlanEnd).toBe(false);
+    expect(report.sustainableIncome).toBeGreaterThan(0);
+  });
+
+  it("reports no debt phase for a plan without a drawdown debt", () => {
+    const report = buildCapacityReport(sample("Public-sector pension"), TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.hasDebtTarget).toBe(false);
+    expect(report.debtTargetEndYear).toBeNull();
+    expect(report.debtTargetEndsAtPlanEnd).toBe(false);
+  });
+
   it("reports capacity for an already-retired plan", () => {
     const report = buildCapacityReport(sample("Already retired"), TODAY);
     expect(report).not.toBeNull();

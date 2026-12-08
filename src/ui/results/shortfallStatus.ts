@@ -21,7 +21,17 @@ export function shortfallStatus(
   const copy = messages.capacity.shortfall;
   let sentence: string;
 
-  if (drawdownYears <= 1) {
+  if (report.hasDebtTarget) {
+    if (drawdownYears <= 1) {
+      sentence = copy.steppedOneYear(age);
+    } else if (count >= drawdownYears) {
+      sentence = copy.steppedAnyYear(drawdownYears);
+    } else if (count === 1) {
+      sentence = copy.steppedOneOf(age);
+    } else {
+      sentence = copy.steppedCountOf(count, drawdownYears, age);
+    }
+  } else if (drawdownYears <= 1) {
     sentence = copy.oneYear(target, age);
   } else if (count >= drawdownYears) {
     sentence = copy.anyYear(target, drawdownYears);

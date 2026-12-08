@@ -13,6 +13,7 @@ import {
   account,
   baseScenario,
   comprehensiveScenario,
+  loan,
 } from "./scenarios";
 import { assertProofClose } from "./tolerance";
 
@@ -300,3 +301,78 @@ describe("capacity proof: shortfall flags", () => {
     expect(report.firstShortfall).toEqual(report.shortfalls[0] ?? null);
   });
 });
+
+describe("capacity proof: debt-funded target phase", () => {
+  it("reduces ongoing capacity by the present value of the debt payments", () => {
+    const scenario = baseScenario({
+      birthDate: "1961-06-15",
+      planStartAge: 65,
+      planEndAge: 68,
+      desiredAfterTaxIncome: 70_000,
+      inflationRate: 0,
+      accounts: [
+        account("a_tfsa", "TFSA", {
+          startBalance: 300_000,
+          monthlyContribution: 0,
+          annualReturn: 0,
+        }),
+      ],
+      debts: {
+        strategy: "Avalanche",
+        monthlyTopUp: 0,
+        loans: [
+          loan("l_zero", {
+            balance: 36_000,
+            minPayment: 1_000,
+            rate: 0,
+          }),
+        ],
+      },
+    });
+
+    const report = buildCapacityReport(scenario, TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    // Four drawdown years, a 36-month zero-rate loan at $1,000 a month, and no
+    // return or tax: the payments inside drawdown total $25,000.
+    const expected = (300_000 - 25_000) / 4;
+    assertProofClose(
+      report.sustainableIncome,
+      expected,
+      "debt-phase sustainable income",
+      "solverMoney",
+    );
+    expect(report.hasDebtTarget).toBe(true);
+    expect(report.debtTargetEndYear).toBe(2029);
+    expect(report.debtTargetEndsAtPlanEnd).toBe(false);
+    expect(report.meetsTarget).toBe(false);
+    expect(report.shortfalls.length).toBeGreaterThan(0);
+
+    expect(metAtBoundary(scenario, report.sustainableIncome)).toBe(true);
+    expect(metAtBoundary(scenario, report.sustainableIncome + 2)).toBe(false);
+  });
+});
+
+function metAtBoundary(
+  scenario: Scenario,
+  target: number,
+): boolean {
+  const projection = buildProjection(scenario, TODAY);
+  const drawdown = buildDrawdown(
+    {
+      ...scenario,
+      assumptions: {
+        ...scenario.assumptions,
+        desiredAfterTaxIncome: target,
+      },
+    },
+    TODAY,
+    projection,
+  );
+  return drawdown.rows.every(
+    (row) =>
+      Number(row.values["summary.netIncome"] ?? 0) + 0.5 >=
+      Number(row.values["series.targetNet"] ?? 0),
+  );
+}

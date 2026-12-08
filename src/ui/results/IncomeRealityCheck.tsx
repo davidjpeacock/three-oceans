@@ -118,10 +118,15 @@ function Status({
   if (report.meetsTarget) {
     return (
       <p className={`${styles.status} ${styles.met}`}>
-        {messages.capacity.targetMet(
-          format.money(report.targetIncome),
-          report.planEndAge,
-        )}
+        {report.hasDebtTarget
+          ? messages.capacity.targetMetWithDebt(
+              format.money(report.targetIncome),
+              report.planEndAge,
+            )
+          : messages.capacity.targetMet(
+              format.money(report.targetIncome),
+              report.planEndAge,
+            )}
       </p>
     );
   }
@@ -162,10 +167,24 @@ export function IncomeRealityCheck({
       <p className={styles.lead}>
         {copy.leadBefore}
         <strong>{format.money(report.sustainableIncome)}</strong>
-        {copy.leadAfter(report.planEndAge)}
+        {report.hasDebtTarget
+          ? copy.leadAfterWithDebt(report.planEndAge)
+          : copy.leadAfter(report.planEndAge)}
       </p>
 
       <Status report={report} drawdownYears={view.annualRows.length} />
+
+      {report.hasDebtTarget && report.debtTargetEndYear !== null ? (
+        <p className={styles.note}>
+          {report.debtTargetEndsAtPlanEnd
+            ? copy.debtPhaseToPlanEnd
+            : copy.debtPhaseThrough(
+                format.year(report.debtTargetEndYear),
+                format.year(report.debtTargetEndYear + 1),
+                format.money(report.targetIncome),
+              )}
+        </p>
+      ) : null}
 
       {report.hasTarget ? (
         <>

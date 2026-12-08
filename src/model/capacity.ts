@@ -57,6 +57,12 @@ export type CapacityReport = {
   readonly planEndAge: number;
   readonly hasTarget: boolean;
   readonly targetIncome: number;
+  /** True when the target includes modelled debt payments during drawdown. */
+  readonly hasDebtTarget: boolean;
+  /** Last drawdown year with a modelled debt payment, or null. */
+  readonly debtTargetEndYear: number | null;
+  /** True when debt payments continue through the last drawdown year. */
+  readonly debtTargetEndsAtPlanEnd: boolean;
   /** Maximum constant after-tax income the current inputs sustain, today's dollars. */
   readonly sustainableIncome: number;
   /** Target minus sustainable income; positive means a capacity gap. */
@@ -120,9 +126,10 @@ function rebuild(
   scenario: Scenario,
   today: string,
   rollover: ProjectionRolloverPlan,
+  debtPayments: ReadonlyMap<number, number>,
 ): DrawdownResult {
   const projection = buildProjection(scenario, today, rollover);
-  return buildDrawdown(scenario, today, projection);
+  return buildDrawdown(scenario, today, projection, debtPayments);
 }
 
 function drawdownAt(
@@ -130,8 +137,14 @@ function drawdownAt(
   today: string,
   projection: ProjectionResult,
   target: number,
+  debtPayments: ReadonlyMap<number, number>,
 ): DrawdownResult {
-  return buildDrawdown(withTarget(scenario, target), today, projection);
+  return buildDrawdown(
+    withTarget(scenario, target),
+    today,
+    projection,
+    debtPayments,
+  );
 }
 
 /** The shared criterion: every drawdown year reaches its indexed target. */
@@ -175,6 +188,30 @@ function totalDrawdownBalance(drawdown: DrawdownResult): number {
   );
 }
 
+function debtPhaseFor(drawdown: DrawdownResult): {
+  readonly hasDebtTarget: boolean;
+  readonly debtTargetEndYear: number | null;
+  readonly debtTargetEndsAtPlanEnd: boolean;
+} {
+  let lastYear: number | null = null;
+  let debtTargetEndYear: number | null = null;
+
+  drawdown.rows.forEach((row) => {
+    const year = numeric(row.values["timeline.year"]);
+    lastYear = year;
+    if ((drawdown.debtPaymentsByYear.get(year) ?? 0) > 0.005) {
+      debtTargetEndYear = year;
+    }
+  });
+
+  return {
+    hasDebtTarget: debtTargetEndYear !== null,
+    debtTargetEndYear,
+    debtTargetEndsAtPlanEnd:
+      debtTargetEndYear !== null && debtTargetEndYear === lastYear,
+  };
+}
+
 /**
  * Maximum constant target that still satisfies the criterion. The upper bound
  * is provably infeasible: no drawdown year can pay more than its opening
@@ -185,6 +222,7 @@ function solveSustainableIncome(
   today: string,
   projection: ProjectionResult,
   drawdown: DrawdownResult,
+  debtPayments: ReadonlyMap<number, number>,
 ): number {
   const firstRow = drawdown.rows[0];
   const firstYear = numeric(firstRow?.values["timeline.year"]);
@@ -201,7 +239,9 @@ function solveSustainableIncome(
     CAPACITY_SOLVER.moneyPrecision;
 
   const met = (target: number): boolean =>
-    meetsTarget(drawdownAt(scenario, today, projection, target));
+    meetsTarget(
+      drawdownAt(scenario, today, projection, target, debtPayments),
+    );
 
   if (!met(0)) return 0;
   if (met(upper)) return Math.floor(upper);
@@ -226,6 +266,7 @@ function solveContributions(
   today: string,
   rollover: ProjectionRolloverPlan,
   currentMonthly: number,
+  debtPayments: ReadonlyMap<number, number>,
 ): CapacityContributionSolve {
   if (currentMonthly <= 0) {
     return {
@@ -243,6 +284,7 @@ function solveContributions(
         withContributionTotal(scenario, totalMonthly, currentMonthly),
         today,
         rollover,
+        debtPayments,
       ),
     );
 
@@ -293,6 +335,7 @@ function solveReturns(
   scenario: Scenario,
   today: string,
   rollover: ProjectionRolloverPlan,
+  debtPayments: ReadonlyMap<number, number>,
 ): CapacityReturnSolve {
   if (scenario.accounts.length === 0) {
     return { requiredDelta: 0, reachable: false, hasReturns: false };
@@ -311,7 +354,12 @@ function solveReturns(
 
   const metAt = (delta: number): boolean =>
     meetsTarget(
-      rebuild(withReturnDelta(scenario, delta), today, rollover),
+      rebuild(
+        withReturnDelta(scenario, delta),
+        today,
+        rollover,
+        debtPayments,
+      ),
     );
 
   if (metAt(0)) {
@@ -362,6 +410,8 @@ export function buildCapacityReport(
 
   if (drawdown.empty) return null;
 
+  const debtPayments = drawdown.debtPaymentsByYear;
+  const debtPhase = debtPhaseFor(drawdown);
   const targetIncome = Math.max(
     0,
     scenario.assumptions.desiredAfterTaxIncome,
@@ -387,6 +437,7 @@ export function buildCapacityReport(
     today,
     projection,
     drawdown,
+    debtPayments,
   );
 
   const currentMonthly = scenario.accounts.reduce(
@@ -413,14 +464,18 @@ export function buildCapacityReport(
       today,
       rollover,
       currentMonthly,
+      debtPayments,
     );
-    returns = solveReturns(scenario, today, rollover);
+    returns = solveReturns(scenario, today, rollover, debtPayments);
   }
 
   return {
     planEndAge: scenario.you.planEndAge,
     hasTarget,
     targetIncome,
+    hasDebtTarget: debtPhase.hasDebtTarget,
+    debtTargetEndYear: debtPhase.debtTargetEndYear,
+    debtTargetEndsAtPlanEnd: debtPhase.debtTargetEndsAtPlanEnd,
     sustainableIncome,
     targetGap: hasTarget ? targetIncome - sustainableIncome : 0,
     meetsTarget: meets,

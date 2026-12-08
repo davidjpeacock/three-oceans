@@ -32,6 +32,11 @@ export const en = {
       description:
         "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
     },
+    "retiring-with-mortgage": {
+      name: "Retiring with a mortgage",
+      description:
+        "A mortgage still being paid after retirement, so the target is higher until it clears.",
+    },
     "already-retired": {
       name: "Already retired",
       description:
@@ -418,11 +423,23 @@ export const en = {
       "Set a desired after-tax income in the plan editor to compare it with what the plan can sustain.",
     targetMet: (target: string, endAge: number) =>
       `The ${target} target is met in every drawdown year, through age ${endAge}.`,
+    targetMetWithDebt: (target: string, endAge: number) =>
+      `The ongoing ${target} target and the modelled debt payments are met in every drawdown year, through age ${endAge}.`,
+    debtPhaseThrough: (
+      endYear: string,
+      nextYear: string,
+      ongoingTarget: string,
+    ) =>
+      `The target includes modelled debt payments through ${endYear}. From ${nextYear}, the ongoing target is ${ongoingTarget} a year in today's dollars.`,
+    debtPhaseToPlanEnd:
+      "The target includes modelled debt payments through plan end; the lower ongoing phase does not apply within this plan.",
     eyebrow: "Income reality check",
     title: "What the plan can sustain",
     leadBefore: "At the current inputs, this plan can pay about ",
     leadAfter: (endAge: number) =>
       ` a year after tax, in today's dollars, through age ${endAge}.`,
+    leadAfterWithDebt: (endAge: number) =>
+      ` a year after tax for ongoing spending, in today's dollars, through age ${endAge}; debt payments are additional while they last.`,
     whatWouldItTake: "What would it take?",
     assumptionDriven: "Assumption-driven",
     shortfall: {
@@ -443,6 +460,20 @@ export const en = {
         age: number | null,
       ) =>
         `The ${target} target is not met in ${count} of ${years} drawdown years${
+          age === null ? "" : `; the first is at age ${age}`
+        }.`,
+      steppedOneYear: (age: number | null) =>
+        `The stepped target is not met in the drawdown year${
+          age === null ? "" : `, at age ${age}`
+        }.`,
+      steppedAnyYear: (years: number) =>
+        `The stepped target is not met in any of the ${years} drawdown years.`,
+      steppedOneOf: (age: number | null) =>
+        `The stepped target is not met in 1 of the drawdown years${
+          age === null ? "" : `, at age ${age}`
+        }.`,
+      steppedCountOf: (count: number, years: number, age: number | null) =>
+        `The stepped target is not met in ${count} of ${years} drawdown years${
           age === null ? "" : `; the first is at age ${age}`
         }.`,
       endsAt: (amount: string) =>
@@ -547,6 +578,7 @@ export const en = {
     tfsa: "TFSA",
     netIncome: "Net income",
     target: "Target",
+    debtFree: "Debt-free",
     taxEyebrow: "Tax",
     taxTitle: "Gross, tax, and net",
     taxDescription:
