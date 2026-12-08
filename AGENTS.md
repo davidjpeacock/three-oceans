@@ -135,15 +135,22 @@ Full command reference: `doc/TESTING.md`.
 ## 7. Git workflow
 
 - Start every change on a short-lived branch from `main`.
-- Stack focused commits as the work progresses; do not wait until the end.
-- Push commits to the working branch. Stacking and pushing are expected.
+- Stack focused commits as the work progresses; do not wait until the end. Push
+  the branch.
+- When the change has a visible surface, run `npm run dev -- --host` and leave it
+  running for the session. Report the Local and Network URLs so the maintainer
+  can test from a desktop and phone. Do not add `server.host` to
+  `vite.config.ts`.
 - Stop after pushing. Do not open a pull request until the maintainer has
   reviewed and tested the branch locally and explicitly instructed you to open
   one. A green local test run is not approval.
-- When the maintainer instructs you to open the pull request, open it against
-  `main` and let CI pass.
+- When instructed, open the pull request against `main`, let CI pass, and stop
+  the dev server.
+- When the maintainer confirms the merge, run `git fetch --prune`, switch to
+  `main`, fast-forward, and delete the local working branch. GitHub deletes the
+  remote head branch; never delete a remote branch by hand.
 - Do not push directly to `main`, including for documentation or a one-line fix.
-- Leave the merge to the maintainer.
+- Never merge, deploy, or move a tag. Leave the merge to the maintainer.
 
 ## 8. Commit conventions
 
