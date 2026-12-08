@@ -222,6 +222,51 @@ test.describe("chart tooltip touch behavior", () => {
 
     await dispatchTouch(page, "touchend", x + 12, y);
   });
+
+  test("keeps composition tooltips sliding from the axis margins to the end", async ({
+    page,
+  }) => {
+    await openSample(page, PENSION_SAMPLE);
+    const { card, box } = await chartTarget(page, "Portfolio composition");
+    const y = box.y + box.height * 0.45;
+    const tooltip = visibleTooltip(card);
+
+    await dispatchTouch(page, "touchstart", box.x + box.width * 0.05, y);
+    await expect(tooltip).toBeVisible();
+
+    await dispatchTouch(page, "touchmove", box.x + box.width * 0.4, y);
+    await expect(tooltip).toBeVisible();
+
+    await dispatchTouch(page, "touchmove", box.x + box.width * 0.95, y);
+    await expect(tooltip).toBeVisible();
+
+    await dispatchTouch(page, "touchend", box.x + box.width * 0.95, y);
+    await expect(tooltip).toHaveCount(0);
+  });
+
+  test("keeps a held touch from starting a text selection", async ({
+    page,
+  }) => {
+    await openSample(page, PENSION_SAMPLE);
+    const card = chartCard(page, "Portfolio composition");
+    await expect(card.locator('div[aria-hidden="true"]').first()).toHaveCSS(
+      "user-select",
+      "none",
+    );
+    await expect(
+      card.locator("svg.recharts-surface text").first(),
+    ).toHaveCSS("user-select", "none");
+
+    await card
+      .getByRole("button", { name: "Expand chart: Portfolio composition" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('div[aria-hidden="true"]').first()).toHaveCSS(
+      "user-select",
+      "none",
+    );
+  });
 });
 
 test.describe("chart tooltips at 320px", () => {
