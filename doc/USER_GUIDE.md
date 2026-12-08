@@ -106,7 +106,10 @@ errors, not silent defaults.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return. A DC pension account also
-has an employer monthly contribution and a conversion target.
+has an employer monthly contribution and a conversion target. The vehicle is
+display metadata: it labels the portfolio composition series and is matched by
+an explicit debt-rollover target. It has no tax meaning and never replaces the
+legal type.
 
 **Account type is required and is the account's legal identity:**
 
@@ -248,7 +251,10 @@ and the payoff charts.
 - **Detail charts:** portfolio composition; income by source with the stepped
   target line and a debt-free marker, separating an unlocked LIRA share from the
   RRSP series; gross/tax/net; debt remaining vs the minimums-only baseline;
-  cumulative interest. The
+  cumulative interest. Each composition series is labelled with the account
+  name, the legal type when the name does not already state it, and the vehicle
+  when one is set (for example, `Personal RRSP · VEQT`); accounts stay distinct
+  by id, never by label. The
   overview and income charts span the full results width; the tax and
   composition charts sit side by side beneath them, and stack on narrow screens.
 - **Home purchase panel:** the HBP withdrawal, repayment start, mode, source and

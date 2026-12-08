@@ -16,6 +16,7 @@ import {
 import type { TimelineRow } from "../../model/timeline";
 import { useFormatters, useMessages } from "../i18n/context";
 import type { ScenarioView } from "../results/buildView";
+import { drawdownAccountLabel } from "./accountLabel";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import {
@@ -109,6 +110,22 @@ function DetailTooltip({ active, payload }: TooltipContentProps) {
       ))}
     </div>
   );
+}
+
+/**
+ * Recharts reads a string dataKey as a path, so account keys are sanitized and
+ * deduplicated before they become row fields. The label is never identity.
+ */
+function seriesDataKey(accountKey: string, used: Set<string>): string {
+  const base = `account_${accountKey.replace(/[^a-zA-Z0-9_]/g, "_")}`;
+  let candidate = base;
+  let suffix = 1;
+  while (used.has(candidate)) {
+    candidate = `${base}_${suffix}`;
+    suffix += 1;
+  }
+  used.add(candidate);
+  return candidate;
 }
 
 function IncomeChart({ view }: { readonly view: ScenarioView }) {
@@ -412,13 +429,15 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
   const copy = messages.detailCharts;
   const touch = useTouchTooltip();
   const rows = view.annualRows;
+  const usedDataKeys = new Set<string>();
   const accounts = view.drawdownAccounts
     .map((account, index) => {
       const columnId = `account.${account.key}.endBalance`;
       return {
+        id: account.key,
         columnId,
-        dataKey: `account_${index}`,
-        label: account.name,
+        dataKey: seriesDataKey(account.key, usedDataKeys),
+        label: drawdownAccountLabel(account),
         color:
           chartColors.series[index % chartColors.series.length] ??
           chartColors.netWorth,
@@ -451,6 +470,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
       title={copy.portfolioTitle}
       description={copy.portfolioDescription}
       legend={accounts.map((account) => ({
+        id: account.id,
         label: account.label,
         color: account.color,
       }))}
