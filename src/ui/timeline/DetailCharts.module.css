@@ -82,3 +82,19 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/*
+ * A phone-width tooltip cannot fit a long account label and a seven-figure
+ * value side by side. Stack them so the label keeps the full width and the
+ * value cannot collide with the card edge.
+ */
+@media screen and (max-width: 720px) {
+  .tooltipRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .tooltipValue {
+    justify-self: end;
+  }
+}

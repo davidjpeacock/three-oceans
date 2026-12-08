@@ -178,6 +178,50 @@ test.describe("chart tooltip touch behavior", () => {
     await dispatchTouch(page, "touchend", 4, 4);
     await expect(tooltip).toHaveCount(0);
   });
+
+  test("keeps composition tooltip order in step with the legend", async ({
+    page,
+  }) => {
+    // The default sample mounts first. Switching plans must not leave the
+    // composition series registered in the previous order.
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { level: 1, name: PENSION_SAMPLE }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(DC_SAMPLE) }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: DC_SAMPLE }),
+    ).toBeVisible();
+
+    const { card, box } = await chartTarget(page, "Portfolio composition");
+    const x = box.x + box.width * 0.4;
+    const y = box.y + box.height * 0.45;
+    await dispatchTouch(page, "touchstart", x, y);
+    const tooltip = visibleTooltip(card);
+    await expect(tooltip).toBeVisible();
+
+    const legend = (
+      await card
+        .getByRole("list", { name: "Portfolio composition legend" })
+        .getByRole("listitem")
+        .allInnerTexts()
+    ).map((label) => label.trim());
+    const names = (
+      await tooltip.locator("p").evaluateAll((paragraphs) =>
+        paragraphs.slice(1).map((paragraph) =>
+          paragraph.querySelector("span span:last-child")?.textContent ?? "",
+        ),
+      )
+    ).map((name) => name.trim());
+
+    expect(names.length).toBeGreaterThan(1);
+    const positions = names.map((name) => legend.indexOf(name));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+
+    await dispatchTouch(page, "touchend", x + 12, y);
+  });
 });
 
 test.describe("chart tooltips at 320px", () => {
@@ -198,6 +242,49 @@ test.describe("chart tooltips at 320px", () => {
       await dispatchTouch(page, "touchend", x + 12, y);
     });
   }
+
+  test("stacks long composition values below their labels", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Plans", exact: true }).click();
+    await page.getByRole("button", { name: /^Edit plan/ }).click();
+    await page.getByLabel("Starting balance").first().fill("999999999");
+    await page.getByRole("button", { name: "View results" }).first().click();
+    await expect(
+      page.getByRole("heading", { name: "Portfolio composition" }),
+    ).toBeVisible();
+
+    const { card, box } = await chartTarget(page, "Portfolio composition");
+    const x = box.x + box.width * 0.4;
+    const y = box.y + box.height * 0.45;
+    await dispatchTouch(page, "touchstart", x, y);
+    const tooltip = visibleTooltip(card);
+    await expect(tooltip).toBeVisible();
+
+    const row = tooltip.locator("p").nth(1);
+    const boxes = await row.locator(":scope > span").evaluateAll((spans) =>
+      spans.map((span) => {
+        const box = span.getBoundingClientRect();
+        return {
+          top: box.top,
+          bottom: box.bottom,
+          left: box.left,
+          right: box.right,
+        };
+      }),
+    );
+    expect(boxes).toHaveLength(2);
+    expect(boxes[1]!.top).toBeGreaterThanOrEqual(boxes[0]!.bottom - 1);
+
+    const overflows = await tooltip.evaluate((node) => {
+      const rows = [...node.querySelectorAll("p")];
+      return [node, ...rows].some(
+        (element) => element.scrollWidth > element.clientWidth + 1,
+      );
+    });
+    expect(overflows).toBe(false);
+
+    await dispatchTouch(page, "touchend", x + 12, y);
+  });
 });
 
 test.describe("chart tooltips on desktop", () => {
