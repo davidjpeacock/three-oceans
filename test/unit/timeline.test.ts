@@ -504,4 +504,39 @@ describe("column registry", () => {
       ]),
     );
   });
+
+  it("adds unlocked LIRA columns only when the LIRA is split", () => {
+    const columnsFor = (input: Scenario) => {
+      const projection = buildProjection(input, TODAY);
+      const drawdown = buildDrawdown(input, TODAY, projection);
+      return buildColumnRegistry({
+        accounts: input.accounts,
+        drawdownAccounts: drawdown.accounts,
+        loans: [],
+        hasDbPensions: false,
+      }).map((column) => column.id);
+    };
+
+    const split = columnsFor(
+      scenario({
+        accounts: [account("a_lira", "LIRA")],
+        you: { liraUnlockPercent: 0.5 },
+      }),
+    );
+    expect(split).toEqual(
+      expect.arrayContaining([
+        "series.unlockedLiraDraw",
+        "series.unlockedLiraEndBalance",
+      ]),
+    );
+
+    const unsplit = columnsFor(
+      scenario({
+        accounts: [account("a_lira", "LIRA")],
+        you: { liraUnlockPercent: 0 },
+      }),
+    );
+    expect(unsplit).not.toContain("series.unlockedLiraDraw");
+    expect(unsplit).not.toContain("series.unlockedLiraEndBalance");
+  });
 });

@@ -47,6 +47,7 @@ export type CoreColumnKey =
   | "series.lifDraw"
   | "series.rrifDraw"
   | "series.rrspDraw"
+  | "series.unlockedLiraDraw"
   | "series.tfsaDraw"
   | "series.totalGross"
   | "series.tax"
@@ -55,6 +56,7 @@ export type CoreColumnKey =
   | "series.lifEndBalance"
   | "series.rrifEndBalance"
   | "series.rrspEndBalance"
+  | "series.unlockedLiraEndBalance"
   | "series.tfsaEndBalance"
   | "pension.lifetime"
   | "pension.bridge"
@@ -386,6 +388,7 @@ const SERIES_COLUMNS: ReadonlyArray<
   ["series.lifDraw", "bar"],
   ["series.rrifDraw", "bar"],
   ["series.rrspDraw", "bar"],
+  ["series.unlockedLiraDraw", "bar"],
   ["series.tfsaDraw", "bar"],
   ["series.totalGross", "bar"],
   ["series.tax", "bar"],
@@ -395,6 +398,7 @@ const SERIES_COLUMNS: ReadonlyArray<
   ["series.lifEndBalance", "line"],
   ["series.rrifEndBalance", "line"],
   ["series.rrspEndBalance", "line"],
+  ["series.unlockedLiraEndBalance", "line"],
   ["series.tfsaEndBalance", "line"],
 ];
 
@@ -418,10 +422,14 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
 
   const hasDrawdown =
     input.drawdownAccounts.length > 0 || input.hasDbPensions;
+  const hasUnlockedLira = input.drawdownAccounts.some(
+    (account) => account.qualifier === "unlocked",
+  );
 
   if (hasDrawdown) {
     SERIES_COLUMNS.forEach(([id, chart]) => {
       if (id === "series.dbPension" && !input.hasDbPensions) return;
+      if (id.startsWith("series.unlockedLira") && !hasUnlockedLira) return;
       addCoreColumn(add, {
         id,
         group: "chartSeries",

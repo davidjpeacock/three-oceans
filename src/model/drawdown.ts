@@ -254,6 +254,9 @@ export function buildDrawdown(
   const { endAge, firstDrawdownYear: firstYear, yearCount: drawdownYearCount } =
     schedule;
   const accounts = buildDrawdownAccounts(scenario, projection);
+  const hasUnlockedLira = accounts.some(
+    (account) => account.qualifier === "unlocked",
+  );
   const hasDbPensions = scenario.pensions.length > 0;
 
   if (accounts.length === 0 && !hasDbPensions) {
@@ -437,9 +440,11 @@ export function buildDrawdown(
     let lifDrawTotal = 0;
     let rrifDrawTotal = 0;
     let rrspDrawTotal = 0;
+    let unlockedLiraDrawTotal = 0;
     let lifEndingBalanceTotal = 0;
     let rrifEndingBalanceTotal = 0;
     let rrspEndingBalanceTotal = 0;
+    let unlockedLiraEndingBalanceTotal = 0;
     let tfsaEndingBalanceTotal = 0;
     let totalEndingBalance = 0;
 
@@ -471,7 +476,10 @@ export function buildDrawdown(
           (state.startingBalance - totalWithdrawal) *
             (1 + state.account.annualReturn),
         );
-        if (state.isRrifIncome) {
+        if (state.account.qualifier === "unlocked") {
+          unlockedLiraDrawTotal += totalWithdrawal;
+          unlockedLiraEndingBalanceTotal += state.endingBalance;
+        } else if (state.isRrifIncome) {
           rrifDrawTotal += totalWithdrawal;
           rrifEndingBalanceTotal += state.endingBalance;
         } else {
@@ -525,7 +533,11 @@ export function buildDrawdown(
     });
 
     const portfolioWithdrawal =
-      lifDrawTotal + rrifDrawTotal + rrspDrawTotal + tfsaTotalWithdrawal;
+      lifDrawTotal +
+      rrifDrawTotal +
+      rrspDrawTotal +
+      unlockedLiraDrawTotal +
+      tfsaTotalWithdrawal;
     const totalGross =
       portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
     const estimatedTax = computeCanadianTaxAndClawback(
@@ -549,6 +561,9 @@ export function buildDrawdown(
     values["series.lifDraw"] = lifDrawTotal;
     values["series.rrifDraw"] = rrifDrawTotal;
     values["series.rrspDraw"] = rrspDrawTotal;
+    if (hasUnlockedLira) {
+      values["series.unlockedLiraDraw"] = unlockedLiraDrawTotal;
+    }
     values["series.tfsaDraw"] = tfsaTotalWithdrawal;
     values["series.totalGross"] = totalGross;
     values["series.tax"] = estimatedTax;
@@ -558,6 +573,10 @@ export function buildDrawdown(
     values["series.lifEndBalance"] = lifEndingBalanceTotal;
     values["series.rrifEndBalance"] = rrifEndingBalanceTotal;
     values["series.rrspEndBalance"] = rrspEndingBalanceTotal;
+    if (hasUnlockedLira) {
+      values["series.unlockedLiraEndBalance"] =
+        unlockedLiraEndingBalanceTotal;
+    }
     values["series.tfsaEndBalance"] = tfsaEndingBalanceTotal;
 
     rows.push({ year: calendarYear, values });

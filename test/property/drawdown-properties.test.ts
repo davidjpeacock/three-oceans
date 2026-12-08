@@ -95,31 +95,48 @@ describe("drawdown property invariants", () => {
             const lifEnd = Number(row.values["series.lifEndBalance"] ?? 0);
             const rrifEnd = Number(row.values["series.rrifEndBalance"] ?? 0);
             const rrspEnd = Number(row.values["series.rrspEndBalance"] ?? 0);
+            const unlockedLiraEnd = Number(
+              row.values["series.unlockedLiraEndBalance"] ?? 0,
+            );
             const tfsaEnd = Number(row.values["series.tfsaEndBalance"] ?? 0);
             const tfsaStart = Number(row.values["account.a_2.startBalance"] ?? 0);
             const tfsaWithdrawal = Number(
               row.values["account.a_2.withdrawal"] ?? 0,
             );
 
-            [gross, tax, net, totalEnd, lifEnd, rrifEnd, rrspEnd, tfsaEnd].forEach(
-              (value) => {
-                if (!Number.isFinite(value)) {
-                  throw new Error("non-finite drawdown value");
-                }
-              },
-            );
+            [
+              gross,
+              tax,
+              net,
+              totalEnd,
+              lifEnd,
+              rrifEnd,
+              rrspEnd,
+              unlockedLiraEnd,
+              tfsaEnd,
+            ].forEach((value) => {
+              if (!Number.isFinite(value)) {
+                throw new Error("non-finite drawdown value");
+              }
+            });
 
             assertClose(net, gross - tax, "net = gross - tax", 1e-6);
             assertClose(
               totalEnd,
-              lifEnd + rrifEnd + rrspEnd + tfsaEnd,
+              lifEnd + rrifEnd + rrspEnd + unlockedLiraEnd + tfsaEnd,
               "total ending balance",
               1e-6,
             );
             if (gross < -1e-9 || tax < -1e-9 || net < -1e-9) {
               throw new Error("negative gross, tax, or net income");
             }
-            if (totalEnd < -1e-9 || lifEnd < -1e-9 || rrifEnd < -1e-9) {
+            if (
+              totalEnd < -1e-9 ||
+              lifEnd < -1e-9 ||
+              rrifEnd < -1e-9 ||
+              rrspEnd < -1e-9 ||
+              unlockedLiraEnd < -1e-9
+            ) {
               throw new Error("negative ending balance");
             }
             if (tfsaWithdrawal < -1e-9 || tfsaWithdrawal > tfsaStart + 1e-6) {
