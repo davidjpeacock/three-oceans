@@ -31,8 +31,9 @@ starts the drawdown from today's balances. The **First home purchase** sample
 combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan withdrawal, a
 small FHSA rollover, and the 15-year HBP repayment schedule. The **First home
 near retirement** sample uses a larger RRSP/TFSA portfolio and an early
-retirement, so the HBP repayments overlap the drawdown. The header is the main
-navigation:
+retirement, so the HBP repayments overlap the drawdown. The **Workplace DC
+pension** sample shows employee and employer contributions, a locked LIF
+conversion, and a partial unlock. The header is the main navigation:
 
 - **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
   plan** when one exists, then the **Sample scenarios** list and **Browse all
@@ -104,7 +105,8 @@ errors, not silent defaults.
 ## Accounts
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
-balance, a monthly contribution, and an annual return.
+balance, a monthly contribution, and an annual return. A DC pension account also
+has an employer monthly contribution and a conversion target.
 
 **Account type is required and is the account's legal identity:**
 
@@ -114,6 +116,7 @@ balance, a monthly contribution, and an annual return.
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
+| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); employer monthly contribution | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
@@ -124,6 +127,20 @@ projection but has no drawdown columns. Non-Registered accounts and FHSAs do not
 enter drawdown. The FHSA opening month is optional; it is used only to show the
 15-year participation deadline. The app does not calculate FHSA contribution
 room.
+
+A DC pension accumulates employee and employer contributions at the account's
+annual return, net of plan fees. At drawdown start it converts:
+
+- **LIF** — the locked share uses your LIF jurisdiction and LIRA unlock
+  percentage, then follows LIF minimums and maximums. The unlocked share follows
+  RRSP treatment and becomes RRIF income at the RRSP conversion age.
+- **RRSP** — the balance is treated as an unlocked RRSP from drawdown start and
+  becomes RRIF income at the RRSP conversion age.
+
+The conversion target is required. The app does not infer lock-in, calculate
+contribution room or the pension adjustment, model vesting, or price an annuity
+purchase. A DC plan already paying an annuity is entered as a pension income
+instead.
 
 ### Dated contributions and withdrawals
 
@@ -187,6 +204,11 @@ they have nothing to compare.
 Defined benefit pensions have a start age, annual benefit, optional bridge
 benefit to 65, and a `% of CPI` indexing share. DB income is taxable and appears
 in the drawdown summary.
+
+A DC pension is not a pension entry; it is an account, because it has a balance
+and contributions. Use the `DC` account type for a plan in accumulation. Use a
+pension entry only for a DC plan already in payout, where you know the annuity
+amount.
 
 ## Results
 

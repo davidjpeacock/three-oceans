@@ -103,6 +103,30 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the DC employer and conversion fields", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Your monthly contribution")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Employer monthly contribution"),
+    ).toHaveValue("0");
+    const conversion = screen.getByLabelText("At retirement, convert to");
+    expect(conversion).toHaveValue("LIF");
+    fireEvent.change(conversion, { target: { value: "RRSP" } });
+    expect(conversion).toHaveValue("RRSP");
+  });
+
   it("shows the FHSA opening date and adds a home purchase", () => {
     const draft = blankWithIdentity();
     draft.accounts = [

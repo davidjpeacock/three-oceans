@@ -733,10 +733,19 @@ export function ScenarioForm({
 
   const hasRrsp = draft.accounts.some((account) => account.type === "RRSP");
   const hasLira = draft.accounts.some(
-    (account) => account.type === "LIRA" || account.type === "LIF",
+    (account) =>
+      account.type === "LIRA" ||
+      account.type === "LIF" ||
+      (account.type === "DC" && account.conversion === "LIF"),
   );
   const showLiraTiming =
     hasLira || (Number(draft.identity.liraUnlockPercent) || 0) > 0;
+  const lockedRolloverTarget = draft.accounts.find(
+    (account) =>
+      account.id === draft.debts.rollover.account &&
+      account.type === "DC" &&
+      account.conversion === "LIF",
+  );
   const hasDebts =
     draft.debts.loans.length > 0 ||
     draft.debts.lumpSums.length > 0 ||
@@ -1276,6 +1285,8 @@ export function ScenarioForm({
                           type,
                           retirement:
                             type === "TFSA" ? true : account.retirement,
+                          conversion:
+                            type === "DC" ? account.conversion : "",
                         });
                       }}
                       onBlur={() => markTouched(`accounts.${index}.type`)}
@@ -1330,7 +1341,11 @@ export function ScenarioForm({
                   <div className={styles.row}>
                     <TextField
                       path={`accounts.${index}.monthlyContribution`}
-                      label={copy.fields.monthlyContribution}
+                      label={
+                        account.type === "DC"
+                          ? copy.fields.employeeContribution
+                          : copy.fields.monthlyContribution
+                      }
                       value={account.monthlyContribution}
                       inputMode="decimal"
                       onChange={(value) =>
@@ -1363,6 +1378,58 @@ export function ScenarioForm({
                       error={errorFor(`accounts.${index}.annualReturn`)}
                     />
                   </div>
+
+                  {account.type === "DC" ? (
+                    <div className={styles.row}>
+                      <TextField
+                        path={`accounts.${index}.employerMonthlyContribution`}
+                        label={copy.fields.employerContribution}
+                        value={account.employerMonthlyContribution}
+                        inputMode="decimal"
+                        onChange={(value) =>
+                          updateAccount(index, {
+                            employerMonthlyContribution: value,
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `accounts.${index}.employerMonthlyContribution`,
+                          )
+                        }
+                        error={errorFor(
+                          `accounts.${index}.employerMonthlyContribution`,
+                        )}
+                        hint={copy.hints.employerContribution}
+                      />
+                      <SelectField
+                        path={`accounts.${index}.conversion`}
+                        label={copy.fields.dcConversion}
+                        required
+                        value={account.conversion}
+                        placeholder={copy.placeholders.dcConversion}
+                        options={[
+                          {
+                            value: "LIF",
+                            label: copy.options.dcLif,
+                          },
+                          {
+                            value: "RRSP",
+                            label: copy.options.dcRrsp,
+                          },
+                        ]}
+                        onChange={(value) =>
+                          updateAccount(index, {
+                            conversion: value as "LIF" | "RRSP" | "",
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(`accounts.${index}.conversion`)
+                        }
+                        error={errorFor(`accounts.${index}.conversion`)}
+                        hint={copy.hints.dcConversion}
+                      />
+                    </div>
+                  ) : null}
 
                   {account.type === "FHSA" ? (
                     <MonthField
@@ -1529,10 +1596,26 @@ export function ScenarioForm({
                       value: "Proportional",
                       label: copy.options.proportional,
                     },
-                    ...draft.accounts.map((account) => ({
-                      value: account.id,
-                      label: account.name.trim() || account.id,
-                    })),
+                    ...draft.accounts
+                      .filter(
+                        (account) =>
+                          !(
+                            account.type === "DC" &&
+                            account.conversion === "LIF"
+                          ),
+                      )
+                      .map((account) => ({
+                        value: account.id,
+                        label: account.name.trim() || account.id,
+                      })),
+                    ...(lockedRolloverTarget
+                      ? [
+                          {
+                            value: lockedRolloverTarget.id,
+                            label: `${lockedRolloverTarget.name.trim() || lockedRolloverTarget.id} — ${copy.options.lockedRolloverTarget}`,
+                          },
+                        ]
+                      : []),
                     ...(draft.debts.rollover.account !== "Proportional" &&
                     !draft.accounts.some(
                       (account) =>
