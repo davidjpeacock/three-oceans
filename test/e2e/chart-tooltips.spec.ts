@@ -123,23 +123,6 @@ async function dispatchPointer(
   );
 }
 
-async function dispatchMouseMove(page: Page, x: number, y: number) {
-  await page.evaluate(
-    ({ x, y }) => {
-      const target = document.elementFromPoint(x, y);
-      target?.dispatchEvent(
-        new MouseEvent("mousemove", {
-          bubbles: true,
-          cancelable: true,
-          clientX: x,
-          clientY: y,
-        }),
-      );
-    },
-    { x, y },
-  );
-}
-
 test.describe("chart tooltip touch behavior", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -152,7 +135,9 @@ test.describe("chart tooltip touch behavior", () => {
       const tooltip = visibleTooltip(card);
 
       await dispatchTouch(page, "touchstart", x, y);
-      await expect(tooltip).toHaveCount(0);
+      await expect(tooltip).toBeVisible();
+      await page.waitForTimeout(150);
+      await expect(tooltip).toBeVisible();
 
       await dispatchTouch(page, "touchmove", x + 12, y);
       await expect(tooltip).toBeVisible();
@@ -169,10 +154,9 @@ test.describe("chart tooltip touch behavior", () => {
       const tooltip = visibleTooltip(card);
 
       await dispatchPointer(page, "pointerdown", x, y);
-      await expect(tooltip).toHaveCount(0);
+      await expect(tooltip).toBeVisible();
 
       await dispatchPointer(page, "pointermove", x + 12, y);
-      await dispatchMouseMove(page, x + 12, y);
       await expect(tooltip).toBeVisible();
 
       await dispatchPointer(page, "pointerup", x + 12, y);
@@ -229,6 +213,11 @@ test.describe("chart tooltips on desktop", () => {
       });
       const tooltip = visibleTooltip(card);
       await expect(tooltip).toBeVisible();
+      expect(
+        await tooltip.evaluate(
+          (element) => getComputedStyle(element).transitionDuration,
+        ),
+      ).toBe("0s");
       await expectInside(tooltip, card, page);
 
       await page.mouse.move(0, 0);
@@ -259,6 +248,20 @@ for (const width of [1280, 412, 390, 360, 320]) {
   });
 }
 
+test("mounts the expanded chart only when opened", async ({ page }) => {
+  await openSample(page, PENSION_SAMPLE);
+  const card = chartCard(page, "Portfolio composition");
+  const dialog = page.getByRole("dialog");
+
+  await expect(card.locator("svg.recharts-surface")).toHaveCount(2);
+  await expect(dialog.locator("svg.recharts-surface")).toHaveCount(0);
+
+  await card
+    .getByRole("button", { name: "Expand chart: Portfolio composition" })
+    .click();
+  await expect(dialog.locator("svg.recharts-surface")).toHaveCount(2);
+});
+
 test.describe("expanded chart tooltip", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -279,7 +282,9 @@ test.describe("expanded chart tooltip", () => {
     const tooltip = dialog.locator(".recharts-tooltip-wrapper:visible").first();
 
     await dispatchTouch(page, "touchstart", x, y);
-    await expect(tooltip).toHaveCount(0);
+    await expect(tooltip).toBeVisible();
+    await page.waitForTimeout(150);
+    await expect(tooltip).toBeVisible();
 
     await dispatchTouch(page, "touchmove", x + 12, y);
     await expect(tooltip).toBeVisible();

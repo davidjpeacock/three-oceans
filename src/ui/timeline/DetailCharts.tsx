@@ -235,6 +235,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={DetailTooltip}
             offset={6}
             wrapperStyle={chartTooltipWrapperStyle(64)}
@@ -367,6 +368,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={DetailTooltip}
             offset={6}
             wrapperStyle={chartTooltipWrapperStyle(64)}
@@ -503,6 +505,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={DetailTooltip}
             offset={6}
             wrapperStyle={chartTooltipWrapperStyle(64)}

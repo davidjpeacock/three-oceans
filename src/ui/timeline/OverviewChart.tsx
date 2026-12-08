@@ -223,6 +223,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
           />
           <Tooltip
             {...touch.activeProps}
+            isAnimationActive={false}
             content={NetWorthTooltip}
             contentStyle={chartTooltipStyle}
             wrapperStyle={chartTooltipWrapperStyle(68)}
