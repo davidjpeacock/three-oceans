@@ -20,6 +20,7 @@ export type ChartTableColumn = {
 export type ChartTableRow = Record<string, string | number | boolean | undefined>;
 
 export type ChartLegendItem = {
+  readonly id?: string | undefined;
   readonly label: string;
   readonly color: string;
   readonly dashed?: boolean;
@@ -39,7 +40,7 @@ function Legend({
       aria-label={messages.charts.legendAria(title)}
     >
       {items.map((item) => (
-        <li key={item.label}>
+        <li key={item.id ?? item.label}>
           <span
             className={item.dashed ? styles.dashed : styles.swatch}
             style={{
