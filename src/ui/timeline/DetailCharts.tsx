@@ -57,6 +57,14 @@ function ageOf(row: TimelineRow): number {
   return rowNumber(row, "timeline.age");
 }
 
+/**
+ * Recharts clamps the tooltip to the chart plot. Reserve the 64px Y-axis and
+ * the 4px left and 12px right margins so the measured tooltip can fit there.
+ */
+const DETAIL_TOOLTIP_WRAPPER_STYLE = {
+  maxWidth: "calc(100% - 80px)",
+} as const;
+
 function DetailTooltip({ active, payload }: TooltipContentProps) {
   const messages = useMessages();
   const format = useFormatters();
@@ -223,7 +231,11 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={DetailTooltip} offset={6} />
+          <Tooltip
+            content={DetailTooltip}
+            offset={6}
+            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+          />
           {showDebtFree ? (
             <ReferenceLine
               x={debtFreeYear}
@@ -345,7 +357,11 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={DetailTooltip} offset={6} />
+          <Tooltip
+            content={DetailTooltip}
+            offset={6}
+            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+          />
           <Line
             type="monotone"
             dataKey="gross"
@@ -471,7 +487,11 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip content={DetailTooltip} offset={6} />
+          <Tooltip
+            content={DetailTooltip}
+            offset={6}
+            wrapperStyle={DETAIL_TOOLTIP_WRAPPER_STYLE}
+          />
           {accounts.map((account) => (
             <Area
               key={account.dataKey}
