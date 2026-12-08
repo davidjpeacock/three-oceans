@@ -22,7 +22,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -122,7 +122,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -199,7 +199,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -254,7 +254,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -314,7 +314,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -383,7 +383,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A mortgage still being paid after retirement, so the target is higher until it clears.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -451,7 +451,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -511,7 +511,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -605,7 +605,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A late first home funded by an FHSA and a $60,000 HBP withdrawal, with the repayments overlapping an early retirement and a larger RRSP/TFSA portfolio.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 3,
+      schemaVersion: 4,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -691,6 +691,68 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           amount: 40000,
         },
       ],
+    }),
+  },
+  {
+    id: "workplace-dc-pension",
+    name: "Workplace DC pension",
+    description:
+      "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
+    scenario: scenarioSchema.parse({
+      schemaVersion: 4,
+      updatedAt: UPDATED_AT,
+      settings: { currency: "CAD" },
+      you: {
+        birthDate: "1980-04-12",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: 62,
+        planEndAge: 92,
+        rrspConversionAge: 71,
+        liraConversionAge: 65,
+        liraUnlockPercent: 0.25,
+      },
+      assumptions: {
+        inflationRate: 0.021,
+        horizon: { length: 25, unit: "Years" },
+        desiredAfterTaxIncome: 60000,
+        cpp: { baseAt65: 13800, startAge: 65 },
+        oas: { baseAt65: 8400, startAge: 65 },
+      },
+      accounts: [
+        {
+          id: "a_dc",
+          name: "Workplace DC pension",
+          type: "DC",
+          conversion: "LIF",
+          vehicle: "Balanced",
+          startBalance: 260000,
+          monthlyContribution: 700,
+          employerMonthlyContribution: 560,
+          annualReturn: 0.055,
+        },
+        {
+          id: "a_tfsa",
+          name: "Retirement TFSA",
+          type: "TFSA",
+          retirement: true,
+          vehicle: "VGRO",
+          startBalance: 65000,
+          monthlyContribution: 300,
+          annualReturn: 0.05,
+        },
+      ],
+      debts: {
+        loans: [],
+        strategy: "Avalanche",
+        monthlyTopUp: 0,
+        rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+      transfers: [],
+      homePurchases: [],
     }),
   },
 ];

@@ -56,6 +56,12 @@ timezone.
   home-purchase withdrawals, HBP repayments, and direct transfers are applied at
   the start of the month, with the balance floored at zero, before monthly
   growth. The home flows are described in §4.
+- **DC contributions:** a DC pension account adds its employee
+  `monthlyContribution` and `employerMonthlyContribution` to the monthly flow.
+  Both compound together and both appear in the account and portfolio cash-flow
+  outputs. The employer share is not scaled by the capacity report's
+  extra-contribution solver; only the employee share is treated as the user's
+  own saving.
 - **Horizon:** the projection runs for the configured horizon but auto-extends to
   January of the drawdown start year. For a drawdown plan the horizon cannot
   shorten or lengthen the accumulation timeline; it controls only a
@@ -108,6 +114,30 @@ inflation-indexed after-tax target.
    - Once TFSAs are exhausted, the remaining net shortfall is solved by bisection
      (`solveGrossNeededForNet`) across remaining LIF room, RRIF balances, and
      RRSP balances, accounting for marginal tax and OAS clawback together.
+
+### DC pensions
+
+A DC pension is an account, not a DB pension. Its legal type is `DC`, and its
+drawdown behaviour is selected by the required `conversion` setting.
+
+- **At drawdown start**, the opening balance converts. The conversion age is the
+  turned age of the first drawdown year, so the first row is the conversion year
+  and follows the existing "no minimum in the conversion year" rule.
+- **`conversion: "LIF"`** splits the balance with the global LIRA unlock share,
+  capped by `lifJurisdiction` at the DC conversion age. The locked share follows
+  the LIRA → LIF rules, including CRA minimums and the jurisdiction's LIF
+  maximum. The unlocked share follows the RRSP → RRIF rules at the global RRSP
+  conversion age. Both shares retain the DC account's `sourceAccountId` and
+  `sourceType`; they do not use the LIRA-specific `unlocked` qualifier, so they
+  are never reported as an unlocked LIRA.
+- **`conversion: "RRSP"`** treats the balance as an unlocked RRSP available from
+  drawdown start, converting to RRIF income at the global RRSP conversion age.
+  If drawdown starts after that age, the existing RRSP rule already applies RRIF
+  minimums in the first year.
+- **Not modelled:** a direct DC-to-RRIF transfer with a zero first-year minimum,
+  annuity purchases, contribution room and the pension adjustment, vesting, and
+  per-DC jurisdiction or conversion ages. Those are separate decisions, not
+  implied by the DC account.
 
 ### Debt-funded target phase
 
@@ -242,7 +272,7 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 ## 6. Validation and identity
 
 - Account `type` is a required legal enum; the engine never inspects a name.
-- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF always;
+- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
   must be transferred or withdrawn before drawdown.
 - Missing birthdate, invalid calendar dates, unknown references, and impossible
@@ -255,9 +285,14 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 ## 7. Scope and known simplifications
 
 - Single-individual model; no spousal income splitting or survivor benefits.
-- Drawdown covers registered retirement accounts, TFSAs, and DB pensions.
-  Non-Registered accounts and FHSAs are projection-only; capital gains,
-  dividends, and interest sequencing are a future modelling feature.
+- Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
+  and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
+  gains, dividends, and interest sequencing are a future modelling feature.
+- A DC pension converts at drawdown start. Locked DC balances use the LIF
+  jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP
+  treatment until the RRSP conversion age. Direct DC-to-RRIF transfers with a
+  zero first-year minimum, annuity purchases, contribution room and the pension
+  adjustment, vesting, and per-DC conversion settings are not modelled.
 - Home purchases are modelled before drawdown only. The home is not an asset, so
   the portfolio balance falls at purchase; the chart is labelled **Portfolio
   balance** rather than net worth.

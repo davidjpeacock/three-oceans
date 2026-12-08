@@ -180,9 +180,12 @@ export function buildProjection(
 
   const hasCashFlow = new Map<string, boolean>();
   accounts.forEach((account) => {
+    const employerContribution =
+      account.type === "DC" ? account.employerMonthlyContribution : 0;
     hasCashFlow.set(
       account.id,
       account.monthlyContribution > 0 ||
+        employerContribution > 0 ||
         accountsWithLumps.has(account.id) ||
         rollover.receivesRollover.has(account.id) ||
         home.accounts.has(account.id),
@@ -218,8 +221,11 @@ export function buildProjection(
 
     accounts.forEach((account, accountIndex) => {
       const startBalance = runningBalances[accountIndex] ?? 0;
+      const employerContribution =
+        account.type === "DC" ? account.employerMonthlyContribution : 0;
       const contribution =
         account.monthlyContribution +
+        employerContribution +
         (rolloverAllocations[account.id] ?? 0) +
         (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;

@@ -151,6 +151,7 @@ function splitLockedBalance(
 function buildDrawdownAccounts(
   scenario: Scenario,
   projection: ProjectionResult,
+  firstTurnedAge: number,
 ): DrawdownAccount[] {
   const rrspConversionAge = scenario.you.rrspConversionAge;
   const liraConversionAge = scenario.you.liraConversionAge;
@@ -181,6 +182,56 @@ function buildDrawdownAccounts(
           { locked: "locked", unlocked: "unlocked" },
         ),
       );
+      return;
+    }
+
+    if (account.type === "DC") {
+      if (account.conversion === "LIF") {
+        const dcUnlock = Math.min(
+          rawUnlock,
+          liraUnlockCapFor(scenario.you.lifJurisdiction, firstTurnedAge),
+        );
+        if (dcUnlock > 0) {
+          accounts.push(
+            ...splitLockedBalance(
+              account,
+              startingBalance,
+              dcUnlock,
+              firstTurnedAge,
+              firstTurnedAge,
+              rrspConversionAge,
+              { locked: null, unlocked: null },
+            ),
+          );
+          return;
+        }
+        accounts.push({
+          key: account.id,
+          sourceAccountId: account.id,
+          sourceType: account.type,
+          qualifier: null,
+          name: account.name,
+          type: "LIRA",
+          annualReturn: account.annualReturn,
+          initialBalance: startingBalance,
+          conversionTurnAge: firstTurnedAge,
+          availableFromTurnAge: firstTurnedAge,
+        });
+        return;
+      }
+
+      accounts.push({
+        key: account.id,
+        sourceAccountId: account.id,
+        sourceType: account.type,
+        qualifier: null,
+        name: account.name,
+        type: "RRSP",
+        annualReturn: account.annualReturn,
+        initialBalance: startingBalance,
+        conversionTurnAge: rrspConversionAge,
+        availableFromTurnAge: firstTurnedAge,
+      });
       return;
     }
 
@@ -317,7 +368,8 @@ export function buildDrawdown(
   const startAge = schedule.startAge;
   const { endAge, firstDrawdownYear: firstYear, yearCount: drawdownYearCount } =
     schedule;
-  const accounts = buildDrawdownAccounts(scenario, projection);
+  const firstTurnedAge = turnedAgeForYear(birthDate, startAge);
+  const accounts = buildDrawdownAccounts(scenario, projection, firstTurnedAge);
   const hasUnlockedLira = accounts.some(
     (account) => account.qualifier === "unlocked",
   );

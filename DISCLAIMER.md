@@ -28,6 +28,10 @@ mathematical model**:
 - Non-registered/general savings accounts are projection-only. Their capital
   gains, eligible dividends, interest income, and drawdown tax treatment are not
   modeled.
+- DC pension accounts model the employee and employer contributions you enter
+  and a LIF or unlocked-RRSP conversion at drawdown start. They do not calculate
+  contribution room, the pension adjustment, vesting, or annuity pricing, and
+  they do not infer whether the plan is locked in.
 - Tax brackets, government benefit amounts, and legislative rules change
   annually and may differ from the assumptions or inflation indexing used in
   this model.

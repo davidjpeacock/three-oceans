@@ -93,6 +93,7 @@ cancellation is not held to an impossible absolute limit.
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
 | Debt-funded target phase | Indexed lifestyle target plus the payment made in each calendar year; mid-year payoff; no-step cases; 360-month carry | Full-year payment mutant |
 | LIRA split | Locked/unlocked shares and caps | — (covered by drawdown proof) |
+| DC pension conversion | Drawdown-start conversion, first-year LIF minimum, RRSP conversion timing, employer contribution compounding | — (covered by drawdown and projection proof) |
 | Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
 | Timeline coverage and ages | Contiguous periods, retired plan starts in drawdown, no overlap, age monotonicity, markers | Period-coverage mutant |
 | Timeline source conservation | Opening balances, annual balance source, debt alignment, assumptions | — (covered by conservation proof) |

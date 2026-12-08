@@ -43,8 +43,12 @@ is a design change, not a refactor.
 - **Dates are strings.** `YYYY-MM` for months, `YYYY-MM-DD` for dates. Use
   `model/dates.ts` and `model/parse.ts`; never timezone-dependent `Date`
   parsing.
-- **Account type is legal fact.** `type` is `RRSP`, `RRIF`, `LIRA`, `LIF`,
+- **Account type is legal fact.** `type` is `RRSP`, `RRIF`, `LIRA`, `LIF`, `DC`,
   `TFSA`, `FHSA`, or `Non-Registered`. Never infer it from a name or vehicle.
+- **A DC pension is an account, not a DB pension.** It accumulates employee and
+  employer contributions, then converts at drawdown start to a LIF or unlocked
+  RRSP path chosen by the required `conversion` field. Its drawdown behaviour is
+  selected in `buildDrawdownAccounts()`; `accountState()` stays behaviour-driven.
 - **Membership is derived once.** `entersDrawdown()` is the only drawdown
   membership rule. TFSA carries a `retirement` intent flag; `FHSA` and
   `Non-Registered` are projection-only. An FHSA must be transferred or withdrawn

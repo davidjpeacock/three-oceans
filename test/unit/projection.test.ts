@@ -44,6 +44,30 @@ describe("projection engine", () => {
     expect(result.accountBalances.size).toBe(0);
   });
 
+  it("adds employer contributions to a DC balance and cash flow", () => {
+    const result = buildProjection(
+      scenario({
+        accounts: [
+          account("a_dc", {
+            type: "DC",
+            startBalance: 1000,
+            monthlyContribution: 100,
+            employerMonthlyContribution: 50,
+            annualReturn: 0,
+            conversion: "LIF",
+          } as Partial<Account>),
+        ],
+      }),
+      "2026-01-15",
+    );
+    const first = result.rows[0];
+    expect(first?.values).toMatchObject({
+      "account.a_dc.balance": 1150,
+      "account.a_dc.netFlow": 150,
+      "portfolio.netFlow": 150,
+    });
+  });
+
   it("keys balances and cash flows by account id", () => {
     const result = buildProjection(
       scenario({

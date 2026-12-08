@@ -1,6 +1,6 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -24,6 +24,10 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     schemaVersion: 3,
     transfers: input["transfers"] ?? [],
     homePurchases: input["homePurchases"] ?? [],
+  }),
+  3: (input) => ({
+    ...input,
+    schemaVersion: 4,
   }),
 };
 

@@ -56,6 +56,26 @@ describe("sample scenarios", () => {
     expect(home.problems).toEqual([]);
   });
 
+  it("models the workplace DC pension sample", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "workplace-dc-pension",
+    );
+    if (!sample) throw new Error("missing workplace-dc-pension sample");
+
+    const projection = buildProjection(sample.scenario, TODAY);
+    expect(projection.openingBalances["a_dc"] ?? 0).toBeGreaterThan(260_000);
+
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+    const dcAccounts = drawdown.accounts.filter(
+      (account) => account.sourceType === "DC",
+    );
+    expect(dcAccounts).toHaveLength(2);
+    expect(dcAccounts.every((account) => account.qualifier === null)).toBe(
+      true,
+    );
+    expect(drawdown.rows.length).toBeGreaterThan(0);
+  });
+
   it("models the first-home-near-retirement HBP drawdown overlap", () => {
     const sample = SAMPLE_SCENARIOS.find(
       (entry) => entry.id === "first-home-near-retirement",

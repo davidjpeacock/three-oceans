@@ -146,6 +146,108 @@ describe("drawdown boundary specification", () => {
   });
 });
 
+describe("DC pension specification", () => {
+  it("converts a locked DC balance at drawdown start and defers the first LIF minimum", () => {
+    const result = drawdown(
+      scenario({
+        accounts: [
+          account("a_dc", "DC", 100000, {
+            conversion: "LIF",
+            employerMonthlyContribution: 0,
+          }),
+        ],
+        you: {
+          planStartAge: 60,
+          planEndAge: 70,
+          liraConversionAge: 65,
+          liraUnlockPercent: 0,
+        },
+        assumptions: { desiredAfterTaxIncome: 0 },
+      }),
+    );
+
+    expect(result.accounts).toHaveLength(1);
+    const dc = result.accounts[0];
+    expect(dc?.sourceType).toBe("DC");
+    expect(dc?.sourceAccountId).toBe("a_dc");
+    expect(dc?.type).toBe("LIRA");
+    expect(dc?.conversionTurnAge).toBe(61);
+    expect(dc?.availableFromTurnAge).toBe(61);
+    expect(Number(result.rows[0]?.values["account.a_dc.minDraw"])).toBe(0);
+    expect(
+      Number(result.rows[1]?.values["account.a_dc.minDraw"]),
+    ).toBeGreaterThan(0);
+  });
+
+  it("splits a locked DC balance into locked and unlocked shares", () => {
+    const result = drawdown(
+      scenario({
+        accounts: [
+          account("a_dc", "DC", 100000, {
+            conversion: "LIF",
+            employerMonthlyContribution: 0,
+          }),
+        ],
+        you: {
+          planStartAge: 60,
+          planEndAge: 70,
+          liraConversionAge: 65,
+          liraUnlockPercent: 0.5,
+        },
+        assumptions: { desiredAfterTaxIncome: 0 },
+      }),
+    );
+
+    expect(result.accounts).toHaveLength(2);
+    const locked = result.accounts.find((entry) => entry.key === "a_dc.locked");
+    const unlocked = result.accounts.find(
+      (entry) => entry.key === "a_dc.unlocked",
+    );
+    expect(locked?.type).toBe("LIRA");
+    expect(locked?.sourceType).toBe("DC");
+    expect(locked?.qualifier).toBeNull();
+    expect(locked?.initialBalance).toBeCloseTo(50000, 6);
+    expect(unlocked?.type).toBe("RRSP");
+    expect(unlocked?.sourceType).toBe("DC");
+    expect(unlocked?.qualifier).toBeNull();
+    expect(unlocked?.initialBalance).toBeCloseTo(50000, 6);
+  });
+
+  it("treats an unlocked DC conversion as RRSP income until the RRSP conversion age", () => {
+    const result = drawdown(
+      scenario({
+        accounts: [
+          account("a_dc", "DC", 100000, {
+            conversion: "RRSP",
+            employerMonthlyContribution: 0,
+          }),
+        ],
+        you: {
+          planStartAge: 60,
+          planEndAge: 80,
+          rrspConversionAge: 71,
+          liraUnlockPercent: 0,
+        },
+        assumptions: { desiredAfterTaxIncome: 0 },
+      }),
+    );
+
+    expect(result.accounts).toHaveLength(1);
+    const dc = result.accounts[0];
+    expect(dc?.sourceType).toBe("DC");
+    expect(dc?.type).toBe("RRSP");
+    expect(dc?.conversionTurnAge).toBe(71);
+    expect(dc?.availableFromTurnAge).toBe(61);
+    expect(Number(result.rows[0]?.values["account.a_dc.craMin"])).toBe(0);
+    expect(
+      Number(result.rows[10]?.values["account.a_dc.craMin"]),
+    ).toBe(0);
+    expect(
+      Number(result.rows[11]?.values["account.a_dc.craMin"]),
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe("DB pension specification", () => {
   it("indexes lifetime and bridge benefits and stops the bridge at 65", () => {
     const cases = [

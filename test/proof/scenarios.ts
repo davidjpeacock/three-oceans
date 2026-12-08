@@ -109,6 +109,10 @@ export function account(
   if (type === "TFSA" && base["retirement"] === undefined) {
     base["retirement"] = true;
   }
+  if (type === "DC") {
+    base["employerMonthlyContribution"] ??= 0;
+    base["conversion"] ??= "LIF";
+  }
   return base as Account;
 }
 

@@ -714,3 +714,80 @@ describe("drawdown proof: LIRA split", () => {
     );
   });
 });
+
+describe("drawdown proof: DC pension", () => {
+  it("defers the first LIF minimum to the year after conversion", () => {
+    const scenario = baseScenario({
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 67,
+      desiredAfterTaxIncome: 0,
+      inflationRate: 0,
+      accounts: [
+        account("a_dc", "DC", {
+          conversion: "LIF",
+          startBalance: 500_000,
+          monthlyContribution: 0,
+          employerMonthlyContribution: 0,
+          annualReturn: 0,
+        }),
+      ],
+    });
+    const projection = buildProjection(scenario, TODAY);
+    const drawdown = buildDrawdown(scenario, TODAY, projection);
+
+    expect(drawdown.rows).toHaveLength(3);
+    expect(rowNumber(drawdown.rows[0], "account.a_dc.minDraw")).toBe(0);
+    assertProofClose(
+      rowNumber(drawdown.rows[1], "account.a_dc.minDraw"),
+      500_000 * referenceCraRate(66),
+      "DC first LIF minimum",
+    );
+  });
+
+  it("splits a locked DC balance using the LIRA jurisdiction cap", () => {
+    const scenario = baseScenario({
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 65,
+      liraUnlockPercent: 0.5,
+      lifJurisdiction: "ON",
+      desiredAfterTaxIncome: 0,
+      inflationRate: 0,
+      accounts: [
+        account("a_dc", "DC", {
+          conversion: "LIF",
+          startBalance: 500_000,
+          monthlyContribution: 0,
+          employerMonthlyContribution: 0,
+          annualReturn: 0,
+        }),
+      ],
+    });
+    const projection = buildProjection(scenario, TODAY);
+    const drawdown = buildDrawdown(scenario, TODAY, projection);
+
+    expect(drawdown.accounts.map((entry) => entry.key)).toEqual([
+      "a_dc.locked",
+      "a_dc.unlocked",
+    ]);
+    expect(drawdown.accounts.every((entry) => entry.sourceType === "DC")).toBe(
+      true,
+    );
+    expect(drawdown.accounts.every((entry) => entry.qualifier === null)).toBe(
+      true,
+    );
+    assertProofClose(
+      drawdown.accounts.find((entry) => entry.key === "a_dc.locked")
+        ?.initialBalance ?? 0,
+      250_000,
+      "locked DC share",
+    );
+    assertProofClose(
+      drawdown.accounts.find((entry) => entry.key === "a_dc.unlocked")
+        ?.initialBalance ?? 0,
+      250_000,
+      "unlocked DC share",
+    );
+  });
+});

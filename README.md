@@ -19,13 +19,14 @@ and published from a tag-triggered GitHub Pages workflow.
   general lump sums, minimums-only baselines, and freed-payment rollover into
   investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
-  contributions, withdrawals, and debt rollover inflows.
+  contributions, withdrawals, and debt rollover inflows. DC pension accounts add
+  employee and employer contributions and convert at retirement.
 - **Home purchases:** Home Buyers' Plan and FHSA qualifying withdrawals, HBP
   repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
   Eligibility and contribution room are user assertions, not calculations.
-- **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, TFSA, CPP/QPP, OAS,
-  and defined-benefit pension cash flow, with the target stepped down when a
-  retirement debt is cleared.
+- **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, DC pension, TFSA,
+  CPP/QPP, OAS, and defined-benefit pension cash flow, with the target stepped
+  down when a retirement debt is cleared.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.

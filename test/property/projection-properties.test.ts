@@ -11,9 +11,10 @@ const TODAY = "2026-01-15";
 const accountArbitrary = fc
   .array(
     fc.record({
-      type: fc.constantFrom("RRSP", "TFSA", "Non-Registered"),
+      type: fc.constantFrom("RRSP", "TFSA", "DC", "Non-Registered"),
       startBalance: fc.integer({ min: 0, max: 1000000 }),
       monthlyContribution: fc.integer({ min: 0, max: 5000 }),
+      employerMonthlyContribution: fc.integer({ min: 0, max: 1000 }),
       annualReturn: fc.integer({ min: -2000, max: 3000 }).map((value) => value / 10000),
     }),
     { minLength: 1, maxLength: 4 },
@@ -29,11 +30,18 @@ const accountArbitrary = fc
         annualReturn: entry.annualReturn,
         type: entry.type,
       };
-      return (
-        entry.type === "TFSA"
-          ? { ...base, type: "TFSA" as const, retirement: true }
-          : base
-      ) as Account;
+      if (entry.type === "TFSA") {
+        return { ...base, type: "TFSA" as const, retirement: true } as Account;
+      }
+      if (entry.type === "DC") {
+        return {
+          ...base,
+          type: "DC" as const,
+          employerMonthlyContribution: entry.employerMonthlyContribution,
+          conversion: "LIF" as const,
+        } as Account;
+      }
+      return base as Account;
     }),
   );
 

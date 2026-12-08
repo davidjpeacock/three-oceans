@@ -74,6 +74,29 @@ describe("capacity report", () => {
     expect(buildCapacityReport(projectionOnly, TODAY)).toBeNull();
   });
 
+  it("excludes employer DC contributions from the user's contribution total", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 60_000,
+        accounts: [
+          {
+            id: "a_dc",
+            name: "Workplace DC",
+            type: "DC",
+            conversion: "LIF",
+            startBalance: 100_000,
+            monthlyContribution: 100,
+            employerMonthlyContribution: 1_000,
+            annualReturn: 0.05,
+          },
+        ],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    expect(report?.contributions.currentMonthly).toBe(100);
+  });
+
   it("reports a met target with no solves needed", () => {
     const report = buildCapacityReport(sample("Public-sector pension"), TODAY);
     expect(report).not.toBeNull();
