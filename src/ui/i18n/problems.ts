@@ -50,6 +50,55 @@ export function problemDetail(
       return copy.formatTimestamp;
     case "unrecognizedKeys":
       return copy.unrecognizedKeys(param(problem, "keys"));
+    case "unknownTransferAccount":
+      return copy.unknownTransferAccount(param(problem, "id"));
+    case "unknownHomeAccount":
+      return copy.unknownHomeAccount(param(problem, "id"));
+    case "homeAccountType":
+      return copy.homeAccountType(
+        param(problem, "program"),
+        param(problem, "type"),
+      );
+    case "homeRepaymentAccount":
+      return copy.homeRepaymentAccount(param(problem, "type"));
+    case "transferDirection":
+      return copy.transferDirection(
+        param(problem, "from"),
+        param(problem, "to"),
+      );
+    case "fhsaOpenedOn":
+      return copy.fhsaOpenedOn(
+        param(problem, "minimum"),
+        Number(problem.params?.["age"] ?? 0),
+      );
+    case "hbpAge":
+      return copy.hbpAge(Number(problem.params?.["age"] ?? 0));
+    case "rrspConversionAge":
+      return copy.rrspConversionAge(
+        Number(problem.params?.["age"] ?? 0),
+      );
+    case "homeSourceBalance":
+      return copy.homeSourceBalance(
+        param(problem, "account"),
+        param(problem, "date"),
+        param(problem, "requested"),
+        param(problem, "available"),
+      );
+    case "fhsaAtDrawdown":
+      return copy.fhsaAtDrawdown(Number(problem.params?.["year"] ?? 0));
+    case "fhsaAfterWithdrawal":
+      return copy.fhsaAfterWithdrawal(
+        Number(problem.params?.["year"] ?? 0),
+        Number(problem.params?.["deadline"] ?? 0),
+      );
+    case "homeDate":
+      return copy.homeDate(param(problem, "date"));
+    case "homeModeConflict":
+      return copy.homeModeConflict(param(problem, "id"));
+    case "homeBeforeDrawdown":
+      return copy.homeBeforeDrawdown(Number(problem.params?.["year"] ?? 0));
+    case "homeRetired":
+      return copy.homeRetired;
     default:
       return problem.message;
   }

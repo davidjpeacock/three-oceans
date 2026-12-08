@@ -103,6 +103,44 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the FHSA opening date and adds a home purchase", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "200000",
+        annualReturn: "5",
+      },
+      {
+        ...newAccountDraft("a_2"),
+        type: "FHSA",
+        name: "FHSA",
+        startBalance: "40000",
+        annualReturn: "2",
+        openedOn: "2024-05",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByLabelText("First FHSA opened (YYYY-MM)"),
+    ).toHaveValue("2024-05");
+    expect(
+      screen.getByText("Home purchases & FHSA transfers"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("No home purchases added yet."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Add a home purchase (HBP)" }),
+    );
+    expect(screen.getByLabelText("Program")).toBeInTheDocument();
+    expect(screen.getByLabelText("Repayment")).toBeInTheDocument();
+  });
+
   it("blocks the results view and focuses the error summary", () => {
     const onViewResults = vi.fn();
     renderWithI18n(

@@ -44,7 +44,7 @@ test("the chart dialog opens and closes from the keyboard", async ({
   await page.goto("/");
 
   const expand = page.getByRole("button", {
-    name: "Expand chart: Net worth over time",
+    name: "Expand chart: Portfolio balance over time",
   });
   await expand.focus();
   await page.keyboard.press("Enter");

@@ -7,6 +7,7 @@ import { SectionNav } from "../app/SectionNav";
 import { useMediaQuery } from "../app/useMediaQuery";
 import { AssumptionsStamp } from "./AssumptionsStamp";
 import { CoverStat } from "./CoverStat";
+import { HomePurchasePanel } from "./HomePurchasePanel";
 import { IncomeRealityCheck } from "./IncomeRealityCheck";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
@@ -108,6 +109,11 @@ export function ResultsView({
       href: "#debt",
       label: messages.results.nav.debt,
       show: view.hasDebt,
+    },
+    {
+      href: "#home",
+      label: messages.results.nav.home,
+      show: view.hasHome,
     },
     {
       href: "#assumptions",
@@ -400,6 +406,23 @@ export function ResultsView({
           <div className={styles.section} id="debt" tabIndex={-1}>
             <DebtPanel view={view} onStrategyChange={onStrategyChange} />
           </div>
+        ) : null}
+
+        {view.hasHome ? (
+          <section
+            className={styles.section}
+            id="home"
+            aria-labelledby="home-heading"
+            tabIndex={-1}
+          >
+            <SectionHeader
+              id="home-heading"
+              eyebrow={messages.results.home.eyebrow}
+              title={messages.results.home.title}
+              description={messages.results.home.description}
+            />
+            <HomePurchasePanel view={view} />
+          </section>
         ) : null}
 
         <div id="assumptions" className={styles.section} tabIndex={-1}>
