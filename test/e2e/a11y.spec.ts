@@ -76,6 +76,17 @@ test("the populated plan form passes axe", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("the DC pension form passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /Workplace DC pension/ }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
+  await expect(page.getByLabel("At retirement, convert to")).toBeVisible();
+
+  await expectNoViolations(page);
+});
+
 test("the validation summary passes axe", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();
