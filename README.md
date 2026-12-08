@@ -102,10 +102,8 @@ The full command reference, including the license and artifact checks, is in
   gate.
 - **[Proof suite](test/proof/README.md)** — independence, tolerances, and the
   rule-coverage matrix.
-- **[Releasing](doc/RELEASING.md)** — versioning, tags, build, DNS, and Pages
-  deployment.
-- **[GitHub Settings](doc/GITHUB_SETTINGS.md)** — branch, tag, and required-check
-  policy.
+- **[Releasing](doc/RELEASING.md)** — version bump, tag, verification, rollback,
+  and clean-clone reproduction.
 - **[Typography](src/assets/fonts/README.md)** — self-hosted Mulish and its OFL
   license.
 - **[Language and glossary](doc/I18N.md)** — locale policy, message catalogue,

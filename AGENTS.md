@@ -125,8 +125,8 @@ Full command reference: `doc/TESTING.md`.
   gate. Do not hand-edit the derived copies.
 - Tags are `v`-prefixed (`v0.9.0`) and must match `package.json`. Never move or
   delete a published tag.
-- The release gate, Pages configuration, DNS, and rollback are in
-  `doc/RELEASING.md`.
+- The release steps and rollback are in `doc/RELEASING.md`; the full gate is in
+  `doc/TESTING.md`.
 - Only the maintainer authorizes and merges pull requests, changes repository
   visibility, configures Pages or DNS, and creates or deletes tags. Agents open a
   pull request only after the maintainer explicitly instructs them to.
@@ -177,8 +177,7 @@ Each topic has one home:
 | Topic | Document |
 | :--- | :--- |
 | Commands, test layers, tolerances | `doc/TESTING.md` |
-| Version, gate, tagging, DNS, rollback | `doc/RELEASING.md` |
-| Branch, tag, and required-check settings | `doc/GITHUB_SETTINGS.md` |
+| Version, tagging, release, rollback | `doc/RELEASING.md` |
 | Fields, results, print, accessibility behaviour | `doc/USER_GUIDE.md` |
 | Financial rules and simplifications | `doc/METHODOLOGY.md` |
 | Locale policy, messages, glossary, translation review | `doc/I18N.md` |
@@ -187,7 +186,8 @@ Each topic has one home:
 
 Everything else links to these. When a field, rule, output, legal surface, or
 release step changes, update its owning document and `README.md` if the overview
-changed.
+changed. Repository, Pages, and DNS settings are personal maintainer notes, not
+project documentation.
 
 ## 10. Gotchas
 
