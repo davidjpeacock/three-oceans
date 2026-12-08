@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { buildDebtModel } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { buildHomeModel } from "../../src/model/home";
-import { buildProjection } from "../../src/model/projection";
+import {
+  buildProjection,
+  NO_PROJECTION_ROLLOVER,
+} from "../../src/model/projection";
 import { buildTimeline } from "../../src/model/timeline";
 import { SAMPLE_SCENARIOS } from "../../src/schema/samples";
 import { scenarioSchema } from "../../src/schema/scenario";
@@ -50,6 +53,35 @@ describe("sample scenarios", () => {
     expect(home.fhsa.withdrawals).toHaveLength(1);
     expect(home.fhsa.deadlines[0]?.deadlineYear).toBe(2028);
     expect(home.transfers).toHaveLength(1);
+    expect(home.problems).toEqual([]);
+  });
+
+  it("models the first-home-near-retirement HBP drawdown overlap", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "first-home-near-retirement",
+    );
+    if (!sample) throw new Error("missing first-home-near-retirement sample");
+
+    const home = buildHomeModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      NO_PROJECTION_ROLLOVER,
+      home,
+    );
+    const drawdown = buildDrawdown(
+      sample.scenario,
+      TODAY,
+      projection,
+      undefined,
+      home,
+    );
+
+    expect(drawdown.firstDrawdownCalendarYear).toBe(2036);
+    expect(home.paymentsByYear.get(2036)).toBeCloseTo(4_000, 6);
+    expect(
+      Number(drawdown.rows[0]?.values["series.targetNet"] ?? 0),
+    ).toBeGreaterThan(sample.scenario.assumptions.desiredAfterTaxIncome);
     expect(home.problems).toEqual([]);
   });
 

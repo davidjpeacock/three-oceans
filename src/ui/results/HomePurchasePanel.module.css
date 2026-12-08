@@ -150,9 +150,10 @@
 
 .cardHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.35rem 1rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--line);
 }
@@ -212,6 +213,59 @@
 .totalCard {
   border-color: var(--accent-line);
   background: var(--surface-raised);
+}
+
+.drawdownTag {
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card[data-drawdown] .drawdownTag,
+.table tbody tr[data-drawdown] .drawdownTag {
+  white-space: nowrap;
+}
+
+.toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.7rem;
+  padding: 0.6rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.toggle:hover {
+  color: var(--ink);
+}
+
+.chevron {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.detail {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.detailIntro {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 .note,

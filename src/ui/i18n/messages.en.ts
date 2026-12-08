@@ -47,6 +47,11 @@ export const en = {
       description:
         "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
     },
+    "first-home-near-retirement": {
+      name: "First home near retirement",
+      description:
+        "A late first home funded by an FHSA and a $60,000 HBP withdrawal, with the repayments overlapping an early retirement and a larger RRSP/TFSA portfolio.",
+    },
   } as Readonly<Record<string, SampleCopy>>,
   meta: {
     title: "Three Oceans — Canadian Retirement & Debt Wayfinder",
@@ -813,6 +818,16 @@ export const en = {
       },
       fhsaRemaining: "Remaining FHSA balance",
       noFhsa: "No FHSA withdrawals or transfers.",
+      showDetails: "Show details",
+      hideDetails: "Hide details",
+      detailToggleAria: (open: boolean, label: string) =>
+        `${open ? "Hide" : "Show"} details for ${label}`,
+      detailAria: (label: string) => `Details for ${label}`,
+      detailIntro: (label: string) => `Additional detail for ${label}.`,
+      duringDrawdown: "During drawdown",
+      overlapsDrawdown: "Drawdown overlap",
+      overlapsDrawdownRange: (first: number, last: number) =>
+        `${first}–${last}`,
       transferDate: "Date",
       transferFrom: "From",
       transferTo: "To",

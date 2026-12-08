@@ -27,10 +27,12 @@ The glossary and translation review rules are in [I18N.md](I18N.md).
 The app opens on the **Public-sector pension** sample results, so the summary
 cards, timeline, and charts are visible immediately. The gallery also includes
 an **Already retired** sample with a RRIF, CPP, and OAS already in force, which
-starts the drawdown from today's balances, and a **First home purchase** sample
-that combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan
-withdrawal, a small FHSA rollover, and the 15-year HBP repayment schedule. The
-header is the main navigation:
+starts the drawdown from today's balances. The **First home purchase** sample
+combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan withdrawal, a
+small FHSA rollover, and the 15-year HBP repayment schedule. The **First home
+near retirement** sample uses a larger RRSP/TFSA portfolio and an early
+retirement, so the HBP repayments overlap the drawdown. The header is the main
+navigation:
 
 - **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
   plan** when one exists, then the **Sample scenarios** list and **Browse all
@@ -234,7 +236,10 @@ and the payoff charts.
   transfer with its treatment. Notes repeat that eligibility, prior
   participation, and contribution room are not checked. On mobile the panel uses
   one card per HBP repayment year and cards for the FHSA withdrawals and
-  transfers; the tables are the desktop and printed view.
+  transfers; the cards expand to show every remaining table field. The
+  participation facts report the retirement years the HBP repayments overlap
+  (“Drawdown overlap”), and those cards and table rows carry a **During
+  drawdown** tag. The tables are the desktop and printed view.
 - **Debt panel:** separate axis and baseline comparison. The loan table reports
   each loan's payoff date and interest, and its **Payoff strategy** switch changes
   Avalanche/Snowball. Changing it on a sample copies that sample into your plan.
@@ -252,7 +257,8 @@ The timeline tables scroll inside their own pane: the header and first column
 stay visible so the period and columns remain in context. The home purchase
 panel does not use tables on mobile; its HBP schedule, FHSA withdrawals, and
 transfers become cards, while the desktop and printed views keep the tables.
-Each chart has an **Expand** control
+The mobile cards expand for the remaining detail, and the “During drawdown”
+tags make the HBP/drawdown overlap visible. Each chart has an **Expand** control
 (and a desktop chart click) that opens a larger chart dialog. Close it with the
 close button, Escape, or by clicking outside; desktop users can click the chart
 again. On mobile the dialog fills the screen and shows a rotate hint in portrait;
