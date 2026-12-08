@@ -36,6 +36,25 @@ export type DrawdownAccount = {
   readonly availableFromTurnAge: number;
 };
 
+/** HBP repayments and deemed income supplied by the home-purchase model. */
+export type DrawdownHomePlan = {
+  /** Cash HBP repayments by calendar year; funded from net income. */
+  readonly paymentsByYear: ReadonlyMap<number, number>;
+  /** HBP contributions by calendar year and RRSP account id. */
+  readonly contributionsByYear: ReadonlyMap<
+    number,
+    Readonly<Record<string, number>>
+  >;
+  /** HBP shortfalls and age-71 deemed amounts by calendar year. */
+  readonly taxableIncomeByYear: ReadonlyMap<number, number>;
+};
+
+export const NO_DRAWDOWN_HOME: DrawdownHomePlan = {
+  paymentsByYear: new Map(),
+  contributionsByYear: new Map(),
+  taxableIncomeByYear: new Map(),
+};
+
 export type DrawdownResult = {
   readonly empty: boolean;
   readonly accounts: readonly DrawdownAccount[];
@@ -127,7 +146,7 @@ function buildDrawdownAccounts(
     }
 
     const type = account.type;
-    if (type === "Non-Registered") return;
+    if (type === "Non-Registered" || type === "FHSA") return;
     const conversionTurnAge =
       type === "RRSP"
         ? rrspConversionAge
@@ -246,6 +265,7 @@ export function buildDrawdown(
   today: string,
   projection: ProjectionResult,
   debtPayments?: ReadonlyMap<number, number>,
+  home: DrawdownHomePlan = NO_DRAWDOWN_HOME,
 ): DrawdownResult {
   const baseCalendarYear = todayYearMonth(today).year;
   const birthDate = parseLocalDate(scenario.you.birthDate);
@@ -312,7 +332,9 @@ export function buildDrawdown(
     const indexedLifestyleTarget =
       scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
     const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
-    const indexedTargetIncome = indexedLifestyleTarget + debtPayment;
+    const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
+    const indexedTargetIncome =
+      indexedLifestyleTarget + debtPayment + homePayment;
     const indexedClawbackThreshold =
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
@@ -361,7 +383,10 @@ export function buildDrawdown(
       ),
     );
 
-    let taxableIncome = totalGovernmentBenefits + totalDbPension;
+    let taxableIncome =
+      totalGovernmentBenefits +
+      totalDbPension +
+      (home.taxableIncomeByYear.get(calendarYear) ?? 0);
     states.forEach((state) => {
       taxableIncome += state.minimumDraw;
     });
@@ -480,6 +505,13 @@ export function buildDrawdown(
       const base = `account.${state.account.key}`;
       const totalWithdrawal =
         state.minimumDraw + state.extraDraw + state.overflowDraw;
+      const homeContribution =
+        state.account.type === "RRSP" &&
+        state.account.key === state.account.sourceAccountId
+          ? (home.contributionsByYear.get(calendarYear)?.[
+              state.account.sourceAccountId
+            ] ?? 0)
+          : 0;
 
       if (
         state.account.type === "RRSP" ||
@@ -487,7 +519,7 @@ export function buildDrawdown(
       ) {
         state.endingBalance = Math.max(
           0,
-          (state.startingBalance - totalWithdrawal) *
+          (state.startingBalance - totalWithdrawal + homeContribution) *
             (1 + state.account.annualReturn),
         );
         if (state.account.qualifier === "unlocked") {

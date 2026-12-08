@@ -28,6 +28,19 @@ export const NO_PROJECTION_ROLLOVER: ProjectionRolloverPlan = {
   receivesRollover: new Set(),
 };
 
+/** Signed home-purchase and transfer flows, keyed by month and account id. */
+export type ProjectionHomePlan = {
+  readonly flowsByYm: Readonly<
+    Record<string, Readonly<Record<string, number>>>
+  >;
+  readonly accounts: ReadonlySet<string>;
+};
+
+export const NO_PROJECTION_HOME: ProjectionHomePlan = {
+  flowsByYm: {},
+  accounts: new Set(),
+};
+
 export type ProjectionMonth = {
   readonly ym: string;
   readonly balances: Readonly<Record<string, number>>;
@@ -93,6 +106,7 @@ export function buildProjection(
   scenario: Scenario,
   today: string,
   rollover: ProjectionRolloverPlan = NO_PROJECTION_ROLLOVER,
+  home: ProjectionHomePlan = NO_PROJECTION_HOME,
 ): ProjectionResult {
   const accounts = scenario.accounts;
   const startMonth = projectionStartMonth(today);
@@ -170,7 +184,8 @@ export function buildProjection(
       account.id,
       account.monthlyContribution > 0 ||
         accountsWithLumps.has(account.id) ||
-        rollover.receivesRollover.has(account.id),
+        rollover.receivesRollover.has(account.id) ||
+        home.accounts.has(account.id),
     );
   });
 
@@ -190,6 +205,7 @@ export function buildProjection(
     const ym = month.ym;
     const lumps = lumpByYm.get(ym);
     const rolloverAllocations = rollover.allocationsByYm[ym] ?? {};
+    const homeAllocations = home.flowsByYm[ym] ?? {};
 
     const balances: Record<string, number> = {};
     const netFlows: Record<string, number> = {};
@@ -203,7 +219,9 @@ export function buildProjection(
     accounts.forEach((account, accountIndex) => {
       const startBalance = runningBalances[accountIndex] ?? 0;
       const contribution =
-        account.monthlyContribution + (rolloverAllocations[account.id] ?? 0);
+        account.monthlyContribution +
+        (rolloverAllocations[account.id] ?? 0) +
+        (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;
       const effectiveBase = Math.max(
         0,

@@ -5,6 +5,8 @@ import type {
   Pension,
   Scenario,
   ScenarioEvent,
+  ScenarioHomePurchase,
+  ScenarioTransfer,
 } from "../../src/schema/scenario";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import { buildDebtModel, type DebtModel } from "../../src/model/debt";
@@ -42,6 +44,8 @@ export type ScenarioOptions = {
   debts?: Partial<Debts>;
   pensions?: Pension[];
   events?: ScenarioEvent[];
+  homePurchases?: ScenarioHomePurchase[];
+  transfers?: ScenarioTransfer[];
 };
 
 export function baseScenario(options: ScenarioOptions = {}): Scenario {
@@ -82,6 +86,8 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
     },
     pensions: options.pensions ?? [],
     events: options.events ?? [],
+    homePurchases: options.homePurchases ?? [],
+    transfers: options.transfers ?? [],
   };
 }
 
