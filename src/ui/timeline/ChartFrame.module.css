@@ -122,6 +122,19 @@
   /* Let vertical page scrolling work while horizontal drags stay with the
      chart so Recharts can move the cursor and tooltip. */
   touch-action: pan-y;
+  /* A held touch is the tooltip gesture. Text selection or the iOS callout
+     would cancel the drag, so the visual chart is not selectable. The data
+     table below remains the accessible, selectable view. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.canvas *,
+.dialogCanvas * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -220,6 +233,9 @@
   height: min(68vh, 44rem);
   min-height: 18rem;
   touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .dialogCanvas :global(.screen-only) {

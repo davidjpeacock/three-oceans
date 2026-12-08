@@ -11,8 +11,10 @@ import {
  * Recharts keeps a touched tooltip active after the finger lifts, and does not
  * set an active point on touchstart. Control the public Tooltip `active` prop
  * from pointer and touch events so a held finger shows the tooltip, a glide
- * updates it, and lifting releases it. Document-level release listeners also
- * cover a lift outside the chart and browsers that only send pointer events.
+ * updates it, and lifting releases it. Touch and pen moves seed a mouse move
+ * inside the plot so the tooltip also follows a drag that starts in an axis
+ * margin. Document-level release listeners also cover a lift outside the chart
+ * and browsers that only send pointer events.
  */
 export function useTouchTooltip() {
   const [usingTouch, setUsingTouch] = useState(false);
@@ -32,48 +34,27 @@ export function useTouchTooltip() {
     setTouchActive(value);
   };
 
-  const seedMouseMove = (x: number, y: number) => {
-    const target = document.elementFromPoint(x, y);
+  const plotBounds = (node: EventTarget | null) => {
+    if (!(node instanceof Element)) return null;
+    const grid = node.querySelector(".recharts-cartesian-grid");
+    return grid instanceof Element ? grid.getBoundingClientRect() : null;
+  };
+
+  const clampX = (x: number, node: EventTarget | null) => {
+    const bounds = plotBounds(node);
+    if (!bounds) return x;
+    return Math.min(Math.max(x, bounds.left + 1), bounds.right - 1);
+  };
+
+  const seedMouseMove = (x: number, y: number, node: EventTarget | null) => {
+    const clampedX = clampX(x, node);
+    const target = document.elementFromPoint(clampedX, y);
     target?.dispatchEvent(
       new MouseEvent("mousemove", {
         bubbles: true,
         cancelable: true,
-        clientX: x,
+        clientX: clampedX,
         clientY: y,
-      }),
-    );
-  };
-
-  const seedTouchMove = (touch: {
-    readonly identifier: number;
-    readonly clientX: number;
-    readonly clientY: number;
-  }) => {
-    if (typeof Touch === "undefined" || typeof TouchEvent === "undefined") {
-      return;
-    }
-    const target = document.elementFromPoint(touch.clientX, touch.clientY);
-    if (!target) return;
-    const seeded = new Touch({
-      identifier: touch.identifier,
-      target,
-      clientX: touch.clientX,
-      clientY: touch.clientY,
-      screenX: touch.clientX,
-      screenY: touch.clientY,
-      pageX: touch.clientX,
-      pageY: touch.clientY,
-      radiusX: 1,
-      radiusY: 1,
-      force: 1,
-    });
-    target.dispatchEvent(
-      new TouchEvent("touchmove", {
-        bubbles: true,
-        cancelable: true,
-        touches: [seeded],
-        targetTouches: [seeded],
-        changedTouches: [seeded],
       }),
     );
   };
@@ -102,12 +83,14 @@ export function useTouchTooltip() {
     setTouchMode(true);
     setActive(true);
     const touch = event.changedTouches[0];
-    if (touch) seedTouchMove(touch);
+    if (touch) seedMouseMove(touch.clientX, touch.clientY, event.currentTarget);
   };
-  const moveTouch = () => {
+  const moveTouch = (event: ReactTouchEvent<HTMLDivElement>) => {
     sawTouchRef.current = true;
     setTouchMode(true);
     setActive(true);
+    const touch = event.changedTouches[0];
+    if (touch) seedMouseMove(touch.clientX, touch.clientY, event.currentTarget);
   };
   const endTouch = () => setActive(false);
 
@@ -121,7 +104,7 @@ export function useTouchTooltip() {
       setTouchMode(true);
       setActive(true);
       if (event.pointerType !== "touch" || !sawTouchRef.current) {
-        seedMouseMove(event.clientX, event.clientY);
+        seedMouseMove(event.clientX, event.clientY, event.currentTarget);
       }
     },
     onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -134,7 +117,7 @@ export function useTouchTooltip() {
       setTouchMode(true);
       setActive(true);
       if (event.pointerType !== "touch" || !sawTouchRef.current) {
-        seedMouseMove(event.clientX, event.clientY);
+        seedMouseMove(event.clientX, event.clientY, event.currentTarget);
       }
     },
     onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => {

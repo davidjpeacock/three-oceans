@@ -63,7 +63,11 @@ function ageOf(row: TimelineRow): number {
   return rowNumber(row, "timeline.age");
 }
 
-function DetailTooltip({ active, payload }: TooltipContentProps) {
+function DetailTooltip({
+  active,
+  payload,
+  showEmpty = false,
+}: TooltipContentProps & { readonly showEmpty?: boolean }) {
   const messages = useMessages();
   const format = useFormatters();
   if (!active || !payload || payload.length === 0) return null;
@@ -83,7 +87,7 @@ function DetailTooltip({ active, payload }: TooltipContentProps) {
     return Number.isFinite(value) && Math.abs(value) > 0.005;
   });
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0 && !showEmpty) return null;
 
   return (
     <div className={styles.tooltip}>
@@ -110,6 +114,14 @@ function DetailTooltip({ active, payload }: TooltipContentProps) {
       ))}
     </div>
   );
+}
+
+/**
+ * Composition keeps the year header even when every balance is zero, so a
+ * finger that reaches the end of the plotted range still has a stable target.
+ */
+function CompositionTooltip(props: TooltipContentProps) {
+  return <DetailTooltip {...props} showEmpty />;
 }
 
 /**
@@ -532,7 +544,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
           <Tooltip
             {...touch.activeProps}
             isAnimationActive={false}
-            content={DetailTooltip}
+            content={CompositionTooltip}
             offset={6}
             wrapperStyle={chartTooltipWrapperStyle(64)}
           />
