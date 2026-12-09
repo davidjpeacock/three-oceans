@@ -117,6 +117,9 @@ export function TimelineTable({
                   data-shortfall={
                     shortfall === undefined ? undefined : "true"
                   }
+                  data-one-off-expense={
+                    note === undefined ? undefined : "true"
+                  }
                 >
                   {columns.map((column, index) => (
                     <td

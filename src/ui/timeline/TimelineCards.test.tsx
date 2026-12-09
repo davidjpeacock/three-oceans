@@ -73,7 +73,12 @@ describe("TimelineCards", () => {
     );
     renderWithI18n(<TimelineCards view={view} />);
 
-    expect(screen.getByText(/One-off expense: Roof/)).toBeInTheDocument();
+    const tag = screen.getByText(/One-off expense: Roof/);
+    expect(tag).toBeInTheDocument();
+    expect(tag.closest("article")).toHaveAttribute(
+      "data-one-off-expense",
+      "true",
+    );
   });
 
   it("expands cards independently", () => {

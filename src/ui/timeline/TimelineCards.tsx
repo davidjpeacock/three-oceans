@@ -99,6 +99,9 @@ function PeriodCard({
     <article
       className={styles.card}
       data-shortfall={period.shortfall === undefined ? undefined : "true"}
+      data-one-off-expense={
+        (period.oneOffExpenses?.length ?? 0) > 0 ? "true" : undefined
+      }
       aria-label={copy.cardAria(
         period.section === "accumulation"
           ? copy.preRetirement
