@@ -62,6 +62,7 @@ export function useTouchTooltip() {
   useEffect(() => {
     if (!usingTouch) return;
     const end = () => {
+      sawTouchRef.current = false;
       if (!touchActiveRef.current) return;
       touchActiveRef.current = false;
       setTouchActive(false);
@@ -92,7 +93,10 @@ export function useTouchTooltip() {
     const touch = event.changedTouches[0];
     if (touch) seedMouseMove(touch.clientX, touch.clientY, event.currentTarget);
   };
-  const endTouch = () => setActive(false);
+  const endTouch = () => {
+    sawTouchRef.current = false;
+    setActive(false);
+  };
 
   const interactionProps: HTMLAttributes<HTMLDivElement> = {
     onTouchStart: startTouch,
@@ -121,10 +125,14 @@ export function useTouchTooltip() {
       }
     },
     onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse") setActive(false);
+      if (event.pointerType === "mouse") return;
+      sawTouchRef.current = false;
+      setActive(false);
     },
     onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (event.pointerType !== "mouse") setActive(false);
+      if (event.pointerType === "mouse") return;
+      sawTouchRef.current = false;
+      setActive(false);
     },
   };
 
