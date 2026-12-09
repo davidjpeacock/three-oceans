@@ -24,7 +24,7 @@ describe("TimelineTable", () => {
         columns={columnsForView(view, "drawdown", "desktop")}
         caption="Drawdown"
         ariaLabel="Drawdown"
-        notes={new Map([[2050, "One-off expense: Roof"]])}
+        oneOffExpenseYears={new Set([2050])}
       />,
     );
 

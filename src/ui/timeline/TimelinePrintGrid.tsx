@@ -78,22 +78,7 @@ function PrintTable({
         <p className={styles.legend}>{messages.printGrid.shortfall}</p>
       ) : null}
       {oneOffPeriods.length > 0 ? (
-        <>
-          <p className={styles.legend}>{messages.printGrid.oneOffExpense}</p>
-          <ul className={styles.notes}>
-            {oneOffPeriods.flatMap((period) =>
-              (period.oneOffExpenses ?? []).map((expense) => (
-                <li key={`${period.key}-${expense.id}`}>
-                  {period.year}:{" "}
-                  {messages.timelineCards.oneOffExpense(
-                    expense.label ?? messages.timelineCards.oneOffExpenseFallback,
-                    format.money(expense.amount),
-                  )}
-                </li>
-              )),
-            )}
-          </ul>
-        </>
+        <p className={styles.legend}>{messages.printGrid.oneOffExpense}</p>
       ) : null}
     </section>
   );

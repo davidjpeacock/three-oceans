@@ -73,7 +73,7 @@ describe("TimelineCards", () => {
     );
     renderWithI18n(<TimelineCards view={view} />);
 
-    const tag = screen.getByText(/One-off expense: Roof/);
+    const tag = screen.getByText(/One-off expense: \$12,000/);
     expect(tag).toBeInTheDocument();
     expect(tag.closest("article")).toHaveAttribute(
       "data-one-off-expense",

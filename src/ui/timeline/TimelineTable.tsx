@@ -48,8 +48,8 @@ type TimelineTableProps = {
   readonly ariaLabel: string;
   /** After-tax target gaps keyed by calendar year, in today's dollars. */
   readonly shortfalls?: ReadonlyMap<number, number>;
-  /** Short notes keyed by calendar year, such as one-off expenses. */
-  readonly notes?: ReadonlyMap<number, string>;
+  /** Drawdown years that contain a one-off retirement expense. */
+  readonly oneOffExpenseYears?: ReadonlySet<number>;
 };
 
 export function TimelineTable({
@@ -58,7 +58,7 @@ export function TimelineTable({
   caption,
   ariaLabel,
   shortfalls,
-  notes,
+  oneOffExpenseYears,
 }: TimelineTableProps) {
   const messages = useMessages();
   const format = useFormatters();
@@ -107,7 +107,7 @@ export function TimelineTable({
             {rows.map((row) => {
               const year = Number(row.values["timeline.year"]);
               const shortfall = shortfalls?.get(year);
-              const note = notes?.get(year);
+              const hasOneOffExpense = oneOffExpenseYears?.has(year) ?? false;
               return (
                 <tr
                   key={row.key}
@@ -118,7 +118,7 @@ export function TimelineTable({
                     shortfall === undefined ? undefined : "true"
                   }
                   data-one-off-expense={
-                    note === undefined ? undefined : "true"
+                    hasOneOffExpense ? "true" : undefined
                   }
                 >
                   {columns.map((column, index) => (
@@ -139,10 +139,13 @@ export function TimelineTable({
                           </span>
                         </span>
                       ) : null}
-                      {index === 0 && note !== undefined ? (
+                      {index === 0 && hasOneOffExpense ? (
                         <span className={styles.rowFlag}>
                           <span aria-hidden="true"> ‡</span>
-                          <span className="visually-hidden"> {note}</span>
+                          <span className="visually-hidden">
+                            {" "}
+                            {messages.results.timeline.oneOffLegend}
+                          </span>
                         </span>
                       ) : null}
                     </td>
@@ -153,16 +156,6 @@ export function TimelineTable({
           </tbody>
         </table>
       </div>
-      {notes && notes.size > 0 ? (
-        <ul className={styles.notes}>
-          {[...notes.entries()].map(([year, note]) => (
-            <li key={year}>
-              <span aria-hidden="true">‡ </span>
-              {note}
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   );
 }

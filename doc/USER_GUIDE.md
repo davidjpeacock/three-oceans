@@ -228,7 +228,7 @@ help for family.
 | :--- | :--- |
 | **Date** | A calendar date. The expense applies to the drawdown year that contains it; the day does not change the annual result. |
 | **Amount** | In today's dollars. It is indexed with the retirement target. |
-| **Label** | Optional. Shown with the affected year in the timeline and print report. |
+| **Label** | Optional. Kept with the expense in the form and file; results show the year total rather than each label. |
 
 The amount is added to that year's after-tax target, so the normal withdrawal
 sequence and the existing tax and OAS clawback calculations fund it. Other years
@@ -332,8 +332,8 @@ The printed report includes the report masthead, summary cards, the overview
 chart, the income reality check with its expanded **What would it take?**
 detail, assumptions stamp, the detail charts, the print-grid tables, the debt
 panel, the footer legal line, the disclaimer, and the source URL. Shortfall years keep their
-text marker, one-off expense years carry the ‡ marker and their labels, and the
-print grid adds a legend. Screen navigation, expand
+text marker, one-off expense years carry the ‡ marker, and the print grid adds
+the matching legend. Screen navigation, expand
 controls, and the chart data-table disclosures are omitted; the print grid
 replaces the screen tables and mobile cards. The home purchase panel prints its
 tables and omits its mobile cards. The results arrangement carries into
