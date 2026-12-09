@@ -62,6 +62,10 @@ is a design change, not a refactor.
 - **Tax rules are data.** `model/tax-config.ts` owns `TAX_CONFIG_2026`, the OAS
   clawback parameters, the CRA minimum table, and the LIRA unlock caps. New
   tax-year rules go there.
+- **Tax and benefit scope is deliberate.** A proposed tax or benefit rule must
+  pass the scope test in `doc/METHODOLOGY.md` §7 before it enters the engine.
+  Elective rules enter as explicit inputs or documented defaults, never as an
+  optimiser.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
@@ -219,8 +223,9 @@ project documentation.
 
 1. Does this touch `src/schema/`? Update the schema, defaults, migration,
    samples, and the user guide together.
-2. Does this change a financial rule or output? Add the regression test and
-   update `doc/METHODOLOGY.md`.
+2. Does this change a financial rule or output? Apply the tax and benefit scope
+   test in `doc/METHODOLOGY.md` §7, add the regression test, and update the
+   methodology.
 3. Does this add a column, chart, or print surface? Route it through the registry
    and `ChartCanvas`, and add its text to both catalogues.
 4. Does this add or change user-visible text? Add it to `messages.en.ts` and
