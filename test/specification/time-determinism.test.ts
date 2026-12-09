@@ -52,11 +52,16 @@ function scenario(options: {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: options.startAge ?? 65,
-      planEndAge: options.endAge ?? 95,
-      rrspConversionAge: options.rrspConversionAge ?? 71,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: options.startAge ?? 65,
+          planEndAge: options.endAge ?? 95,
+          rrspConversionAge: options.rrspConversionAge ?? 71,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,

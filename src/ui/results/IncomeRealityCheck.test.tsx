@@ -39,6 +39,7 @@ function customScenario({
     type === "TFSA"
       ? {
           id: "a_1",
+          owner: "person_1",
           name: "Account",
           type: "TFSA",
           retirement: true,
@@ -48,6 +49,7 @@ function customScenario({
         }
       : {
           id: "a_1",
+          owner: "person_1",
           name: "Account",
           type: "Non-Registered",
           startBalance: balance,
@@ -55,12 +57,12 @@ function customScenario({
           annualReturn,
         };
 
+  const person = base.household.persons[0]!;
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 75,
+    household: {
+      ...base.household,
+      persons: [{ ...person, planStartAge: 65, planEndAge: 75 }],
     },
     assumptions: {
       ...base.assumptions,

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { buildProjection, projectionBalanceAt } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Scenario } from "../../src/schema/scenario";
+import type {
+  Account,
+  Person,
+  Scenario,
+} from "../../src/schema/scenario";
 
 function account(id: string, overrides: Partial<Account> = {}): Account {
   return {
@@ -17,7 +21,10 @@ function account(id: string, overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-function scenario(overrides: Partial<Scenario> = {}): Scenario {
+function scenario(
+  overrides: Partial<Scenario> & { you?: Partial<Person> } = {},
+): Scenario {
+  const { you, ...rest } = overrides;
   const base = createEmptyScenario({
     updatedAt: "2026-12-03T15:04:05-05:00",
     birthDate: "1970-06-15",
@@ -31,7 +38,11 @@ function scenario(overrides: Partial<Scenario> = {}): Scenario {
       horizon: { length: 2, unit: "Months" },
     },
     accounts: [account("a_1")],
-    ...overrides,
+    ...rest,
+    household: {
+      ...base.household,
+      persons: [{ ...base.household.persons[0]!, ...you }],
+    },
   };
 }
 
@@ -73,7 +84,6 @@ describe("projection engine", () => {
       scenario({
         accounts: [account("a_1", { type: "Non-Registered" })],
         you: {
-          ...scenario().you,
           birthDate: "2000-06-15",
           planStartAge: 50,
         },
@@ -145,7 +155,6 @@ describe("projection engine", () => {
     const result = buildProjection(
       scenario({
         you: {
-          ...scenario().you,
           birthDate: "1970-06-15",
           planStartAge: 65,
         },
@@ -169,7 +178,7 @@ describe("projection engine", () => {
     const result = buildProjection(
       scenario({
         accounts: [account("a_1", { monthlyContribution: 500 })],
-        you: { ...scenario().you, birthDate: "1970-06-15", planStartAge: 50 },
+        you: { birthDate: "1970-06-15", planStartAge: 50 },
         assumptions: {
           ...scenario().assumptions,
           horizon: { length: 3, unit: "Months" },
@@ -199,7 +208,7 @@ describe("projection engine", () => {
             annualReturn: 0,
           }),
         ],
-        you: { ...scenario().you, birthDate: "1970-06-15", planStartAge: 65 },
+        you: { birthDate: "1970-06-15", planStartAge: 65 },
         assumptions: {
           ...scenario().assumptions,
           horizon: { length: 3, unit: "Months" },

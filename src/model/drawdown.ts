@@ -17,6 +17,7 @@ import {
   solveGrossNeededForNet,
 } from "./tax";
 import type { ProjectionResult } from "./projection";
+import { householdProvince, primaryPerson } from "./household";
 import { annualDebtPayments } from "./debt";
 import { planSchedule } from "./schedule";
 
@@ -168,15 +169,13 @@ function buildDrawdownAccounts(
   projection: ProjectionResult,
   firstTurnedAge: number,
 ): DrawdownAccount[] {
-  const rrspConversionAge = scenario.you.rrspConversionAge;
-  const liraConversionAge = scenario.you.liraConversionAge;
-  const rawUnlock = Math.min(
-    1,
-    Math.max(0, scenario.you.liraUnlockPercent),
-  );
+  const person = primaryPerson(scenario);
+  const rrspConversionAge = person.rrspConversionAge;
+  const liraConversionAge = person.liraConversionAge;
+  const rawUnlock = Math.min(1, Math.max(0, person.liraUnlockPercent));
   const liraUnlock = Math.min(
     rawUnlock,
-    liraUnlockCapFor(scenario.you.lifJurisdiction, liraConversionAge),
+    liraUnlockCapFor(person.lifJurisdiction, liraConversionAge),
   );
 
   const accounts: DrawdownAccount[] = [];
@@ -204,7 +203,7 @@ function buildDrawdownAccounts(
       if (account.conversion === "LIF") {
         const dcUnlock = Math.min(
           rawUnlock,
-          liraUnlockCapFor(scenario.you.lifJurisdiction, firstTurnedAge),
+          liraUnlockCapFor(person.lifJurisdiction, firstTurnedAge),
         );
         if (dcUnlock > 0) {
           accounts.push(
@@ -377,9 +376,10 @@ export function buildDrawdown(
   home: DrawdownHomePlan = NO_DRAWDOWN_HOME,
 ): DrawdownResult {
   const baseCalendarYear = todayYearMonth(today).year;
-  const birthDate = parseLocalDate(scenario.you.birthDate);
+  const person = primaryPerson(scenario);
+  const birthDate = parseLocalDate(person.birthDate);
   if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
+    throw new Error(`Invalid birthDate: ${person.birthDate}`);
   }
 
   const schedule = planSchedule(scenario, today);
@@ -433,11 +433,10 @@ export function buildDrawdown(
       : new Map<number, number>());
 
   const cppAdjustmentFactor =
-    scenario.assumptions.cpp.startAge < 65
-      ? 1 - (65 - scenario.assumptions.cpp.startAge) * 0.072
-      : 1 + (scenario.assumptions.cpp.startAge - 65) * 0.084;
-  const oasAdjustmentFactor =
-    1 + (scenario.assumptions.oas.startAge - 65) * 0.072;
+    person.cpp.startAge < 65
+      ? 1 - (65 - person.cpp.startAge) * 0.072
+      : 1 + (person.cpp.startAge - 65) * 0.084;
+  const oasAdjustmentFactor = 1 + (person.oas.startAge - 65) * 0.072;
 
   const runningBalances = accounts.map((account) => account.initialBalance);
   const previousLifStartingBalances = accounts.map(() => 0);
@@ -470,16 +469,12 @@ export function buildDrawdown(
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
     const cppBenefit =
-      age >= scenario.assumptions.cpp.startAge
-        ? scenario.assumptions.cpp.baseAt65 *
-          cppAdjustmentFactor *
-          inflationFactor
+      age >= person.cpp.startAge
+        ? person.cpp.baseAt65 * cppAdjustmentFactor * inflationFactor
         : 0;
     const oasBase =
-      age >= scenario.assumptions.oas.startAge
-        ? scenario.assumptions.oas.baseAt65 *
-          oasAdjustmentFactor *
-          inflationFactor
+      age >= person.oas.startAge
+        ? person.oas.baseAt65 * oasAdjustmentFactor * inflationFactor
         : 0;
     const oasBenefit = age >= 75 ? oasBase * 1.1 : oasBase;
     const totalGovernmentBenefits = cppBenefit + oasBenefit;
@@ -508,7 +503,7 @@ export function buildDrawdown(
         age,
         yearIndex,
         turnedAge,
-        scenario.you.lifJurisdiction,
+        person.lifJurisdiction,
         previousLifStartingBalances[index] ?? 0,
         previousLifTotalDraws[index] ?? 0,
       ),
@@ -542,7 +537,7 @@ export function buildDrawdown(
             indexedTargetIncome,
             0,
             inflationFactor,
-            scenario.you.province,
+            householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
           );
@@ -565,7 +560,7 @@ export function buildDrawdown(
           netWorldIncome: taxableIncome,
           oasReceived: oasBenefit,
           inflationFactor,
-          provinceCode: scenario.you.province,
+          provinceCode: householdProvince(scenario),
           age: turnedAge,
         });
         const currentNet =
@@ -599,7 +594,7 @@ export function buildDrawdown(
             indexedTargetIncome,
             tfsaTotalWithdrawal,
             inflationFactor,
-            scenario.you.province,
+            householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
           );
@@ -727,7 +722,7 @@ export function buildDrawdown(
       netWorldIncome: taxableIncome,
       oasReceived: oasBenefit,
       inflationFactor,
-      provinceCode: scenario.you.province,
+      provinceCode: householdProvince(scenario),
       age: turnedAge,
     });
     const netIncome = totalGross - estimatedTax;

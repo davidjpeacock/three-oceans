@@ -1,4 +1,5 @@
 import type { Scenario } from "../schema/scenario";
+import { primaryPerson } from "./household";
 import { buildDebtModel } from "./debt";
 import {
   buildDrawdown,
@@ -497,7 +498,7 @@ export function buildCapacityReport(
   }
 
   return {
-    planEndAge: scenario.you.planEndAge,
+    planEndAge: primaryPerson(scenario).planEndAge,
     hasTarget,
     targetIncome,
     hasDebtTarget: debtPhase.hasDebtTarget,

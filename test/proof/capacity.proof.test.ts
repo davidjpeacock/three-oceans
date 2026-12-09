@@ -200,6 +200,7 @@ describe("capacity proof: bracket and monotonicity", () => {
         pensions: [
           {
             id: "p_db",
+            owner: "person_1",
             name: "DB pension",
             startAge: 65,
             annualBenefit: 24_000,

@@ -21,6 +21,7 @@ function scenario(): Scenario {
     accounts: [
       {
         id: "a_1",
+        owner: "person_1",
         name: "TFSA",
         type: "TFSA",
         retirement: true,
@@ -31,6 +32,7 @@ function scenario(): Scenario {
       },
       {
         id: "a_2",
+        owner: "person_1",
         name: "TFSA",
         type: "TFSA",
         retirement: true,
@@ -41,6 +43,7 @@ function scenario(): Scenario {
       },
       {
         id: "a_3",
+        owner: "person_1",
         name: "Personal RRSP",
         type: "RRSP",
         startBalance: 200_000,

@@ -24,10 +24,15 @@ function scenario(
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 75,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 75,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,
@@ -37,6 +42,7 @@ function scenario(
     accounts: [
       {
         id: "a_tfsa",
+        owner: "person_1",
         name: "Retirement TFSA",
         vehicle: "VEQT",
         type: "TFSA",

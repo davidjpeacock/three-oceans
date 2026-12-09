@@ -4,6 +4,7 @@ import {
   ageOnJanuaryFirst,
   firstDrawdownYear as firstDrawdownCalendarYear,
 } from "./dates";
+import { primaryPerson } from "./household";
 import { parseLocalDate } from "./parse";
 
 export type PlanSchedule = {
@@ -25,22 +26,23 @@ export type PlanSchedule = {
  * required input so the schedule never reads the wall clock.
  */
 export function planSchedule(scenario: Scenario, today: string): PlanSchedule {
-  const birthDate = parseLocalDate(scenario.you.birthDate);
+  const person = primaryPerson(scenario);
+  const birthDate = parseLocalDate(person.birthDate);
   if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
+    throw new Error(`Invalid birthDate: ${person.birthDate}`);
   }
   const todayDate = parseLocalDate(today);
   if (!todayDate) {
     throw new Error(`Invalid today: ${today}`);
   }
 
-  const planStartAge = scenario.you.planStartAge;
+  const planStartAge = person.planStartAge;
   const retired = ageOnDate(birthDate, todayDate) >= planStartAge;
   const firstDrawdownYear = retired
     ? todayDate.year + 1
     : firstDrawdownCalendarYear(birthDate, planStartAge);
   const startAge = ageOnJanuaryFirst(birthDate, firstDrawdownYear);
-  const endAge = scenario.you.planEndAge;
+  const endAge = person.planEndAge;
 
   return {
     retired,

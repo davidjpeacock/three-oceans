@@ -481,7 +481,7 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
     expect(rowNumber(row, "account.a_1.overflowDraw")).toBe(0);
     expect(rowNumber(row, "account.a_2.withdrawal")).toBeGreaterThan(0);
     expect(rowNumber(row, "summary.netIncome")).toBeCloseTo(120_000, 2);
-    const birthDate = parseLocalDate(scenario.you.birthDate);
+    const birthDate = parseLocalDate(scenario.household.persons[0]!.birthDate);
     if (!birthDate) throw new Error("Invalid birthDate");
     const age = turnedAgeForYear(
       birthDate,
@@ -507,7 +507,7 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
       rowNumber(row, "gov.total") +
       rowNumber(row, "series.rrifDraw");
     expect(taxable).toBeGreaterThan(threshold);
-    const birthDate = parseLocalDate(scenario.you.birthDate);
+    const birthDate = parseLocalDate(scenario.household.persons[0]!.birthDate);
     if (!birthDate) throw new Error("Invalid birthDate");
     const age = turnedAgeForYear(
       birthDate,
@@ -602,7 +602,7 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
         endingTotal,
         `total ending balance at ${index}`,
       );
-      const birthDate = parseLocalDate(scenario.you.birthDate);
+      const birthDate = parseLocalDate(scenario.household.persons[0]!.birthDate);
       if (!birthDate) throw new Error("Invalid birthDate");
       const age = turnedAgeForYear(
         birthDate,
@@ -614,7 +614,7 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
           taxable,
           rowNumber(row, "gov.oas"),
           factor,
-          scenario.you.province,
+          scenario.household.province,
           age,
         ),
         `tax recomputation at ${index}`,

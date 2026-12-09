@@ -20,9 +20,16 @@ function baseScenario(): Scenario {
   });
 }
 
+function person(scenario: Scenario) {
+  const entry = scenario.household.persons[0];
+  if (!entry) throw new Error("scenario has no person");
+  return entry;
+}
+
 function account(overrides: Record<string, unknown>): Account {
   const base: Record<string, unknown> = {
     id: "a_1",
+    owner: "person_1",
     name: "Portfolio",
     vehicle: "VEQT",
     startBalance: 250000,
@@ -41,7 +48,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -75,6 +82,7 @@ describe("scenario schema", () => {
   it("rejects a retirement flag on a registered account", () => {
     const result = accountSchema.safeParse({
       id: "a_1",
+      owner: "person_1",
       name: "Personal RRSP",
       type: "RRSP",
       startBalance: 1000,
@@ -83,6 +91,46 @@ describe("scenario schema", () => {
       retirement: true,
     });
     expect(result.success).toBe(false);
+  });
+
+  it("rejects a two-person plan until stage 2", () => {
+    const scenario = baseScenario();
+    const person = scenario.household.persons[0]!;
+    scenario.household.persons = [
+      person,
+      { ...person, id: "person_2" },
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors[0]).toMatchObject({
+        path: "household.persons",
+        code: "twoPersonsNotSupported",
+      });
+    }
+  });
+
+  it("warns when an account or pension owner is unknown", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      { ...account({}), owner: "person_9" },
+    ];
+    scenario.pensions = [
+      {
+        id: "p_1",
+        owner: "person_9",
+        name: "Pension",
+        startAge: 65,
+        annualBenefit: 1000,
+        bridgeTo65: 0,
+        indexingShare: 0,
+      },
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toEqual(
+      expect.arrayContaining(["unknownOwner"]),
+    );
   });
 
   it("requires the legal account type", () => {
@@ -98,15 +146,15 @@ describe("scenario schema", () => {
 
   it("rejects an impossible birthdate", () => {
     const scenario = baseScenario();
-    scenario.you.birthDate = "2025-02-29";
+    person(scenario).birthDate = "2025-02-29";
     expect(scenarioSchema.safeParse(scenario).success).toBe(false);
   });
 
   it("accepts plan start ages above 75 up to 109", () => {
     const scenario = baseScenario();
     for (const planStartAge of [76, 95, 96, 109]) {
-      scenario.you.planStartAge = planStartAge;
-      scenario.you.planEndAge = 110;
+      person(scenario).planStartAge = planStartAge;
+      person(scenario).planEndAge = 110;
       expect(
         scenarioSchema.safeParse(scenario).success,
         `planStartAge ${planStartAge}`,
@@ -116,20 +164,20 @@ describe("scenario schema", () => {
 
   it("rejects a plan start age of 110", () => {
     const scenario = baseScenario();
-    scenario.you.planStartAge = 110;
-    scenario.you.planEndAge = 110;
+    person(scenario).planStartAge = 110;
+    person(scenario).planEndAge = 110;
     expect(scenarioSchema.safeParse(scenario).success).toBe(false);
   });
 
   it("warns when the plan starts at or after the plan end age", () => {
     const scenario = baseScenario();
-    scenario.you.planStartAge = 109;
-    scenario.you.planEndAge = 109;
+    person(scenario).planStartAge = 109;
+    person(scenario).planEndAge = 109;
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
     expect(result.warnings).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ path: "you.planEndAge" }),
+        expect.objectContaining({ path: "household.persons.0.planEndAge" }),
       ]),
     );
   });
@@ -158,6 +206,7 @@ describe("drawdown inclusion", () => {
   it("requires a conversion target on a DC account", () => {
     const result = accountSchema.safeParse({
       id: "a_dc",
+      owner: "person_1",
       name: "Workplace DC",
       type: "DC",
       startBalance: 1000,
@@ -229,6 +278,7 @@ describe("home purchases and transfers", () => {
   it("rejects openedOn on a non-FHSA account", () => {
     const parsed = accountSchema.safeParse({
       id: "a_1",
+      owner: "person_1",
       name: "RRSP",
       type: "RRSP",
       startBalance: 1000,
@@ -309,7 +359,7 @@ describe("validation", () => {
     scenario.accounts = [
       account({ id: "a_dc", type: "DC", conversion: "LIF" }),
     ];
-    scenario.you.liraUnlockPercent = 0.25;
+    person(scenario).liraUnlockPercent = 0.25;
 
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
@@ -321,7 +371,7 @@ describe("validation", () => {
   it("warns when an unlock percentage has no locked account", () => {
     const scenario = baseScenario();
     scenario.accounts = [account({ id: "a_rrsp", type: "RRSP" })];
-    scenario.you.liraUnlockPercent = 0.25;
+    person(scenario).liraUnlockPercent = 0.25;
 
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
@@ -374,48 +424,101 @@ describe("validation", () => {
   });
 });
 
+function legacyV6(): Record<string, unknown> {
+  const current = baseScenario();
+  const person = current.household.persons[0]!;
+  const rest = { ...current } as Record<string, unknown>;
+  delete rest["household"];
+  return {
+    ...rest,
+    schemaVersion: 6,
+    you: {
+      birthDate: person.birthDate,
+      province: current.household.province,
+      lifJurisdiction: person.lifJurisdiction,
+      planStartAge: person.planStartAge,
+      planEndAge: person.planEndAge,
+      rrspConversionAge: person.rrspConversionAge,
+      liraConversionAge: person.liraConversionAge,
+      liraUnlockPercent: person.liraUnlockPercent,
+    },
+    assumptions: {
+      ...current.assumptions,
+      cpp: person.cpp,
+      oas: person.oas,
+    },
+    accounts: [],
+    pensions: [],
+  };
+}
+
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 7 }),
+      migrate({ ...baseScenario(), schemaVersion: 8 }),
     ).toThrow(ScenarioMigrationError);
   });
 
+  it("migrates version 6 to a household with person one", () => {
+    const legacy = legacyV6();
+    legacy["accounts"] = [
+      {
+        id: "a_1",
+        name: "RRSP",
+        type: "RRSP",
+        startBalance: 1000,
+        monthlyContribution: 0,
+        annualReturn: 0.05,
+      },
+    ];
+    legacy["pensions"] = [
+      {
+        id: "p_1",
+        name: "DB pension",
+        startAge: 65,
+        annualBenefit: 1000,
+        bridgeTo65: 0,
+        indexingShare: 0,
+      },
+    ];
+
+    const scenario = migrate(legacy);
+    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.household.province).toBe("ON");
+    expect(scenario.household.persons[0]?.birthDate).toBe("1978-05-15");
+    expect(scenario.accounts[0]?.owner).toBe("person_1");
+    expect(scenario.pensions[0]?.owner).toBe("person_1");
+  });
+
   it("migrates version 2 by adding the empty home arrays", () => {
-    const legacy = JSON.parse(
-      JSON.stringify(baseScenario()),
-    ) as Record<string, unknown>;
+    const legacy = legacyV6();
     legacy["schemaVersion"] = 2;
     delete legacy["transfers"];
     delete legacy["homePurchases"];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.transfers).toEqual([]);
     expect(scenario.homePurchases).toEqual([]);
   });
 
   it("migrates version 3 without changing the scenario shape", () => {
-    const legacy = JSON.parse(
-      JSON.stringify(baseScenario()),
-    ) as Record<string, unknown>;
+    const legacy = legacyV6();
     legacy["schemaVersion"] = 3;
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.oneOffExpenses).toEqual([]);
   });
 
   it("migrates version 4 month-only one-off dates to the first day", () => {
-    const legacy = JSON.parse(
-      JSON.stringify(baseScenario()),
-    ) as Record<string, unknown>;
+    const legacy = legacyV6();
     legacy["schemaVersion"] = 4;
     legacy["events"] = [
       { id: "e_1", date: "2027-03", amount: 1000, account: "a_1" },
@@ -446,7 +549,7 @@ describe("migration chain", () => {
     ];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.events[0]?.date).toBe("2027-03-01");
     expect(scenario.debts.lumpSums[0]?.date).toBe("2027-04-01");
     expect(scenario.transfers[0]?.date).toBe("2027-05-01");
@@ -456,23 +559,23 @@ describe("migration chain", () => {
 
   it("migrates version 5 without changing the scenario shape", () => {
     const legacy = {
-      ...baseScenario(),
+      ...legacyV6(),
       schemaVersion: 5,
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.name).toBeUndefined();
     expect(scenario.tagline).toBeUndefined();
   });
 
   it("migrates version 1 by dropping the unused formatting locale", () => {
     const legacy = {
-      ...baseScenario(),
+      ...legacyV6(),
       schemaVersion: 1,
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(6);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 

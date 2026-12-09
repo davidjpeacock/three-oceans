@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { householdProvince, primaryPerson } from "../../model/household";
 import type { SampleScenario } from "../../schema/samples";
 import { useMessages } from "../i18n/context";
 import { sampleText } from "../i18n/samples";
@@ -218,11 +219,11 @@ export function ViewNav({
                         ) : null}
                       </span>
                       <span className={styles.menuItemMeta}>
-                        {sample.scenario.you.province} ·{" "}
+                        {householdProvince(sample.scenario)} ·{" "}
                         {isDebtOnlyScenario(sample.scenario)
                           ? messages.nav.debtPayoff
                           : messages.nav.retirementAt(
-                              sample.scenario.you.planStartAge,
+                              primaryPerson(sample.scenario).planStartAge,
                             )}
                       </span>
                     </button>

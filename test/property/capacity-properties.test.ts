@@ -33,10 +33,15 @@ function scenarioFor(input: CapacityInput): Scenario {
 
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 65 + input.years,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 65 + input.years,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,
@@ -47,6 +52,7 @@ function scenarioFor(input: CapacityInput): Scenario {
     accounts: [
       {
         id: "a_rrsp",
+        owner: "person_1",
         name: "Personal RRSP",
         type: "RRSP",
         startBalance: input.rrspBalance,
@@ -55,6 +61,7 @@ function scenarioFor(input: CapacityInput): Scenario {
       },
       {
         id: "a_tfsa",
+        owner: "person_1",
         name: "Retirement TFSA",
         type: "TFSA",
         retirement: true,

@@ -154,7 +154,7 @@ describe("App", () => {
     fireEvent.click(screen.getByText("Start from scratch"));
 
     expect(
-      document.getElementById("field-you-birthDate"),
+      document.getElementById("field-household-persons-0-birthDate"),
     ).toHaveFocus();
     expect(screen.getByText(/Next:/)).toHaveTextContent("Birth date");
   });

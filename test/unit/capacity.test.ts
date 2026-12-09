@@ -26,10 +26,15 @@ function baseScenario(overrides: {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 75,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 75,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,
@@ -47,6 +52,7 @@ const tfsa = (
   annualReturn = 0.04,
 ): Scenario["accounts"][number] => ({
   id: "a_tfsa",
+  owner: "person_1",
   name: "Retirement TFSA",
   type: "TFSA",
   retirement: true,
@@ -63,6 +69,7 @@ describe("capacity report", () => {
       accounts: [
         {
           id: "a_nonreg",
+          owner: "person_1",
           name: "Taxable",
           type: "Non-Registered",
           startBalance: 250_000,
@@ -81,6 +88,7 @@ describe("capacity report", () => {
         accounts: [
           {
             id: "a_dc",
+            owner: "person_1",
             name: "Workplace DC",
             type: "DC",
             conversion: "LIF",
@@ -226,6 +234,7 @@ describe("capacity report", () => {
         pensions: [
           {
             id: "p_db",
+            owner: "person_1",
             name: "DB pension",
             startAge: 65,
             annualBenefit: 24_000,

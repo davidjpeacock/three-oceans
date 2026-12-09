@@ -1,4 +1,5 @@
 import type { Scenario } from "../schema/scenario";
+import { householdProvince, primaryPerson } from "./household";
 import type { OutputValue } from "./output";
 import type { Column } from "./columns";
 import { buildColumnRegistry } from "./columns";
@@ -231,9 +232,10 @@ function addDebtValues(
  */
 export function buildTimeline(input: TimelineInput): TimelineResult {
   const { scenario, projection, drawdown, debt } = input;
-  const birthDate = parseLocalDate(scenario.you.birthDate);
+  const person = primaryPerson(scenario);
+  const birthDate = parseLocalDate(person.birthDate);
   if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
+    throw new Error(`Invalid birthDate: ${person.birthDate}`);
   }
 
   const drawdownStartYm = `${drawdown.firstDrawdownCalendarYear}-01`;
@@ -448,7 +450,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
         : null,
     },
     assumptions: {
-      province: scenario.you.province,
+      province: householdProvince(scenario),
       taxYear: TAX_CONFIG_2026.year,
       taxRuleVersion: TAX_CONFIG_2026.ruleVersion,
       craMinimumTableVersion: CRA_MINIMUM_TABLE_VERSION,

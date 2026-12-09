@@ -3,6 +3,7 @@ import type {
   ValidationProblem,
 } from "../schema/scenario";
 import type { ProjectionResult } from "./projection";
+import { primaryPerson } from "./household";
 import { entersDrawdown } from "./inclusion";
 import { monthKey } from "./dates";
 import { parseLocalDate, projectionStartMonth } from "./parse";
@@ -294,9 +295,10 @@ export function buildHomeModel(
   scenario: Scenario,
   today: string,
 ): HomePurchaseModel {
-  const birthDate = parseLocalDate(scenario.you.birthDate);
+  const person = primaryPerson(scenario);
+  const birthDate = parseLocalDate(person.birthDate);
   if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${scenario.you.birthDate}`);
+    throw new Error(`Invalid birthDate: ${person.birthDate}`);
   }
   const age71Year = birthDate.year + 71;
   const startYm = projectionStartMonth(today).ym;

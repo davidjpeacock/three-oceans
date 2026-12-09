@@ -23,14 +23,20 @@ function scenario(options: {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: options.planStartAge,
-      planEndAge: options.planEndAge ?? 95,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: options.planStartAge,
+          planEndAge: options.planEndAge ?? 95,
+        },
+      ],
     },
     accounts: [
       {
         id: "a_1",
+        owner: "person_1",
         name: "RRSP",
         type: "RRSP",
         vehicle: "VEQT",

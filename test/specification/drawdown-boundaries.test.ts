@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Pension, Scenario } from "../../src/schema/scenario";
+import type {
+  Account,
+  Pension,
+  Person,
+  Scenario,
+} from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
@@ -15,6 +20,7 @@ function account(
 ): Account {
   const base: Record<string, unknown> = {
     id,
+    owner: "person_1",
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance,
@@ -32,6 +38,7 @@ function account(
 function pension(id: string, overrides: Partial<Pension> = {}): Pension {
   return {
     id,
+    owner: "person_1",
     name: `Pension ${id}`,
     startAge: 65,
     annualBenefit: 30000,
@@ -44,7 +51,9 @@ function pension(id: string, overrides: Partial<Pension> = {}): Pension {
 function scenario(options: {
   accounts?: Account[];
   pensions?: Pension[];
-  you?: Partial<Scenario["you"]>;
+  you?: Partial<Person> & {
+    province?: Scenario["household"]["province"];
+  };
   assumptions?: Partial<Scenario["assumptions"]>;
 } = {}): Scenario {
   const base = createEmptyScenario({
@@ -53,9 +62,15 @@ function scenario(options: {
     province: "ON",
     lifJurisdiction: "ON",
   });
+  const person = base.household.persons[0]!;
+  const { province, ...personOverrides } = options.you ?? {};
   return {
     ...base,
-    you: { ...base.you, ...options.you },
+    household: {
+      ...base.household,
+      province: province ?? base.household.province,
+      persons: [{ ...person, ...personOverrides }],
+    },
     assumptions: {
       ...base.assumptions,
       ...options.assumptions,

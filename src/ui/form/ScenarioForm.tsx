@@ -431,7 +431,7 @@ export function ScenarioForm({
 
   useEffect(() => {
     if (!focusIdentity) return;
-    document.getElementById(fieldId("you.birthDate"))?.focus();
+    document.getElementById(fieldId("household.persons.0.birthDate"))?.focus();
     onFocusIdentityHandled?.();
   }, [focusIdentity, onFocusIdentityHandled]);
 
@@ -1057,7 +1057,7 @@ export function ScenarioForm({
 
           <div className={styles.row}>
             <TextField
-              path="you.birthDate"
+              path="household.persons.0.birthDate"
               label={copy.fields.birthDate}
               required
               type="date"
@@ -1065,12 +1065,12 @@ export function ScenarioForm({
               max="2150-12-31"
               value={draft.identity.birthDate}
               onChange={(value) => updateIdentity({ birthDate: value })}
-              onBlur={() => markTouched("you.birthDate")}
-              error={errorFor("you.birthDate")}
+              onBlur={() => markTouched("household.persons.0.birthDate")}
+              error={errorFor("household.persons.0.birthDate")}
               hint={copy.hints.birthDate}
             />
             <SelectField
-              path="you.province"
+              path="household.province"
               label={copy.fields.province}
               required
               value={draft.identity.province}
@@ -1089,15 +1089,15 @@ export function ScenarioForm({
                   ...(shouldFollow ? { lifJurisdiction: province } : {}),
                 });
               }}
-              onBlur={() => markTouched("you.province")}
-              error={errorFor("you.province")}
+              onBlur={() => markTouched("household.province")}
+              error={errorFor("household.province")}
               hint={copy.hints.province}
             />
           </div>
 
           <div className={styles.row}>
             <SelectField
-              path="you.lifJurisdiction"
+              path="household.persons.0.lifJurisdiction"
               label={copy.fields.lifJurisdiction}
               required
               value={draft.identity.lifJurisdiction}
@@ -1112,52 +1112,52 @@ export function ScenarioForm({
               onChange={(value) =>
                 updateIdentity({ lifJurisdiction: value as LifJurisdiction })
               }
-              onBlur={() => markTouched("you.lifJurisdiction")}
-              error={errorFor("you.lifJurisdiction")}
+              onBlur={() => markTouched("household.persons.0.lifJurisdiction")}
+              error={errorFor("household.persons.0.lifJurisdiction")}
               hint={copy.hints.lifJurisdiction}
             />
             <TextField
-              path="you.liraUnlockPercent"
+              path="household.persons.0.liraUnlockPercent"
               label={copy.fields.liraUnlock}
               value={draft.identity.liraUnlockPercent}
               inputMode="decimal"
               onChange={(value) =>
                 updateIdentity({ liraUnlockPercent: value })
               }
-              onBlur={() => markTouched("you.liraUnlockPercent")}
-              error={errorFor("you.liraUnlockPercent")}
+              onBlur={() => markTouched("household.persons.0.liraUnlockPercent")}
+              error={errorFor("household.persons.0.liraUnlockPercent")}
               hint={copy.hints.liraUnlock}
             />
           </div>
 
           <div className={styles.row}>
             <TextField
-              path="you.planStartAge"
+              path="household.persons.0.planStartAge"
               label={copy.fields.planStartAge}
               required
               value={draft.identity.planStartAge}
               inputMode="numeric"
               onChange={(value) => updateIdentity({ planStartAge: value })}
-              onBlur={() => markTouched("you.planStartAge")}
-              error={errorFor("you.planStartAge")}
+              onBlur={() => markTouched("household.persons.0.planStartAge")}
+              error={errorFor("household.persons.0.planStartAge")}
               hint={copy.hints.planStartAge}
             />
             <TextField
-              path="you.planEndAge"
+              path="household.persons.0.planEndAge"
               label={copy.fields.planEndAge}
               required
               value={draft.identity.planEndAge}
               inputMode="numeric"
               onChange={(value) => updateIdentity({ planEndAge: value })}
-              onBlur={() => markTouched("you.planEndAge")}
-              error={errorFor("you.planEndAge")}
+              onBlur={() => markTouched("household.persons.0.planEndAge")}
+              error={errorFor("household.persons.0.planEndAge")}
             />
           </div>
 
           <div className={styles.row}>
             {hasRrsp ? (
               <TextField
-                path="you.rrspConversionAge"
+                path="household.persons.0.rrspConversionAge"
                 label={copy.fields.rrspConversionAge}
                 required
                 value={draft.identity.rrspConversionAge}
@@ -1165,14 +1165,14 @@ export function ScenarioForm({
                 onChange={(value) =>
                   updateIdentity({ rrspConversionAge: value })
                 }
-                onBlur={() => markTouched("you.rrspConversionAge")}
-                error={errorFor("you.rrspConversionAge")}
+                onBlur={() => markTouched("household.persons.0.rrspConversionAge")}
+                error={errorFor("household.persons.0.rrspConversionAge")}
                 hint={copy.hints.rrspConversion}
               />
             ) : null}
             {showLiraTiming ? (
               <TextField
-                path="you.liraConversionAge"
+                path="household.persons.0.liraConversionAge"
                 label={copy.fields.liraConversionAge}
                 required
                 value={draft.identity.liraConversionAge}
@@ -1180,8 +1180,8 @@ export function ScenarioForm({
                 onChange={(value) =>
                   updateIdentity({ liraConversionAge: value })
                 }
-                onBlur={() => markTouched("you.liraConversionAge")}
-                error={errorFor("you.liraConversionAge")}
+                onBlur={() => markTouched("household.persons.0.liraConversionAge")}
+                error={errorFor("household.persons.0.liraConversionAge")}
                 hint={copy.hints.liraConversion}
               />
             ) : null}
@@ -1269,18 +1269,18 @@ export function ScenarioForm({
 
           <div className={styles.row}>
             <TextField
-              path="assumptions.cpp.baseAt65"
+              path="household.persons.0.cpp.baseAt65"
               label={copy.fields.cppAt65}
               value={draft.assumptions.cppBaseAt65}
               inputMode="decimal"
               onChange={(value) =>
                 updateAssumptions({ cppBaseAt65: value })
               }
-              onBlur={() => markTouched("assumptions.cpp.baseAt65")}
-              error={errorFor("assumptions.cpp.baseAt65")}
+              onBlur={() => markTouched("household.persons.0.cpp.baseAt65")}
+              error={errorFor("household.persons.0.cpp.baseAt65")}
             />
             <TextField
-              path="assumptions.cpp.startAge"
+              path="household.persons.0.cpp.startAge"
               label={copy.fields.cppStartAge}
               required
               value={draft.assumptions.cppStartAge}
@@ -1288,25 +1288,25 @@ export function ScenarioForm({
               onChange={(value) =>
                 updateAssumptions({ cppStartAge: value })
               }
-              onBlur={() => markTouched("assumptions.cpp.startAge")}
-              error={errorFor("assumptions.cpp.startAge")}
+              onBlur={() => markTouched("household.persons.0.cpp.startAge")}
+              error={errorFor("household.persons.0.cpp.startAge")}
             />
           </div>
 
           <div className={styles.row}>
             <TextField
-              path="assumptions.oas.baseAt65"
+              path="household.persons.0.oas.baseAt65"
               label={copy.fields.oasAt65}
               value={draft.assumptions.oasBaseAt65}
               inputMode="decimal"
               onChange={(value) =>
                 updateAssumptions({ oasBaseAt65: value })
               }
-              onBlur={() => markTouched("assumptions.oas.baseAt65")}
-              error={errorFor("assumptions.oas.baseAt65")}
+              onBlur={() => markTouched("household.persons.0.oas.baseAt65")}
+              error={errorFor("household.persons.0.oas.baseAt65")}
             />
             <TextField
-              path="assumptions.oas.startAge"
+              path="household.persons.0.oas.startAge"
               label={copy.fields.oasStartAge}
               required
               value={draft.assumptions.oasStartAge}
@@ -1314,8 +1314,8 @@ export function ScenarioForm({
               onChange={(value) =>
                 updateAssumptions({ oasStartAge: value })
               }
-              onBlur={() => markTouched("assumptions.oas.startAge")}
-              error={errorFor("assumptions.oas.startAge")}
+              onBlur={() => markTouched("household.persons.0.oas.startAge")}
+              error={errorFor("household.persons.0.oas.startAge")}
             />
           </div>
         </FormSection>

@@ -20,6 +20,10 @@ export function problemDetail(
   switch (problem.code) {
     case "duplicateId":
       return copy.duplicateId(param(problem, "id"));
+    case "unknownOwner":
+      return copy.unknownOwner(param(problem, "id"));
+    case "twoPersonsNotSupported":
+      return copy.twoPersonsNotSupported;
     case "unknownAccount":
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":

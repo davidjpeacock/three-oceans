@@ -456,7 +456,7 @@ describe("timeline proof: source conservation", () => {
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95_323,
-      schemaVersion: 6,
+      schemaVersion: 7,
     });
   });
 });

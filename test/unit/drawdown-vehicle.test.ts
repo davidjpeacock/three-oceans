@@ -30,7 +30,7 @@ function account(
 
 function scenario(
   accounts: Account[],
-  you: Partial<Scenario["you"]> = {},
+  you: Partial<Scenario["household"]["persons"][number]> = {},
 ): Scenario {
   const base = createEmptyScenario({
     updatedAt: "2026-12-03T15:04:05-05:00",
@@ -40,11 +40,16 @@ function scenario(
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 90,
-      ...you,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 90,
+          ...you,
+        },
+      ],
     },
     accounts,
   };
