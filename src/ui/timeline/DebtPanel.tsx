@@ -246,9 +246,12 @@ function DebtPayoffChart({
         rows,
       }}
     >
-      <ChartCanvas defaultHeight={280} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={280}
+        printWidth={300}
+        seriesKey={seriesKey}
+      >
         <LineChart
-          key={seriesKey}
           data={points}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -413,9 +416,12 @@ function InterestChart({
         rows,
       }}
     >
-      <ChartCanvas defaultHeight={280} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={280}
+        printWidth={300}
+        seriesKey={seriesKey}
+      >
         <LineChart
-          key={seriesKey}
           data={points}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}

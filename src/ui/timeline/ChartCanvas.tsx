@@ -1,8 +1,4 @@
-import {
-  cloneElement,
-  useMemo,
-  type ReactElement,
-} from "react";
+import { cloneElement, useMemo, type ReactElement } from "react";
 import { ResponsiveContainer } from "recharts";
 
 import { useChartHeight } from "./chartHeight";
@@ -17,10 +13,18 @@ type ChartElementProps = {
 export function ChartCanvas({
   defaultHeight,
   printWidth,
+  seriesKey,
   children,
 }: {
   readonly defaultHeight: number;
   readonly printWidth: number;
+  /**
+   * Set when a chart reuses stable series keys but their order can change
+   * while the component stays mounted. Recharts keeps a series registered in
+   * its first order, so the chart must remount for the stack and tooltip rows
+   * to follow the current order.
+   */
+  readonly seriesKey?: string;
   readonly children: ReactElement;
 }) {
   const height = useChartHeight(defaultHeight);
@@ -29,9 +33,13 @@ export function ChartCanvas({
     () => ({ active: touch.active }),
     [touch.active],
   );
+  const screenChart =
+    seriesKey === undefined
+      ? children
+      : cloneElement(children, { key: seriesKey });
   const printHeight = typeof height === "number" ? height : defaultHeight;
   const printChart = cloneElement(
-    children as ReactElement<ChartElementProps>,
+    screenChart as ReactElement<ChartElementProps>,
     { width: printWidth, height: printHeight },
   );
 
@@ -39,7 +47,7 @@ export function ChartCanvas({
     <ChartTooltipActiveContext.Provider value={tooltipActive}>
       <div className="screen-only" {...touch.interactionProps}>
         <ResponsiveContainer width="100%" height={height}>
-          {children}
+          {screenChart}
         </ResponsiveContainer>
       </div>
       <div
