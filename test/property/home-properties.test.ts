@@ -19,6 +19,7 @@ const homeCase = fc.record({
 function account(): Account {
   return {
     id: "rrsp",
+    owner: "person_1",
     name: "RRSP",
     vehicle: "VEQT",
     type: "RRSP",
@@ -154,6 +155,7 @@ describe("home-purchase property invariants", () => {
             accounts: [
               {
                 id: "fhsa",
+                owner: "person_1",
                 name: "FHSA",
                 type: "FHSA",
                 startBalance: fhsaBalance,
@@ -163,6 +165,7 @@ describe("home-purchase property invariants", () => {
               },
               {
                 id: "rrsp",
+                owner: "person_1",
                 name: "RRSP",
                 type: "RRSP",
                 startBalance: rrspBalance,

@@ -1,3 +1,4 @@
+import { primaryPerson } from "../../model/household";
 import type { Formatters } from "../format";
 import type { Messages } from "../i18n/messages";
 import { isDebtOnlyScenario, type ScenarioView } from "./buildView";
@@ -75,8 +76,8 @@ export function buildCover(
         label: retired ? copy.portfolioToday : copy.portfolioAtRetirement,
         value: format.money(summary.retirementBalance),
         sub: retired
-          ? copy.retiredAt(view.scenario.you.planStartAge)
-          : copy.atAge(view.scenario.you.planStartAge),
+          ? copy.retiredAt(primaryPerson(view.scenario).planStartAge)
+          : copy.atAge(primaryPerson(view.scenario).planStartAge),
       },
       secondary: debtFree
         ? {

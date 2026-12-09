@@ -29,8 +29,8 @@ const IDENTITY = {
 
 export type ScenarioOptions = {
   birthDate?: string;
-  province?: Scenario["you"]["province"];
-  lifJurisdiction?: Scenario["you"]["lifJurisdiction"];
+  province?: Scenario["household"]["province"];
+  lifJurisdiction?: Scenario["household"]["persons"][number]["lifJurisdiction"];
   planStartAge?: number;
   planEndAge?: number;
   rrspConversionAge?: number;
@@ -39,8 +39,8 @@ export type ScenarioOptions = {
   horizon?: Scenario["assumptions"]["horizon"];
   desiredAfterTaxIncome?: number;
   inflationRate?: number;
-  cpp?: Scenario["assumptions"]["cpp"];
-  oas?: Scenario["assumptions"]["oas"];
+  cpp?: Scenario["household"]["persons"][number]["cpp"];
+  oas?: Scenario["household"]["persons"][number]["oas"];
   accounts?: Account[];
   debts?: Partial<Debts>;
   pensions?: Pension[];
@@ -58,24 +58,32 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
     lifJurisdiction: IDENTITY.lifJurisdiction,
   });
 
+  const basePerson = base.household.persons[0];
+  if (!basePerson) throw new Error("base scenario has no person");
   return {
     ...base,
-    you: {
-      ...base.you,
-      lifJurisdiction: options.lifJurisdiction ?? base.you.lifJurisdiction,
-      planStartAge: options.planStartAge ?? 65,
-      planEndAge: options.planEndAge ?? 95,
-      rrspConversionAge: options.rrspConversionAge ?? 71,
-      liraConversionAge: options.liraConversionAge ?? 71,
-      liraUnlockPercent: options.liraUnlockPercent ?? 0,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...basePerson,
+          lifJurisdiction:
+            options.lifJurisdiction ?? basePerson.lifJurisdiction,
+          planStartAge: options.planStartAge ?? 65,
+          planEndAge: options.planEndAge ?? 95,
+          rrspConversionAge: options.rrspConversionAge ?? 71,
+          liraConversionAge: options.liraConversionAge ?? 71,
+          liraUnlockPercent: options.liraUnlockPercent ?? 0,
+          cpp: options.cpp ?? { baseAt65: 0, startAge: 65 },
+          oas: options.oas ?? { baseAt65: 0, startAge: 65 },
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,
       horizon: options.horizon ?? { length: 25, unit: "Years" },
       desiredAfterTaxIncome: options.desiredAfterTaxIncome ?? 0,
       inflationRate: options.inflationRate ?? 0.021,
-      cpp: options.cpp ?? { baseAt65: 0, startAge: 65 },
-      oas: options.oas ?? { baseAt65: 0, startAge: 65 },
     },
     accounts: options.accounts ?? [],
     debts: {
@@ -101,6 +109,7 @@ export function account(
 ): Account {
   const base: Record<string, unknown> = {
     id,
+    owner: "person_1",
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100000,
@@ -133,6 +142,7 @@ export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
 export function pension(id: string, overrides: Partial<Pension> = {}): Pension {
   return {
     id,
+    owner: "person_1",
     name: `Pension ${id}`,
     startAge: 65,
     annualBenefit: 30000,

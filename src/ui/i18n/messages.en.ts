@@ -156,7 +156,7 @@ export const en = {
       "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, and per-account conversion settings are not modelled.",
       "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
       "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion. LIF maximum schedules and CRA factors use fixed tables; verify them against the applicable jurisdiction.",
-      "GIS, provincial income supplements, the pension income credit, and provincial low-income reductions are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
+      "GIS, provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
       "Returns and inflation are fixed assumptions: one nominal annual return per account and one inflation rate. There is no market volatility, sequence-of-returns risk, account fee, variable rate, new borrowing, or change to minimum payments.",
       "The capacity report is deterministic and assumption-driven. It names no product, provider, or vehicle allocation, and it is not financial, tax, or legal advice.",
     ],
@@ -418,6 +418,9 @@ export const en = {
     draftNotReadable: "The saved draft is not readable.",
     problems: {
       duplicateId: (id: string) => `Duplicate id "${id}".`,
+      unknownOwner: (id: string) => `Unknown person id "${id}".`,
+      twoPersonsNotSupported:
+        "Two-person plans are not modelled yet.",
       unknownAccount: (id: string) => `Unknown account id "${id}".`,
       rolloverLockedAccount: (name: string) =>
         `The locked DC pension "${name}" cannot receive debt rollover.`,
@@ -488,6 +491,7 @@ export const en = {
       name: "Plan name",
       tagline: "Tagline",
       birthDate: "Birth date",
+      owner: "Owner",
       date: "Date",
       province: "Province",
       lifJurisdiction: "LIF jurisdiction",
@@ -1099,6 +1103,7 @@ export const en = {
       planName: "Plan name (optional)",
       planTagline: "Tagline (optional)",
       birthDate: "Birth date",
+      owner: "Owner",
       province: "Province of residence",
       lifJurisdiction: "LIF jurisdiction",
       liraUnlock: "LIRA unlock at conversion (%)",

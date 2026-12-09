@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 
 import type { DebtStrategy } from "../../model/debt";
+import { householdProvince, primaryPerson } from "../../model/household";
 import type { Scenario } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
 import { Notice } from "../app/Notice";
@@ -142,18 +143,18 @@ export function ResultsView({
     ? messages.results.debtPayoff
     : view.timeline.retired
       ? [
-          messages.results.retiredAt(view.scenario.you.planStartAge),
+          messages.results.retiredAt(primaryPerson(view.scenario).planStartAge),
           messages.results.modeledFromAge(
             view.timeline.markers.retirement.age,
           ),
-          messages.results.planToAge(view.scenario.you.planEndAge),
+          messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
         ].join(" · ")
       : [
-          messages.results.retirementAt(view.scenario.you.planStartAge),
-          messages.results.planToAge(view.scenario.you.planEndAge),
+          messages.results.retirementAt(primaryPerson(view.scenario).planStartAge),
+          messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
         ].join(" · ");
 
-  const eyebrowParts: string[] = [view.scenario.you.province];
+  const eyebrowParts: string[] = [householdProvince(view.scenario)];
   if (isDebtOnlyScenario(view.scenario)) {
     if (wideFacts) {
       eyebrowParts.push(
@@ -164,11 +165,11 @@ export function ResultsView({
   } else {
     if (ageFacts) {
       eyebrowParts.push(
-        messages.results.retirementAt(view.scenario.you.planStartAge),
+        messages.results.retirementAt(primaryPerson(view.scenario).planStartAge),
       );
     }
     eyebrowParts.push(
-      messages.results.planToAge(view.scenario.you.planEndAge),
+      messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
     );
     if (wideFacts) {
       eyebrowParts.push(
@@ -205,7 +206,7 @@ export function ResultsView({
         ) : null}
         <p className={styles.printMeta}>
           {messages.results.printMeta([
-            view.scenario.you.province,
+            householdProvince(view.scenario),
             view.scenario.settings.currency,
             planState,
             messages.results.prepared(view.today),
@@ -240,7 +241,7 @@ export function ResultsView({
               ) : view.timeline.retired ? (
                 <li>
                   {messages.results.retiredAt(
-                    view.scenario.you.planStartAge,
+                    primaryPerson(view.scenario).planStartAge,
                   )}{" "}
                   ·{" "}
                   {messages.results.modeledFromAge(
@@ -250,7 +251,7 @@ export function ResultsView({
               ) : (
                 <li>
                   {messages.results.retirementAt(
-                    view.scenario.you.planStartAge,
+                    primaryPerson(view.scenario).planStartAge,
                   )}
                 </li>
               )}

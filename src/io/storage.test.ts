@@ -183,7 +183,7 @@ describe("scenario JSON", () => {
       string,
       unknown
     >;
-    delete invalid["you"];
+    delete invalid["household"];
     expect(parseScenarioText(JSON.stringify(invalid))).toMatchObject({
       ok: false,
       kind: "validation",
@@ -193,13 +193,14 @@ describe("scenario JSON", () => {
   it("carries validation warnings into the import result", async () => {
     const { parseScenarioText } = await import("./json");
     const scenario = JSON.parse(JSON.stringify(SAMPLE_SCENARIO)) as typeof SAMPLE_SCENARIO;
-    scenario.you.planEndAge = scenario.you.planStartAge;
+    const person = scenario.household.persons[0]!;
+    person.planEndAge = person.planStartAge;
 
     const imported = parseScenarioText(JSON.stringify(scenario));
     expect(imported.ok).toBe(true);
     if (imported.ok) {
       expect(imported.warnings.map((warning) => warning.path)).toContain(
-        "you.planEndAge",
+        "household.persons.0.planEndAge",
       );
     }
   });

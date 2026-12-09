@@ -66,6 +66,7 @@ describe("buildCover", () => {
       accounts: [
         {
           id: "a_1",
+          owner: "person_1",
           name: "Taxable account",
           type: "Non-Registered",
           vehicle: "XEQT",

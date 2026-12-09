@@ -11,7 +11,12 @@ import { buildProjection } from "../../src/model/projection";
 import { buildTimeline } from "../../src/model/timeline";
 import { ENGINE_VERSION } from "../../src/model/version";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Loan, Scenario } from "../../src/schema/scenario";
+import type {
+  Account,
+  Loan,
+  Person,
+  Scenario,
+} from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
@@ -22,6 +27,7 @@ function account(
 ): Account {
   const base: Record<string, unknown> = {
     id,
+    owner: "person_1",
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100000,
@@ -53,7 +59,7 @@ function scenario(options: {
   monthlyTopUp?: number;
   strategy?: Scenario["debts"]["strategy"];
   lumpSums?: Scenario["debts"]["lumpSums"];
-  you?: Partial<Scenario["you"]>;
+  you?: Partial<Person>;
 } = {}): Scenario {
   const base = createEmptyScenario({
     updatedAt: "2026-12-03T15:04:05-05:00",
@@ -61,13 +67,14 @@ function scenario(options: {
     province: "ON",
     lifJurisdiction: "ON",
   });
+  const person = base.household.persons[0]!;
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 67,
-      ...options.you,
+    household: {
+      ...base.household,
+      persons: [
+        { ...person, planStartAge: 65, planEndAge: 67, ...options.you },
+      ],
     },
     assumptions: {
       ...base.assumptions,
@@ -179,7 +186,7 @@ describe("unified timeline", () => {
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
       engineVersion: ENGINE_VERSION,
-      schemaVersion: 6,
+      schemaVersion: 7,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
     expect(

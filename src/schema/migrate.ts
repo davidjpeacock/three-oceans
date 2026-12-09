@@ -1,6 +1,6 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -69,6 +69,56 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...input,
     schemaVersion: 6,
   }),
+  // Version 7 makes the scenario a household with one stored person. The
+  // existing single person becomes person one and owns every account and
+  // pension. Two-person plans are rejected by stage 1 validation.
+  6: (input) => {
+    const you = isRecord(input["you"]) ? input["you"] : {};
+    const assumptions = isRecord(input["assumptions"])
+      ? input["assumptions"]
+      : {};
+    const cpp = assumptions["cpp"];
+    const oas = assumptions["oas"];
+    const cleanedAssumptions = { ...assumptions };
+    delete cleanedAssumptions["cpp"];
+    delete cleanedAssumptions["oas"];
+
+    const withOwner = (value: unknown): unknown => {
+      if (!Array.isArray(value)) return value;
+      return value.map((item) =>
+        isRecord(item) && item["owner"] === undefined
+          ? { ...item, owner: "person_1" }
+          : item,
+      );
+    };
+
+    const next: Record<string, unknown> = {
+      ...input,
+      schemaVersion: 7,
+      household: {
+        province: you["province"],
+        persons: [
+          {
+            id: "person_1",
+            birthDate: you["birthDate"],
+            lifJurisdiction: you["lifJurisdiction"],
+            planStartAge: you["planStartAge"],
+            planEndAge: you["planEndAge"],
+            rrspConversionAge: you["rrspConversionAge"],
+            liraConversionAge: you["liraConversionAge"],
+            liraUnlockPercent: you["liraUnlockPercent"],
+            cpp,
+            oas,
+          },
+        ],
+      },
+      assumptions: cleanedAssumptions,
+      accounts: withOwner(input["accounts"]),
+      pensions: withOwner(input["pensions"]),
+    };
+    delete next["you"];
+    return next;
+  },
 };
 
 export type MigrationProblemCode =

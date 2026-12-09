@@ -77,16 +77,34 @@ const settingsSchema = z
   })
   .strict();
 
-const youSchema = z
+const governmentBenefitSchema = z
   .object({
+    baseAt65: z.number().nonnegative(),
+    startAge: z.number().int().min(55).max(75),
+  })
+  .strict();
+
+const personSchema = z
+  .object({
+    id: idSchema,
     birthDate: dateSchema,
-    province: z.enum(PROVINCE_CODES),
     lifJurisdiction: z.enum(LIF_JURISDICTIONS),
     planStartAge: z.number().int().min(50).max(109),
     planEndAge: z.number().int().min(55).max(110),
     rrspConversionAge: z.number().int().min(50).max(71),
     liraConversionAge: z.number().int().min(50).max(71),
     liraUnlockPercent: z.number().min(0).max(1),
+    cpp: governmentBenefitSchema,
+    oas: governmentBenefitSchema,
+  })
+  .strict();
+
+export type Person = z.infer<typeof personSchema>;
+
+const householdSchema = z
+  .object({
+    persons: z.array(personSchema).min(1).max(2),
+    province: z.enum(PROVINCE_CODES),
   })
   .strict();
 
@@ -97,25 +115,17 @@ const horizonSchema = z
   })
   .strict();
 
-const governmentBenefitSchema = z
-  .object({
-    baseAt65: z.number().nonnegative(),
-    startAge: z.number().int().min(55).max(75),
-  })
-  .strict();
-
 const assumptionsSchema = z
   .object({
     inflationRate: z.number().min(-0.5).max(0.5),
     horizon: horizonSchema,
     desiredAfterTaxIncome: z.number().nonnegative(),
-    cpp: governmentBenefitSchema,
-    oas: governmentBenefitSchema,
   })
   .strict();
 
 const accountBaseShape = {
   id: idSchema,
+  owner: idSchema,
   name: z.string().min(1),
   vehicle: z.string().min(1).optional(),
   startBalance: z.number().nonnegative(),
@@ -227,6 +237,7 @@ export type Debts = z.infer<typeof debtsSchema>;
 const pensionSchema = z
   .object({
     id: idSchema,
+    owner: idSchema,
     name: z.string().min(1),
     startAge: z.number().int().min(50).max(75),
     annualBenefit: z.number().nonnegative(),
@@ -318,12 +329,12 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(6),
+    schemaVersion: z.literal(7),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
     tagline: z.string().trim().max(160).optional(),
     settings: settingsSchema,
-    you: youSchema,
+    household: householdSchema,
     assumptions: assumptionsSchema,
     accounts: z.array(accountSchema),
     debts: debtsSchema,
@@ -340,6 +351,8 @@ export type ScenarioInput = z.input<typeof scenarioSchema>;
 
 export type ValidationProblemCode =
   | "duplicateId"
+  | "unknownOwner"
+  | "twoPersonsNotSupported"
   | "unknownAccount"
   | "unknownLoan"
   | "planEnd"
@@ -420,8 +433,14 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   const warnings: ValidationProblem[] = [];
   const accountIds = new Set(scenario.accounts.map((account) => account.id));
   const loanIds = new Set(scenario.debts.loans.map((loan) => loan.id));
+  const person = scenario.household.persons[0];
+  if (!person) return warnings;
+  const personIds = new Set(
+    scenario.household.persons.map((entry) => entry.id),
+  );
 
   warnings.push(
+    ...duplicateIds(scenario.household.persons, "household.persons"),
     ...duplicateIds(scenario.accounts, "accounts"),
     ...duplicateIds(scenario.debts.loans, "debts.loans"),
     ...duplicateIds(scenario.pensions, "pensions"),
@@ -431,6 +450,28 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     ...duplicateIds(scenario.transfers, "transfers"),
     ...duplicateIds(scenario.homePurchases, "homePurchases"),
   );
+
+  scenario.accounts.forEach((account, index) => {
+    if (!personIds.has(account.owner)) {
+      warnings.push({
+        path: `accounts.${index}.owner`,
+        message: `Unknown person id "${account.owner}".`,
+        code: "unknownOwner",
+        params: { id: account.owner },
+      });
+    }
+  });
+
+  scenario.pensions.forEach((pension, index) => {
+    if (!personIds.has(pension.owner)) {
+      warnings.push({
+        path: `pensions.${index}.owner`,
+        message: `Unknown person id "${pension.owner}".`,
+        code: "unknownOwner",
+        params: { id: pension.owner },
+      });
+    }
+  });
 
   scenario.events.forEach((event, index) => {
     if (!accountIds.has(event.account)) {
@@ -446,7 +487,7 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   const accountTypes = new Map(
     scenario.accounts.map((account) => [account.id, account.type]),
   );
-  const birthDate = parseLocalDate(scenario.you.birthDate);
+  const birthDate = parseLocalDate(person.birthDate);
 
   scenario.accounts.forEach((account, index) => {
     if (account.type !== "FHSA" || !account.openedOn) return;
@@ -513,14 +554,14 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
         toType === "FHSA" &&
         birthDate &&
         Number(transfer.date.slice(0, 4)) >
-          birthDate.year + scenario.you.rrspConversionAge
+          birthDate.year + person.rrspConversionAge
       ) {
         warnings.push({
           path: `transfers.${index}.date`,
           message:
             "An RRSP to FHSA transfer must happen before the RRSP conversion age.",
           code: "rrspConversionAge",
-          params: { age: scenario.you.rrspConversionAge },
+          params: { age: person.rrspConversionAge },
         });
       }
     }
@@ -622,9 +663,9 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     }
   }
 
-  if (scenario.you.planStartAge >= scenario.you.planEndAge) {
+  if (person.planStartAge >= person.planEndAge) {
     warnings.push({
-      path: "you.planEndAge",
+      path: "household.persons.0.planEndAge",
       message: "Plan end age must be later than the plan start age.",
       code: "planEnd",
     });
@@ -638,12 +679,12 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   );
 
   if (
-    scenario.you.liraUnlockPercent > 0 &&
+    person.liraUnlockPercent > 0 &&
     !hasLiraSource &&
     lockedDcSources.length === 0
   ) {
     warnings.push({
-      path: "you.liraUnlockPercent",
+      path: "household.persons.0.liraUnlockPercent",
       message:
         "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
       code: "liraUnlockNoAccount",
@@ -653,20 +694,20 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   const unlockCaps: Array<{ age: number; cap: number }> = [];
   if (hasLiraSource) {
     unlockCaps.push({
-      age: scenario.you.liraConversionAge,
+      age: person.liraConversionAge,
       cap: liraUnlockCapFor(
-        scenario.you.lifJurisdiction,
-        scenario.you.liraConversionAge,
+        person.lifJurisdiction,
+        person.liraConversionAge,
       ),
     });
   }
   if (lockedDcSources.length > 0) {
     const dcConversionAge = birthDate
-      ? turnedAgeForYear(birthDate, scenario.you.planStartAge)
-      : scenario.you.planStartAge;
+      ? turnedAgeForYear(birthDate, person.planStartAge)
+      : person.planStartAge;
     unlockCaps.push({
       age: dcConversionAge,
-      cap: liraUnlockCapFor(scenario.you.lifJurisdiction, dcConversionAge),
+      cap: liraUnlockCapFor(person.lifJurisdiction, dcConversionAge),
     });
   }
   const bindingCap = unlockCaps.reduce<{ age: number; cap: number } | null>(
@@ -676,14 +717,14 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   );
   if (
     bindingCap !== null &&
-    scenario.you.liraUnlockPercent > bindingCap.cap
+    person.liraUnlockPercent > bindingCap.cap
   ) {
     warnings.push({
-      path: "you.liraUnlockPercent",
-      message: `${scenario.you.lifJurisdiction} permits at most ${Math.round(bindingCap.cap * 100)}% unlocking at conversion age ${bindingCap.age}.`,
+      path: "household.persons.0.liraUnlockPercent",
+      message: `${person.lifJurisdiction} permits at most ${Math.round(bindingCap.cap * 100)}% unlocking at conversion age ${bindingCap.age}.`,
       code: "liraUnlockCap",
       params: {
-        jurisdiction: scenario.you.lifJurisdiction,
+        jurisdiction: person.lifJurisdiction,
         percent: Math.round(bindingCap.cap * 100),
         age: bindingCap.age,
       },
@@ -753,6 +794,21 @@ export function validateScenario(input: unknown): ValidationResult {
       ok: false,
       data: null,
       errors: parsed.error.issues.map(zodProblem),
+      warnings: [],
+    };
+  }
+
+  if (parsed.data.household.persons.length > 1) {
+    return {
+      ok: false,
+      data: null,
+      errors: [
+        {
+          path: "household.persons",
+          message: "Two-person plans are not modelled yet.",
+          code: "twoPersonsNotSupported",
+        },
+      ],
       warnings: [],
     };
   }

@@ -11,6 +11,7 @@ const TODAY = "2026-01-15";
 function tfsa(balance: number): Account {
   return {
     id: "a_tfsa",
+    owner: "person_1",
     name: "Retirement TFSA",
     vehicle: "VEQT",
     type: "TFSA",
@@ -41,10 +42,15 @@ function scenario(loans: Loan[], target = 60_000): Scenario {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 68,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 68,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,

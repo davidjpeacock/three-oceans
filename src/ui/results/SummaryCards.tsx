@@ -2,6 +2,7 @@ import {
   isDebtOnlyScenario,
   type ScenarioView,
 } from "./buildView";
+import { primaryPerson } from "../../model/household";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
 import type { Messages } from "../i18n/messages";
@@ -44,8 +45,8 @@ function buildCards(
         : messages.cover.portfolioAtRetirement,
       value: format.money(summary.retirementBalance),
       sub: retired
-        ? messages.cover.retiredAt(view.scenario.you.planStartAge)
-        : messages.cover.atAge(view.scenario.you.planStartAge),
+        ? messages.cover.retiredAt(primaryPerson(view.scenario).planStartAge)
+        : messages.cover.atAge(primaryPerson(view.scenario).planStartAge),
     });
 
     if (summary.firstDrawdownProjectedIncome !== null) {
@@ -115,7 +116,7 @@ function buildCards(
   cards.push({
     id: "plan-horizon",
     label: copy.planHorizon,
-    value: copy.horizon(startAge, view.scenario.you.planEndAge),
+    value: copy.horizon(startAge, primaryPerson(view.scenario).planEndAge),
     sub: view.hasDrawdown
       ? retired
         ? copy.drawdownRetired

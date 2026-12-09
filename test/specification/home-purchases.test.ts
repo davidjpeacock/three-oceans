@@ -55,9 +55,14 @@ function scenario(options: {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: options.planStartAge ?? 65,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: options.planStartAge ?? 65,
+        },
+      ],
     },
     accounts: options.accounts ?? [],
     homePurchases: options.homePurchases ?? [],

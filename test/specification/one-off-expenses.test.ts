@@ -18,6 +18,7 @@ const INFLATION = 0.02;
 function account(): Account {
   return {
     id: "a_1",
+    owner: "person_1",
     name: "Portfolio",
     vehicle: "VEQT",
     type: "RRSP",
@@ -36,11 +37,16 @@ function scenario(expenses: OneOffExpense[] = []): Scenario {
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 95,
-      rrspConversionAge: 71,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 95,
+          rrspConversionAge: 71,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,

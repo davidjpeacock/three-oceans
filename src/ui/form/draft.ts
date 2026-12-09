@@ -14,6 +14,7 @@ import {
   type ValidationProblem,
 } from "../../schema/scenario";
 import { validateDatedFlows } from "../../model/dated-flows";
+import { householdProvince, primaryPerson } from "../../model/household";
 import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
@@ -89,7 +90,7 @@ export type HomePurchaseDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 6;
+  schemaVersion: 7;
   updatedAt: string;
   name: string;
   tagline: string;
@@ -249,8 +250,9 @@ const planDraftSchema = z
         z.literal(4),
         z.literal(5),
         z.literal(6),
+        z.literal(7),
       ])
-      .transform(() => 6 as const),
+      .transform(() => 7 as const),
     updatedAt: text,
     name: text.default(""),
     tagline: text.default(""),
@@ -323,7 +325,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 6,
+    schemaVersion: 7,
     updatedAt: nowIso,
     name: "",
     tagline: "",
@@ -368,21 +370,22 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 }
 
 export function draftFromScenario(scenario: Scenario): PlanDraft {
+  const person = primaryPerson(scenario);
   return {
     draftVersion: 1,
-    schemaVersion: 6,
+    schemaVersion: 7,
     updatedAt: scenario.updatedAt,
     name: scenario.name ?? "",
     tagline: scenario.tagline ?? "",
     identity: {
-      birthDate: scenario.you.birthDate,
-      province: scenario.you.province,
-      lifJurisdiction: scenario.you.lifJurisdiction,
-      planStartAge: String(scenario.you.planStartAge),
-      planEndAge: String(scenario.you.planEndAge),
-      rrspConversionAge: String(scenario.you.rrspConversionAge),
-      liraConversionAge: String(scenario.you.liraConversionAge),
-      liraUnlockPercent: percentText(scenario.you.liraUnlockPercent),
+      birthDate: person.birthDate,
+      province: householdProvince(scenario),
+      lifJurisdiction: person.lifJurisdiction,
+      planStartAge: String(person.planStartAge),
+      planEndAge: String(person.planEndAge),
+      rrspConversionAge: String(person.rrspConversionAge),
+      liraConversionAge: String(person.liraConversionAge),
+      liraUnlockPercent: percentText(person.liraUnlockPercent),
     },
     assumptions: {
       inflationRate: percentText(scenario.assumptions.inflationRate),
@@ -391,10 +394,10 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       desiredAfterTaxIncome: moneyText(
         scenario.assumptions.desiredAfterTaxIncome,
       ),
-      cppBaseAt65: moneyText(scenario.assumptions.cpp.baseAt65),
-      cppStartAge: String(scenario.assumptions.cpp.startAge),
-      oasBaseAt65: moneyText(scenario.assumptions.oas.baseAt65),
-      oasStartAge: String(scenario.assumptions.oas.startAge),
+      cppBaseAt65: moneyText(person.cpp.baseAt65),
+      cppStartAge: String(person.cpp.startAge),
+      oasBaseAt65: moneyText(person.oas.baseAt65),
+      oasStartAge: String(person.oas.startAge),
     },
     accounts: scenario.accounts.map((account) => ({
       id: account.id,
@@ -533,6 +536,7 @@ function ageField(raw: string): number | string {
 function accountCandidate(account: AccountDraft): Record<string, unknown> {
   const base: Record<string, unknown> = {
     id: account.id,
+    owner: "person_1",
     name: account.name.trim(),
     startBalance: amountField(account.startBalance, "required"),
     monthlyContribution: amountField(account.monthlyContribution, "zero"),
@@ -598,23 +602,36 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 6,
+    schemaVersion: 7,
     updatedAt: draft.updatedAt,
     ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
     ...(draft.tagline.trim() ? { tagline: draft.tagline.trim() } : {}),
     settings: { currency: "CAD" },
-    you: {
-      birthDate: draft.identity.birthDate.trim(),
+    household: {
       province: draft.identity.province,
-      lifJurisdiction: draft.identity.lifJurisdiction,
-      planStartAge: ageField(draft.identity.planStartAge),
-      planEndAge: ageField(draft.identity.planEndAge),
-      rrspConversionAge: ageField(draft.identity.rrspConversionAge),
-      liraConversionAge: ageField(draft.identity.liraConversionAge),
-      liraUnlockPercent: percentField(
-        draft.identity.liraUnlockPercent,
-        "zero",
-      ),
+      persons: [
+        {
+          id: "person_1",
+          birthDate: draft.identity.birthDate.trim(),
+          lifJurisdiction: draft.identity.lifJurisdiction,
+          planStartAge: ageField(draft.identity.planStartAge),
+          planEndAge: ageField(draft.identity.planEndAge),
+          rrspConversionAge: ageField(draft.identity.rrspConversionAge),
+          liraConversionAge: ageField(draft.identity.liraConversionAge),
+          liraUnlockPercent: percentField(
+            draft.identity.liraUnlockPercent,
+            "zero",
+          ),
+          cpp: {
+            baseAt65: amountField(draft.assumptions.cppBaseAt65, "zero"),
+            startAge: ageField(draft.assumptions.cppStartAge),
+          },
+          oas: {
+            baseAt65: amountField(draft.assumptions.oasBaseAt65, "zero"),
+            startAge: ageField(draft.assumptions.oasStartAge),
+          },
+        },
+      ],
     },
     assumptions: {
       inflationRate: percentField(
@@ -629,14 +646,6 @@ function buildCandidate(
         draft.assumptions.desiredAfterTaxIncome,
         "required",
       ),
-      cpp: {
-        baseAt65: amountField(draft.assumptions.cppBaseAt65, "zero"),
-        startAge: ageField(draft.assumptions.cppStartAge),
-      },
-      oas: {
-        baseAt65: amountField(draft.assumptions.oasBaseAt65, "zero"),
-        startAge: ageField(draft.assumptions.oasStartAge),
-      },
     },
     accounts,
     debts: {
@@ -663,6 +672,7 @@ function buildCandidate(
     },
     pensions: draft.pensions.map((pension) => ({
       id: pension.id,
+      owner: "person_1",
       name: pension.name.trim(),
       startAge: ageField(pension.startAge),
       annualBenefit: amountField(pension.annualBenefit, "required"),
@@ -823,22 +833,22 @@ const FIXED_FIELD_KEYS: Readonly<
 > = {
   name: "name",
   tagline: "tagline",
-  "you.birthDate": "birthDate",
-  "you.province": "province",
-  "you.lifJurisdiction": "lifJurisdiction",
-  "you.planStartAge": "planStartAge",
-  "you.planEndAge": "planEndAge",
-  "you.rrspConversionAge": "rrspConversionAge",
-  "you.liraConversionAge": "liraConversionAge",
-  "you.liraUnlockPercent": "liraUnlockPercent",
+  "household.persons.0.birthDate": "birthDate",
+  "household.province": "province",
+  "household.persons.0.lifJurisdiction": "lifJurisdiction",
+  "household.persons.0.planStartAge": "planStartAge",
+  "household.persons.0.planEndAge": "planEndAge",
+  "household.persons.0.rrspConversionAge": "rrspConversionAge",
+  "household.persons.0.liraConversionAge": "liraConversionAge",
+  "household.persons.0.liraUnlockPercent": "liraUnlockPercent",
   "assumptions.inflationRate": "inflationRate",
   "assumptions.horizon.length": "horizonLength",
   "assumptions.horizon.unit": "horizonUnit",
   "assumptions.desiredAfterTaxIncome": "desiredAfterTaxIncome",
-  "assumptions.cpp.baseAt65": "cppAt65",
-  "assumptions.cpp.startAge": "cppStartAge",
-  "assumptions.oas.baseAt65": "oasAt65",
-  "assumptions.oas.startAge": "oasStartAge",
+  "household.persons.0.cpp.baseAt65": "cppAt65",
+  "household.persons.0.cpp.startAge": "cppStartAge",
+  "household.persons.0.oas.baseAt65": "oasAt65",
+  "household.persons.0.oas.startAge": "oasStartAge",
   "debts.strategy": "debtStrategy",
   "debts.monthlyTopUp": "monthlyTopUp",
   "debts.rollover.account": "rolloverTarget",
@@ -974,7 +984,13 @@ export type FormSectionId =
   | "home";
 
 export function sectionForPath(path: string): FormSectionId {
-  if (path.startsWith("you.")) return "identity";
+  if (
+    path.startsWith("household.persons.0.cpp.") ||
+    path.startsWith("household.persons.0.oas.")
+  ) {
+    return "assumptions";
+  }
+  if (path.startsWith("household.")) return "identity";
   if (path.startsWith("assumptions.")) return "assumptions";
   if (path.startsWith("accounts.")) return "accounts";
   if (path.startsWith("debts.")) return "debts";

@@ -17,10 +17,13 @@ describe("PlanStatus", () => {
         draft={draft}
         errors={[
           {
-            path: "you.birthDate",
+            path: "household.persons.0.birthDate",
             message: "Birth date: Use a YYYY-MM-DD date.",
           },
-          { path: "you.province", message: "Province: choose a valid option." },
+          {
+            path: "household.province",
+            message: "Province: choose a valid option.",
+          },
         ]}
         exportDisabled
         onExport={() => undefined}

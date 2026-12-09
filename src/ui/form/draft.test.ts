@@ -79,9 +79,9 @@ describe("form draft evaluation", () => {
     const evaluation = evaluateDraft(createBlankDraft(NOW));
     const paths = evaluation.errors.map((error) => error.path);
 
-    expect(paths).toContain("you.birthDate");
-    expect(paths).toContain("you.province");
-    expect(paths).toContain("you.lifJurisdiction");
+    expect(paths).toContain("household.persons.0.birthDate");
+    expect(paths).toContain("household.province");
+    expect(paths).toContain("household.persons.0.lifJurisdiction");
     expect(evaluation.scenario).toBeNull();
   });
 
@@ -239,7 +239,7 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(6);
+      expect(parsed.draft.schemaVersion).toBe(7);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);

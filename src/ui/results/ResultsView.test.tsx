@@ -34,6 +34,7 @@ function homeScenario(): Scenario {
     accounts: [
       {
         id: "rrsp",
+        owner: "person_1",
         name: "RRSP",
         vehicle: "VEQT",
         startBalance: 200_000,
@@ -43,6 +44,7 @@ function homeScenario(): Scenario {
       },
       {
         id: "fhsa",
+        owner: "person_1",
         name: "FHSA",
         vehicle: "Cash",
         startBalance: 40_000,
@@ -301,6 +303,7 @@ describe("ResultsView", () => {
       accounts: [
         {
           id: "a_1",
+          owner: "person_1",
           name: "Taxable account",
           type: "Non-Registered",
           vehicle: "XEQT",
@@ -391,12 +394,18 @@ describe("ResultsView", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("omits government columns when no CPP or OAS benefit is configured", () => {    const scenario: Scenario = {
+  it("omits government columns when no CPP or OAS benefit is configured", () => {    const person = SAMPLE_SCENARIO.household.persons[0]!;
+    const scenario: Scenario = {
       ...SAMPLE_SCENARIO,
-      assumptions: {
-        ...SAMPLE_SCENARIO.assumptions,
-        cpp: { baseAt65: 0, startAge: 65 },
-        oas: { baseAt65: 0, startAge: 65 },
+      household: {
+        ...SAMPLE_SCENARIO.household,
+        persons: [
+          {
+            ...person,
+            cpp: { baseAt65: 0, startAge: 65 },
+            oas: { baseAt65: 0, startAge: 65 },
+          },
+        ],
       },
     };
 

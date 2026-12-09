@@ -25,10 +25,15 @@ function scenario(
   });
   return {
     ...base,
-    you: {
-      ...base.you,
-      planStartAge: 65,
-      planEndAge: 75,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 65,
+          planEndAge: 75,
+        },
+      ],
     },
     assumptions: {
       ...base.assumptions,
@@ -39,6 +44,7 @@ function scenario(
     accounts: [
       {
         id: "a_1",
+        owner: "person_1",
         name: "Personal RRSP",
         vehicle: "VEQT",
         type: "RRSP",
@@ -48,6 +54,7 @@ function scenario(
       },
       {
         id: "a_2",
+        owner: "person_1",
         name: "Personal TFSA",
         vehicle: "VEQT",
         type: "TFSA",

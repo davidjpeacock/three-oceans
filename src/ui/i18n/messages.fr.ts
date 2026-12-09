@@ -241,7 +241,7 @@ export const fr: Messages = {
       "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits et les conversions par compte ne sont pas modélisés.",
       "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
       "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année. Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
-      "Le SRG, les suppléments provinciaux, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
+      "Le SRG, les suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
       "Les rendements et l'inflation sont des hypothèses fixes : un rendement annuel nominal par compte et un taux d'inflation. Il n'y a ni volatilité des marchés, ni risque de séquence des rendements, ni frais de compte, ni taux variable, ni nouvel emprunt, ni changement des paiements minimums.",
       "Le rapport de capacité est déterministe et fondé sur des hypothèses. Il ne nomme aucun produit, fournisseur ni répartition de véhicules, et ne constitue pas un conseil financier, fiscal ou juridique.",
     ],
@@ -778,6 +778,7 @@ export const fr: Messages = {
       planName: "Nom du plan (facultatif)",
       planTagline: "Sous-titre (facultatif)",
       birthDate: "Date de naissance",
+      owner: "Titulaire",
       province: "Province de résidence",
       lifJurisdiction: "Juridiction du FRV",
       liraUnlock: "Déblocage du CRI à la conversion (%)",
@@ -1313,6 +1314,10 @@ export const fr: Messages = {
     plan: "Plan",
     problems: {
       duplicateId: (id: string) => `Identifiant en double « ${id} ».`,
+      unknownOwner: (id: string) =>
+        `Identifiant de personne inconnu « ${id} ».`,
+      twoPersonsNotSupported:
+        "Les plans pour deux personnes ne sont pas encore modélisés.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>
@@ -1382,6 +1387,7 @@ export const fr: Messages = {
       name: "Nom du plan",
       tagline: "Sous-titre",
       birthDate: "Date de naissance",
+      owner: "Titulaire",
       date: "Date",
       province: "Province",
       lifJurisdiction: "Juridiction du FRV",

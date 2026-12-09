@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { householdProvince, primaryPerson } from "../../model/household";
 import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import type { Formatters } from "../format";
@@ -45,7 +46,7 @@ function sampleFacts(
       0,
     );
     return [
-      `${scenario.you.province} · ${copy.debtPayoffFocus}`,
+      `${householdProvince(scenario)} · ${copy.debtPayoffFocus}`,
       `${copy.debts(scenario.debts.loans.length)} · ${format.money(total)}`,
       `${scenario.debts.strategy}${
         scenario.debts.monthlyTopUp > 0
@@ -56,8 +57,8 @@ function sampleFacts(
   }
 
   const facts = [
-    `${scenario.you.province} · ${copy.retirementAt(
-      scenario.you.planStartAge,
+    `${householdProvince(scenario)} · ${copy.retirementAt(
+      primaryPerson(scenario).planStartAge,
     )}`,
   ];
 
@@ -112,8 +113,8 @@ function SavedCard({
           {scenario
             ? tagline ||
               copy.savedPlan(
-                scenario.you.province,
-                scenario.you.planEndAge,
+                householdProvince(scenario),
+                primaryPerson(scenario).planEndAge,
                 copy.accounts(scenario.accounts.length),
               )
             : copy.draftErrors(errorCount)}
@@ -151,9 +152,9 @@ function SampleCard({
     <article className={styles.card}>
       <div className={styles.cardBody}>
         <p className={styles.cardEyebrow}>
-          {sample.scenario.you.province} ·{" "}
+          {householdProvince(sample.scenario)} ·{" "}
           {messages.gallery.birth(
-            format.yearMonth(`${sample.scenario.you.birthDate.slice(0, 7)}`),
+            format.yearMonth(`${primaryPerson(sample.scenario).birthDate.slice(0, 7)}`),
           )}
         </p>
         <h3>{text.name}</h3>

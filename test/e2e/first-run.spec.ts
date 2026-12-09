@@ -64,7 +64,9 @@ test.describe("first run", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Build your plan" }),
     ).toBeVisible();
-    await expect(page.locator("#field-you-birthDate")).toBeFocused();
+    await expect(
+      page.locator("#field-household-persons-0-birthDate"),
+    ).toBeFocused();
     await expect(page.getByText(/Next:/)).toContainText("Birth date");
   });
 

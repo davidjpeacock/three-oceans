@@ -8,6 +8,15 @@ export const DEFAULT_ASSUMPTIONS = {
   inflationRate: 0.021,
   horizon: { length: 25, unit: "Years" },
   desiredAfterTaxIncome: 0,
+} as const;
+
+export const DEFAULT_PERSON = {
+  id: "person_1",
+  planStartAge: 65,
+  planEndAge: 95,
+  rrspConversionAge: 71,
+  liraConversionAge: 71,
+  liraUnlockPercent: 0,
   cpp: { baseAt65: 0, startAge: 65 },
   oas: { baseAt65: 0, startAge: 65 },
 } as const;
@@ -34,24 +43,24 @@ export type NewScenarioIdentity = {
  */
 export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     updatedAt: identity.updatedAt,
     settings: { ...DEFAULT_SETTINGS },
-    you: {
-      birthDate: identity.birthDate,
+    household: {
       province: identity.province,
-      lifJurisdiction: identity.lifJurisdiction,
-      planStartAge: 65,
-      planEndAge: 95,
-      rrspConversionAge: 71,
-      liraConversionAge: 71,
-      liraUnlockPercent: 0,
+      persons: [
+        {
+          ...DEFAULT_PERSON,
+          birthDate: identity.birthDate,
+          lifJurisdiction: identity.lifJurisdiction,
+          cpp: { ...DEFAULT_PERSON.cpp },
+          oas: { ...DEFAULT_PERSON.oas },
+        },
+      ],
     },
     assumptions: {
       ...DEFAULT_ASSUMPTIONS,
       horizon: { ...DEFAULT_ASSUMPTIONS.horizon },
-      cpp: { ...DEFAULT_ASSUMPTIONS.cpp },
-      oas: { ...DEFAULT_ASSUMPTIONS.oas },
     },
     accounts: [],
     debts: {

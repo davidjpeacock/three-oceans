@@ -22,29 +22,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1976-06-15",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 64,
-        planEndAge: 92,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0.5,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1976-06-15",
+            lifJurisdiction: "ON",
+            planStartAge: 64,
+            planEndAge: 92,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0.5,
+            cpp: { baseAt65: 14800, startAge: 65 },
+            oas: { baseAt65: 8900, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 78000,
-        cpp: { baseAt65: 14800, startAge: 65 },
-        oas: { baseAt65: 8900, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Personal RRSP",
           type: "RRSP",
           vehicle: "VEQT",
@@ -54,6 +60,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Family TFSA",
           type: "TFSA",
           retirement: true,
@@ -64,6 +71,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_lira",
+          owner: "person_1",
           name: "Former employer LIRA",
           type: "LIRA",
           vehicle: "Balanced",
@@ -97,6 +105,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       pensions: [
         {
           id: "p_teachers",
+          owner: "person_1",
           name: "Teachers' Pension",
           startAge: 60,
           annualBenefit: 42000,
@@ -130,29 +139,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1982-04-12",
+      household: {
         province: "BC",
-        lifJurisdiction: "BC",
-        planStartAge: 65,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1982-04-12",
+            lifJurisdiction: "BC",
+            planStartAge: 65,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 13200, startAge: 67 },
+            oas: { baseAt65: 8200, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 54000,
-        cpp: { baseAt65: 13200, startAge: 67 },
-        oas: { baseAt65: 8200, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VGRO",
@@ -162,6 +177,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Retirement TFSA",
           type: "TFSA",
           retirement: true,
@@ -172,6 +188,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_nonreg",
+          owner: "person_1",
           name: "Taxable index fund",
           type: "Non-Registered",
           vehicle: "XEQT",
@@ -208,29 +225,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A small RRSP and TFSA, CPP and OAS, and no home or debt; a frugal target the plan can meet.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1969-04-18",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 65,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1969-04-18",
+            lifJurisdiction: "ON",
+            planStartAge: 65,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 10800, startAge: 65 },
+            oas: { baseAt65: 8900, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 28000,
-        cpp: { baseAt65: 10800, startAge: 65 },
-        oas: { baseAt65: 8900, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VGRO",
@@ -240,6 +263,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Retirement TFSA",
           type: "TFSA",
           retirement: true,
@@ -269,29 +293,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Retires at 60 with a TFSA-only portfolio and bridges five years to CPP and OAS.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1981-09-12",
+      household: {
         province: "BC",
-        lifJurisdiction: "BC",
-        planStartAge: 60,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1981-09-12",
+            lifJurisdiction: "BC",
+            planStartAge: 60,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 12500, startAge: 65 },
+            oas: { baseAt65: 8900, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 45000,
-        cpp: { baseAt65: 12500, startAge: 65 },
-        oas: { baseAt65: 8900, startAge: 65 },
       },
       accounts: [
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Retirement TFSA",
           type: "TFSA",
           retirement: true,
@@ -321,29 +351,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Retires at 58 and uses RRSP and TFSA withdrawals to bridge seven years to CPP and OAS.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1972-02-08",
+      household: {
         province: "NS",
-        lifJurisdiction: "NS",
-        planStartAge: 58,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1972-02-08",
+            lifJurisdiction: "NS",
+            planStartAge: 58,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 13800, startAge: 65 },
+            oas: { baseAt65: 8900, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 44000,
-        cpp: { baseAt65: 13800, startAge: 65 },
-        oas: { baseAt65: 8900, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Retirement RRSP",
           type: "RRSP",
           vehicle: "VEQT",
@@ -353,6 +389,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Bridge TFSA",
           type: "TFSA",
           retirement: true,
@@ -382,25 +419,30 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1988-11-02",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 65,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1988-11-02",
+            lifJurisdiction: "ON",
+            planStartAge: 65,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 0, startAge: 65 },
+            oas: { baseAt65: 0, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 10, unit: "Years" },
         desiredAfterTaxIncome: 0,
-        cpp: { baseAt65: 0, startAge: 65 },
-        oas: { baseAt65: 0, startAge: 65 },
       },
       accounts: [],
       debts: {
@@ -438,29 +480,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt; the plan falls just short at the end.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1974-09-03",
+      household: {
         province: "AB",
-        lifJurisdiction: "AB",
-        planStartAge: 66,
-        planEndAge: 92,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1974-09-03",
+            lifJurisdiction: "AB",
+            planStartAge: 66,
+            planEndAge: 92,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 12400, startAge: 70 },
+            oas: { baseAt65: 7600, startAge: 70 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 20, unit: "Years" },
         desiredAfterTaxIncome: 53000,
-        cpp: { baseAt65: 12400, startAge: 70 },
-        oas: { baseAt65: 7600, startAge: 70 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Catch-up RRSP",
           type: "RRSP",
           vehicle: "VEQT",
@@ -470,6 +518,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Catch-up TFSA",
           type: "TFSA",
           retirement: true,
@@ -499,29 +548,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A locked-in pension from a former employer, a new RRSP, and a small TFSA; the target is not met and the report shows the gap.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1970-02-20",
+      household: {
         province: "ON",
-        lifJurisdiction: "FED",
-        planStartAge: 62,
-        planEndAge: 94,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0.25,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1970-02-20",
+            lifJurisdiction: "FED",
+            planStartAge: 62,
+            planEndAge: 94,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0.25,
+            cpp: { baseAt65: 14800, startAge: 65 },
+            oas: { baseAt65: 8900, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 70000,
-        cpp: { baseAt65: 14800, startAge: 65 },
-        oas: { baseAt65: 8900, startAge: 65 },
       },
       accounts: [
         {
           id: "a_lira",
+          owner: "person_1",
           name: "Former employer LIRA",
           type: "LIRA",
           vehicle: "Balanced",
@@ -531,6 +586,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Current RRSP",
           type: "RRSP",
           vehicle: "VGRO",
@@ -540,6 +596,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Family TFSA",
           type: "TFSA",
           retirement: true,
@@ -569,29 +626,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A mortgage still being paid after retirement, so the target is higher until it clears.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1964-06-15",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 65,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1964-06-15",
+            lifJurisdiction: "ON",
+            planStartAge: 65,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 14000, startAge: 65 },
+            oas: { baseAt65: 8500, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 58000,
-        cpp: { baseAt65: 14000, startAge: 65 },
-        oas: { baseAt65: 8500, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VGRO",
@@ -601,6 +664,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Family TFSA",
           type: "TFSA",
           retirement: true,
@@ -645,29 +709,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1948-03-10",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 65,
-        planEndAge: 95,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1948-03-10",
+            lifJurisdiction: "ON",
+            planStartAge: 65,
+            planEndAge: 95,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 14200, startAge: 65 },
+            oas: { baseAt65: 8600, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 62000,
-        cpp: { baseAt65: 14200, startAge: 65 },
-        oas: { baseAt65: 8600, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrif",
+          owner: "person_1",
           name: "RRIF",
           type: "RRIF",
           vehicle: "Balanced",
@@ -677,6 +747,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "TFSA",
           type: "TFSA",
           retirement: true,
@@ -706,29 +777,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1992-04-10",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 65,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1992-04-10",
+            lifJurisdiction: "ON",
+            planStartAge: 65,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 14200, startAge: 65 },
+            oas: { baseAt65: 8600, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 55000,
-        cpp: { baseAt65: 14200, startAge: 65 },
-        oas: { baseAt65: 8600, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VEQT",
@@ -738,6 +815,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_fhsa",
+          owner: "person_1",
           name: "First-home FHSA",
           type: "FHSA",
           openedOn: "2023-06",
@@ -748,6 +826,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Emergency TFSA",
           type: "TFSA",
           retirement: true,
@@ -801,29 +880,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A late first home funded by an FHSA and a $60,000 HBP withdrawal; the repayments overlap an early retirement and the plan falls short.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1975-06-15",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 60,
-        planEndAge: 90,
-        rrspConversionAge: 71,
-        liraConversionAge: 71,
-        liraUnlockPercent: 0,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1975-06-15",
+            lifJurisdiction: "ON",
+            planStartAge: 60,
+            planEndAge: 90,
+            rrspConversionAge: 71,
+            liraConversionAge: 71,
+            liraUnlockPercent: 0,
+            cpp: { baseAt65: 14200, startAge: 65 },
+            oas: { baseAt65: 8600, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 70000,
-        cpp: { baseAt65: 14200, startAge: 65 },
-        oas: { baseAt65: 8600, startAge: 65 },
       },
       accounts: [
         {
           id: "a_rrsp",
+          owner: "person_1",
           name: "Retirement RRSP",
           type: "RRSP",
           vehicle: "VEQT",
@@ -833,6 +918,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_fhsa",
+          owner: "person_1",
           name: "First-home FHSA",
           type: "FHSA",
           openedOn: "2023-06",
@@ -843,6 +929,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Retirement TFSA",
           type: "TFSA",
           retirement: true,
@@ -896,29 +983,35 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 6,
+      schemaVersion: 7,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
-      you: {
-        birthDate: "1980-04-12",
+      household: {
         province: "ON",
-        lifJurisdiction: "ON",
-        planStartAge: 62,
-        planEndAge: 92,
-        rrspConversionAge: 71,
-        liraConversionAge: 65,
-        liraUnlockPercent: 0.25,
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1980-04-12",
+            lifJurisdiction: "ON",
+            planStartAge: 62,
+            planEndAge: 92,
+            rrspConversionAge: 71,
+            liraConversionAge: 65,
+            liraUnlockPercent: 0.25,
+            cpp: { baseAt65: 13800, startAge: 65 },
+            oas: { baseAt65: 8400, startAge: 65 },
+          },
+        ],
       },
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
         desiredAfterTaxIncome: 60000,
-        cpp: { baseAt65: 13800, startAge: 65 },
-        oas: { baseAt65: 8400, startAge: 65 },
       },
       accounts: [
         {
           id: "a_dc",
+          owner: "person_1",
           name: "Workplace DC pension",
           type: "DC",
           conversion: "LIF",
@@ -930,6 +1023,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "a_tfsa",
+          owner: "person_1",
           name: "Retirement TFSA",
           type: "TFSA",
           retirement: true,

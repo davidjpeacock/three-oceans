@@ -50,7 +50,7 @@ describe("sample scenarios", () => {
         JSON.parse(JSON.stringify(sample.scenario)),
       );
       expect(roundTripped).toEqual(sample.scenario);
-      expect(sample.scenario.schemaVersion).toBe(6);
+      expect(sample.scenario.schemaVersion).toBe(7);
     }
   });
 
