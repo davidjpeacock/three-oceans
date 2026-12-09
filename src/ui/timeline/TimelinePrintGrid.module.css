@@ -53,6 +53,13 @@
   font-style: italic;
 }
 
+.notes {
+  margin: 0.15rem 0 0;
+  padding-left: 1rem;
+  font-size: 7pt;
+  line-height: 1.35;
+}
+
 @media print {
   .block {
     break-inside: auto;

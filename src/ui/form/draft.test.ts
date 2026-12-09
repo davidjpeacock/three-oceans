@@ -38,6 +38,24 @@ describe("gallery samples", () => {
   });
 });
 
+describe("one-off expenses in the draft", () => {
+  it("round-trips a labelled retirement expense", () => {
+    const sample = SAMPLE_SCENARIOS[0]!.scenario;
+    const scenario = {
+      ...sample,
+      oneOffExpenses: [
+        { id: "x_1", date: "2040-06-15", amount: 12_000, label: "Roof" },
+      ],
+    };
+    const draft = draftFromScenario(scenario);
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.oneOffExpenses).toEqual(
+      scenario.oneOffExpenses,
+    );
+  });
+});
+
 describe("form draft evaluation", () => {
   it("reports the missing identity fields on a blank draft", () => {
     const evaluation = evaluateDraft(createBlankDraft(NOW));
@@ -205,6 +223,7 @@ describe("form draft evaluation", () => {
     if (parsed.ok) {
       expect(parsed.draft.schemaVersion).toBe(5);
       expect(parsed.draft.transfers).toEqual([]);
+      expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);
       expect(parsed.draft.accounts[0]?.openedOn).toBe("");
       expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");

@@ -62,6 +62,7 @@ export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
     },
     pensions: [],
     events: [],
+    oneOffExpenses: [],
     transfers: [],
     homePurchases: [],
   };

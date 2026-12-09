@@ -61,6 +61,21 @@ describe("TimelineCards", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("tags the drawdown year with a one-off expense label", () => {
+    const view = buildScenarioView(
+      {
+        ...SAMPLE_SCENARIO,
+        oneOffExpenses: [
+          { id: "x_1", date: "2050-06-15", amount: 12_000, label: "Roof" },
+        ],
+      },
+      TODAY,
+    );
+    renderWithI18n(<TimelineCards view={view} />);
+
+    expect(screen.getByText(/One-off expense: Roof/)).toBeInTheDocument();
+  });
+
   it("expands cards independently", () => {
     renderCards();
 

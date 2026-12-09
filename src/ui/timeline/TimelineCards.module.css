@@ -94,6 +94,17 @@
   font-weight: 600;
 }
 
+.oneOffExpense {
+  margin: 0 0 0.7rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-md);
+  background: var(--accent-wash);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
 .cardHeader {
   display: flex;
   align-items: baseline;

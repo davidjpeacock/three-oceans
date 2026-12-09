@@ -2,7 +2,11 @@ import { buildCapacityReport, type CapacityReport } from "../../model/capacity";
 import { columnsForSection, columnsForSurface } from "../../model/columns";
 import type { Column } from "../../model/columns";
 import { buildDebtModel, type DebtModel } from "../../model/debt";
-import { buildDrawdown, type DrawdownAccount } from "../../model/drawdown";
+import {
+  buildDrawdown,
+  type DrawdownAccount,
+  type DrawdownOneOffExpense,
+} from "../../model/drawdown";
 import {
   buildHomeModel,
   validateHomeModel,
@@ -29,6 +33,8 @@ export type MobilePeriod = {
   readonly values: Readonly<Record<string, string | number | boolean>>;
   /** After-tax target gap for this year, in today's dollars. */
   readonly shortfall?: number;
+  /** One-off retirement expenses in this drawdown year, in today's dollars. */
+  readonly oneOffExpenses?: readonly DrawdownOneOffExpense[];
 };
 
 export type ScenarioView = {
@@ -47,6 +53,10 @@ export type ScenarioView = {
   readonly hasGovernmentBenefits: boolean;
   readonly capacity: CapacityReport | null;
   readonly debt: DebtModel;
+  readonly oneOffExpensesByYear: ReadonlyMap<
+    number,
+    readonly DrawdownOneOffExpense[]
+  >;
   readonly home: HomePurchaseModel;
   readonly homeFhsaBalances: Readonly<Record<string, number>>;
   readonly datedFlowProblems: readonly ValidationProblem[];
@@ -164,6 +174,7 @@ export function buildScenarioView(
       scenario.assumptions.oas.baseAt65 > 0,
     capacity,
     debt,
+    oneOffExpensesByYear: drawdown.oneOffExpensesByYear,
     home: { ...home, problems: [...home.problems, ...homeProblems] },
     homeFhsaBalances,
     datedFlowProblems,
@@ -234,6 +245,7 @@ export function mobilePeriods(view: ScenarioView): MobilePeriod[] {
   const drawdown = view.annualRows.map((row) => {
     const year = numeric(row.values["timeline.year"]);
     const shortfall = shortfallByYear.get(year);
+    const oneOffExpenses = view.oneOffExpensesByYear.get(year);
     return {
       key: `a-${row.key}`,
       section: "drawdown" as const,
@@ -242,6 +254,7 @@ export function mobilePeriods(view: ScenarioView): MobilePeriod[] {
       age: numeric(row.values["timeline.age"]),
       values: row.values,
       ...(shortfall === undefined ? {} : { shortfall }),
+      ...(oneOffExpenses === undefined ? {} : { oneOffExpenses }),
     };
   });
 

@@ -61,6 +61,13 @@ export type EventDraft = {
   account: string;
 };
 
+export type OneOffExpenseDraft = {
+  id: string;
+  date: string;
+  amount: string;
+  label: string;
+};
+
 export type TransferDraft = {
   id: string;
   date: string;
@@ -118,6 +125,7 @@ export type PlanDraft = {
   };
   pensions: PensionDraft[];
   events: EventDraft[];
+  oneOffExpenses: OneOffExpenseDraft[];
   transfers: TransferDraft[];
   homePurchases: HomePurchaseDraft[];
 };
@@ -191,6 +199,15 @@ const eventDraftSchema = z
     date: text,
     amount: text,
     account: text,
+  })
+  .strict();
+
+const oneOffExpenseDraftSchema = z
+  .object({
+    id: text,
+    date: text,
+    amount: text,
+    label: text.default(""),
   })
   .strict();
 
@@ -274,6 +291,7 @@ const planDraftSchema = z
       .strict(),
     pensions: z.array(pensionDraftSchema),
     events: z.array(eventDraftSchema),
+    oneOffExpenses: z.array(oneOffExpenseDraftSchema).default([]),
     transfers: z.array(transferDraftSchema).default([]),
     homePurchases: z.array(homePurchaseDraftSchema).default([]),
   })
@@ -336,6 +354,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
     },
     pensions: [],
     events: [],
+    oneOffExpenses: [],
     transfers: [],
     homePurchases: [],
   };
@@ -420,6 +439,12 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       date: event.date,
       amount: moneyText(event.amount),
       account: event.account,
+    })),
+    oneOffExpenses: scenario.oneOffExpenses.map((expense) => ({
+      id: expense.id,
+      date: expense.date,
+      amount: moneyText(expense.amount),
+      label: expense.label ?? "",
     })),
     transfers: scenario.transfers.map((transfer) => ({
       id: transfer.id,
@@ -638,6 +663,12 @@ function buildCandidate(
       date: event.date.trim(),
       amount: amountField(event.amount, "required"),
       account: event.account,
+    })),
+    oneOffExpenses: draft.oneOffExpenses.map((expense) => ({
+      id: expense.id,
+      date: expense.date.trim(),
+      amount: amountField(expense.amount, "required"),
+      ...(expense.label.trim() ? { label: expense.label.trim() } : {}),
     })),
     transfers: draft.transfers.map((transfer) => ({
       id: transfer.id,
@@ -862,6 +893,13 @@ export function fieldLabel(
     )}`;
   }
 
+  const expenseMatch = /^oneOffExpenses\.(\d+)\.(\w+)$/.exec(path);
+  if (expenseMatch) {
+    return `${messages.form.item.expense(
+      Number(expenseMatch[1]) + 1,
+    )} · ${lookup(copy.expense, expenseMatch[2] ?? "", copy.field)}`;
+  }
+
   const eventMatch = /^events\.(\d+)\.(\w+)$/.exec(path);
   if (eventMatch) {
     return `${messages.form.item.datedAmount(
@@ -918,6 +956,7 @@ export type FormSectionId =
   | "accounts"
   | "debts"
   | "pensions"
+  | "expenses"
   | "events"
   | "home";
 
@@ -927,6 +966,7 @@ export function sectionForPath(path: string): FormSectionId {
   if (path.startsWith("accounts.")) return "accounts";
   if (path.startsWith("debts.")) return "debts";
   if (path.startsWith("pensions.")) return "pensions";
+  if (path.startsWith("oneOffExpenses.")) return "expenses";
   if (path.startsWith("events.")) return "events";
   if (path.startsWith("transfers.") || path.startsWith("homePurchases.")) {
     return "home";
@@ -981,6 +1021,10 @@ export function newPensionDraft(id: string): PensionDraft {
 
 export function newEventDraft(id: string, account: string): EventDraft {
   return { id, date: "", amount: "", account };
+}
+
+export function newOneOffExpenseDraft(id: string): OneOffExpenseDraft {
+  return { id, date: "", amount: "", label: "" };
 }
 
 export function newTransferDraft(

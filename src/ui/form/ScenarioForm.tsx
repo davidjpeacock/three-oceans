@@ -25,6 +25,7 @@ import {
   newHomePurchaseDraft,
   newLoanDraft,
   newLumpSumDraft,
+  newOneOffExpenseDraft,
   newPensionDraft,
   newTransferDraft,
   nextDraftId,
@@ -38,6 +39,7 @@ import {
   type HomePurchaseDraft,
   type LoanDraft,
   type LumpSumDraft,
+  type OneOffExpenseDraft,
   type PensionDraft,
   type PlanDraft,
   type TransferDraft,
@@ -406,6 +408,7 @@ export function ScenarioForm({
     accounts: true,
     debts: true,
     pensions: true,
+    expenses: true,
     events: true,
     home: true,
   });
@@ -493,6 +496,18 @@ export function ScenarioForm({
       ...draft,
       pensions: draft.pensions.map((pension, pensionIndex) =>
         pensionIndex === index ? { ...pension, ...patch } : pension,
+      ),
+    });
+  }
+
+  function updateOneOffExpense(
+    index: number,
+    patch: Partial<OneOffExpenseDraft>,
+  ): void {
+    update({
+      ...draft,
+      oneOffExpenses: draft.oneOffExpenses.map((expense, expenseIndex) =>
+        expenseIndex === index ? { ...expense, ...patch } : expense,
       ),
     });
   }
@@ -686,6 +701,21 @@ export function ScenarioForm({
     setOpen((previous) => ({ ...previous, pensions: true }));
   }
 
+  function addOneOffExpense(): void {
+    const id = nextDraftId(
+      "x",
+      draft.oneOffExpenses.map((expense) => expense.id),
+    );
+    update({
+      ...draft,
+      oneOffExpenses: [
+        ...draft.oneOffExpenses,
+        newOneOffExpenseDraft(id),
+      ],
+    });
+    setOpen((previous) => ({ ...previous, expenses: true }));
+  }
+
   function addEvent(): void {
     const account = draft.identity.province
       ? draft.accounts[0]?.id
@@ -752,6 +782,7 @@ export function ScenarioForm({
     draft.debts.rollover.enabled ||
     (Number(draft.debts.monthlyTopUp) || 0) > 0;
   const hasPensions = draft.pensions.length > 0;
+  const hasExpenses = draft.oneOffExpenses.length > 0;
   const hasEvents = draft.events.length > 0;
   const hasFhsa = draft.accounts.some((account) => account.type === "FHSA");
   const hasHome =
@@ -788,6 +819,15 @@ export function ScenarioForm({
             id: "pensions" as const,
             label: copy.nav.pensions,
             count: String(draft.pensions.length),
+          },
+        ]
+      : []),
+    ...(hasExpenses
+      ? [
+          {
+            id: "expenses" as const,
+            label: copy.nav.expenses,
+            count: String(draft.oneOffExpenses.length),
           },
         ]
       : []),
@@ -1476,7 +1516,7 @@ export function ScenarioForm({
           </div>
         </FormSection>
 
-        {(!hasDebts || !hasPensions || !hasEvents || !hasHome) ? (
+        {(!hasDebts || !hasPensions || !hasExpenses || !hasEvents || !hasHome) ? (
           <aside className={styles.modules} aria-label={copy.modules.label}>
             <div>
               <p className={styles.modulesTitle}>{copy.modules.title}</p>
@@ -1491,6 +1531,11 @@ export function ScenarioForm({
               {!hasPensions ? (
                 <Button small onClick={addPension}>
                   {copy.buttons.addDefinedBenefit}
+                </Button>
+              ) : null}
+              {!hasExpenses ? (
+                <Button small onClick={addOneOffExpense}>
+                  {copy.buttons.addExpense}
                 </Button>
               ) : null}
               {!hasEvents ? (
@@ -1939,6 +1984,97 @@ export function ScenarioForm({
             </div>
             <div className={styles.addRow}>
               <Button onClick={addPension}>{copy.buttons.addPension}</Button>
+            </div>
+          </FormSection>
+        ) : null}
+
+        {hasExpenses ? (
+          <FormSection
+            id="expenses"
+            title={copy.sections.expenses.title}
+            description={copy.sections.expenses.description}
+            summary={copy.sections.expenses.summary(
+              draft.oneOffExpenses.length,
+            )}
+            open={open.expenses}
+            onToggle={() =>
+              setOpen((previous) => ({
+                ...previous,
+                expenses: !previous.expenses,
+              }))
+            }
+          >
+            <div className={styles.items}>
+              {draft.oneOffExpenses.map((expense, index) => (
+                <article key={`${expense.id}-${index}`} className={styles.item}>
+                  <ItemHeader
+                    title={
+                      expense.label.trim() || copy.item.expense(index + 1)
+                    }
+                    badge={expense.date || copy.dateRequired}
+                    onRemove={() =>
+                      update({
+                        ...draft,
+                        oneOffExpenses: draft.oneOffExpenses.filter(
+                          (_, expenseIndex) => expenseIndex !== index,
+                        ),
+                      })
+                    }
+                    removeLabel={copy.buttons.removeExpense(index + 1)}
+                  />
+                  <div className={styles.row}>
+                    <TextField
+                      path={`oneOffExpenses.${index}.date`}
+                      label={copy.fields.date}
+                      required
+                      type="date"
+                      min="1920-01-01"
+                      max="2150-12-31"
+                      value={expense.date}
+                      onChange={(value) =>
+                        updateOneOffExpense(index, { date: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`oneOffExpenses.${index}.date`)
+                      }
+                      error={errorFor(`oneOffExpenses.${index}.date`)}
+                      hint={copy.hints.date}
+                    />
+                    <TextField
+                      path={`oneOffExpenses.${index}.amount`}
+                      label={copy.fields.amount}
+                      required
+                      value={expense.amount}
+                      inputMode="decimal"
+                      onChange={(value) =>
+                        updateOneOffExpense(index, { amount: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`oneOffExpenses.${index}.amount`)
+                      }
+                      error={errorFor(`oneOffExpenses.${index}.amount`)}
+                    />
+                  </div>
+                  <TextField
+                    path={`oneOffExpenses.${index}.label`}
+                    label={copy.fields.expenseLabel}
+                    value={expense.label}
+                    onChange={(value) =>
+                      updateOneOffExpense(index, { label: value })
+                    }
+                    onBlur={() =>
+                      markTouched(`oneOffExpenses.${index}.label`)
+                    }
+                    error={errorFor(`oneOffExpenses.${index}.label`)}
+                    hint={copy.hints.expenseLabel}
+                  />
+                </article>
+              ))}
+            </div>
+            <div className={styles.addRow}>
+              <Button onClick={addOneOffExpense}>
+                {copy.buttons.addExpense}
+              </Button>
             </div>
           </FormSection>
         ) : null}

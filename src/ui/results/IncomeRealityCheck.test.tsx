@@ -84,6 +84,7 @@ function reportStub(
     year: 2066 + index,
     age: 91 + index,
     shortfall: 10_462,
+    oneOffExpense: 0,
   }));
 
   return {

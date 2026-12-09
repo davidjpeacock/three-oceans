@@ -41,5 +41,11 @@ export function shortfallStatus(
     sentence = copy.countOf(target, count, drawdownYears, age);
   }
 
-  return `${sentence} ${copy.endsAt(format.money(report.endingBalance))}`;
+  const oneOff = report.firstShortfall?.oneOffExpense ?? 0;
+  const cause =
+    oneOff > 0.005
+      ? ` ${copy.oneOffCause(format.money(oneOff))}`
+      : "";
+
+  return `${sentence}${cause} ${copy.endsAt(format.money(report.endingBalance))}`;
 }

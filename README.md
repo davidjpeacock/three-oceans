@@ -26,7 +26,8 @@ and published from a tag-triggered GitHub Pages workflow.
   Eligibility and contribution room are user assertions, not calculations.
 - **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, DC pension, TFSA,
   CPP/QPP, OAS, and defined-benefit pension cash flow, with the target stepped
-  down when a retirement debt is cleared.
+  down when a retirement debt is cleared and dated one-off retirement expenses
+  added to their containing year.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
   CRA minimums, and jurisdictional LIF maximums.

@@ -259,6 +259,22 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders a retirement expense row", () => {
+    const draft = draftFromScenario({
+      ...SAMPLE_SCENARIO,
+      oneOffExpenses: [
+        { id: "x_1", date: "2040-06-15", amount: 12_000, label: "Roof" },
+      ],
+    });
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByRole("heading", { name: "One-off retirement expenses" }),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Roof")).toBeInTheDocument();
+    expect(screen.getByLabelText("Label (optional)")).toHaveValue("Roof");
+  });
+
   it("uses the date picker help for dated cash flows", () => {
     renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
