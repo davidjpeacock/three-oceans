@@ -61,7 +61,7 @@
   position: absolute;
   top: calc(100% + 0.45rem);
   left: 0;
-  z-index: 30;
+  z-index: 40;
   width: min(20rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 6rem);
   overflow-y: auto;
