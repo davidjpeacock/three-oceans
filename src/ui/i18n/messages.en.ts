@@ -208,7 +208,9 @@ export const en = {
           "The pre-retirement growth path before drawdown begins.",
       },
     ],
-    back: "Back",
+    openCompact: "Model",
+    close: "Close",
+    closeAria: "Close the model scope",
   },
   planStatus: {
     notAutosaved: "Not autosaved yet.",

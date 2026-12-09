@@ -324,25 +324,57 @@ describe("App", () => {
     print.mockRestore();
   });
 
-  it("opens the model scope from the footer and returns to the plan", () => {
+  it("opens the model scope from the header and keeps the plan underneath", () => {
     renderApp();
 
-    fireEvent.click(screen.getByRole("button", { name: "What the model does" }));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "What the model does" })[0]!,
+    );
 
     expect(
+      screen.getByRole("dialog", {
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "What Three Oceans does — and doesn't do",
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "What it does not model" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
-
-    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(
       screen.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close the model scope" }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the model scope from the footer", () => {
+    renderApp();
+
+    fireEvent.click(
+      within(screen.getByRole("contentinfo")).getByRole("button", {
+        name: "What the model does",
+      }),
+    );
+
+    expect(
+      screen.getByRole("dialog", {
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "What it does not model" }),
     ).toBeInTheDocument();
   });
 
@@ -356,8 +388,7 @@ describe("App", () => {
     );
 
     expect(
-      screen.getByRole("heading", {
-        level: 1,
+      screen.getByRole("dialog", {
         name: "What Three Oceans does — and doesn't do",
       }),
     ).toBeInTheDocument();

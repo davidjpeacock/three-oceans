@@ -135,7 +135,9 @@ test.describe("mobile header", () => {
     await page.getByRole("button", { name: "Plans", exact: true }).click();
     const newPlan = page.getByRole("button", { name: /^New plan/ });
     const editPlan = page.getByRole("button", { name: /^Edit plan/ });
-    const savedPlan = page.getByRole("button", { name: /Your saved plan/ });
+    const savedPlan = page.getByRole("button", {
+      name: /Public-sector pension A defined-benefit pension/,
+    });
     await expect(savedPlan).toHaveAttribute("aria-current", "page");
 
     const [newBox, editBox, savedBox] = await Promise.all([
@@ -167,7 +169,7 @@ test.describe("mobile header", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Your retirement plan",
+        name: "Public-sector pension",
       }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /^Edit plan/ })).toHaveCount(

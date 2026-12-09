@@ -293,7 +293,9 @@ export const fr: Messages = {
           "La trajectoire de croissance avant la retraite, avant le début du décaissement.",
       },
     ],
-    back: "Retour",
+    openCompact: "Modèle",
+    close: "Fermer",
+    closeAria: "Fermer la portée du modèle",
   },
   planStatus: {
     notAutosaved: "Pas encore enregistré automatiquement.",

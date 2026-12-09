@@ -203,9 +203,25 @@ export function AppShell({
           {messages.shell.brandTagline}
         </span>
 
-        {primaryNav ? (
+        {primaryNav || onOpenAbout ? (
           <div className={`${styles.primaryNavSlot} screen-only`}>
             {primaryNav}
+            {onOpenAbout ? (
+              <button
+                type="button"
+                className={styles.modelNav}
+                aria-haspopup="dialog"
+                aria-label={messages.footer.model}
+                onClick={onOpenAbout}
+              >
+                <span className={styles.modelNavFull}>
+                  {messages.footer.model}
+                </span>
+                <span className={styles.modelNavCompact} aria-hidden="true">
+                  {messages.about.openCompact}
+                </span>
+              </button>
+            ) : null}
           </div>
         ) : null}
 
