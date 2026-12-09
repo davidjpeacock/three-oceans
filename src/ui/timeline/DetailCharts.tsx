@@ -19,6 +19,7 @@ import { drawdownAccountLabel } from "./accountLabel";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartTooltipContent } from "./ChartTooltipContent";
 import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./DetailCharts.module.css";
 
@@ -77,38 +78,21 @@ function DetailTooltip({
   ]
     .filter(Boolean)
     .join(" · ");
-  const rows = payload.filter((entry) => {
-    const value = Number(entry.value);
-    return Number.isFinite(value) && Math.abs(value) > 0.005;
-  });
+  const rows = payload
+    .filter((entry) => {
+      const value = Number(entry.value);
+      return Number.isFinite(value) && Math.abs(value) > 0.005;
+    })
+    .map((entry) => ({
+      key: String(entry.dataKey ?? entry.name),
+      name: String(entry.name ?? entry.dataKey ?? ""),
+      value: format.money(Number(entry.value)),
+      color: entry.color,
+    }));
 
   if (rows.length === 0 && !showEmpty) return null;
 
-  return (
-    <div className={styles.tooltip}>
-      {header ? <p className={styles.tooltipLabel}>{header}</p> : null}
-      {rows.map((entry) => (
-        <p
-          key={String(entry.dataKey ?? entry.name)}
-          className={styles.tooltipRow}
-        >
-          <span className={styles.tooltipName}>
-            <span
-              className={styles.tooltipSwatch}
-              style={
-                entry.color ? { backgroundColor: entry.color } : undefined
-              }
-              aria-hidden="true"
-            />
-            <span>{String(entry.name ?? entry.dataKey ?? "")}</span>
-          </span>
-          <span className={styles.tooltipValue}>
-            {format.money(Number(entry.value))}
-          </span>
-        </p>
-      ))}
-    </div>
-  );
+  return <ChartTooltipContent label={header} rows={rows} />;
 }
 
 /**
