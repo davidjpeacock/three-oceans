@@ -383,8 +383,10 @@ the same criterion checks the higher debt years and the lower ongoing years.
 - **Contributions:** every account's `monthlyContribution` is scaled by the same
   factor, preserving the mix. Bisection runs on the total monthly contribution
   from `current` to `100 × current` with `$1` precision. If the plan has no
-  contributions, or the cap does not meet the criterion, the report says
-  contributions alone cannot close the gap.
+  monthly contributions, there is no contribution mix to scale, so the report
+  says none are entered and points to the editor instead of inventing an
+  allocation. If the cap does not meet the criterion, the report says scaling
+  current contributions within the modelled cap does not close the gap.
 - **Return:** one nominal delta is added to every account's `annualReturn`,
   capped at `+10` percentage points and at the schema maximum of 100%. Bisection
   runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not

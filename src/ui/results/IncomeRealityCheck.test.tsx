@@ -181,7 +181,7 @@ describe("IncomeRealityCheck", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("reports the shortfall years and the contribution fallback", () => {
+  it("reports the shortfall years and the no-contribution prompt", () => {
     const { view } = renderFor(
       customScenario({ balance: 100_000, target: 50_000, annualReturn: 0.03 }),
     );
@@ -198,7 +198,9 @@ describe("IncomeRealityCheck", () => {
           );
     expect(screen.getByText(expected)).toBeInTheDocument();
     expect(
-      screen.getAllByText(/Contributions alone cannot close the gap/i).length,
+      screen.getAllByText(
+        /No monthly contributions are entered. Add a monthly contribution/i,
+      ).length,
     ).toBeGreaterThan(0);
   });
 
