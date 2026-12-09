@@ -288,7 +288,6 @@ export const en = {
           "The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.",
       },
     ],
-    openCompact: "Model",
     close: "Close",
     closeAria: "Close the model scope",
   },

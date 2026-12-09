@@ -359,6 +359,33 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the model scope from the mobile More panel", () => {
+    useMobileViewport();
+    renderApp();
+
+    const more = document.querySelector<HTMLButtonElement>(
+      'button[aria-controls="header-actions"]',
+    );
+    const panel = document.getElementById("header-actions");
+    if (!more || !panel) throw new Error("missing More panel");
+    fireEvent.click(more);
+    const modelButton = panel.querySelector<HTMLButtonElement>(
+      'button[aria-haspopup="dialog"]',
+    );
+    if (!modelButton) throw new Error("missing model-scope action");
+    fireEvent.click(modelButton);
+
+    expect(
+      screen.getByRole("dialog", {
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close the model scope" }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("opens the model scope from the footer", () => {
     renderApp();
 
