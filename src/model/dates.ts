@@ -37,6 +37,11 @@ export function formatYearMonth(year: number, month: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
 }
 
+/** The `YYYY-MM` key for a `YYYY-MM-DD` date string. */
+export function monthKey(date: string): string {
+  return date.slice(0, 7);
+}
+
 export function formatLocalDate(
   year: number,
   month: number,

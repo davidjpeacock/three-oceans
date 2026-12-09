@@ -41,7 +41,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.schemaVersion).toBe(5);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -178,7 +178,7 @@ describe("home purchases and transfers", () => {
     scenario.homePurchases = [
       {
         id: "h_1",
-        date: "2027-06",
+        date: "2027-06-01",
         program: "HBP",
         account: "a_1",
         amount: 60_000,
@@ -186,7 +186,7 @@ describe("home purchases and transfers", () => {
       },
       {
         id: "h_2",
-        date: "2027-06",
+        date: "2027-06-01",
         program: "FHSA",
         account: "a_2",
         amount: 40_000,
@@ -195,7 +195,7 @@ describe("home purchases and transfers", () => {
     scenario.transfers = [
       {
         id: "t_1",
-        date: "2028-01",
+        date: "2028-01-01",
         fromAccount: "a_2",
         toAccount: "a_1",
         amount: 10_000,
@@ -229,7 +229,7 @@ describe("home purchases and transfers", () => {
     scenario.homePurchases = [
       {
         id: "h_1",
-        date: "2027-06",
+        date: "2027-06-01",
         program: "HBP",
         account: "a_1",
         amount: 10_000,
@@ -250,7 +250,7 @@ describe("home purchases and transfers", () => {
     scenario.transfers = [
       {
         id: "t_1",
-        date: "2027-06",
+        date: "2027-06-01",
         fromAccount: "a_1",
         toAccount: "a_1",
         amount: 1000,
@@ -339,7 +339,7 @@ describe("validation", () => {
       account({ id: "a_1", type: "TFSA" }),
     ];
     scenario.events = [
-      { id: "e_1", date: "2027-03", amount: 1000, account: "missing" },
+      { id: "e_1", date: "2027-03-01", amount: 1000, account: "missing" },
     ];
 
     const result = validateScenario(scenario);
@@ -353,12 +353,12 @@ describe("validation", () => {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.schemaVersion).toBe(5);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 5 }),
+      migrate({ ...baseScenario(), schemaVersion: 6 }),
     ).toThrow(ScenarioMigrationError);
   });
 
@@ -371,7 +371,7 @@ describe("migration chain", () => {
     delete legacy["homePurchases"];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.schemaVersion).toBe(5);
     expect(scenario.transfers).toEqual([]);
     expect(scenario.homePurchases).toEqual([]);
   });
@@ -383,8 +383,49 @@ describe("migration chain", () => {
     legacy["schemaVersion"] = 3;
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.schemaVersion).toBe(5);
     expect(scenario.accounts).toEqual([]);
+  });
+
+  it("migrates version 4 month-only one-off dates to the first day", () => {
+    const legacy = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    legacy["schemaVersion"] = 4;
+    legacy["events"] = [
+      { id: "e_1", date: "2027-03", amount: 1000, account: "a_1" },
+    ];
+    legacy["debts"] = {
+      ...(legacy["debts"] as Record<string, unknown>),
+      lumpSums: [
+        { id: "ls_1", date: "2027-04", amount: 500, target: null },
+      ],
+    };
+    legacy["transfers"] = [
+      {
+        id: "t_1",
+        date: "2027-05",
+        fromAccount: "a_1",
+        toAccount: "a_2",
+        amount: 100,
+      },
+    ];
+    legacy["homePurchases"] = [
+      {
+        id: "h_1",
+        date: "2027-06",
+        program: "FHSA",
+        account: "a_3",
+        amount: 1000,
+      },
+    ];
+
+    const scenario = migrate(legacy);
+    expect(scenario.schemaVersion).toBe(5);
+    expect(scenario.events[0]?.date).toBe("2027-03-01");
+    expect(scenario.debts.lumpSums[0]?.date).toBe("2027-04-01");
+    expect(scenario.transfers[0]?.date).toBe("2027-05-01");
+    expect(scenario.homePurchases[0]?.date).toBe("2027-06-01");
   });
 
   it("migrates version 1 by dropping the unused formatting locale", () => {
@@ -394,7 +435,7 @@ describe("migration chain", () => {
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(4);
+    expect(scenario.schemaVersion).toBe(5);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 

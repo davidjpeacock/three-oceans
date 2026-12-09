@@ -176,7 +176,7 @@ describe("home-purchase property invariants", () => {
                 : [
                     {
                       id: "t1",
-                      date: "2026-06",
+                      date: "2026-06-01",
                       fromAccount: "fhsa",
                       toAccount: "rrsp",
                       amount,

@@ -34,7 +34,7 @@ export type NewScenarioIdentity = {
  */
 export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     updatedAt: identity.updatedAt,
     settings: { ...DEFAULT_SETTINGS },
     you: {

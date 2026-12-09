@@ -4,6 +4,7 @@ import type {
 } from "../schema/scenario";
 import type { ProjectionResult } from "./projection";
 import { entersDrawdown } from "./inclusion";
+import { monthKey } from "./dates";
 import { parseLocalDate, projectionStartMonth } from "./parse";
 import { planSchedule } from "./schedule";
 import {
@@ -372,8 +373,8 @@ export function buildHomeModel(
 
   scenario.homePurchases.forEach((purchase) => {
     accounts.add(purchase.account);
-    addFlow(flows, purchase.date, purchase.account, -purchase.amount);
-    if (purchase.date.slice(0, 7) < startYm) {
+    addFlow(flows, monthKey(purchase.date), purchase.account, -purchase.amount);
+    if (monthKey(purchase.date) < startYm) {
       problems.push({
         path: "homePurchases",
         message:
@@ -382,7 +383,7 @@ export function buildHomeModel(
         params: { date: purchase.date },
       });
     }
-    if (drawdownYm && purchase.date >= drawdownYm) {
+    if (drawdownYm && monthKey(purchase.date) >= drawdownYm) {
       problems.push({
         path: "homePurchases",
         message:
@@ -488,8 +489,8 @@ export function buildHomeModel(
   const transfers: HomeTransfer[] = scenario.transfers.map((transfer) => {
     accounts.add(transfer.fromAccount);
     accounts.add(transfer.toAccount);
-    addFlow(flows, transfer.date, transfer.fromAccount, -transfer.amount);
-    addFlow(flows, transfer.date, transfer.toAccount, transfer.amount);
+    addFlow(flows, monthKey(transfer.date), transfer.fromAccount, -transfer.amount);
+    addFlow(flows, monthKey(transfer.date), transfer.toAccount, transfer.amount);
     return {
       id: transfer.id,
       date: transfer.date,
@@ -500,7 +501,7 @@ export function buildHomeModel(
     };
   });
   scenario.transfers.forEach((transfer) => {
-    if (transfer.date.slice(0, 7) < startYm) {
+    if (monthKey(transfer.date) < startYm) {
       problems.push({
         path: "transfers",
         message:
@@ -509,7 +510,7 @@ export function buildHomeModel(
         params: { date: transfer.date },
       });
     }
-    if (drawdownYm && transfer.date >= drawdownYm) {
+    if (drawdownYm && monthKey(transfer.date) >= drawdownYm) {
       problems.push({
         path: "transfers",
         message:
@@ -578,7 +579,7 @@ function balanceBeforeHomeFlow(
   accountId: string,
   ym: string,
 ): number {
-  const index = projection.ymIndex.get(ym);
+  const index = projection.ymIndex.get(monthKey(ym));
   if (index === undefined) return 0;
   const month = projection.months[index];
   if (!month) return 0;

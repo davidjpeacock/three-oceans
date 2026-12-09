@@ -396,8 +396,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }, []);
 
   const evaluation = useMemo(
-    () => (draft ? evaluateDraft(draft, messages) : null),
-    [draft, messages],
+    () => (draft ? evaluateDraft(draft, messages, currentToday) : null),
+    [draft, messages, currentToday],
   );
 
   const savedScenario = evaluation?.scenario ?? null;

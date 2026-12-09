@@ -22,7 +22,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -107,7 +107,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       events: [
         {
           id: "e_inheritance",
-          date: "2029-06",
+          date: "2029-06-01",
           amount: 25000,
           account: "a_rrsp",
         },
@@ -122,7 +122,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -199,7 +199,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -254,7 +254,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -314,7 +314,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -383,7 +383,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A mortgage still being paid after retirement, so the target is higher until it clears.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -451,7 +451,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -511,7 +511,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -574,7 +574,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       transfers: [
         {
           id: "t_fhsa_to_rrsp",
-          date: "2027-02",
+          date: "2027-02-01",
           fromAccount: "a_fhsa",
           toAccount: "a_rrsp",
           amount: 5000,
@@ -583,7 +583,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       homePurchases: [
         {
           id: "h_hbp",
-          date: "2027-05",
+          date: "2027-05-01",
           program: "HBP",
           account: "a_rrsp",
           amount: 35000,
@@ -591,7 +591,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "h_fhsa",
-          date: "2027-05",
+          date: "2027-05-01",
           program: "FHSA",
           account: "a_fhsa",
           amount: 40000,
@@ -605,7 +605,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A late first home funded by an FHSA and a $60,000 HBP withdrawal, with the repayments overlapping an early retirement and a larger RRSP/TFSA portfolio.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {
@@ -668,7 +668,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       transfers: [
         {
           id: "t_fhsa_to_rrsp",
-          date: "2027-02",
+          date: "2027-02-01",
           fromAccount: "a_fhsa",
           toAccount: "a_rrsp",
           amount: 5000,
@@ -677,7 +677,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       homePurchases: [
         {
           id: "h_hbp",
-          date: "2027-05",
+          date: "2027-05-01",
           program: "HBP",
           account: "a_rrsp",
           amount: 60000,
@@ -685,7 +685,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         },
         {
           id: "h_fhsa",
-          date: "2027-05",
+          date: "2027-05-01",
           program: "FHSA",
           account: "a_fhsa",
           amount: 40000,
@@ -699,7 +699,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 4,
+      schemaVersion: 5,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       you: {

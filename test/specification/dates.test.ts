@@ -8,6 +8,7 @@ import {
   isBornJanuaryFirst,
   isValidLocalDate,
   localDate,
+  monthKey,
   monthsBetween,
   turnedAgeForYear,
   yearMonth,
@@ -18,6 +19,10 @@ import {
 } from "../../src/model/parse";
 
 describe("date helpers", () => {
+  it("takes the month key from a full date", () => {
+    expect(monthKey("2026-02-15")).toBe("2026-02");
+  });
+
   it("normalizes month arithmetic across year boundaries", () => {
     expect(addMonths(yearMonth(2026, 1), 1).ym).toBe("2026-02");
     expect(addMonths(yearMonth(2026, 12), 1).ym).toBe("2027-01");

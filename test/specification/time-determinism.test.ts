@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { validateDatedFlows } from "../../src/model/dated-flows";
 import { buildDebtModel } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { firstDrawdownYear, yearMonth } from "../../src/model/dates";
@@ -94,6 +95,109 @@ function modelFiles(dir: string): string[] {
   });
 }
 
+
+describe("dated one-off amounts", () => {
+  it("applies an event in its containing month regardless of the day", () => {
+    const first = scenario({
+      events: [
+        { id: "e_1", date: "2028-06-01", amount: 15000, account: "a_1" },
+      ],
+    });
+    const middle = scenario({
+      events: [
+        { id: "e_1", date: "2028-06-15", amount: 15000, account: "a_1" },
+      ],
+    });
+    expect(deterministicOutput(middle, TODAY)).toBe(
+      deterministicOutput(first, TODAY),
+    );
+  });
+
+  it("warns and omits an event before the projection starts", () => {
+    const input = scenario({
+      events: [
+        { id: "e_1", date: "2026-01-15", amount: 15000, account: "a_1" },
+      ],
+    });
+    const problems = validateDatedFlows(input, TODAY);
+    expect(problems.map((problem) => problem.code)).toContain(
+      "eventOutsideProjection",
+    );
+    const withEvent = buildProjection(input, TODAY).months.map(
+      (month) => month.balances,
+    );
+    const withoutEvent = buildProjection(scenario(), TODAY).months.map(
+      (month) => month.balances,
+    );
+    expect(withEvent).toEqual(withoutEvent);
+  });
+
+  it("applies a lump sum in its containing month regardless of the day", () => {
+    const base = scenario();
+    const debts = {
+      ...base.debts,
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 10000,
+          minPayment: 100,
+          rate: 0.12,
+        },
+      ],
+    };
+    const first: Scenario = {
+      ...base,
+      debts: {
+        ...debts,
+        lumpSums: [
+          { id: "ls_1", date: "2026-03-01", amount: 1000, target: null },
+        ],
+      },
+    };
+    const middle: Scenario = {
+      ...base,
+      debts: {
+        ...debts,
+        lumpSums: [
+          { id: "ls_1", date: "2026-03-20", amount: 1000, target: null },
+        ],
+      },
+    };
+    expect(buildDebtModel(middle, TODAY).rows).toEqual(
+      buildDebtModel(first, TODAY).rows,
+    );
+  });
+
+  it("warns and excludes a lump sum after the debt is repaid", () => {
+    const base = scenario();
+    const input: Scenario = {
+      ...base,
+      debts: {
+        ...base.debts,
+        loans: [
+          {
+            id: "l_1",
+            name: "Loan",
+            balance: 1000,
+            minPayment: 1000,
+            rate: 0,
+          },
+        ],
+        lumpSums: [
+          { id: "ls_1", date: "2030-01-01", amount: 5000, target: null },
+        ],
+      },
+    };
+    const debt = buildDebtModel(input, TODAY);
+    expect(debt.totalWindfallUnapplied).toBe(5000);
+    expect(debt.unappliedLumpSums[0]?.reason).toBe("afterPayoff");
+    expect(validateDatedFlows(input, TODAY).map((problem) => problem.code)).toContain(
+      "lumpSumOutsideSimulation",
+    );
+  });
+});
+
 describe("clock and timezone determinism", () => {
   it("produces identical output under Toronto, UTC, and Tokyo", () => {
     const input = scenario({
@@ -102,7 +206,7 @@ describe("clock and timezone determinism", () => {
         account("a_2", 80000, { type: "TFSA", retirement: true }),
       ],
       events: [
-        { id: "e_1", date: "2028-06", amount: 15000, account: "a_1" },
+        { id: "e_1", date: "2028-06-01", amount: 15000, account: "a_1" },
       ],
     });
     const original = process.env.TZ;
@@ -185,7 +289,7 @@ describe("clock boundary fixtures", () => {
       scenario({
         accounts: [account("a_1", 1000, { annualReturn: 0 })],
         events: [
-          { id: "e_1", date: "2026-06", amount: 500, account: "a_1" },
+          { id: "e_1", date: "2026-06-01", amount: 500, account: "a_1" },
         ],
       }),
       "2026-06-15",
@@ -194,7 +298,7 @@ describe("clock boundary fixtures", () => {
       scenario({
         accounts: [account("a_1", 1000, { annualReturn: 0 })],
         events: [
-          { id: "e_1", date: "2026-07", amount: 500, account: "a_1" },
+          { id: "e_1", date: "2026-07-01", amount: 500, account: "a_1" },
         ],
       }),
       "2026-06-15",

@@ -147,10 +147,12 @@ instead.
 
 ### Dated contributions and withdrawals
 
-The form labels these as **dated amounts**. They are stored as `YYYY-MM` with an
-amount and an account id. Positive amounts are contributions; negative amounts
-are withdrawals. Amounts dated in the month before projection starts do not
-appear in the first projection row.
+The form labels these as **dated amounts**. They are stored as a calendar date
+(`YYYY-MM-DD`) with an amount and an account id. Positive amounts are
+contributions; negative amounts are withdrawals. The model applies the amount in
+the containing month; the day is stored for reference but does not change the
+monthly growth calculation. An amount dated before projection starts or after
+the accumulation phase is saved, shown as a warning, and not applied.
 
 ### Home purchases and transfers
 
@@ -180,7 +182,7 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
 | **Rollover enabled** | Send freed minimums/top-up to investments once debts are paid off. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
-| **Debt lump sums** | Dated amount, optionally targeted at a specific loan. |
+| **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
 
 Debt is shown in a separate panel and chart. It is not merged into the portfolio
 balance line. When a loan remains outstanding during drawdown, the retirement target
@@ -188,7 +190,10 @@ includes that year's actual debt payments, so ordinary lifestyle spending can
 stay level until the debt is cleared. The target steps down in January after the
 debt-free month; a mid-year payoff carries only the payments made in that year.
 If debt remains through plan end, the lower phase does not start. The debt
-ordering, minimums, top-up, lump sums, and rollover rules are unchanged.
+ordering, minimums, top-up, lump sums, and rollover rules are unchanged. When
+lump sums are entered, the debt panel shows the scheduled total, the applied
+amount, and the amount that never applies because its date falls outside the
+simulation.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**

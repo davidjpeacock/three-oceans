@@ -724,6 +724,26 @@ export function DebtPanel({
           </p>
           <p className={styles.metricSub}>{copy.atPayoff}</p>
         </div>
+        {view.scenario.debts.lumpSums.length > 0 ? (
+          <div className={styles.metric}>
+            <p className={styles.metricLabel}>{copy.lumpSums}</p>
+            <p className={styles.metricValue}>
+              {format.money(view.debt.totalWindfallScheduled)}
+            </p>
+            <p className={styles.metricSub}>
+              {copy.lumpSumsApplied(
+                format.money(view.debt.totalWindfallApplied),
+              )}
+            </p>
+            {view.debt.totalWindfallUnapplied > 0.005 ? (
+              <p className={styles.metricSub}>
+                {copy.lumpSumsUnapplied(
+                  format.money(view.debt.totalWindfallUnapplied),
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <LoanTable

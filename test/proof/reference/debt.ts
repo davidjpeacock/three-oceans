@@ -95,10 +95,12 @@ export function referenceDebt(
   let totalWindfallScheduled = 0;
   lumpSums.forEach((entry) => {
     const amount = Math.max(0, entry.amount);
-    if (!/^\d{4}-\d{2}$/.test(entry.date) || amount <= 0) return;
-    const list = entries.get(entry.date) ?? [];
+    const match = /^(\d{4}-\d{2})(?:-\d{2})?$/.exec(entry.date);
+    if (!match || amount <= 0) return;
+    const ym = match[1] ?? "";
+    const list = entries.get(ym) ?? [];
     list.push({ ...entry, amount });
-    entries.set(entry.date, list);
+    entries.set(ym, list);
     totalWindfallScheduled += amount;
   });
 

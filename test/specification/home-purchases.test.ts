@@ -286,7 +286,7 @@ describe("FHSA and transfers", () => {
         transfers: [
           {
             id: "t1",
-            date: "2026-06",
+            date: "2026-06-01",
             fromAccount: "fhsa",
             toAccount: "rrsp",
             amount: 40_000,
@@ -364,7 +364,7 @@ describe("projection integration", () => {
       events: [
         {
           id: "e1",
-          date: "2044-06",
+          date: "2044-06-01",
           amount: -60_000,
           account: "rrsp",
         },
@@ -402,7 +402,7 @@ describe("projection integration", () => {
       transfers: [
         {
           id: "t1",
-          date: "2026-06",
+          date: "2026-06-01",
           fromAccount: "fhsa",
           toAccount: "rrsp",
           amount: 40_000,

@@ -1,8 +1,25 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** v4 dated one-off flows stored a month; v5 stores the first day of it. */
+function withFirstOfMonth(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? `${value}-01` : value;
+}
+
+function mapDatedItems(value: unknown): unknown {
+  if (!Array.isArray(value)) return value;
+  return value.map((item) =>
+    isRecord(item) ? { ...item, date: withFirstOfMonth(item["date"]) } : item,
+  );
+}
 
 /**
  * One function per version. An input document is upgraded step by step until it
@@ -29,6 +46,23 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...input,
     schemaVersion: 4,
   }),
+  4: (input) => {
+    const debts = isRecord(input["debts"])
+      ? {
+          ...input["debts"],
+          lumpSums: mapDatedItems(input["debts"]["lumpSums"]),
+        }
+      : input["debts"];
+
+    return {
+      ...input,
+      schemaVersion: 5,
+      events: mapDatedItems(input["events"]),
+      transfers: mapDatedItems(input["transfers"]),
+      homePurchases: mapDatedItems(input["homePurchases"]),
+      debts,
+    };
+  },
 };
 
 export type MigrationProblemCode =
@@ -52,10 +86,6 @@ export class ScenarioMigrationError extends Error {
     this.code = code;
     this.params = params;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function migrate(input: unknown): Scenario {

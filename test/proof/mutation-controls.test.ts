@@ -312,7 +312,7 @@ const CONTROLS: MutationControl[] = [
         loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
         loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
       ];
-      const lumpSums = [{ date: "2026-02", amount: 2_000, target: "missing" }];
+      const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 2_000, target: "missing" }];
       const actual = simulateDebtPayoff(
         loans,
         "Avalanche",
@@ -461,7 +461,7 @@ const CONTROLS: MutationControl[] = [
             annualReturn: 0.12,
           }),
         ],
-        events: [{ id: "e_1", date: "2026-02", amount: -5_000, account: "a_1" }],
+        events: [{ id: "e_1", date: "2026-02-01", amount: -5_000, account: "a_1" }],
       });
       const actual =
         buildProjection(scenario, TODAY).months[0]?.balances.a_1 ?? 0;

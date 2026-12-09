@@ -251,7 +251,7 @@ describe("debt proof: conservation and cascade", () => {
       loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
       loan("l_2", { balance: 2_000, minPayment: 50, rate: 0.06 }),
     ];
-    const lumpSums = [{ date: "2026-02", amount: 3_000, target: "l_1" }];
+    const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 3_000, target: "l_1" }];
     const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
     const reference = referenceDebt(loans, "Avalanche", 0, lumpSums, TODAY);
 
@@ -270,7 +270,7 @@ describe("debt proof: conservation and cascade", () => {
       loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
       loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
     ];
-    const lumpSums = [{ date: "2026-02", amount: 2_000, target: "missing" }];
+    const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 2_000, target: "missing" }];
     const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
     const reference = referenceDebt(loans, "Avalanche", 0, lumpSums, TODAY);
 

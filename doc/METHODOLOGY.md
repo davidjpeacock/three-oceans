@@ -23,7 +23,10 @@ timezone.
   returned to the general pool. The remaining pool
   (`total minimums + monthly top-up + general lump sums − minimums paid`) is
   applied to the top-ranked active loan and cascades immediately when a loan is
-  settled.
+  settled. A lump sum is stored as a calendar date but applied in its containing
+  month. A sum before the simulation starts, after the final simulated month, or
+  when there are no active loans is retained but not applied; the model reports
+  the scheduled, applied, and unapplied totals.
 - **Rollover:** once every debt is paid off, `total minimums + monthly top-up` is
   added to investments from the payoff month onward.
   - `Proportional` / `Any` is the explicit "no target" choice. It first fills
@@ -56,6 +59,13 @@ timezone.
   home-purchase withdrawals, HBP repayments, and direct transfers are applied at
   the start of the month, with the balance floored at zero, before monthly
   growth. The home flows are described in §4.
+- **Dated one-off amounts:** account events, debt lump sums, transfers, and home
+  purchases store a full calendar date. The engine applies each amount in its
+  containing month; the day is retained for reference and does not change the
+  monthly growth, interest, or opening-balance calculations. A dated amount
+  outside the window the engine reads is retained and warned about rather than
+  rejected. The windows are the projection for account events, the debt
+  simulation for lump sums, and before drawdown for home flows.
 - **DC contributions:** a DC pension account adds its employee
   `monthlyContribution` and `employerMonthlyContribution` to the monthly flow.
   Both compound together and both appear in the account and portfolio cash-flow

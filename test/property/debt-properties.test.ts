@@ -30,6 +30,7 @@ const strategy = fc.constantFrom("Avalanche", "Snowball");
 const topUp = fc.integer({ min: 0, max: 2000 });
 const lumps = fc.array(
   fc.record({
+    id: fc.string({ minLength: 1, maxLength: 8 }),
     date: fc.constantFrom("2026-02", "2026-06", "2027-01"),
     amount: fc.integer({ min: 0, max: 50000 }),
     target: fc.constant(null),

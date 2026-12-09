@@ -380,11 +380,18 @@ export const en = {
         `Home purchases and transfers must happen before drawdown starts in ${year}.`,
       homeRetired:
         "Home purchases are modelled in the accumulation phase; this plan is already retired.",
+      eventOutsideProjection: (date: string) =>
+        `The dated amount in ${date} is outside the accumulation projection and is not applied.`,
+      lumpSumOutsideSimulation: (date: string) =>
+        `The lump sum in ${date} is not applied by the debt simulation.`,
+      expenseOutsideDrawdown: (date: string) =>
+        `The one-off expense in ${date} is outside the drawdown years and is not applied.`,
     },
     field: "Field",
     plan: "Plan",
     fields: {
       birthDate: "Birth date",
+      date: "Date",
       province: "Province",
       lifJurisdiction: "LIF jurisdiction",
       planStartAge: "Retirement age",
@@ -689,6 +696,9 @@ export const en = {
     interestPaid: "Interest paid",
     minimumsBalance: "Minimums-only balance",
     atPayoff: "At the payoff date",
+    lumpSums: "Lump sums",
+    lumpSumsApplied: (amount: string) => `${amount} applied`,
+    lumpSumsUnapplied: (amount: string) => `${amount} not applied`,
     loans: "Loans",
     loanTableCaption:
       "Each loan's starting balance, minimum payment, payoff date, and interest paid.",
@@ -745,6 +755,9 @@ export const en = {
   },
   results: {
     skipToSummary: "Skip to plan summary",
+    datedFlowWarningsTitle: "Dated amounts outside the model",
+    datedFlowWarningsIntro:
+      "These amounts are saved but not applied because their dates fall outside the period the model reads.",
     nav: {
       overview: "Overview",
       timeline: "Timeline",
@@ -1009,6 +1022,7 @@ export const en = {
       minPayment: "Minimum monthly payment",
       loanRate: "Interest rate (%)",
       month: "Month",
+      date: "Date",
       amount: "Amount",
       applyTo: "Apply to",
       pensionName: "Pension name",
@@ -1050,6 +1064,7 @@ export const en = {
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",
       month: "YYYY-MM. Applied in the selected month; days are not modelled.",
+      date: "The model applies the amount in the selected month; the day is stored for reference.",
       eventAmount: "Positive adds; negative withdraws.",
       eventAccount: "Choose the account this amount belongs to.",
       openedOn:

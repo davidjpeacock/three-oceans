@@ -116,7 +116,7 @@ describe("projection engine", () => {
       scenario({
         accounts: [account("a_1", { monthlyContribution: 0 })],
         events: [
-          { id: "e_1", date: "2026-02", amount: -5000, account: "a_1" },
+          { id: "e_1", date: "2026-02-01", amount: -5000, account: "a_1" },
         ],
       }),
       "2026-01-15",
@@ -133,7 +133,7 @@ describe("projection engine", () => {
     const result = buildProjection(
       scenario({
         accounts: [account("a_1", { monthlyContribution: 0, annualReturn: 0 })],
-        events: [{ id: "e_1", date: "2026-01", amount: 5000, account: "a_1" }],
+        events: [{ id: "e_1", date: "2026-01-01", amount: 5000, account: "a_1" }],
       }),
       "2026-01-15",
     );

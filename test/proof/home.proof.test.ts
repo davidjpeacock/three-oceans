@@ -132,7 +132,7 @@ describe("home proof: FHSA deadline", () => {
         homePurchases: [
           {
             id: "f_1",
-            date: "2026-06",
+            date: "2026-06-01",
             program: "FHSA",
             account: "a_fhsa",
             amount: 40_000,
@@ -169,7 +169,7 @@ describe("home proof: transfer conservation", () => {
         transfers: [
           {
             id: "t_1",
-            date: "2027-06",
+            date: "2027-06-01",
             fromAccount: "a_fhsa",
             toAccount: "a_rrsp",
             amount: 25_000,

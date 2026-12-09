@@ -13,6 +13,7 @@ import {
   type Scenario,
   type ValidationProblem,
 } from "../../schema/scenario";
+import { validateDatedFlows } from "../../model/dated-flows";
 import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
@@ -81,7 +82,7 @@ export type HomePurchaseDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 4;
+  schemaVersion: 5;
   updatedAt: string;
   identity: {
     birthDate: string;
@@ -222,8 +223,14 @@ const planDraftSchema = z
     // Drafts written before the schema bump still load; the candidate always
     // uses the current schema version.
     schemaVersion: z
-      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
-      .transform(() => 4 as const),
+      .union([
+        z.literal(1),
+        z.literal(2),
+        z.literal(3),
+        z.literal(4),
+        z.literal(5),
+      ])
+      .transform(() => 5 as const),
     updatedAt: text,
     identity: z
       .object({
@@ -293,7 +300,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 4,
+    schemaVersion: 5,
     updatedAt: nowIso,
     identity: {
       birthDate: "",
@@ -337,7 +344,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 4,
+    schemaVersion: 5,
     updatedAt: scenario.updatedAt,
     identity: {
       birthDate: scenario.you.birthDate,
@@ -557,7 +564,7 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     updatedAt: draft.updatedAt,
     settings: { currency: "CAD" },
     you: {
@@ -712,6 +719,7 @@ function friendlyIssueMessage(
 export function evaluateDraft(
   draft: PlanDraft,
   messages: Messages = en,
+  today?: string,
 ): FormEvaluation {
   const { candidate, errors: buildErrors } = buildCandidate(draft, messages);
   const parsed = scenarioSchema.safeParse(candidate);
@@ -743,10 +751,13 @@ export function evaluateDraft(
     ...(validation.ok ? [] : validation.errors),
   ]);
 
+  const modelWarnings =
+    today && errors.length === 0 ? validateDatedFlows(parsed.data, today) : [];
+
   return {
     scenario: errors.length === 0 ? parsed.data : null,
     errors,
-    warnings: validation.warnings,
+    warnings: [...validation.warnings, ...modelWarnings],
   };
 }
 

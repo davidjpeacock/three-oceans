@@ -203,7 +203,7 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(4);
+      expect(parsed.draft.schemaVersion).toBe(5);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);
       expect(parsed.draft.accounts[0]?.openedOn).toBe("");
@@ -239,7 +239,7 @@ describe("draft referential cleanup", () => {
     const draft = createBlankDraft(NOW);
     draft.debts.loans = [newLoanDraft("l_1")];
     draft.debts.lumpSums = [
-      { id: "dl_1", date: "2027-03", amount: "5000", target: "l_1" },
+      { id: "dl_1", date: "2027-03-01", amount: "5000", target: "l_1" },
     ];
 
     const next = removeLoanFromDraft(draft, "l_1");
