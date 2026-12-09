@@ -923,7 +923,7 @@ export const fr: Messages = {
     income: "Revenu",
     noExtraContributions: "Aucune cotisation mensuelle supplémentaire n'est nécessaire.",
     noContributions:
-      "Les cotisations seules ne peuvent pas combler l'écart : le plan n'a aucune cotisation mensuelle à augmenter.",
+      "Aucune cotisation mensuelle n'est inscrite. Ajoutez une cotisation mensuelle dans l'éditeur du plan pour modéliser l'écart.",
     contributionsCapped:
       "Augmenter les cotisations actuelles dans la limite modélisée ne comble pas l'écart.",
     addMonthly: (extra: string, total: string) =>

@@ -506,7 +506,7 @@ export const en = {
     income: "Income",
     noExtraContributions: "No additional monthly contributions are needed.",
     noContributions:
-      "Contributions alone cannot close the gap: the plan has no monthly contributions to scale.",
+      "No monthly contributions are entered. Add a monthly contribution in the plan editor to model the gap.",
     contributionsCapped:
       "Scaling current contributions within the modelled cap does not close the gap.",
     addMonthly: (extra: string, total: string) =>
