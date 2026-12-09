@@ -29,6 +29,21 @@ function payoffOrder(
 }
 
 describe("sample scenarios", () => {
+  const EXPECTED_OUTCOMES: Readonly<Record<string, boolean>> = {
+    "public-sector-pension": true,
+    "renter-car-loan": true,
+    "modest-income-renter": true,
+    "tfsa-only-saver": true,
+    "early-retirement-bridge": true,
+    "late-starter": false,
+    "lira-job-change": false,
+    "retiring-with-mortgage": true,
+    "already-retired": true,
+    "first-home-purchase": true,
+    "first-home-near-retirement": false,
+    "workplace-dc-pension": true,
+  };
+
   it("round-trips every sample through the schema", () => {
     for (const sample of SAMPLE_SCENARIOS) {
       const roundTripped = scenarioSchema.parse(
@@ -39,7 +54,20 @@ describe("sample scenarios", () => {
     }
   });
 
-  it("models a modest-income renter that needs a contribution top-up", () => {
+  it("keeps the sample outcomes intentional", () => {
+    for (const sample of SAMPLE_SCENARIOS) {
+      if (sample.scenario.assumptions.desiredAfterTaxIncome <= 0) continue;
+      expect(EXPECTED_OUTCOMES).toHaveProperty(sample.id);
+
+      const report = buildCapacityReport(sample.scenario, TODAY);
+      expect(report, sample.id).not.toBeNull();
+      expect(report?.meetsTarget, sample.id).toBe(
+        EXPECTED_OUTCOMES[sample.id],
+      );
+    }
+  });
+
+  it("models a modest-income renter that meets a frugal target", () => {
     const sample = SAMPLE_SCENARIOS.find(
       (entry) => entry.id === "modest-income-renter",
     );
@@ -50,12 +78,9 @@ describe("sample scenarios", () => {
     if (!report) throw new Error("missing capacity report");
 
     expect(report.hasTarget).toBe(true);
-    expect(report.meetsTarget).toBe(false);
-    expect(report.shortfalls.length).toBeGreaterThan(0);
-    expect(report.contributions.hasContributions).toBe(true);
-    expect(report.contributions.reachable).toBe(true);
-    expect(report.contributions.extraMonthly).toBeGreaterThan(0);
-    expect(report.sustainableIncome).toBeLessThan(report.targetIncome);
+    expect(report.meetsTarget).toBe(true);
+    expect(report.shortfalls).toEqual([]);
+    expect(report.sustainableIncome).toBeGreaterThan(report.targetIncome);
   });
 
   it("models a TFSA-only plan through the bridge to CPP and OAS", () => {
@@ -177,7 +202,10 @@ describe("sample scenarios", () => {
     if (!sample) throw new Error("missing workplace-dc-pension sample");
 
     const projection = buildProjection(sample.scenario, TODAY);
-    expect(projection.openingBalances["a_dc"] ?? 0).toBeGreaterThan(260_000);
+    expect(projection.openingBalances["a_dc"] ?? 0).toBeGreaterThan(370_000);
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report?.meetsTarget).toBe(true);
 
     const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
     const dcAccounts = drawdown.accounts.filter(
@@ -217,6 +245,11 @@ describe("sample scenarios", () => {
       Number(drawdown.rows[0]?.values["series.targetNet"] ?? 0),
     ).toBeGreaterThan(sample.scenario.assumptions.desiredAfterTaxIncome);
     expect(home.problems).toEqual([]);
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report?.meetsTarget).toBe(false);
+    expect(report?.shortfalls.length).toBeGreaterThan(0);
+    expect(report?.firstShortfall?.age).toBe(84);
   });
 
   it("opens the already-retired sample from today's balances", () => {
@@ -252,7 +285,7 @@ describe("sample scenarios", () => {
     expect(drawdown.firstDrawdownCalendarYear).toBe(2027);
     expect(drawdown.rows).toHaveLength(18);
     expect(drawdown.rows[0]?.values["account.a_rrif.startBalance"]).toBe(
-      480000,
+      690000,
     );
     expect(drawdown.rows[0]?.values["account.a_tfsa.startBalance"]).toBe(
       90000,
@@ -260,6 +293,9 @@ describe("sample scenarios", () => {
     expect(timeline.rows.every((row) => row.resolution === "annual")).toBe(
       true,
     );
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report?.meetsTarget).toBe(true);
   });
 
   it("models a mortgage that outlives retirement and then steps down", () => {

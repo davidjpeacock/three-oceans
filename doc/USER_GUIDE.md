@@ -36,11 +36,16 @@ pension** sample shows employee and employer contributions, a locked LIF
 conversion, and a partial unlock.
 
 Three lower-income or bridge samples fill out the gallery: **Modest-income
-renter** shows a small RRSP/TFSA that needs a contribution top-up, **TFSA-only
-saver** retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge**
-retires at 58 and bridges to CPP and OAS. The public-sector sample includes a
-dated roof expense, and the mortgage sample includes a debt lump sum, so the
-current one-off and lump-sum surfaces are visible without adding a field. The header is the main navigation:
+renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
+retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retires
+at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
+expense, and the mortgage sample includes a debt lump sum, so the current
+one-off and lump-sum surfaces are visible without adding a field. **LIRA across
+a job change**, **Late starter, catch-up saver**, and **First home near
+retirement** intentionally fall short; their results show the gap and what would
+close it.
+
+The header is the main navigation:
 
 - **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
   plan** when one exists, then the **Sample scenarios** list and **Browse all
@@ -415,7 +420,7 @@ rules.
 - **TFSA:** A tax-free savings account. Contributions and withdrawals are not taxable income; the retirement-intent flag controls whether it enters drawdown.
 - **FHSA:** A first-home savings account. A qualifying withdrawal is tax-free; the account is projection-only and must be transferred or withdrawn before drawdown.
 - **Non-Registered:** A taxable account. It is projected before retirement but is not part of drawdown, and its capital gains, dividends, and interest are not taxed.
-- **HBP:** The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income.
+- **HBP:** The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income. After 71, the remaining balance is taxable income but not spendable cash; the drawdown covers the resulting tax.
 - **Qualifying withdrawal:** An FHSA withdrawal that meets the home-purchase conditions. The app treats the entered withdrawal as qualifying; it does not test eligibility.
 - **Repayment and taxable shortfall:** The HBP repayment, and the part of the required minimum that is not repaid and is added to taxable income.
 - **Drawdown:** The retirement years when the plan spends portfolio and pension income.

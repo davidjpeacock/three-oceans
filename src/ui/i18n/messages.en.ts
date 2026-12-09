@@ -20,7 +20,7 @@ export const en = {
     "modest-income-renter": {
       name: "Modest-income renter",
       description:
-        "A small RRSP and TFSA, CPP and OAS, and no home or debt; the target needs a steady top-up.",
+        "A small RRSP and TFSA, CPP and OAS, and no home or debt; a frugal target the plan can meet.",
     },
     "tfsa-only-saver": {
       name: "TFSA-only saver",
@@ -40,12 +40,12 @@ export const en = {
     "late-starter": {
       name: "Late starter, catch-up saver",
       description:
-        "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
+        "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt; the plan falls just short at the end.",
     },
     "lira-job-change": {
       name: "LIRA across a job change",
       description:
-        "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
+        "A locked-in pension from a former employer, a new RRSP, and a small TFSA; the target is not met and the report shows the gap.",
     },
     "workplace-dc-pension": {
       name: "Workplace DC pension",
@@ -70,7 +70,7 @@ export const en = {
     "first-home-near-retirement": {
       name: "First home near retirement",
       description:
-        "A late first home funded by an FHSA and a $60,000 HBP withdrawal, with the repayments overlapping an early retirement and a larger RRSP/TFSA portfolio.",
+        "A late first home funded by an FHSA and a $60,000 HBP withdrawal; the repayments overlap an early retirement and the plan falls short.",
     },
   } as Readonly<Record<string, SampleCopy>>,
   meta: {
