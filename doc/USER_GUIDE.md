@@ -5,8 +5,9 @@ view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
 The model is single-person: one birthdate, one province, and one set of accounts,
-debts, and pensions. It does not model couples, joint accounts, or a second
-income.
+debts, and pensions. The saved plan uses a household shape with one person; a
+two-person plan is rejected until household modelling lands. It does not model
+couples, joint accounts, or a second income.
 
 ## Language and formatting
 
@@ -437,7 +438,7 @@ rules.
 - **OAS:** Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.
 - **GIS:** The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
-- **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled yet.
+- **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
 - **Lump sum and rollover:** A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.
