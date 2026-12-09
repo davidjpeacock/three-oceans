@@ -15,7 +15,7 @@ export const fr: Messages = {
     "modest-income-renter": {
       name: "Locataire à revenu modeste",
       description:
-        "Un petit REER et un CELI, le RPC et la SV, sans maison ni dette ; la cible demande un complément régulier.",
+        "Un petit REER et un CELI, le RPC et la SV, sans maison ni dette ; une cible frugale que le plan peut atteindre.",
     },
     "tfsa-only-saver": {
       name: "Épargnant CELI seulement",
@@ -35,12 +35,12 @@ export const fr: Messages = {
     "late-starter": {
       name: "Départ tardif, épargne de rattrapage",
       description:
-        "Commence au début de la cinquantaine avec un petit REER, une cotisation mensuelle élevée et aucune dette.",
+        "Commence au début de la cinquantaine avec un petit REER, une cotisation mensuelle élevée et aucune dette ; le plan manque de peu à la fin.",
     },
     "lira-job-change": {
       name: "CRI lors d'un changement d'emploi",
       description:
-        "Une rente immobilisée d'un ancien employeur, un nouveau REER et un petit CELI.",
+        "Une rente immobilisée d'un ancien employeur, un nouveau REER et un petit CELI ; la cible n'est pas atteinte et le rapport montre l'écart.",
     },
     "workplace-dc-pension": {
       name: "Rente CD en milieu de travail",
@@ -65,7 +65,7 @@ export const fr: Messages = {
     "first-home-near-retirement": {
       name: "Premier achat près de la retraite",
       description:
-        "Un premier achat tardif financé par un CELIAPP et un retrait de 60 000 $ du RAP, dont les remboursements chevauchent une retraite anticipée et un portefeuille REER/CELI plus important.",
+        "Un premier achat tardif financé par un CELIAPP et un retrait de 60 000 $ du RAP ; les remboursements chevauchent une retraite anticipée et le plan manque de peu.",
     },
   },
   meta: {

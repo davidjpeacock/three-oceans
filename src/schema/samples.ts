@@ -156,7 +156,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VGRO",
-          startBalance: 95000,
+          startBalance: 110000,
           monthlyContribution: 700,
           annualReturn: 0.06,
         },
@@ -206,7 +206,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "modest-income-renter",
     name: "Modest-income renter",
     description:
-      "A small RRSP and TFSA, CPP and OAS, and no home or debt; the target needs a steady top-up.",
+      "A small RRSP and TFSA, CPP and OAS, and no home or debt; a frugal target the plan can meet.",
     scenario: scenarioSchema.parse({
       schemaVersion: 6,
       updatedAt: UPDATED_AT,
@@ -224,7 +224,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 25, unit: "Years" },
-        desiredAfterTaxIncome: 42000,
+        desiredAfterTaxIncome: 28000,
         cpp: { baseAt65: 10800, startAge: 65 },
         oas: { baseAt65: 8900, startAge: 65 },
       },
@@ -234,7 +234,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           name: "Workplace RRSP",
           type: "RRSP",
           vehicle: "VGRO",
-          startBalance: 62000,
+          startBalance: 110000,
           monthlyContribution: 250,
           annualReturn: 0.055,
         },
@@ -244,7 +244,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           type: "TFSA",
           retirement: true,
           vehicle: "XGRO",
-          startBalance: 24000,
+          startBalance: 32000,
           monthlyContribution: 150,
           annualReturn: 0.045,
         },
@@ -436,7 +436,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "late-starter",
     name: "Late starter, catch-up saver",
     description:
-      "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt.",
+      "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt; the plan falls just short at the end.",
     scenario: scenarioSchema.parse({
       schemaVersion: 6,
       updatedAt: UPDATED_AT,
@@ -497,7 +497,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "lira-job-change",
     name: "LIRA across a job change",
     description:
-      "A locked-in pension from a former employer, a new RRSP, and a small TFSA.",
+      "A locked-in pension from a former employer, a new RRSP, and a small TFSA; the target is not met and the report shows the gap.",
     scenario: scenarioSchema.parse({
       schemaVersion: 6,
       updatedAt: UPDATED_AT,
@@ -671,7 +671,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           name: "RRIF",
           type: "RRIF",
           vehicle: "Balanced",
-          startBalance: 480000,
+          startBalance: 690000,
           monthlyContribution: 0,
           annualReturn: 0.045,
         },
@@ -799,7 +799,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "first-home-near-retirement",
     name: "First home near retirement",
     description:
-      "A late first home funded by an FHSA and a $60,000 HBP withdrawal, with the repayments overlapping an early retirement and a larger RRSP/TFSA portfolio.",
+      "A late first home funded by an FHSA and a $60,000 HBP withdrawal; the repayments overlap an early retirement and the plan falls short.",
     scenario: scenarioSchema.parse({
       schemaVersion: 6,
       updatedAt: UPDATED_AT,
@@ -923,7 +923,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           type: "DC",
           conversion: "LIF",
           vehicle: "Balanced",
-          startBalance: 260000,
+          startBalance: 370000,
           monthlyContribution: 700,
           employerMonthlyContribution: 560,
           annualReturn: 0.055,
