@@ -3,7 +3,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  Tooltip,
   XAxis,
   YAxis,
   type TooltipContentProps,
@@ -15,13 +14,8 @@ import type { ScenarioView } from "../results/buildView";
 import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
-import {
-  chartAxis,
-  chartColors,
-  chartTooltipStyle,
-  chartTooltipWrapperStyle,
-} from "./chartTheme";
-import { useTouchTooltip } from "./useTouchTooltip";
+import { ChartTooltip } from "./ChartTooltip";
+import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./DebtPanel.module.css";
 
 type ChartMode = "total" | "loans";
@@ -181,7 +175,6 @@ function DebtPayoffChart({
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
-  const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
   const seriesKey = debtSeriesKey(mode, loans);
@@ -261,11 +254,7 @@ function DebtPayoffChart({
         rows,
       }}
     >
-      <ChartCanvas
-        defaultHeight={280}
-        printWidth={300}
-        interactionProps={touch.interactionProps}
-      >
+      <ChartCanvas defaultHeight={280} printWidth={300}>
         <LineChart
           key={seriesKey}
           data={points}
@@ -295,13 +284,7 @@ function DebtPayoffChart({
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip
-            {...touch.activeProps}
-            isAnimationActive={false}
-            content={DebtTooltip}
-            contentStyle={chartTooltipStyle}
-            wrapperStyle={chartTooltipWrapperStyle(64)}
-          />
+          <ChartTooltip content={DebtTooltip} />
           {mode === "total" ? (
             <>
               <Line
@@ -368,7 +351,6 @@ function InterestChart({
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.debt;
-  const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
   const seriesKey = debtSeriesKey(mode, loans);
@@ -439,11 +421,7 @@ function InterestChart({
         rows,
       }}
     >
-      <ChartCanvas
-        defaultHeight={280}
-        printWidth={300}
-        interactionProps={touch.interactionProps}
-      >
+      <ChartCanvas defaultHeight={280} printWidth={300}>
         <LineChart
           key={seriesKey}
           data={points}
@@ -473,13 +451,7 @@ function InterestChart({
             axisLine={chartAxis.axisLine}
             width={64}
           />
-          <Tooltip
-            {...touch.activeProps}
-            isAnimationActive={false}
-            content={DebtTooltip}
-            contentStyle={chartTooltipStyle}
-            wrapperStyle={chartTooltipWrapperStyle(64)}
-          />
+          <ChartTooltip content={DebtTooltip} />
           {mode === "total" ? (
             <Line
               type="monotone"

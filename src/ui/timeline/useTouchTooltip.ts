@@ -137,7 +137,7 @@ export function useTouchTooltip() {
   };
 
   return {
-    activeProps: usingTouch ? { active: touchActive } : {},
+    active: usingTouch ? touchActive : undefined,
     interactionProps,
   };
 }
