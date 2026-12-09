@@ -130,6 +130,25 @@
   background: var(--accent-wash);
 }
 
+.table tbody tr[data-one-off-expense]:not([data-shortfall]) td {
+  background: var(--target-wash);
+}
+
+.table tbody tr[data-one-off-expense]:not([data-shortfall]) .stickyColumn {
+  background: var(--target-wash);
+}
+
+.table
+  tbody
+  tr[data-one-off-expense]:not([data-shortfall]):hover
+  td,
+.table
+  tbody
+  tr[data-one-off-expense]:not([data-shortfall]):hover
+  .stickyColumn {
+  background: var(--target-wash);
+}
+
 .table tbody tr[data-shortfall] td {
   background: var(--warning-wash);
 }
@@ -150,7 +169,8 @@
 
 .notes {
   margin: 0.55rem 0 0;
-  padding-left: 1.1rem;
+  padding-left: 0;
+  list-style: none;
   color: var(--ink-soft);
   font-size: 0.76rem;
   line-height: 1.5;

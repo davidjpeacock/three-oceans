@@ -45,6 +45,9 @@ function PrintTable({
               data-shortfall={
                 period.shortfall === undefined ? undefined : "true"
               }
+              data-one-off-expense={
+                (period.oneOffExpenses?.length ?? 0) > 0 ? "true" : undefined
+              }
             >
               {columns.map((column, index) => (
                 <td key={column.id}>
