@@ -26,6 +26,8 @@ rule, not by calling the engine:
 - `reference/tax.ts` — brackets, BPA phaseouts, the federal age credit, surtax,
   abatement, health premium, OAS clawback, indexing, and an independent
   gross-up bisection.
+- `household-tax.proof.test.ts` — per-person returns and the explicit pension
+  split, verified against the single-person tax function.
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
   statutory anchors, LIRA unlock caps.
 - `reference/debt.ts` — independent monthly event simulation plus closed-form

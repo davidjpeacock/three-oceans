@@ -315,6 +315,14 @@ rule version (`2026.1`):
 - **CRA minimums:** `CRA_MINIMUM_TABLE_2026` and its version are data in the same
   tax-config module.
 
+### Household tax foundation
+
+`src/model/household-tax.ts` computes one return per person and a household
+total for a supplied set of incomes. Pension splitting is an explicit direction
+and a 0–50% share of eligible pension income; the caller supplies the eligible
+amount after the age rules. The module is not yet wired into drawdown, the form,
+or the results view; stage 2b owns that integration.
+
 ## 6. Validation and identity
 
 - A scenario stores a household with one person in stage 1. Every account and
