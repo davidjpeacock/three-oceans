@@ -458,6 +458,8 @@ export function buildDrawdown(
       scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
     const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
     const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
+    const homeTaxableIncome =
+      home.taxableIncomeByYear.get(calendarYear) ?? 0;
     const oneOffExpenses = oneOffExpensesByYear.get(calendarYear) ?? [];
     const oneOffExpenseTotal =
       oneOffExpenses.reduce((sum, expense) => sum + expense.amount, 0) *
@@ -513,9 +515,7 @@ export function buildDrawdown(
     );
 
     let taxableIncome =
-      totalGovernmentBenefits +
-      totalDbPension +
-      (home.taxableIncomeByYear.get(calendarYear) ?? 0);
+      totalGovernmentBenefits + totalDbPension + homeTaxableIncome;
     states.forEach((state) => {
       taxableIncome += state.minimumDraw;
     });
@@ -543,6 +543,7 @@ export function buildDrawdown(
             0,
             inflationFactor,
             scenario.you.province,
+            homeTaxableIncome,
           );
           const withdrawalAmount = Math.min(
             availableRoom,
@@ -566,7 +567,10 @@ export function buildDrawdown(
           scenario.you.province,
         );
         const currentNet =
-          taxableIncome - currentTax + tfsaTotalWithdrawal;
+          taxableIncome -
+          homeTaxableIncome -
+          currentTax +
+          tfsaTotalWithdrawal;
         const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
         const withdrawalAmount = Math.min(
           state.startingBalance,
@@ -594,6 +598,7 @@ export function buildDrawdown(
             tfsaTotalWithdrawal,
             inflationFactor,
             scenario.you.province,
+            homeTaxableIncome,
           );
           const withdrawalAmount = Math.min(
             availableOverflow,

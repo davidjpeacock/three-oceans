@@ -255,6 +255,9 @@ assumptions in the plan, not facts the app can know.
 - After the year the person turns 71, no further RRSP contribution is possible.
   The model spreads the remaining balance over the remaining years of the
   repayment period as taxable income. Other age-71 choices are not modelled.
+  The deemed amount is taxable income but not spendable cash, so the drawdown
+  solver withdraws enough to cover the resulting tax and still meet the
+  after-tax target.
 - The HBP maximum (`$60,000` for withdrawals after 2024-04-16), the 15-year
   period, and the 2022–2028 relief window are data in `home-config.ts`. The app
   shows the maximum as guidance; it does not enforce it.

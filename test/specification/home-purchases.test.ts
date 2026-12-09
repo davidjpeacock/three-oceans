@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { buildCapacityReport } from "../../src/model/capacity";
+import { buildDrawdown } from "../../src/model/drawdown";
 import { FHSA_CONFIG, hbpRepaymentStartYear } from "../../src/model/home-config";
 import { buildHomeModel, validateHomeModel } from "../../src/model/home";
 import {
@@ -207,6 +209,43 @@ describe("HBP repayment schedule", () => {
     expect(
       model.taxableIncomeByYear.get(2031) ?? 0,
     ).toBeGreaterThan(0);
+  });
+
+  it("funds the tax on the age-71 deemed amount from drawdown", () => {
+    const base = scenario({
+      birthDate: "1975-01-01",
+      planStartAge: 60,
+      accounts: [account("rrsp", "RRSP", 1_500_000, { annualReturn: 0.05 })],
+      homePurchases: [hbp("h1", "2027-06-01", "rrsp", 60_000)],
+    });
+    const plan: Scenario = {
+      ...base,
+      assumptions: {
+        ...base.assumptions,
+        desiredAfterTaxIncome: 40_000,
+      },
+    };
+    const home = buildHomeModel(plan, TODAY);
+    const projection = buildProjection(
+      plan,
+      TODAY,
+      NO_PROJECTION_ROLLOVER,
+      home,
+    );
+    const drawdown = buildDrawdown(plan, TODAY, projection, undefined, home);
+
+    const deemedYear = [...home.taxableIncomeByYear.keys()][0];
+    if (deemedYear === undefined) throw new Error("missing deemed HBP year");
+    const row = drawdown.rows.find(
+      (entry) => Number(entry.values["timeline.year"]) === deemedYear,
+    );
+    if (!row) throw new Error("missing drawdown row");
+
+    expect(Number(row.values["series.targetNet"] ?? 0)).toBeGreaterThan(0);
+    expect(Number(row.values["summary.netIncome"] ?? 0)).toBeGreaterThanOrEqual(
+      Number(row.values["series.targetNet"] ?? 0) - 0.5,
+    );
+    expect(buildCapacityReport(plan, TODAY)?.meetsTarget).toBe(true);
   });
 
   it("starts a new participation once the prior balance is zero", () => {
