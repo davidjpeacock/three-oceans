@@ -4,10 +4,11 @@ This is the reference for the scenario fields, the plan builder, and the results
 view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
-The model is single-person: one birthdate, one province, and one set of accounts,
-debts, and pensions. The saved plan uses a household shape with one person; a
-two-person plan is rejected until household modelling lands. It does not model
-couples, joint accounts, or a second income.
+The editor is single-person: one birthdate, one province, and one set of
+accounts, debts, and pensions. The engine and the **Couple retiring together**
+sample compute a two-person household with separate returns and an explicit
+pension split. Two-person editing, staggered retirement, survivor benefits, and
+joint accounts are not yet available.
 
 ## Language and formatting
 
@@ -44,7 +45,9 @@ expense, and the mortgage sample includes a debt lump sum, so the current
 one-off and lump-sum surfaces are visible without adding a field. **LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
-close it.
+close it. **Couple retiring together** demonstrates two separate returns, a DB
+pension, and an explicit 50% pension split; editing two-person plans is not yet
+available.
 
 The header is the main navigation:
 
