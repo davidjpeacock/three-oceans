@@ -466,9 +466,12 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={300}>
+      <ChartCanvas
+        defaultHeight={310}
+        printWidth={300}
+        seriesKey={seriesKey}
+      >
         <AreaChart
-          key={seriesKey}
           data={data}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
