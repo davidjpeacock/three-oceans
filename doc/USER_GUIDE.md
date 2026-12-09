@@ -409,15 +409,30 @@ rules.
 ## Glossary
 
 - **RRSP / RRIF:** A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum.
-- **LIRA / LIF:** A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and maximums set by the jurisdiction.
-- **TFSA:** A tax-free savings account. Contributions and withdrawals are not taxable income.
-- **Non-Registered:** A taxable account. It is projected before retirement but is not part of the drawdown in v1.
-- **DB pension:** A defined-benefit pension that pays a set annual benefit, with optional bridge and indexing.
+- **LIRA / LIF:** A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and jurisdiction-specific maximums; the share unlocked at conversion follows RRSP treatment.
+- **DC pension:** A defined-contribution pension. Employee and employer contributions accumulate, then convert to a LIF or an unlocked RRSP path at drawdown start.
+- **DB pension:** A defined-benefit pension that pays a set annual benefit, with an optional bridge to 65 and CPI indexing.
+- **TFSA:** A tax-free savings account. Contributions and withdrawals are not taxable income; the retirement-intent flag controls whether it enters drawdown.
+- **FHSA:** A first-home savings account. A qualifying withdrawal is tax-free; the account is projection-only and must be transferred or withdrawn before drawdown.
+- **Non-Registered:** A taxable account. It is projected before retirement but is not part of drawdown, and its capital gains, dividends, and interest are not taxed.
+- **HBP:** The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income.
+- **Qualifying withdrawal:** An FHSA withdrawal that meets the home-purchase conditions. The app treats the entered withdrawal as qualifying; it does not test eligibility.
+- **Repayment and taxable shortfall:** The HBP repayment, and the part of the required minimum that is not repaid and is added to taxable income.
 - **Drawdown:** The retirement years when the plan spends portfolio and pension income.
-- **After-tax target:** The annual spending target after income tax. It is the ongoing lifestyle amount plus, while a loan is outstanding during drawdown, that year's modelled debt payments. The model compares it with projected after-tax income in every drawdown year.
-- **OAS clawback:** The reduction of Old Age Security benefits when income exceeds the annual threshold.
-- **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately.
 - **Projection:** The pre-retirement growth path before drawdown begins.
+- **After-tax target:** The annual spending target after income tax, indexed to inflation. It is checked against projected after-tax income in every drawdown year, with debt payments and one-off expenses added while they apply.
+- **Sustainable income:** The largest constant ongoing after-tax target, in today's dollars, that the plan can sustain through plan end.
+- **Shortfall:** A drawdown year whose projected after-tax income is below the target. The report lists the year, age, and gap in today's dollars.
+- **One-off expense:** A dated retirement cost entered in today's dollars. It is indexed into the target for the drawdown year that contains it and is not an ongoing expense.
+- **CPP / QPP:** Canada Pension Plan or Quebec Pension Plan income. The entered base at 65 is adjusted for the selected start age and indexed.
+- **OAS:** Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.
+- **GIS:** The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.
+- **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
+- **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
+- **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
+- **Lump sum and rollover:** A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.
+- **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
+- **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.
 
 ## Saving and sharing
 

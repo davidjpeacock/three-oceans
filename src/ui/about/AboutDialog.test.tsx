@@ -36,6 +36,9 @@ describe("AboutDialog", () => {
       "What Three Oceans does — and doesn't do",
     );
     expect(
+      screen.getByRole("heading", { name: "What it models" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("heading", { name: "What it does not model" }),
     ).toBeInTheDocument();
     expect(
@@ -43,6 +46,7 @@ describe("AboutDialog", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Single-individual model/)).toBeInTheDocument();
     expect(screen.getByText("OAS clawback")).toBeInTheDocument();
+    expect(screen.getByText("GIS")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(
@@ -89,10 +93,14 @@ describe("AboutDialog", () => {
       }),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole("heading", { name: "Ce que le modèle couvre" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("heading", { name: "Ce que le modèle ne fait pas" }),
     ).toBeInTheDocument();
     expect(screen.getByText("REER / FERR")).toBeInTheDocument();
     expect(screen.getByText("Récupération de la SV")).toBeInTheDocument();
+    expect(screen.getByText("SRG")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Fermer la portée du modèle" }),
     ).toBeInTheDocument();
