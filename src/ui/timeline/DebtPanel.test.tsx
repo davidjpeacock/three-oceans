@@ -137,6 +137,26 @@ describe("DebtPanel", () => {
       );
     }
 
+    // The total paints above the loan lines and is rendered last; the legend
+    // follows that order so it stays in step with the tooltip rows.
+    const expectedOrder = [
+      ...view.timeline.debtLoans.map((loan) => loan.name),
+      "Total",
+    ];
+    for (const [figure, title] of [
+      [remaining, "Remaining debt"],
+      [interest, "Cumulative interest"],
+    ] as const) {
+      const legend = within(figure).getByRole("list", {
+        name: `${title} legend`,
+      });
+      expect(
+        within(legend)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent?.trim()),
+      ).toEqual(expectedOrder);
+    }
+
     fireEvent.click(within(remaining).getByText("View data table"));
     const remainingTable = within(remaining).getByRole("table");
     for (const loan of view.timeline.debtLoans) {

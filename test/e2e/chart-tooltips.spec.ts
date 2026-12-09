@@ -238,6 +238,42 @@ test.describe("chart tooltip touch behavior", () => {
     await dispatchTouch(page, "touchend", x + 12, y);
   });
 
+  test("keeps debt tooltip order in step with the legend", async ({ page }) => {
+    await openSample(page, PENSION_SAMPLE);
+    await page
+      .getByRole("group", { name: "Chart view" })
+      .getByRole("button", { name: "By loan" })
+      .click();
+
+    for (const title of ["Remaining debt", "Cumulative interest"] as const) {
+      const { card, box } = await chartTarget(page, title);
+      const x = box.x + box.width * 0.4;
+      const y = box.y + box.height * 0.45;
+      await dispatchTouch(page, "touchstart", x, y);
+      const tooltip = visibleTooltip(card);
+      await expect(tooltip).toBeVisible();
+
+      const legend = (
+        await card
+          .getByRole("list", { name: `${title} legend` })
+          .getByRole("listitem")
+          .allInnerTexts()
+      ).map((label) => label.trim());
+      const names = (
+        await tooltip.locator("p").evaluateAll((paragraphs) =>
+          paragraphs.slice(1).map((paragraph) => {
+            const name = paragraph.querySelector("span");
+            return name?.lastChild?.textContent ?? "";
+          }),
+        )
+      ).map((name) => name.trim());
+
+      expect(names).toEqual(legend);
+
+      await dispatchTouch(page, "touchend", x, y);
+    }
+  });
+
   test("keeps composition tooltips sliding from the axis margins to the end", async ({
     page,
   }) => {
