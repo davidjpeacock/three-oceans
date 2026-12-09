@@ -292,11 +292,17 @@ taxable income.
 
 `src/model/tax-config.ts` and `src/model/tax.ts`
 
-Tax rules are data, versioned in `TAX_CONFIG_2026`:
+Tax rules are data, versioned in `TAX_CONFIG_2026` and stamped with the current
+rule version (`2026.1`):
 
 - **Federal:** five progressive brackets from 14% to 33%, a Basic Personal Amount
   phasing from `$16,452` to `$14,829` between `$181,440` and `$258,482`, and
   Quebec's 16.5% federal abatement.
+- **Federal age credit:** from age 65, the `$9,208` age amount is reduced by 15%
+  of net income above `$46,432` and claimed at the 14% lowest federal rate. The
+  reduction uses net income after the OAS clawback (line 23600). The credit is
+  non-refundable, cannot reduce income tax below zero, and is applied before the
+  Quebec abatement. Provincial age credits are a separate follow-up.
 - **Provincial/territorial:** full bracket and BPA schedules for all 13
   jurisdictions, including Ontario's two-tier surtax and health premium and
   Manitoba's BPA phaseout above `$200,000`.
@@ -382,10 +388,10 @@ does not have.
   prorated for a mid-year conversion.
 - LIF maximum schedules and CRA factors use fixed tables; verify against the
   applicable jurisdiction.
-- GIS, provincial income supplements, the age credit, the pension income
-  credit, and provincial low-income reductions are not modelled. The size and
-  direction of the omission depend on income and province; the user guide
-  records the workaround for GIS.
+- GIS, provincial income supplements, the pension income credit, and provincial
+  low-income reductions are not modelled. The size and direction of the
+  omission depend on income and province; the user guide records the GIS
+  workaround.
 
 ## 8. Verification
 

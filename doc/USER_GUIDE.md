@@ -317,8 +317,8 @@ and the payoff charts.
   Avalanche/Snowball. Changing it on a sample copies that sample into your plan.
   The charts switch between Total and By loan, and the chart data tables include
   the per-loan values.
-- **Assumptions stamp:** province, tax year, CRA table version, OAS threshold
-  year, engine version, and schema version.
+- **Assumptions stamp:** province, tax year, tax rule version, CRA table
+  version, OAS threshold year, engine version, and schema version.
 
 Drawdown years whose after-tax income falls below the indexed target are
 highlighted and carry a text marker, so the flag does not depend on colour. The
@@ -437,6 +437,7 @@ rules.
 - **OAS:** Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.
 - **GIS:** The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
+- **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled yet.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
 - **Lump sum and rollover:** A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.
