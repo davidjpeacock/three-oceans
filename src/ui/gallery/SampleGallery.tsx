@@ -100,15 +100,18 @@ function SavedCard({
   const messages = useMessages();
   const { scenario, errorCount } = saved;
   const copy = messages.gallery;
+  const name = scenario?.name?.trim();
+  const tagline = scenario?.tagline?.trim();
 
   return (
     <section className={styles.saved} aria-labelledby="saved-heading">
       <div>
         <p className={styles.eyebrow}>{copy.autosave}</p>
-        <h2 id="saved-heading">{copy.continueSaved}</h2>
+        <h2 id="saved-heading">{name || copy.continueSaved}</h2>
         <p className={styles.savedCopy}>
           {scenario
-            ? copy.savedPlan(
+            ? tagline ||
+              copy.savedPlan(
                 scenario.you.province,
                 scenario.you.planEndAge,
                 copy.accounts(scenario.accounts.length),

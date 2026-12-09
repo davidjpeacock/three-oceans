@@ -390,6 +390,8 @@ export const en = {
     field: "Field",
     plan: "Plan",
     fields: {
+      name: "Plan name",
+      tagline: "Tagline",
       birthDate: "Birth date",
       date: "Date",
       province: "Province",
@@ -939,7 +941,7 @@ export const en = {
       identity: {
         title: "You",
         description:
-          "Birthdate, province, and the ages that set the shape of the plan. There is no default birthdate or province.",
+          "A name and tagline for the plan, then the birthdate, province, and ages that set its shape. There is no default birthdate or province.",
         summary: (province: string, age: string) =>
           `${province} · retirement at ${age}`,
       },
@@ -998,6 +1000,8 @@ export const en = {
       },
     },
     fields: {
+      planName: "Plan name (optional)",
+      planTagline: "Tagline (optional)",
       birthDate: "Birth date",
       province: "Province of residence",
       lifJurisdiction: "LIF jurisdiction",
@@ -1054,6 +1058,10 @@ export const en = {
       account: "Account",
     },
     hints: {
+      planName:
+        "Shown as the title on the results and saved plan. Leave blank for the generic title.",
+      planTagline:
+        "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts.",
       birthDate:
         "YYYY-MM-DD. Drives age turns, drawdown start, and CRA minimums.",
       province: "Selects the tax rules.",
@@ -1099,6 +1107,8 @@ export const en = {
         "Minimum uses the remaining balance over the years left. Custom is a nominal annual amount; a shortfall above the minimum is taxable income.",
     },
     placeholders: {
+      planName: "For example, My retirement plan",
+      planTagline: "For example, Retire at 62 and keep the cottage",
       province: "Choose a province",
       jurisdiction: "Choose a jurisdiction",
       accountType: "Choose a type",

@@ -84,6 +84,8 @@ type TextFieldProps = {
   readonly placeholder?: string;
   readonly min?: string;
   readonly max?: string;
+  readonly maxLength?: number;
+  readonly spellCheck?: boolean;
   readonly required?: boolean;
 };
 
@@ -108,6 +110,8 @@ function TextField({
   placeholder,
   min,
   max,
+  maxLength,
+  spellCheck = false,
   required = false,
 }: TextFieldProps) {
   const id = fieldId(path);
@@ -125,9 +129,10 @@ function TextField({
         placeholder={placeholder}
         min={min}
         max={max}
+        maxLength={maxLength}
         required={required}
         autoComplete="off"
-        spellCheck={false}
+        spellCheck={spellCheck}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
       />
@@ -454,6 +459,12 @@ export function ScenarioForm({
 
   function updateIdentity(patch: Partial<PlanDraft["identity"]>): void {
     update({ ...draft, identity: { ...draft.identity, ...patch } });
+  }
+
+  function updatePlan(
+    patch: Partial<Pick<PlanDraft, "name" | "tagline">>,
+  ): void {
+    update({ ...draft, ...patch });
   }
 
   function updateAssumptions(
@@ -1014,6 +1025,36 @@ export function ScenarioForm({
             setOpen((previous) => ({ ...previous, identity: !previous.identity }))
           }
         >
+          <div className={`${styles.row} ${styles.rowSingle}`}>
+            <TextField
+              path="name"
+              label={copy.fields.planName}
+              value={draft.name}
+              onChange={(value) => updatePlan({ name: value })}
+              onBlur={() => markTouched("name")}
+              error={errorFor("name")}
+              hint={copy.hints.planName}
+              placeholder={copy.placeholders.planName}
+              maxLength={80}
+              spellCheck
+            />
+          </div>
+
+          <div className={`${styles.row} ${styles.rowSingle}`}>
+            <TextField
+              path="tagline"
+              label={copy.fields.planTagline}
+              value={draft.tagline}
+              onChange={(value) => updatePlan({ tagline: value })}
+              onBlur={() => markTouched("tagline")}
+              error={errorFor("tagline")}
+              hint={copy.hints.planTagline}
+              placeholder={copy.placeholders.planTagline}
+              maxLength={160}
+              spellCheck
+            />
+          </div>
+
           <div className={styles.row}>
             <TextField
               path="you.birthDate"

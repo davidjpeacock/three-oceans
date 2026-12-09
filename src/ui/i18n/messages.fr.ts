@@ -620,7 +620,7 @@ export const fr: Messages = {
       identity: {
         title: "Vous",
         description:
-          "Date de naissance, province et les âges qui déterminent la forme du plan. Il n'y a pas de date de naissance ni de province par défaut.",
+          "Un nom et un sous-titre pour le plan, puis la date de naissance, la province et les âges qui en déterminent la forme. Il n'y a pas de date de naissance ni de province par défaut.",
         summary: (province: string, age: string) =>
           `${province} · retraite à ${age} ans`,
       },
@@ -679,6 +679,8 @@ export const fr: Messages = {
       },
     },
     fields: {
+      planName: "Nom du plan (facultatif)",
+      planTagline: "Sous-titre (facultatif)",
       birthDate: "Date de naissance",
       province: "Province de résidence",
       lifJurisdiction: "Juridiction du FRV",
@@ -735,6 +737,10 @@ export const fr: Messages = {
       account: "Compte",
     },
     hints: {
+      planName:
+        "Affiché comme titre dans les résultats et pour le plan enregistré. Laissez vide pour conserver le titre générique.",
+      planTagline:
+        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan.",
       birthDate:
         "AAAA-MM-JJ. Détermine les changements d'âge, le début du décaissement et les minimums de l'ARC.",
       province: "Détermine les règles fiscales.",
@@ -784,6 +790,8 @@ export const fr: Messages = {
         "Le minimum répartit le solde restant sur les années restantes. Le montant personnalisé est nominal; un manque au-dessus du minimum devient un revenu imposable.",
     },
     placeholders: {
+      planName: "Par exemple, Mon plan de retraite",
+      planTagline: "Par exemple, Prendre ma retraite à 62 ans et garder le chalet",
       province: "Choisissez une province",
       jurisdiction: "Choisissez une juridiction",
       accountType: "Choisissez un type",
@@ -1275,6 +1283,8 @@ export const fr: Messages = {
         `La dépense ponctuelle en ${date} est hors des années de décaissement et n'est pas appliquée.`,
     },
     fields: {
+      name: "Nom du plan",
+      tagline: "Sous-titre",
       birthDate: "Date de naissance",
       date: "Date",
       province: "Province",

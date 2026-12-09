@@ -71,6 +71,20 @@ describe("ScenarioForm", () => {
     expect(screen.getByLabelText("Plan end age")).toBeRequired();
   });
 
+  it("edits the optional plan name and tagline", () => {
+    renderWithI18n(<Harness initial={createBlankDraft(NOW)} />);
+
+    const name = screen.getByLabelText("Plan name (optional)");
+    const tagline = screen.getByLabelText("Tagline (optional)");
+    fireEvent.change(name, { target: { value: "My plan" } });
+    fireEvent.change(tagline, {
+      target: { value: "Retire at 62 and keep the cottage" },
+    });
+
+    expect(name).toHaveValue("My plan");
+    expect(tagline).toHaveValue("Retire at 62 and keep the cottage");
+  });
+
   it("links the TFSA retirement checkbox to its hint", () => {
     const draft = blankWithIdentity();
     draft.accounts = [{ ...newAccountDraft("a_1"), type: "TFSA" }];

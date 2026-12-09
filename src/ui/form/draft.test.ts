@@ -36,6 +36,24 @@ describe("gallery samples", () => {
       expect(evaluation.scenario).toEqual(sample.scenario);
     }
   });
+
+  it("round-trips a plan name and tagline through the draft", () => {
+    const scenario = {
+      ...SAMPLE_SCENARIOS[0]!.scenario,
+      name: "My plan",
+      tagline: "Retire at 62 and keep the cottage",
+    };
+    const draft = draftFromScenario(scenario);
+    expect(draft.name).toBe("My plan");
+    expect(draft.tagline).toBe("Retire at 62 and keep the cottage");
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.name).toBe("My plan");
+    expect(evaluation.scenario?.tagline).toBe(
+      "Retire at 62 and keep the cottage",
+    );
+  });
 });
 
 describe("one-off expenses in the draft", () => {
@@ -221,7 +239,7 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(5);
+      expect(parsed.draft.schemaVersion).toBe(6);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);

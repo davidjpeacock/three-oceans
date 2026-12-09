@@ -14,6 +14,8 @@ type ViewNavProps = {
   readonly activeSampleId: string | null;
   readonly canShowResults: boolean;
   readonly samples: readonly SampleScenario[];
+  readonly savedPlanName?: string | undefined;
+  readonly savedPlanTagline?: string | undefined;
   readonly onShowGallery: () => void;
   readonly onBackToResults: () => void;
   readonly onEditPlan: () => void;
@@ -29,6 +31,8 @@ export function ViewNav({
   activeSampleId,
   canShowResults,
   samples,
+  savedPlanName,
+  savedPlanTagline,
   onShowGallery,
   onBackToResults,
   onEditPlan,
@@ -174,7 +178,7 @@ export function ViewNav({
                 onClick={() => choose(onShowSavedPlan)}
               >
                 <span className={styles.menuItemTitle}>
-                  {messages.nav.yourSavedPlan}
+                  {savedPlanName || messages.nav.yourSavedPlan}
                   {savedPlanActive ? (
                     <span className={styles.check} aria-hidden="true">
                       ✓
@@ -182,7 +186,9 @@ export function ViewNav({
                   ) : null}
                 </span>
                 <span className={styles.menuItemMeta}>
-                  {messages.nav.autosavedBrowser}
+                  {savedPlanName
+                    ? savedPlanTagline || messages.nav.autosavedBrowser
+                    : messages.nav.autosavedBrowser}
                 </span>
               </button>
             ) : null}

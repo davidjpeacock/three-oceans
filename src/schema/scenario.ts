@@ -318,8 +318,10 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(5),
+    schemaVersion: z.literal(6),
     updatedAt: updatedAtSchema,
+    name: z.string().trim().max(80).optional(),
+    tagline: z.string().trim().max(160).optional(),
     settings: settingsSchema,
     you: youSchema,
     assumptions: assumptionsSchema,

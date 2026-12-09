@@ -78,6 +78,8 @@ missing field in the plan status strip. It is not a separate wizard.
 
 | Field | Meaning |
 | :--- | :--- |
+| **Plan name** | Optional. Shown as the title on the results screen, saved-plan card, Plans menu, and print report. Blank uses the generic **Your retirement plan** or **Your debt payoff plan** title. |
+| **Tagline** | Optional. A short line under the title. Blank omits the description instead of repeating the province, retirement age, plan end, and account count shown above the title. |
 | **Birth date** | `YYYY-MM-DD`. Required. Drives age turns, drawdown start, and CRA minimums. |
 | **Province** | Province/territory of residence; selects tax rules. |
 | **LIF jurisdiction** | Jurisdiction for LIF maximums and LIRA unlocking. Can be federal even when residence is provincial. |
@@ -88,7 +90,10 @@ missing field in the plan status strip. It is not a separate wizard.
 | **LIRA unlock %** | Optional one-time unlock at conversion, capped by jurisdiction. |
 
 Invalid dates, missing identity fields, and inconsistent ages are validation
-errors, not silent defaults.
+errors, not silent defaults. The plan name and tagline are optional user data:
+they are stored in the scenario and do not change with the interface language.
+Samples use catalogue text until they are copied into your plan, at which point
+the sample name and description become the starting name and tagline.
 
 ## Assumptions
 
@@ -249,7 +254,9 @@ portfolio card reads **Portfolio today**, the horizon starts at the age reached
 on that date, and the overview legend marks **Drawdown start**. The hero and
 print masthead read **Retired at N · modeled from age M**. The line above the
 plan title summarizes the plan: province, retirement age, plan age, and, when
-the width allows, the number of accounts and loans. A plan with only debts
+the width allows, the number of accounts and loans. The title is the plan name
+when one is set; otherwise it is **Your retirement plan** or **Your debt payoff
+plan**. The optional tagline appears under the title. A plan with only debts
 and no investment or pension timeline shows the debt panel, a debt-free summary,
 and the payoff charts.
 

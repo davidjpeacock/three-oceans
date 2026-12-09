@@ -143,7 +143,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your retirement plan",
+        name: "Public-sector pension",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Saved plan")).toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your retirement plan",
+        name: "Public-sector pension",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Saved plan")).toBeInTheDocument();
@@ -201,7 +201,10 @@ describe("App", () => {
       screen.getByRole("button", { name: /Browse all samples/ }),
     );
     expect(
-      screen.getByRole("heading", { name: "Continue your saved plan" }),
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Public-sector pension",
+      }),
     ).toBeInTheDocument();
   });
 
