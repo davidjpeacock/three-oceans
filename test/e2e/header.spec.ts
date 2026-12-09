@@ -452,3 +452,48 @@ for (const [locale, taglineText] of Object.entries(TAGLINES)) {
     });
   });
 }
+
+test.describe("Plans menu layering", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test("stays above the timeline and drawdown table headers", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    for (const tableName of [
+      "Annual pre-retirement timeline",
+      "Annual retirement drawdown timeline",
+    ]) {
+      const region = page.getByRole("region", { name: tableName });
+      await region.scrollIntoViewIfNeeded();
+      await page.getByRole("button", { name: "Plans", exact: true }).click();
+
+      const menuBox = await page.locator("#plans-menu").boundingBox();
+      const headerBox = await region.locator("thead").boundingBox();
+      if (!menuBox || !headerBox) {
+        throw new Error(`missing geometry for ${tableName}`);
+      }
+
+      const x = Math.max(menuBox.x, headerBox.x) + 8;
+      const y = Math.max(menuBox.y, headerBox.y) + 8;
+      expect(x, `no menu overlap over ${tableName}`).toBeLessThanOrEqual(
+        Math.min(menuBox.x + menuBox.width, headerBox.x + headerBox.width),
+      );
+      expect(y, `no menu overlap over ${tableName}`).toBeLessThanOrEqual(
+        Math.min(menuBox.y + menuBox.height, headerBox.y + headerBox.height),
+      );
+
+      const menuIsTop = await page.evaluate(
+        ({ pointX, pointY }) => {
+          const element = document.elementFromPoint(pointX, pointY);
+          return element?.closest("#plans-menu") !== null;
+        },
+        { pointX: x, pointY: y },
+      );
+
+      expect(menuIsTop, `Plans menu is covered over ${tableName}`).toBe(true);
+      await page.keyboard.press("Escape");
+    }
+  });
+});

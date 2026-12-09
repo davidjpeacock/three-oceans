@@ -8,7 +8,7 @@
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 20;
+  z-index: 40;
   padding: 0.65rem 0.9rem;
   border-radius: 999px;
   background: var(--ink);
@@ -28,7 +28,9 @@
   --brand-gap: 0.55rem;
   position: sticky;
   top: 0;
-  z-index: 10;
+  /* The topbar must sit above the timeline table's sticky header and its
+     dropdown panels must sit above the table body. */
+  z-index: 30;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
