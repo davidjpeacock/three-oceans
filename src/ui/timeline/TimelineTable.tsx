@@ -3,6 +3,7 @@ import { useId } from "react";
 import { columnGroupKey, type Column } from "../../model/columns";
 import type { TimelineRow } from "../../model/timeline";
 import {
+  columnFieldLabel,
   columnGroupLabel,
   columnLabel,
   type ColumnMessages,
@@ -14,6 +15,7 @@ type ColumnGroup = {
   readonly key: string;
   readonly label: string;
   readonly columns: readonly Column[];
+  readonly start: number;
 };
 
 function groupColumns(
@@ -21,7 +23,7 @@ function groupColumns(
   messages: ColumnMessages,
 ): ColumnGroup[] {
   const groups: ColumnGroup[] = [];
-  columns.forEach((column) => {
+  columns.forEach((column, index) => {
     const key = columnGroupKey(column.group);
     const current = groups[groups.length - 1];
     if (current && current.key === key) {
@@ -29,6 +31,7 @@ function groupColumns(
         key: current.key,
         label: current.label,
         columns: [...current.columns, column],
+        start: current.start,
       };
       return;
     }
@@ -36,6 +39,7 @@ function groupColumns(
       key,
       label: columnGroupLabel(column.group, messages),
       columns: [column],
+      start: index,
     });
   });
   return groups;
@@ -64,7 +68,26 @@ export function TimelineTable({
   const format = useFormatters();
   const columnMessages = messages.columns;
   const groups = groupColumns(columns, columnMessages);
+  const groupStarts = new Set(groups.map((group) => group.start));
   const captionId = useId();
+
+  /**
+   * A grouped column repeats its group name only in the group header. Field-only
+   * text keeps the header row from setting the table width, while the full label
+   * stays available to assistive technology.
+   */
+  const header = (column: Column) => {
+    const full = columnLabel(column, columnMessages);
+    if (column.group.kind !== "account") {
+      return { text: full, accessible: undefined };
+    }
+    return { text: columnFieldLabel(column, columnMessages), accessible: full };
+  };
+
+  const cellClassName = (index: number): string | undefined => {
+    if (index === 0) return styles.stickyColumn;
+    return groupStarts.has(index) ? styles.groupStart : undefined;
+  };
 
   return (
     <div className={styles.frame}>
@@ -92,15 +115,22 @@ export function TimelineTable({
               ))}
             </tr>
             <tr>
-              {columns.map((column, index) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                  className={index === 0 ? styles.stickyColumn : undefined}
-                >
-                  {columnLabel(column, columnMessages)}
-                </th>
-              ))}
+              {columns.map((column, index) => {
+                const label = header(column);
+                return (
+                  <th
+                    key={column.id}
+                    scope="col"
+                    className={cellClassName(index)}
+                    aria-label={label.accessible}
+                    data-group-start={
+                      index > 0 && groupStarts.has(index) ? "true" : undefined
+                    }
+                  >
+                    {label.text}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -124,8 +154,13 @@ export function TimelineTable({
                   {columns.map((column, index) => (
                     <td
                       key={column.id}
-                      className={index === 0 ? styles.stickyColumn : undefined}
+                      className={cellClassName(index)}
                       data-format={column.format}
+                      data-group-start={
+                        index > 0 && groupStarts.has(index)
+                          ? "true"
+                          : undefined
+                      }
                     >
                       {format.value(row.values[column.id], column.format)}
                       {index === 0 && shortfall !== undefined ? (

@@ -107,7 +107,11 @@ export const COLUMN_MESSAGES_EN = {
   },
 } satisfies ColumnMessages;
 
-export function columnLabel(
+/**
+ * The part of a label that names the value. Grouped columns put the account or
+ * loan name in the group header, so the column header only needs this part.
+ */
+export function columnFieldLabel(
   column: Column,
   messages: ColumnMessages = COLUMN_MESSAGES_EN,
 ): string {
@@ -116,14 +120,28 @@ export function columnLabel(
     case "core":
       return messages.core[label.key];
     case "account":
-      return `${label.name} ${messages.accountField[label.field]}`;
+      return messages.accountField[label.field];
     case "accountDraw":
-      return `${label.name} ${messages.accountDrawField[label.field]}`;
+      return messages.accountDrawField[label.field];
     case "loan":
-      return `${label.name} ${messages.loanField[label.field]}`;
+      return messages.loanField[label.field];
     case "loanBaseline":
-      return `${label.name} ${messages.loanBaselineField[label.field]}`;
+      return messages.loanBaselineField[label.field];
   }
+}
+
+/**
+ * The full label, including the account or loan name. Use this for print, cards,
+ * accessible names, and any surface without a group header.
+ */
+export function columnLabel(
+  column: Column,
+  messages: ColumnMessages = COLUMN_MESSAGES_EN,
+): string {
+  const field = columnFieldLabel(column, messages);
+  return column.label.kind === "core"
+    ? field
+    : `${column.label.name} ${field}`;
 }
 
 export function columnGroupLabel(

@@ -473,10 +473,15 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
   }
 
   input.accounts.forEach((account) => {
+    const group: ColumnGroup = {
+      kind: "account",
+      id: account.id,
+      name: account.name,
+    };
     add({
       id: accountColumnId(account.id, "balance"),
       label: { kind: "account", name: account.name, field: "balance" },
-      group: { kind: "core", key: "preRetirement" },
+      group,
       section: "accumulation",
       format: "money",
       chart: "line",
@@ -486,7 +491,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     add({
       id: accountColumnId(account.id, "netFlow"),
       label: { kind: "account", name: account.name, field: "netFlow" },
-      group: { kind: "core", key: "preRetirement" },
+      group,
       section: "accumulation",
       format: "money",
       mobile: 3,
@@ -495,7 +500,7 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     add({
       id: accountColumnId(account.id, "growth"),
       label: { kind: "account", name: account.name, field: "growth" },
-      group: { kind: "core", key: "preRetirement" },
+      group,
       section: "accumulation",
       format: "money",
       mobile: 3,

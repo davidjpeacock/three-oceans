@@ -76,6 +76,19 @@
   color: var(--accent);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
+  text-align: left;
+}
+
+/* A rule at each group boundary ties the columns to the group header above
+   them, so the header row can name only the field instead of repeating the
+   account name in every column. */
+.table thead tr:first-child th + th {
+  border-left: 1px solid var(--line-strong);
+}
+
+.table th.groupStart,
+.table td.groupStart {
+  border-left: 1px solid var(--line-strong);
 }
 
 .table thead tr:last-child th {
