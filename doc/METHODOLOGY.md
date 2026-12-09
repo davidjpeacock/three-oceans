@@ -323,6 +323,38 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
 
 ## 7. Scope and known simplifications
 
+### Scope test for tax and benefit rules
+
+Tax is not an optional extra: the model works in after-tax dollars, and the
+rules in §5 — brackets, the Basic Personal Amount, surtax, health premium, the
+Quebec abatement, and the OAS clawback — are in scope because without them the
+answer is wrong. The question for every additional tax or benefit rule is
+whether it earns its maintenance cost.
+
+A rule is admitted only when all three conditions hold:
+
+1. **Computable from the scenario.** The engine can derive it from inputs the
+   app already collects. It does not interrogate a tax return, choose an
+   election on the user's behalf, or test eligibility. A user-asserted election
+   is an input, not a calculation.
+2. **Broad and material.** It applies to a recognized class of retirees, not one
+   taxpayer's specific circumstances, and moves after-tax or sustainable income
+   enough to change a planning decision: whether the target is met, when the
+   plan first runs short, or the sustainable income it reports. A rule that
+   changes the displayed tax but never the plan is documented, not modelled.
+3. **One rule, one home.** It is one documented rule with one data home —
+   normally one table — and boundary tests in the proof suite. A rule that needs
+   a long schedule of provincial phase-outs, carry-forwards, attribution rules,
+   or an optimisation is out of scope.
+
+An elective rule, such as pension income splitting, enters only as an explicit
+scenario input or a documented default. The model never solves for the
+tax-minimising choice; that is tax planning, not retirement modelling.
+
+A rule that fails any condition is recorded in the list below, not implemented.
+The user-facing scope list must say so; the model never claims completeness it
+does not have.
+
 - Single-individual model; no spousal income splitting or survivor benefits.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
@@ -350,8 +382,10 @@ Tax rules are data, versioned in `TAX_CONFIG_2026`:
   prorated for a mid-year conversion.
 - LIF maximum schedules and CRA factors use fixed tables; verify against the
   applicable jurisdiction.
-- Age credit, pension income credit, and provincial low-income reductions are
-  not modelled, making tax estimates slightly conservative.
+- GIS, provincial income supplements, the age credit, the pension income
+  credit, and provincial low-income reductions are not modelled. The size and
+  direction of the omission depend on income and province; the user guide
+  records the workaround for GIS.
 
 ## 8. Verification
 
