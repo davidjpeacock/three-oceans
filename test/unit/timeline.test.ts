@@ -450,6 +450,21 @@ describe("column registry", () => {
     );
   });
 
+  it("gives each timeline table one time column", () => {
+    const { result } = timeline(scenario());
+    const accumulation = columnsForSection(result.columns, "accumulation").map(
+      (column) => column.id,
+    );
+    const drawdown = columnsForSection(result.columns, "drawdown").map(
+      (column) => column.id,
+    );
+
+    expect(accumulation).toContain("timeline.period");
+    expect(accumulation).not.toContain("timeline.year");
+    expect(drawdown).toContain("timeline.year");
+    expect(drawdown).not.toContain("timeline.period");
+  });
+
   it("keeps totals and drops component columns from the print surface", () => {
     const columns = buildColumnRegistry({
       accounts: [],

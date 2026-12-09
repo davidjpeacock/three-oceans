@@ -210,7 +210,7 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
   {
     id: "timeline.period",
     group: "timeline",
-    section: "all",
+    section: "accumulation",
     format: "period",
     mobile: 0,
     print: 0,
@@ -219,7 +219,7 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
   {
     id: "timeline.year",
     group: "timeline",
-    section: "all",
+    section: "drawdown",
     format: "text",
     mobile: 3,
     defaultVisible: true,
