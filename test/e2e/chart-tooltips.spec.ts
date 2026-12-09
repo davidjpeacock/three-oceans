@@ -36,6 +36,21 @@ async function chartTarget(page: Page, title: string) {
   return { card, svg, box };
 }
 
+async function expandedChartTarget(page: Page, title: string) {
+  const card = chartCard(page, title);
+  await card.scrollIntoViewIfNeeded();
+  await card
+    .getByRole("button", { name: `Expand chart: ${title}` })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("svg.recharts-surface")).toHaveCount(2);
+  const svg = dialog.locator("svg.recharts-surface").first();
+  const box = await svg.boundingBox();
+  if (!box) throw new Error(`missing expanded ${title} chart`);
+  return { dialog, box };
+}
+
 function visibleTooltip(card: Locator) {
   return card.locator(".recharts-tooltip-wrapper:visible").first();
 }
@@ -394,73 +409,63 @@ test("mounts the expanded chart only when opened", async ({ page }) => {
   await expect(dialog.locator("svg.recharts-surface")).toHaveCount(2);
 });
 
-test.describe("expanded chart tooltip", () => {
+test.describe("expanded chart tooltips", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test("releases in the expanded composition chart", async ({ page }) => {
-    await openSample(page, PENSION_SAMPLE);
-    const card = chartCard(page, "Portfolio composition");
-    await card
-      .getByRole("button", { name: "Expand chart: Portfolio composition" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+  for (const title of CHART_TITLES) {
+    test(`releases in the expanded ${title} chart`, async ({ page }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { dialog, box } = await expandedChartTarget(page, title);
+      const x = box.x + box.width * 0.4;
+      const y = box.y + box.height * 0.45;
+      const tooltip = dialog
+        .locator(".recharts-tooltip-wrapper:visible")
+        .first();
 
-    const svg = dialog.locator("svg.recharts-surface").first();
-    const box = await svg.boundingBox();
-    if (!box) throw new Error("missing expanded composition chart");
-    const x = box.x + box.width * 0.4;
-    const y = box.y + box.height * 0.45;
-    const tooltip = dialog.locator(".recharts-tooltip-wrapper:visible").first();
+      await dispatchTouch(page, "touchstart", x, y);
+      await expect(tooltip).toBeVisible();
+      await page.waitForTimeout(150);
+      await expect(tooltip).toBeVisible();
 
-    await dispatchTouch(page, "touchstart", x, y);
-    await expect(tooltip).toBeVisible();
-    await page.waitForTimeout(150);
-    await expect(tooltip).toBeVisible();
+      await dispatchTouch(page, "touchmove", x + 12, y);
+      await expect(tooltip).toBeVisible();
 
-    await dispatchTouch(page, "touchmove", x + 12, y);
-    await expect(tooltip).toBeVisible();
+      await dispatchTouch(page, "touchend", x + 12, y);
+      await expect(tooltip).toHaveCount(0);
+    });
 
-    await dispatchTouch(page, "touchend", x + 12, y);
-    await expect(tooltip).toHaveCount(0);
-  });
+    test(`updates after pointer-only gestures following a touch on ${title}`, async ({
+      page,
+    }) => {
+      await openSample(page, PENSION_SAMPLE);
+      const { dialog, box } = await expandedChartTarget(page, title);
+      const y = box.y + box.height * 0.45;
+      // Both points sit well inside the drawdown range; some charts show no
+      // tooltip when every series is zero at the far left of the plot.
+      const leftX = box.x + box.width * 0.4;
+      const middleX = box.x + box.width * 0.6;
+      const tooltip = dialog
+        .locator(".recharts-tooltip-wrapper:visible")
+        .first();
+      const header = tooltip.locator("p").first();
 
-  test("updates after pointer-only gestures following a touch", async ({
-    page,
-  }) => {
-    await openSample(page, PENSION_SAMPLE);
-    const card = chartCard(page, "Portfolio composition");
-    await card
-      .getByRole("button", { name: "Expand chart: Portfolio composition" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+      // Some Android gestures after the first deliver pointer events without
+      // touch events. The pointer path must still seed a new active point.
+      await dispatchTouch(page, "touchstart", leftX, y);
+      await expect(tooltip).toBeVisible();
+      const first = await header.innerText();
+      await dispatchTouch(page, "touchend", leftX, y);
+      await expect(tooltip).toHaveCount(0);
 
-    const svg = dialog.locator("svg.recharts-surface").first();
-    const box = await svg.boundingBox();
-    if (!box) throw new Error("missing expanded composition chart");
-    const y = box.y + box.height * 0.45;
-    const leftX = box.x + box.width * 0.05;
-    const middleX = box.x + box.width * 0.4;
-    const tooltip = dialog.locator(".recharts-tooltip-wrapper:visible").first();
-    const header = tooltip.locator("p").first();
+      await dispatchPointer(page, "pointerdown", middleX, y);
+      await expect(tooltip).toBeVisible();
+      await expect(header).not.toHaveText(first);
+      const middle = await header.innerText();
 
-    // Some Android gestures after the first deliver pointer events without
-    // touch events. The pointer path must still seed a new active point.
-    await dispatchTouch(page, "touchstart", leftX, y);
-    await expect(tooltip).toBeVisible();
-    const first = await header.innerText();
-    await dispatchTouch(page, "touchend", leftX, y);
-    await expect(tooltip).toHaveCount(0);
-
-    await dispatchPointer(page, "pointerdown", middleX, y);
-    await expect(tooltip).toBeVisible();
-    await expect(header).not.toHaveText(first);
-    const middle = await header.innerText();
-
-    await dispatchPointer(page, "pointermove", middleX + 40, y);
-    await expect(header).not.toHaveText(middle);
-    await dispatchPointer(page, "pointerup", middleX + 40, y);
-    await expect(tooltip).toHaveCount(0);
-  });
+      await dispatchPointer(page, "pointermove", middleX + 40, y);
+      await expect(header).not.toHaveText(middle);
+      await dispatchPointer(page, "pointerup", middleX + 40, y);
+      await expect(tooltip).toHaveCount(0);
+    });
+  }
 });
