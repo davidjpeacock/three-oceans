@@ -12,6 +12,21 @@ export const fr: Messages = {
       description:
         "Un portefeuille modeste, des cotisations régulières et un prêt auto à rembourser avant la retraite.",
     },
+    "modest-income-renter": {
+      name: "Locataire à revenu modeste",
+      description:
+        "Un petit REER et un CELI, le RPC et la SV, sans maison ni dette ; la cible demande un complément régulier.",
+    },
+    "tfsa-only-saver": {
+      name: "Épargnant CELI seulement",
+      description:
+        "Prend sa retraite à 60 ans avec un portefeuille composé uniquement d'un CELI et comble cinq ans avant le RPC et la SV.",
+    },
+    "early-retirement-bridge": {
+      name: "Pont vers la retraite anticipée",
+      description:
+        "Prend sa retraite à 58 ans et utilise des retraits du REER et du CELI pour combler sept ans avant le RPC et la SV.",
+    },
     "debt-payoff-only": {
       name: "Remboursement de dettes seulement",
       description:

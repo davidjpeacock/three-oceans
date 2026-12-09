@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildDebtModel } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
+import { buildCapacityReport } from "../../src/model/capacity";
 import { buildHomeModel } from "../../src/model/home";
 import {
   buildProjection,
@@ -34,7 +35,120 @@ describe("sample scenarios", () => {
         JSON.parse(JSON.stringify(sample.scenario)),
       );
       expect(roundTripped).toEqual(sample.scenario);
+      expect(sample.scenario.schemaVersion).toBe(6);
     }
+  });
+
+  it("models a modest-income renter that needs a contribution top-up", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "modest-income-renter",
+    );
+    if (!sample) throw new Error("missing modest-income-renter sample");
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing capacity report");
+
+    expect(report.hasTarget).toBe(true);
+    expect(report.meetsTarget).toBe(false);
+    expect(report.shortfalls.length).toBeGreaterThan(0);
+    expect(report.contributions.hasContributions).toBe(true);
+    expect(report.contributions.reachable).toBe(true);
+    expect(report.contributions.extraMonthly).toBeGreaterThan(0);
+    expect(report.sustainableIncome).toBeLessThan(report.targetIncome);
+  });
+
+  it("models a TFSA-only plan through the bridge to CPP and OAS", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "tfsa-only-saver",
+    );
+    if (!sample) throw new Error("missing tfsa-only-saver sample");
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report?.meetsTarget).toBe(true);
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+
+    expect(drawdown.accounts.map((account) => account.type)).toEqual(["TFSA"]);
+    expect(drawdown.firstDrawdownCalendarYear).toBe(2042);
+    expect(drawdown.rows[0]?.values["gov.total"]).toBe(0);
+    expect(
+      Number(drawdown.rows.at(-1)?.values["gov.total"] ?? 0),
+    ).toBeGreaterThan(0);
+  });
+
+  it("models an early-retirement bridge before CPP and OAS start", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "early-retirement-bridge",
+    );
+    if (!sample) throw new Error("missing early-retirement-bridge sample");
+
+    const report = buildCapacityReport(sample.scenario, TODAY);
+    expect(report?.meetsTarget).toBe(true);
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+
+    expect(drawdown.firstDrawdownCalendarYear).toBe(2031);
+    expect(drawdown.rows[0]?.values["gov.total"]).toBe(0);
+    expect(
+      Number(drawdown.rows.at(-1)?.values["gov.total"] ?? 0),
+    ).toBeGreaterThan(0);
+  });
+
+  it("tags the public-sector one-off roof expense in the drawdown year", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "public-sector-pension",
+    );
+    if (!sample) throw new Error("missing public-sector-pension sample");
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+
+    expect(drawdown.oneOffExpensesByYear.get(2044)).toEqual([
+      {
+        id: "x_roof",
+        label: "Roof replacement",
+        amount: 22000,
+      },
+    ]);
+  });
+
+  it("applies the mortgage lump sum and lowers total interest", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "retiring-with-mortgage",
+    );
+    if (!sample) throw new Error("missing retiring-with-mortgage sample");
+
+    const withLumpSum = buildDebtModel(sample.scenario, TODAY);
+    const withoutLumpSum = buildDebtModel(
+      {
+        ...sample.scenario,
+        debts: { ...sample.scenario.debts, lumpSums: [] },
+      },
+      TODAY,
+    );
+
+    expect(sample.scenario.debts.lumpSums).toHaveLength(1);
+    expect(withLumpSum.totalInterestPaid).toBeLessThan(
+      withoutLumpSum.totalInterestPaid,
+    );
   });
 
   it("models the first-home-purchase sample", () => {

@@ -33,7 +33,14 @@ small FHSA rollover, and the 15-year HBP repayment schedule. The **First home
 near retirement** sample uses a larger RRSP/TFSA portfolio and an early
 retirement, so the HBP repayments overlap the drawdown. The **Workplace DC
 pension** sample shows employee and employer contributions, a locked LIF
-conversion, and a partial unlock. The header is the main navigation:
+conversion, and a partial unlock.
+
+Three lower-income or bridge samples fill out the gallery: **Modest-income
+renter** shows a small RRSP/TFSA that needs a contribution top-up, **TFSA-only
+saver** retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge**
+retires at 58 and bridges to CPP and OAS. The public-sector sample includes a
+dated roof expense, and the mortgage sample includes a debt lump sum, so the
+current one-off and lump-sum surfaces are visible without adding a field. The header is the main navigation:
 
 - **Plans** opens the plan menu: **New plan**, **Edit plan**, **Your saved
   plan** when one exists, then the **Sample scenarios** list and **Browse all

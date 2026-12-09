@@ -17,6 +17,21 @@ export const en = {
       description:
         "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     },
+    "modest-income-renter": {
+      name: "Modest-income renter",
+      description:
+        "A small RRSP and TFSA, CPP and OAS, and no home or debt; the target needs a steady top-up.",
+    },
+    "tfsa-only-saver": {
+      name: "TFSA-only saver",
+      description:
+        "Retires at 60 with a TFSA-only portfolio and bridges five years to CPP and OAS.",
+    },
+    "early-retirement-bridge": {
+      name: "Early-retirement bridge",
+      description:
+        "Retires at 58 and uses RRSP and TFSA withdrawals to bridge seven years to CPP and OAS.",
+    },
     "debt-payoff-only": {
       name: "Debt payoff only",
       description:
