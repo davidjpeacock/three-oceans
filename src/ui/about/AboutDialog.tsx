@@ -95,6 +95,17 @@ export function AboutDialog({ onClose }: AboutDialogProps) {
             </p>
           ))}
 
+          <section className={styles.section} aria-labelledby="about-models">
+            <h3 id="about-models" className={styles.heading}>
+              {messages.about.modelsHeading}
+            </h3>
+            <ul className={styles.list}>
+              {messages.about.models.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </section>
+
           <section className={styles.section} aria-labelledby="about-scope">
             <h3 id="about-scope" className={styles.heading}>
               {messages.about.scopeHeading}

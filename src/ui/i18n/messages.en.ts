@@ -136,51 +136,81 @@ export const en = {
     intro: [
       "Three Oceans is a single-person Canadian retirement and debt-payoff model.",
       "It computes in your browser, stores nothing on a server, and makes no network request.",
-      "This page lists what the model leaves out and what the words on the results screen mean.",
+      "This dialog lists what the model covers, what it leaves out, and what the words on the results screen mean.",
+    ],
+    modelsHeading: "What it models",
+    models: [
+      "Accumulation: monthly compounding, employee and employer DC contributions, dated account events and transfers, and opening balances.",
+      "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
+      "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
+      "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Single-individual model; no spousal income splitting or survivor benefits.",
-      "Drawdown covers registered retirement accounts, TFSAs, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are a future modelling feature.",
-      "Ontario Health Premium thresholds are nominal and not inflation-indexed.",
-      "Global RRSP/LIRA conversion ages; no partial conversions or per-account maturity dates. Split accounts if different dates are required.",
-      "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers and annuity purchases are not modelled.",
+      "Single-individual model; no couples, spousal income splitting, survivor benefits, or estate planning.",
+      "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
+      "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
+      "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
+      "Non-qualifying FHSA withdrawals, excess FHSA amounts, the 1% monthly FHSA tax, early HBP repayments, and per-year custom HBP schedules are not modelled. The age-71 HBP rule uses the spread-over-remaining-years option only.",
+      "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, and per-account conversion settings are not modelled.",
       "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
-      "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion.",
-      "LIF maximum schedules and CRA factors use fixed tables; verify against the applicable jurisdiction.",
-      "Age credit, pension income credit, and provincial low-income reductions are not modelled, making tax estimates slightly conservative.",
+      "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion. LIF maximum schedules and CRA factors use fixed tables; verify them against the applicable jurisdiction.",
+      "GIS, provincial income supplements, the age credit, the pension income credit, and provincial low-income reductions are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
+      "Returns and inflation are fixed assumptions: one nominal annual return per account and one inflation rate. There is no market volatility, sequence-of-returns risk, account fee, variable rate, new borrowing, or change to minimum payments.",
+      "The capacity report is deterministic and assumption-driven. It names no product, provider, or vehicle allocation, and it is not financial, tax, or legal advice.",
     ],
     glossaryHeading: "Words on the results screen",
     glossary: [
       {
         term: "RRSP / RRIF",
         definition:
-          "A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum.",
+          "A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum, and RRSP balances convert at the RRSP conversion age.",
       },
       {
         term: "LIRA / LIF",
         definition:
-          "A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and maximums set by the jurisdiction.",
+          "A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and jurisdiction-specific maximums. The share unlocked at conversion follows RRSP treatment.",
       },
       {
         term: "DC pension",
         definition:
-          "A defined-contribution pension plan. Employee and employer contributions accumulate, then the balance converts to a LIF or an unlocked RRSP at retirement.",
-      },
-      {
-        term: "TFSA",
-        definition:
-          "A tax-free savings account. Contributions and withdrawals are not taxable income.",
-      },
-      {
-        term: "Non-Registered",
-        definition:
-          "A taxable account. It is projected before retirement but is not part of the drawdown in v1.",
+          "A defined-contribution pension. Employee and employer contributions accumulate; at drawdown start the balance converts to a LIF or an unlocked RRSP path.",
       },
       {
         term: "DB pension",
         definition:
-          "A defined-benefit pension that pays a set annual benefit, with optional bridge and indexing.",
+          "A defined-benefit pension that pays a set annual benefit, with an optional bridge to 65 and CPI indexing.",
+      },
+      {
+        term: "TFSA",
+        definition:
+          "A tax-free savings account. Contributions and withdrawals are not taxable income; the retirement-intent flag controls whether the account enters drawdown.",
+      },
+      {
+        term: "FHSA",
+        definition:
+          "A first-home savings account. A qualifying withdrawal is tax-free; the account is projection-only and must be transferred or withdrawn before drawdown. The app uses the entered opening month for the 15-year deadline but does not calculate participation room.",
+      },
+      {
+        term: "Non-Registered",
+        definition:
+          "A taxable account. It is projected before retirement but is not part of drawdown, and its capital gains, dividends, and interest are not taxed.",
+      },
+      {
+        term: "HBP",
+        definition:
+          "The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income.",
+      },
+      {
+        term: "Qualifying withdrawal",
+        definition:
+          "An FHSA withdrawal that meets the home-purchase conditions. The app treats the entered withdrawal as qualifying; it does not test eligibility.",
+      },
+      {
+        term: "Repayment and taxable shortfall",
+        definition:
+          "The HBP repayment, and the part of the required minimum that is not repaid and is added to taxable income.",
       },
       {
         term: "Drawdown",
@@ -188,24 +218,74 @@ export const en = {
           "The retirement years when the plan spends portfolio and pension income.",
       },
       {
+        term: "Projection",
+        definition:
+          "The pre-retirement growth path before drawdown begins.",
+      },
+      {
         term: "After-tax target",
         definition:
-          "The annual spending target after income tax. The model compares it with projected after-tax income in the first drawdown year.",
+          "The annual spending target after income tax. It is indexed to inflation and checked against projected after-tax income in every drawdown year, with debt payments and one-off expenses added while they apply.",
+      },
+      {
+        term: "Sustainable income",
+        definition:
+          "The largest constant ongoing after-tax target, in today's dollars, that the plan can sustain through plan end.",
+      },
+      {
+        term: "Shortfall",
+        definition:
+          "A drawdown year whose projected after-tax income is below the target. The report lists the year, age, and gap in today's dollars.",
+      },
+      {
+        term: "One-off expense",
+        definition:
+          "A dated retirement cost entered in today's dollars. It is indexed into the target for the drawdown year that contains it and is not an ongoing expense.",
+      },
+      {
+        term: "CPP / QPP",
+        definition:
+          "Canada Pension Plan or Quebec Pension Plan income. The entered base at 65 is adjusted for the selected start age and indexed.",
+      },
+      {
+        term: "OAS",
+        definition:
+          "Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.",
+      },
+      {
+        term: "GIS",
+        definition:
+          "The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.",
       },
       {
         term: "OAS clawback",
         definition:
-          "The reduction of Old Age Security benefits when income exceeds the annual threshold.",
+          "The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.",
       },
       {
         term: "Portfolio balance",
         definition:
-          "The projected portfolio balance shown in the overview chart. Debt is tracked separately.",
+          "The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.",
       },
       {
-        term: "Projection",
+        term: "Debt strategy",
         definition:
-          "The pre-retirement growth path before drawdown begins.",
+          "Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.",
+      },
+      {
+        term: "Lump sum and rollover",
+        definition:
+          "A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.",
+      },
+      {
+        term: "Today's dollars and indexing",
+        definition:
+          "Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.",
+      },
+      {
+        term: "Nominal return",
+        definition:
+          "The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.",
       },
     ],
     openCompact: "Model",

@@ -101,7 +101,9 @@ test.describe("French locale", () => {
       page.getByRole("dialog").getByText("REER / FERR"),
     ).toBeVisible();
     await expect(
-      page.getByRole("dialog").getByText("Récupération de la SV"),
+      page
+        .getByRole("dialog")
+        .getByText("Récupération de la SV", { exact: true }),
     ).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();

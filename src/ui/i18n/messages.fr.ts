@@ -221,51 +221,81 @@ export const fr: Messages = {
     intro: [
       "Three Oceans est un modèle canadien de retraite et de remboursement de dettes pour une seule personne.",
       "Il calcule dans votre navigateur, ne stocke rien sur un serveur et n'effectue aucune requête réseau.",
-      "Cette page décrit ce que le modèle laisse de côté et ce que signifient les mots à l'écran des résultats.",
+      "Ce dialogue décrit ce que le modèle couvre, ce qu'il laisse de côté et ce que signifient les mots à l'écran des résultats.",
+    ],
+    modelsHeading: "Ce que le modèle couvre",
+    models: [
+      "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD, montants datés et transferts, et soldes d'ouverture.",
+      "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
+      "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
+      "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "Modèle pour une seule personne ; aucun fractionnement du revenu entre conjoints ni prestations de survivant.",
-      "Le décaissement couvre les comptes de retraite enregistrés, les CELI, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; l'ordre des gains en capital, des dividendes et des intérêts est une fonction de modélisation à venir.",
-      "Les seuils du Régime de santé de l'Ontario sont nominaux et ne sont pas indexés à l'inflation.",
-      "Âges de conversion REER/CRI globaux ; aucune conversion partielle ni date d'échéance par compte. Séparez les comptes si des dates différentes sont nécessaires.",
-      "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR et l'achat de rentes ne sont pas modélisés.",
+      "Modèle pour une seule personne ; aucun couple, fractionnement du revenu entre conjoints, prestation de survivant ni planification successorale.",
+      "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
+      "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
+      "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
+      "Les retraits CELIAPP non admissibles, les montants CELIAPP excédentaires, l'impôt mensuel de 1 %, les remboursements anticipés du RAP et les échéanciers annuels personnalisés du RAP ne sont pas modélisés. La règle du RAP à 71 ans utilise seulement l'option d'étalement sur les années restantes.",
+      "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits et les conversions par compte ne sont pas modélisés.",
       "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
-      "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année.",
-      "Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
-      "Le crédit en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés, ce qui rend les estimations fiscales légèrement prudentes.",
+      "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année. Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
+      "Le SRG, les suppléments provinciaux, le crédit en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
+      "Les rendements et l'inflation sont des hypothèses fixes : un rendement annuel nominal par compte et un taux d'inflation. Il n'y a ni volatilité des marchés, ni risque de séquence des rendements, ni frais de compte, ni taux variable, ni nouvel emprunt, ni changement des paiements minimums.",
+      "Le rapport de capacité est déterministe et fondé sur des hypothèses. Il ne nomme aucun produit, fournisseur ni répartition de véhicules, et ne constitue pas un conseil financier, fiscal ou juridique.",
     ],
     glossaryHeading: "Les mots à l'écran des résultats",
     glossary: [
       {
         term: "REER / FERR",
         definition:
-          "Un régime enregistré d'épargne-retraite, et le fonds enregistré de revenu de retraite qu'il peut devenir. Les retraits d'un FERR sont assujettis à un minimum annuel de l'ARC.",
+          "Un régime enregistré d'épargne-retraite, et le fonds enregistré de revenu de retraite qu'il peut devenir. Les retraits d'un FERR sont assujettis à un minimum annuel de l'ARC, et les soldes REER se convertissent à l'âge de conversion du REER.",
       },
       {
         term: "CRI / FRV",
         definition:
-          "Un compte de retraite immobilisé, et le fonds de revenu viager qu'il peut devenir. Les retraits d'un FRV sont assujettis à des minimums et des maximums annuels fixés par la juridiction.",
+          "Un compte de retraite immobilisé, et le fonds de revenu viager qu'il peut devenir. Les retraits d'un FRV sont assujettis à des minimums annuels et à des maximums établis par la juridiction. La part débloquée à la conversion suit le traitement REER.",
       },
       {
         term: "Rente CD",
         definition:
-          "Un régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur s'accumulent, puis le solde se convertit en FRV ou en REER non immobilisé à la retraite.",
-      },
-      {
-        term: "CELI",
-        definition:
-          "Un compte d'épargne libre d'impôt. Les cotisations et les retraits ne sont pas un revenu imposable.",
-      },
-      {
-        term: "Non enregistré",
-        definition:
-          "Un compte imposable. Il est projeté avant la retraite, mais ne fait pas partie du décaissement dans la v1.",
+          "Un régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur s'accumulent ; au début du décaissement, le solde se convertit en FRV ou en REER non immobilisé.",
       },
       {
         term: "Rente PD",
         definition:
-          "Une rente à prestations déterminées qui verse une prestation annuelle fixe, avec pont et indexation facultatifs.",
+          "Une rente à prestations déterminées qui verse une prestation annuelle fixe, avec pont facultatif jusqu'à 65 ans et indexation au IPC.",
+      },
+      {
+        term: "CELI",
+        definition:
+          "Un compte d'épargne libre d'impôt. Les cotisations et les retraits ne sont pas un revenu imposable ; l'indicateur d'intention de retraite détermine si le compte entre dans le décaissement.",
+      },
+      {
+        term: "CELIAPP",
+        definition:
+          "Un compte d'épargne libre d'impôt pour l'achat d'une première propriété. Un retrait admissible est libre d'impôt ; le compte ne sert qu'à la projection et doit être transféré ou retiré avant le décaissement. L'application utilise le mois d'ouverture saisi pour l'échéance de 15 ans, mais ne calcule pas les droits de participation.",
+      },
+      {
+        term: "Non enregistré",
+        definition:
+          "Un compte imposable. Il est projeté avant la retraite, mais ne fait pas partie du décaissement, et ses gains en capital, dividendes et intérêts ne sont pas imposés.",
+      },
+      {
+        term: "RAP",
+        definition:
+          "Le Régime d'accession à la propriété. Un retrait REER pour une première propriété, remboursé sur 15 ans ; un remboursement manqué devient un revenu imposable.",
+      },
+      {
+        term: "Retrait admissible",
+        definition:
+          "Un retrait CELIAPP qui respecte les conditions d'achat d'une première propriété. L'application traite le retrait saisi comme admissible ; elle ne vérifie pas l'admissibilité.",
+      },
+      {
+        term: "Remboursement et manque imposable",
+        definition:
+          "Le remboursement du RAP, et la partie du minimum exigé qui n'est pas remboursée et qui s'ajoute au revenu imposable.",
       },
       {
         term: "Décaissement",
@@ -273,24 +303,74 @@ export const fr: Messages = {
           "Les années de retraite pendant lesquelles le plan puise dans le portefeuille et le revenu de pension.",
       },
       {
+        term: "Projection",
+        definition:
+          "La trajectoire de croissance avant la retraite, avant le début du décaissement.",
+      },
+      {
         term: "Cible après impôt",
         definition:
-          "La cible de dépenses annuelles après impôt sur le revenu. Le modèle la compare au revenu après impôt projeté dans la première année de décaissement.",
+          "La cible de dépenses annuelles après impôt sur le revenu. Elle est indexée à l'inflation et comparée au revenu après impôt projeté dans chaque année de décaissement, avec les paiements de dette et les dépenses ponctuelles qui s'appliquent.",
+      },
+      {
+        term: "Revenu durable",
+        definition:
+          "La plus grande cible après impôt constante et continue, en dollars d'aujourd'hui, que le plan peut soutenir jusqu'à la fin du plan.",
+      },
+      {
+        term: "Manque",
+        definition:
+          "Une année de décaissement dont le revenu après impôt projeté est inférieur à la cible. Le rapport indique l'année, l'âge et l'écart en dollars d'aujourd'hui.",
+      },
+      {
+        term: "Dépense ponctuelle",
+        definition:
+          "Un coût de retraite daté, saisi en dollars d'aujourd'hui. Il est indexé dans la cible de l'année de décaissement qui le contient et ne constitue pas une dépense continue.",
+      },
+      {
+        term: "RPC / RRQ",
+        definition:
+          "Le Régime de pensions du Canada ou le Régime de rentes du Québec. La base saisie à 65 ans est ajustée selon l'âge de début choisi et indexée.",
+      },
+      {
+        term: "SV",
+        definition:
+          "La Sécurité de la vieillesse. La base saisie à 65 ans est ajustée selon l'âge de début choisi, indexée, augmentée à 75 ans et réduite par la récupération.",
+      },
+      {
+        term: "SRG",
+        definition:
+          "Le Supplément de revenu garanti pour les personnes âgées à faible revenu. Il n'est pas modélisé ; ajoutez un montant prévu à la cible de revenu si vous voulez l'inclure.",
       },
       {
         term: "Récupération de la SV",
         definition:
-          "La réduction des prestations de la Sécurité de la vieillesse lorsque le revenu dépasse le seuil annuel.",
+          "L'impôt de récupération de la SV : 15 % du revenu au-dessus du seuil annuel indexé, plafonné à la SV reçue.",
       },
       {
         term: "Solde du portefeuille",
         definition:
-          "Le solde projeté du portefeuille affiché dans le graphique d'ensemble. La dette est suivie séparément.",
+          "Le solde de placement projeté affiché dans le graphique d'ensemble. La dette et la résidence sont suivies séparément et ne sont pas soustraites.",
       },
       {
-        term: "Projection",
+        term: "Stratégie de remboursement",
         definition:
-          "La trajectoire de croissance avant la retraite, avant le début du décaissement.",
+          "Avalanche rembourse le taux le plus élevé d'abord ; boule de neige rembourse le plus petit solde d'abord. Un supplément mensuel s'ajoute aux paiements minimums.",
+      },
+      {
+        term: "Somme forfaitaire et réaffectation",
+        definition:
+          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. La réaffectation réinvestit les minimums et le supplément libérés une fois les dettes remboursées.",
+      },
+      {
+        term: "Dollars d'aujourd'hui et indexation",
+        definition:
+          "Les montants sont ajustés selon l'hypothèse d'inflation afin d'être comparables aux dépenses d'aujourd'hui. L'indexation s'applique aux barèmes d'impôt, aux prestations, à la cible et au seuil de récupération de la SV.",
+      },
+      {
+        term: "Rendement nominal",
+        definition:
+          "Le rendement annuel du placement avant l'inflation. Le modèle le compose mensuellement et indexe séparément les cibles et les prestations.",
       },
     ],
     openCompact: "Modèle",

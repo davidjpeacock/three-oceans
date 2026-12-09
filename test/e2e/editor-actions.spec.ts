@@ -90,15 +90,12 @@ test.describe("editor section bar", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openEditor(page);
     await fillValidPlan(page);
-    await page.evaluate(() => {
-      document.documentElement.style.scrollBehavior = "auto";
-    });
 
     const nav = page.getByRole("navigation", {
       name: "Plan form sections",
     });
     await nav.getByRole("link", { name: /Accounts/ }).click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1200);
 
     const geometry = await page.evaluate(() => {
       const nav = document.querySelector(
