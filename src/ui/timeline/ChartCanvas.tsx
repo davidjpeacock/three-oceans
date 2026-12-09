@@ -1,11 +1,13 @@
 import {
   cloneElement,
-  type HTMLAttributes,
+  useMemo,
   type ReactElement,
 } from "react";
 import { ResponsiveContainer } from "recharts";
 
 import { useChartHeight } from "./chartHeight";
+import { ChartTooltipActiveContext } from "./chartTooltipContext";
+import { useTouchTooltip } from "./useTouchTooltip";
 
 type ChartElementProps = {
   width?: number;
@@ -16,14 +18,17 @@ export function ChartCanvas({
   defaultHeight,
   printWidth,
   children,
-  interactionProps,
 }: {
   readonly defaultHeight: number;
   readonly printWidth: number;
   readonly children: ReactElement;
-  readonly interactionProps?: HTMLAttributes<HTMLDivElement>;
 }) {
   const height = useChartHeight(defaultHeight);
+  const touch = useTouchTooltip();
+  const tooltipActive = useMemo(
+    () => ({ active: touch.active }),
+    [touch.active],
+  );
   const printHeight = typeof height === "number" ? height : defaultHeight;
   const printChart = cloneElement(
     children as ReactElement<ChartElementProps>,
@@ -31,8 +36,8 @@ export function ChartCanvas({
   );
 
   return (
-    <>
-      <div className="screen-only" {...interactionProps}>
+    <ChartTooltipActiveContext.Provider value={tooltipActive}>
+      <div className="screen-only" {...touch.interactionProps}>
         <ResponsiveContainer width="100%" height={height}>
           {children}
         </ResponsiveContainer>
@@ -43,6 +48,6 @@ export function ChartCanvas({
       >
         {printChart}
       </div>
-    </>
+    </ChartTooltipActiveContext.Provider>
   );
 }

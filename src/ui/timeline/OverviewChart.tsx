@@ -4,7 +4,6 @@ import {
   AreaChart,
   CartesianGrid,
   ReferenceLine,
-  Tooltip,
   XAxis,
   YAxis,
   type TooltipContentProps,
@@ -14,13 +13,8 @@ import type { ScenarioView } from "../results/buildView";
 import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
-import {
-  chartAxis,
-  chartColors,
-  chartTooltipStyle,
-  chartTooltipWrapperStyle,
-} from "./chartTheme";
-import { useTouchTooltip } from "./useTouchTooltip";
+import { ChartTooltip } from "./ChartTooltip";
+import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./OverviewChart.module.css";
 
 type OverviewPoint = {
@@ -90,7 +84,6 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
   const messages = useMessages();
   const format = useFormatters();
   const copy = messages.charts.overview;
-  const touch = useTouchTooltip();
   const gradientId = `netWorthFill-${useId().replace(/:/g, "")}`;
   const points = buildPoints(view);
   const debtFree = view.timeline.markers.debtFree;
@@ -175,11 +168,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ChartCanvas
-        defaultHeight={340}
-        printWidth={640}
-        interactionProps={touch.interactionProps}
-      >
+      <ChartCanvas defaultHeight={340} printWidth={640}>
         <AreaChart
           data={points}
           accessibilityLayer={false}
@@ -221,13 +210,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
             axisLine={chartAxis.axisLine}
             width={68}
           />
-          <Tooltip
-            {...touch.activeProps}
-            isAnimationActive={false}
-            content={NetWorthTooltip}
-            contentStyle={chartTooltipStyle}
-            wrapperStyle={chartTooltipWrapperStyle(68)}
-          />
+          <ChartTooltip content={NetWorthTooltip} />
           <Area
             type="monotone"
             dataKey="netWorth"

@@ -30,21 +30,3 @@ export const chartAxis = {
   tickLine: false,
   axisLine: false,
 } as const;
-
-export const chartTooltipStyle = {
-  background: "#fffdf8",
-  border: "1px solid #d8d1c4",
-  borderRadius: 12,
-  boxShadow: "0 8px 24px rgba(22, 22, 22, 0.08)",
-  color: "#161616",
-  fontSize: 13,
-  padding: "10px 12px",
-} as const;
-
-/**
- * Recharts clamps the tooltip to the chart plot. The chart margins are 4px
- * left and 12px right, so reserve the Y-axis width plus 16px.
- */
-export function chartTooltipWrapperStyle(yAxisWidth: number) {
-  return { maxWidth: `calc(100% - ${yAxisWidth + 16}px)` };
-}
