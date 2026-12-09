@@ -22,6 +22,16 @@ describe("tax configuration", () => {
       rate: 0.15,
     });
   });
+
+  it("owns the 2026 federal age amount and rule version", () => {
+    expect(TAX_CONFIG_2026.ruleVersion).toBe("2026.1");
+    expect(TAX_CONFIG_2026.FEDERAL).toMatchObject({
+      ageAmount: 9208,
+      ageAmountThreshold: 46432,
+      ageAmountReductionRate: 0.15,
+      creditRate: 0.14,
+    });
+  });
 });
 
 describe("LIRA unlock caps", () => {

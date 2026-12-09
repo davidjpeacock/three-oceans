@@ -64,6 +64,7 @@ export type DebtLoanSummary = {
 export type TimelineAssumptions = {
   readonly province: string;
   readonly taxYear: number;
+  readonly taxRuleVersion: string;
   readonly craMinimumTableVersion: string;
   readonly oasClawbackThresholdYear: number;
   readonly oasClawbackThreshold: number;
@@ -449,6 +450,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     assumptions: {
       province: scenario.you.province,
       taxYear: TAX_CONFIG_2026.year,
+      taxRuleVersion: TAX_CONFIG_2026.ruleVersion,
       craMinimumTableVersion: CRA_MINIMUM_TABLE_VERSION,
       oasClawbackThresholdYear: OAS_CLAWBACK_2026.year,
       oasClawbackThreshold: OAS_CLAWBACK_2026.threshold,

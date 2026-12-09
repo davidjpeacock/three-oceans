@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { buildDrawdown } from "../../src/model/drawdown";
+import { turnedAgeForYear } from "../../src/model/dates";
+import { parseLocalDate } from "../../src/model/parse";
 import { buildProjection } from "../../src/model/projection";
 import { referenceTax } from "./reference/tax";
 import {
@@ -479,9 +481,15 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
     expect(rowNumber(row, "account.a_1.overflowDraw")).toBe(0);
     expect(rowNumber(row, "account.a_2.withdrawal")).toBeGreaterThan(0);
     expect(rowNumber(row, "summary.netIncome")).toBeCloseTo(120_000, 2);
+    const birthDate = parseLocalDate(scenario.you.birthDate);
+    if (!birthDate) throw new Error("Invalid birthDate");
+    const age = turnedAgeForYear(
+      birthDate,
+      rowNumber(row, "timeline.age"),
+    );
     assertProofClose(
       rowNumber(row, "summary.tax"),
-      referenceTax(threshold, 20_000, 1, "ON"),
+      referenceTax(threshold, 20_000, 1, "ON", age),
       "shield tax at threshold",
     );
   });
@@ -499,9 +507,15 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
       rowNumber(row, "gov.total") +
       rowNumber(row, "series.rrifDraw");
     expect(taxable).toBeGreaterThan(threshold);
+    const birthDate = parseLocalDate(scenario.you.birthDate);
+    if (!birthDate) throw new Error("Invalid birthDate");
+    const age = turnedAgeForYear(
+      birthDate,
+      rowNumber(row, "timeline.age"),
+    );
     assertProofClose(
       rowNumber(row, "summary.tax"),
-      referenceTax(taxable, 20_000, 1, "ON"),
+      referenceTax(taxable, 20_000, 1, "ON", age),
       "overflow tax includes clawback",
     );
   });
@@ -588,6 +602,12 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
         endingTotal,
         `total ending balance at ${index}`,
       );
+      const birthDate = parseLocalDate(scenario.you.birthDate);
+      if (!birthDate) throw new Error("Invalid birthDate");
+      const age = turnedAgeForYear(
+        birthDate,
+        rowNumber(row, "timeline.age"),
+      );
       assertProofClose(
         tax,
         referenceTax(
@@ -595,6 +615,7 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
           rowNumber(row, "gov.oas"),
           factor,
           scenario.you.province,
+          age,
         ),
         `tax recomputation at ${index}`,
       );

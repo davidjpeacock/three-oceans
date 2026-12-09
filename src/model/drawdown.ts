@@ -543,6 +543,7 @@ export function buildDrawdown(
             0,
             inflationFactor,
             scenario.you.province,
+            turnedAge,
             homeTaxableIncome,
           );
           const withdrawalAmount = Math.min(
@@ -560,12 +561,13 @@ export function buildDrawdown(
     if (indexedTargetIncome > 0) {
       states.forEach((state) => {
         if (state.account.type !== "TFSA") return;
-        const currentTax = computeCanadianTaxAndClawback(
-          taxableIncome,
-          oasBenefit,
+        const currentTax = computeCanadianTaxAndClawback({
+          netWorldIncome: taxableIncome,
+          oasReceived: oasBenefit,
           inflationFactor,
-          scenario.you.province,
-        );
+          provinceCode: scenario.you.province,
+          age: turnedAge,
+        });
         const currentNet =
           taxableIncome -
           homeTaxableIncome -
@@ -598,6 +600,7 @@ export function buildDrawdown(
             tfsaTotalWithdrawal,
             inflationFactor,
             scenario.you.province,
+            turnedAge,
             homeTaxableIncome,
           );
           const withdrawalAmount = Math.min(
@@ -720,12 +723,13 @@ export function buildDrawdown(
       tfsaTotalWithdrawal;
     const totalGross =
       portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
-    const estimatedTax = computeCanadianTaxAndClawback(
-      taxableIncome,
-      oasBenefit,
+    const estimatedTax = computeCanadianTaxAndClawback({
+      netWorldIncome: taxableIncome,
+      oasReceived: oasBenefit,
       inflationFactor,
-      scenario.you.province,
-    );
+      provinceCode: scenario.you.province,
+      age: turnedAge,
+    });
     const netIncome = totalGross - estimatedTax;
 
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
