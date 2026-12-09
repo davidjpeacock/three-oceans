@@ -101,6 +101,12 @@ export function problemDetail(
       return copy.homeBeforeDrawdown(Number(problem.params?.["year"] ?? 0));
     case "homeRetired":
       return copy.homeRetired;
+    case "eventOutsideProjection":
+      return copy.eventOutsideProjection(param(problem, "date"));
+    case "lumpSumOutsideSimulation":
+      return copy.lumpSumOutsideSimulation(param(problem, "date"));
+    case "expenseOutsideDrawdown":
+      return copy.expenseOutsideDrawdown(param(problem, "date"));
     default:
       return problem.message;
   }

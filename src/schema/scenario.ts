@@ -206,7 +206,7 @@ const rolloverSchema = z
 const debtLumpSumSchema = z
   .object({
     id: idSchema,
-    date: monthSchema,
+    date: dateSchema,
     amount: z.number().nonnegative(),
     target: idSchema.nullable(),
   })
@@ -240,7 +240,7 @@ export type Pension = z.infer<typeof pensionSchema>;
 const eventSchema = z
   .object({
     id: idSchema,
-    date: monthSchema,
+    date: dateSchema,
     amount: z.number(),
     account: idSchema,
   })
@@ -256,7 +256,7 @@ export type ScenarioEvent = z.infer<typeof eventSchema>;
 const transferSchema = z
   .object({
     id: idSchema,
-    date: monthSchema,
+    date: dateSchema,
     fromAccount: idSchema,
     toAccount: idSchema,
     amount: z.number().positive(),
@@ -279,7 +279,7 @@ const hbpRepaymentSchema = z.discriminatedUnion("mode", [
 const hbpPurchaseSchema = z
   .object({
     id: idSchema,
-    date: monthSchema,
+    date: dateSchema,
     program: z.literal("HBP"),
     account: idSchema,
     amount: z.number().positive(),
@@ -291,7 +291,7 @@ const hbpPurchaseSchema = z
 const fhsaPurchaseSchema = z
   .object({
     id: idSchema,
-    date: monthSchema,
+    date: dateSchema,
     program: z.literal("FHSA"),
     account: idSchema,
     amount: z.number().positive(),
@@ -307,7 +307,7 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(4),
+    schemaVersion: z.literal(5),
     updatedAt: updatedAtSchema,
     settings: settingsSchema,
     you: youSchema,
@@ -354,7 +354,10 @@ export type ValidationProblemCode =
   | "homeDate"
   | "homeModeConflict"
   | "homeBeforeDrawdown"
-  | "homeRetired";
+  | "homeRetired"
+  | "eventOutsideProjection"
+  | "lumpSumOutsideSimulation"
+  | "expenseOutsideDrawdown";
 
 export type ValidationProblem = {
   path: string;

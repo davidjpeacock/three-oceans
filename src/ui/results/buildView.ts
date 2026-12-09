@@ -1,7 +1,7 @@
 import { buildCapacityReport, type CapacityReport } from "../../model/capacity";
 import { columnsForSection, columnsForSurface } from "../../model/columns";
 import type { Column } from "../../model/columns";
-import { buildDebtModel } from "../../model/debt";
+import { buildDebtModel, type DebtModel } from "../../model/debt";
 import { buildDrawdown, type DrawdownAccount } from "../../model/drawdown";
 import {
   buildHomeModel,
@@ -9,13 +9,14 @@ import {
   type HomePurchaseModel,
 } from "../../model/home";
 import { buildProjection } from "../../model/projection";
+import { validateDatedFlows } from "../../model/dated-flows";
 import {
   buildTimeline,
   type TimelineResult,
   type TimelineRow,
 } from "../../model/timeline";
 import type { ColumnSurface } from "../../model/columns";
-import type { Scenario } from "../../schema/scenario";
+import type { Scenario, ValidationProblem } from "../../schema/scenario";
 
 export type Section = "accumulation" | "drawdown";
 
@@ -45,8 +46,10 @@ export type ScenarioView = {
   readonly hasDbPensions: boolean;
   readonly hasGovernmentBenefits: boolean;
   readonly capacity: CapacityReport | null;
+  readonly debt: DebtModel;
   readonly home: HomePurchaseModel;
   readonly homeFhsaBalances: Readonly<Record<string, number>>;
+  readonly datedFlowProblems: readonly ValidationProblem[];
   readonly lastBalance: number;
 };
 
@@ -104,6 +107,7 @@ export function buildScenarioView(
     baseProjection,
     projection,
   );
+  const datedFlowProblems = validateDatedFlows(scenario, today);
   const drawdown = buildDrawdown(
     scenario,
     today,
@@ -159,8 +163,10 @@ export function buildScenarioView(
       scenario.assumptions.cpp.baseAt65 > 0 ||
       scenario.assumptions.oas.baseAt65 > 0,
     capacity,
+    debt,
     home: { ...home, problems: [...home.problems, ...homeProblems] },
     homeFhsaBalances,
+    datedFlowProblems,
     lastBalance: numeric(lastRow?.values["portfolio.balance"]),
   };
 }

@@ -1755,10 +1755,13 @@ export function ScenarioForm({
                     removeLabel={copy.buttons.removeLumpSum(index + 1)}
                   />
                   <div className={styles.row}>
-                    <MonthField
+                    <TextField
                       path={`debts.lumpSums.${index}.date`}
-                      label={copy.fields.month}
+                      label={copy.fields.date}
                       required
+                      type="date"
+                      min="1920-01-01"
+                      max="2150-12-31"
                       value={lumpSum.date}
                       onChange={(value) =>
                         updateLumpSum(index, { date: value })
@@ -1767,7 +1770,7 @@ export function ScenarioForm({
                         markTouched(`debts.lumpSums.${index}.date`)
                       }
                       error={errorFor(`debts.lumpSums.${index}.date`)}
-                      hint={copy.hints.month}
+                      hint={copy.hints.date}
                     />
                     <TextField
                       path={`debts.lumpSums.${index}.amount`}
@@ -1997,10 +2000,13 @@ export function ScenarioForm({
                       removeLabel={copy.buttons.removeHomePurchase(index + 1)}
                     />
                     <div className={styles.row}>
-                      <MonthField
+                      <TextField
                         path={`homePurchases.${index}.date`}
-                        label={copy.fields.month}
+                        label={copy.fields.date}
                         required
+                        type="date"
+                        min="1920-01-01"
+                        max="2150-12-31"
                         value={purchase.date}
                         onChange={(value) =>
                           updateHomePurchase(index, { date: value })
@@ -2009,7 +2015,7 @@ export function ScenarioForm({
                           markTouched(`homePurchases.${index}.date`)
                         }
                         error={errorFor(`homePurchases.${index}.date`)}
-                        hint={copy.hints.month}
+                        hint={copy.hints.date}
                       />
                       <SelectField
                         path={`homePurchases.${index}.program`}
@@ -2199,10 +2205,13 @@ export function ScenarioForm({
                     removeLabel={copy.buttons.removeTransfer(index + 1)}
                   />
                   <div className={styles.row}>
-                    <MonthField
+                    <TextField
                       path={`transfers.${index}.date`}
-                      label={copy.fields.month}
+                      label={copy.fields.date}
                       required
+                      type="date"
+                      min="1920-01-01"
+                      max="2150-12-31"
                       value={transfer.date}
                       onChange={(value) =>
                         updateTransfer(index, { date: value })
@@ -2211,7 +2220,7 @@ export function ScenarioForm({
                         markTouched(`transfers.${index}.date`)
                       }
                       error={errorFor(`transfers.${index}.date`)}
-                      hint={copy.hints.month}
+                      hint={copy.hints.date}
                     />
                     <TextField
                       path={`transfers.${index}.amount`}
@@ -2308,10 +2317,13 @@ export function ScenarioForm({
                     removeLabel={copy.buttons.removeDatedAmount(index + 1)}
                   />
                   <div className={styles.row}>
-                    <MonthField
+                    <TextField
                       path={`events.${index}.date`}
-                      label={copy.fields.month}
+                      label={copy.fields.date}
                       required
+                      type="date"
+                      min="1920-01-01"
+                      max="2150-12-31"
                       value={event.date}
                       onChange={(value) =>
                         updateEvent(index, { date: value })
@@ -2320,7 +2332,7 @@ export function ScenarioForm({
                         markTouched(`events.${index}.date`)
                       }
                       error={errorFor(`events.${index}.date`)}
-                      hint={copy.hints.month}
+                      hint={copy.hints.date}
                     />
                     <TextField
                       path={`events.${index}.amount`}

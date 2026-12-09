@@ -178,7 +178,7 @@ describe("unified timeline", () => {
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
       engineVersion: ENGINE_VERSION,
-      schemaVersion: 4,
+      schemaVersion: 5,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
     expect(
@@ -376,7 +376,7 @@ describe("unified timeline", () => {
       scenario({
         loans,
         lumpSums: [
-          { id: "lump_1", date: "2026-03", amount: 500, target: "l_2" },
+          { id: "lump_1", date: "2026-03-01", amount: 500, target: "l_2" },
         ],
       }),
     ).result;

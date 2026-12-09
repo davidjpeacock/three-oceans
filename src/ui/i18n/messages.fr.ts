@@ -446,6 +446,9 @@ export const fr: Messages = {
   },
   results: {
     skipToSummary: "Passer au sommaire du plan",
+    datedFlowWarningsTitle: "Montants datés hors du modèle",
+    datedFlowWarningsIntro:
+      "Ces montants sont enregistrés mais non appliqués, car leurs dates tombent hors de la période lue par le modèle.",
     nav: {
       overview: "Aperçu",
       timeline: "Chronologie",
@@ -711,6 +714,7 @@ export const fr: Messages = {
       minPayment: "Paiement mensuel minimal",
       loanRate: "Taux d'intérêt (%)",
       month: "Mois",
+      date: "Date",
       amount: "Montant",
       applyTo: "Appliquer à",
       pensionName: "Nom de la rente",
@@ -754,6 +758,8 @@ export const fr: Messages = {
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
       month:
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
+      date:
+        "Le modèle applique le montant dans le mois choisi; le jour est conservé pour référence.",
       eventAmount: "Positif ajoute; négatif retire.",
       eventAccount: "Choisissez le compte auquel ce montant appartient.",
       openedOn:
@@ -1075,6 +1081,9 @@ export const fr: Messages = {
     interestPaid: "Intérêts payés",
     minimumsBalance: "Solde aux minimums seulement",
     atPayoff: "À la date de remboursement",
+    lumpSums: "Sommes forfaitaires",
+    lumpSumsApplied: (amount: string) => `${amount} appliquée(s)`,
+    lumpSumsUnapplied: (amount: string) => `${amount} non appliquée(s)`,
     loans: "Prêts",
     loanTableCaption:
       "Le solde de départ, le paiement minimum, la date de remboursement et les intérêts payés de chaque prêt.",
@@ -1237,9 +1246,16 @@ export const fr: Messages = {
         `Les achats de propriété et les transferts doivent avoir lieu avant le début du décaissement en ${year}.`,
       homeRetired:
         "Les achats de propriété sont modélisés pendant la phase d'accumulation; ce plan est déjà à la retraite.",
+      eventOutsideProjection: (date: string) =>
+        `Le montant daté en ${date} est hors de la projection d'accumulation et n'est pas appliqué.`,
+      lumpSumOutsideSimulation: (date: string) =>
+        `La somme forfaitaire en ${date} n'est pas appliquée par la simulation de dette.`,
+      expenseOutsideDrawdown: (date: string) =>
+        `La dépense ponctuelle en ${date} est hors des années de décaissement et n'est pas appliquée.`,
     },
     fields: {
       birthDate: "Date de naissance",
+      date: "Date",
       province: "Province",
       lifJurisdiction: "Juridiction du FRV",
       planStartAge: "Âge de la retraite",

@@ -101,7 +101,7 @@ describe("debt edge-case specification", () => {
       [loan("l_1", { balance: 1000, minPayment: 50, rate: 0.12 })],
       "Avalanche",
       0,
-      [{ date: "2026-02", amount: 2000, target: null }],
+      [{ id: "ls_1", date: "2026-02-01", amount: 2000, target: null }],
       TODAY,
     );
     expect(result.monthsToPayoff).toBe(1);
@@ -121,7 +121,7 @@ describe("debt edge-case specification", () => {
       ],
       "Avalanche",
       0,
-      [{ date: "2027-01", amount: 2, target: null }],
+      [{ id: "ls_1", date: "2027-01-01", amount: 2, target: null }],
       TODAY,
     );
     const januaryIndex = result.rows.findIndex((row) => row.ym === "2027-01");

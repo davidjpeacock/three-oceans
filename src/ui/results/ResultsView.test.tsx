@@ -55,7 +55,7 @@ function homeScenario(): Scenario {
     homePurchases: [
       {
         id: "h1",
-        date: "2027-06",
+        date: "2027-06-01",
         program: "HBP",
         account: "rrsp",
         amount: 60_000,
@@ -63,7 +63,7 @@ function homeScenario(): Scenario {
       },
       {
         id: "f1",
-        date: "2027-06",
+        date: "2027-06-01",
         program: "FHSA",
         account: "fhsa",
         amount: 40_000,

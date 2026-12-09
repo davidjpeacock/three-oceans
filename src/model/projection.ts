@@ -1,6 +1,6 @@
 import type { Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
-import { addMonths, monthsBetween, yearMonth } from "./dates";
+import { addMonths, monthKey, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
 import { projectionStartMonth } from "./parse";
 import { planSchedule } from "./schedule";
@@ -91,7 +91,7 @@ export function projectionBalanceAt(
   return projection.accountBalances.get(accountId)?.[index];
 }
 
-function projectionMonthCount(scenario: Scenario): number {
+export function projectionMonthCount(scenario: Scenario): number {
   return scenario.assumptions.horizon.unit === "Years"
     ? scenario.assumptions.horizon.length * 12
     : scenario.assumptions.horizon.length;
@@ -170,9 +170,10 @@ export function buildProjection(
 
   const lumpByYm = new Map<string, Map<string, number>>();
   scenario.events.forEach((event) => {
-    const month = lumpByYm.get(event.date) ?? new Map<string, number>();
+    const ym = monthKey(event.date);
+    const month = lumpByYm.get(ym) ?? new Map<string, number>();
     month.set(event.account, (month.get(event.account) ?? 0) + event.amount);
-    lumpByYm.set(event.date, month);
+    lumpByYm.set(ym, month);
   });
   const accountsWithLumps = new Set(
     scenario.events.map((event) => event.account),

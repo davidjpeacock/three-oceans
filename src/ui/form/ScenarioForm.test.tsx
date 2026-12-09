@@ -259,18 +259,18 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
-  it("uses the month picker help for dated cash flows", () => {
+  it("uses the date picker help for dated cash flows", () => {
     renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
     expect(
-      screen.getByText(
-        "YYYY-MM. Applied in the selected month; days are not modelled.",
-      ),
-    ).toBeInTheDocument();
+      screen.getAllByText(
+        "The model applies the amount in the selected month; the day is stored for reference.",
+      ).length,
+    ).toBeGreaterThan(0);
 
-    const month = screen.getByLabelText("Month");
-    fireEvent.change(month, { target: { value: "2029-07" } });
-    expect(month).toHaveValue("2029-07");
+    const date = screen.getAllByLabelText("Date")[0]!;
+    fireEvent.change(date, { target: { value: "2029-07-15" } });
+    expect(date).toHaveValue("2029-07-15");
   });
 
   it("confirms before removing an account with linked records", () => {

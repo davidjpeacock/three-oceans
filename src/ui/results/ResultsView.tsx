@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from "react";
 import type { DebtStrategy } from "../../model/debt";
 import type { Scenario } from "../../schema/scenario";
 import { AppShell } from "../app/AppShell";
+import { Notice } from "../app/Notice";
 import { SectionNav } from "../app/SectionNav";
 import { useMediaQuery } from "../app/useMediaQuery";
 import { AssumptionsStamp } from "./AssumptionsStamp";
@@ -19,6 +20,7 @@ import { TimelineCards } from "../timeline/TimelineCards";
 import { TimelinePrintGrid } from "../timeline/TimelinePrintGrid";
 import { TimelineTable } from "../timeline/TimelineTable";
 import { useFormatters, useMessages } from "../i18n/context";
+import { problemDetail } from "../i18n/problems";
 import styles from "./ResultsView.module.css";
 
 type ResultsViewProps = {
@@ -267,6 +269,24 @@ export function ResultsView({
         />
 
         {notice ? <div className="screen-only">{notice}</div> : null}
+
+        {view.datedFlowProblems.length > 0 ? (
+          <div className="screen-only">
+            <Notice
+              tone="warning"
+              title={messages.results.datedFlowWarningsTitle}
+            >
+              <p>{messages.results.datedFlowWarningsIntro}</p>
+              <ul>
+                {view.datedFlowProblems.map((problem) => (
+                  <li key={`${problem.path}:${problem.code ?? problem.message}`}>
+                    {problemDetail(problem, messages)}
+                  </li>
+                ))}
+              </ul>
+            </Notice>
+          </div>
+        ) : null}
 
         <div id="summary" tabIndex={-1}>
           <SummaryCards

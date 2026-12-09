@@ -7,6 +7,7 @@ import type { ProjectionRolloverPlan } from "./projection";
 export type DebtStrategy = "Avalanche" | "Snowball";
 
 export type DebtLumpSum = {
+  readonly id: string;
   readonly date: string;
   readonly amount: number;
   readonly target: string | null;
@@ -40,10 +41,22 @@ export type DebtSimulationRow = {
   readonly remainingDebt: number;
 };
 
+export type DebtUnappliedReason =
+  | "beforeStart"
+  | "afterPayoff"
+  | "beyondCap"
+  | "noLoans";
+
 export type DebtValidEntry = {
+  readonly id: string;
   readonly ym: string;
   readonly amount: number;
   readonly target: string | null;
+  readonly applied: boolean;
+};
+
+export type DebtUnappliedEntry = DebtValidEntry & {
+  readonly reason: DebtUnappliedReason;
 };
 
 export type DebtSimulation = {
@@ -53,7 +66,10 @@ export type DebtSimulation = {
   readonly topUp: number;
   readonly effectiveBudget: number;
   readonly validEntries: readonly DebtValidEntry[];
+  readonly unappliedEntries: readonly DebtUnappliedEntry[];
   readonly totalWindfallScheduled: number;
+  readonly totalWindfallApplied: number;
+  readonly totalWindfallUnapplied: number;
   readonly monthsToPayoff: number;
   readonly payoffYm: string | null;
   readonly totalInterestPaid: number;
@@ -89,6 +105,9 @@ export type DebtModel = {
   readonly topUp: number;
   readonly effectiveBudget: number;
   readonly totalWindfallScheduled: number;
+  readonly totalWindfallApplied: number;
+  readonly totalWindfallUnapplied: number;
+  readonly unappliedLumpSums: readonly DebtUnappliedEntry[];
   readonly monthsToPayoff: number;
   readonly payoffYm: string | null;
   readonly totalInterestPaid: number;
@@ -147,7 +166,7 @@ export function simulateDebtPayoff(
     string,
     Array<{ amount: number; target: string | null }>
   >();
-  const validEntries: DebtValidEntry[] = [];
+  const validEntries: Array<Omit<DebtValidEntry, "applied">> = [];
 
   lumpSums.forEach((entry) => {
     const parsed = parseYearMonth(entry.date);
@@ -156,7 +175,12 @@ export function simulateDebtPayoff(
       const entries = lumpEntriesByYm.get(parsed.ym) ?? [];
       entries.push({ amount, target: entry.target });
       lumpEntriesByYm.set(parsed.ym, entries);
-      validEntries.push({ ym: parsed.ym, amount, target: entry.target });
+      validEntries.push({
+        id: entry.id,
+        ym: parsed.ym,
+        amount,
+        target: entry.target,
+      });
     }
   });
   validEntries.sort((a, b) => a.ym.localeCompare(b.ym));
@@ -305,16 +329,60 @@ export function simulateDebtPayoff(
     if (monthEndBalanceSum <= 0.005) break;
   }
 
+  const firstYm = startMonth.ym;
+  const lastRow = rows[rows.length - 1];
+  const entriesWithStatus: DebtValidEntry[] = validEntries.map((entry) => {
+    if (lastRow === undefined) {
+      return { ...entry, applied: false };
+    }
+    if (entry.ym < firstYm) {
+      return { ...entry, applied: false };
+    }
+    if (entry.ym > lastRow.ym) {
+      return { ...entry, applied: false };
+    }
+    return { ...entry, applied: true };
+  });
+
+  const unappliedEntries: DebtUnappliedEntry[] = entriesWithStatus.flatMap(
+    (entry) => {
+      if (entry.applied) return [];
+      let reason: DebtUnappliedReason;
+      if (lastRow === undefined) {
+        reason = "noLoans";
+      } else if (entry.ym < firstYm) {
+        reason = "beforeStart";
+      } else if (lastRow.remainingDebt <= 0.005) {
+        reason = "afterPayoff";
+      } else {
+        reason = "beyondCap";
+      }
+      return [{ ...entry, reason }];
+    },
+  );
+
+  const totalWindfallApplied = entriesWithStatus.reduce(
+    (sum, entry) => sum + (entry.applied ? entry.amount : 0),
+    0,
+  );
+  const totalWindfallUnapplied = unappliedEntries.reduce(
+    (sum, entry) => sum + entry.amount,
+    0,
+  );
+
   return {
     loans,
     rows,
     totalMin,
     topUp,
     effectiveBudget,
-    validEntries,
+    validEntries: entriesWithStatus,
+    unappliedEntries,
     totalWindfallScheduled,
+    totalWindfallApplied,
+    totalWindfallUnapplied,
     monthsToPayoff: rows.length,
-    payoffYm: rows.length > 0 ? (rows[rows.length - 1]?.ym ?? null) : null,
+    payoffYm: lastRow?.ym ?? null,
     totalInterestPaid: cumulativeInterest,
   };
 }
@@ -614,6 +682,7 @@ export function buildDebtModel(
   const strategy = scenario.debts.strategy;
   const monthlyTopUp = Math.max(0, scenario.debts.monthlyTopUp);
   const lumpSums: DebtLumpSum[] = scenario.debts.lumpSums.map((entry) => ({
+    id: entry.id,
     date: entry.date,
     amount: entry.amount,
     target: entry.target,
@@ -661,6 +730,9 @@ export function buildDebtModel(
     "debt.topUp": sim.topUp,
     "debt.effectiveBudget": sim.effectiveBudget,
     "debt.totalWindfallScheduled": sim.totalWindfallScheduled,
+    "debt.totalWindfallApplied": sim.totalWindfallApplied,
+    "debt.totalWindfallUnapplied": sim.totalWindfallUnapplied,
+    "debt.unappliedLumpSumCount": sim.unappliedEntries.length,
     "debt.paidOffMonthIdx": paidOffMonthIdx,
     "debt.hasAnyRollover": rollover.hasAnyRollover,
     "debt.rolloverMonths": Object.keys(rollover.rolloverByYm).length,
@@ -677,6 +749,9 @@ export function buildDebtModel(
     topUp: sim.topUp,
     effectiveBudget: sim.effectiveBudget,
     totalWindfallScheduled: sim.totalWindfallScheduled,
+    totalWindfallApplied: sim.totalWindfallApplied,
+    totalWindfallUnapplied: sim.totalWindfallUnapplied,
+    unappliedLumpSums: sim.unappliedEntries,
     monthsToPayoff: sim.monthsToPayoff,
     payoffYm: sim.payoffYm,
     totalInterestPaid: sim.totalInterestPaid,
