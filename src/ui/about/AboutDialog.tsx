@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef } from "react";
 
-import { Button } from "../app/Button";
 import { useMessages } from "../i18n/context";
 
 import styles from "./AboutDialog.module.css";
@@ -130,10 +129,6 @@ export function AboutDialog({ onClose }: AboutDialogProps) {
               ))}
             </dl>
           </section>
-        </div>
-
-        <div className={styles.footer}>
-          <Button onClick={onClose}>{messages.about.close}</Button>
         </div>
       </div>
     </dialog>

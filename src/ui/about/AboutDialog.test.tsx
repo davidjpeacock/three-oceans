@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -47,6 +47,7 @@ describe("AboutDialog", () => {
     expect(screen.getByText(/Single-individual model/)).toBeInTheDocument();
     expect(screen.getByText("OAS clawback")).toBeInTheDocument();
     expect(screen.getByText("GIS")).toBeInTheDocument();
+    expect(within(dialog).getAllByRole("button")).toHaveLength(1);
 
     await waitFor(() => {
       expect(

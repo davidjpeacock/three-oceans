@@ -143,11 +143,3 @@
   color: var(--ink-soft);
   line-height: 1.6;
 }
-
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0.85rem clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.5rem);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}

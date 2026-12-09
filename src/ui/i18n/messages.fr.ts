@@ -373,7 +373,6 @@ export const fr: Messages = {
           "Le rendement annuel du placement avant l'inflation. Le modèle le compose mensuellement et indexe séparément les cibles et les prestations.",
       },
     ],
-    close: "Fermer",
     closeAria: "Fermer la portée du modèle",
   },
   planStatus: {

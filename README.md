@@ -122,9 +122,10 @@ The full command reference, including the license and artifact checks, is in
   licenses.
 
 The running app opens **What the model does** in a translated dialog from the
-header and the shared footer, and shows the disclaimer, license, notice, and
-third-party notice links in its shared footer. The build writes readable copies
-of the legal pages under `legal/` and the canonical files into `dist/`.
+header or the mobile More panel, and from the shared footer. It shows the
+disclaimer, license, notice, and third-party notice links in its shared footer.
+The build writes readable copies of the legal pages under `legal/` and the
+canonical files into `dist/`.
 
 ---
 

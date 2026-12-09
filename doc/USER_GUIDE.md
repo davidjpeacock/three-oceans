@@ -468,8 +468,9 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
-- **What the model does** in the header, plus the same action in the footer,
-  which opens the in-app scope and glossary as a dialog over the current view;
+- **What the model does** in the header on desktop and inside **More** on mobile,
+  plus the same action in the footer, which opens the in-app scope and glossary
+  as a dialog over the current view;
 - **License**, **Notice**, and **Third-party notices** links;
 - a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
