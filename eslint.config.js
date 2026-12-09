@@ -43,6 +43,32 @@ export default tseslint.config(
     },
   },
   {
+    // Chart tooltip interaction and presentation are centralized. A raw
+    // Recharts Tooltip import bypasses the shared touch release, animation,
+    // and width rules, so only ChartTooltip.tsx may use it.
+    files: ["src/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "recharts",
+              importNames: ["Tooltip"],
+              message: "Render ChartTooltip instead of importing Tooltip.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/ui/timeline/ChartTooltip.tsx"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
+  {
     // Dependency rule (§4.1): the model is pure. It may not import the UI,
     // IO, or schema layers, and it may not read the wall clock or the DOM.
     files: ["src/model/**/*.{ts,tsx}"],
