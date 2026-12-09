@@ -236,58 +236,6 @@
   gap: clamp(1rem, 2vw, 1.4rem);
 }
 
-.tooltip {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 10rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.tooltipLabel {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
-.tooltipRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0;
-}
-
-.tooltipName {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 0;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.tooltipSwatch {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 999px;
-  background: var(--muted);
-}
-
-.tooltipValue {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 @media (max-width: 620px) {
   .loans {
     padding: 0.9rem 0.8rem;

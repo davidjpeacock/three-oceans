@@ -14,8 +14,8 @@ import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame } from "./ChartFrame";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartTooltipContent } from "./ChartTooltipContent";
 import { chartAxis, chartColors } from "./chartTheme";
-import styles from "./OverviewChart.module.css";
 
 type OverviewPoint = {
   readonly t: number;
@@ -71,12 +71,10 @@ function NetWorthTooltip({
   if (!active || !point) return null;
 
   return (
-    <div className={styles.tooltip}>
-      <p className={styles.tooltipLabel}>
-        {messages.charts.overview.tooltip(point.year, point.age)}
-      </p>
-      <p className={styles.tooltipValue}>{format.money(point.netWorth)}</p>
-    </div>
+    <ChartTooltipContent
+      label={messages.charts.overview.tooltip(point.year, point.age)}
+      value={format.money(point.netWorth)}
+    />
   );
 }
 

@@ -15,6 +15,7 @@ import { useFormatters, useMessages } from "../i18n/context";
 import { ChartCanvas } from "./ChartCanvas";
 import { ChartFrame, type ChartLegendItem } from "./ChartFrame";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartTooltipContent } from "./ChartTooltipContent";
 import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./DebtPanel.module.css";
 
@@ -113,30 +114,21 @@ function DebtTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !point || !payload) return null;
 
   return (
-    <div className={styles.tooltip}>
-      <p className={styles.tooltipLabel}>{format.yearMonth(point.ym)}</p>
-      {payload.map((entry) => {
+    <ChartTooltipContent
+      label={format.yearMonth(point.ym)}
+      rows={payload.map((entry) => {
         const value =
           typeof entry.value === "number"
             ? entry.value
             : Number(entry.value) || 0;
-        return (
-          <p key={String(entry.dataKey)} className={styles.tooltipRow}>
-            <span className={styles.tooltipName}>
-              <span
-                className={styles.tooltipSwatch}
-                style={entry.color ? { backgroundColor: entry.color } : undefined}
-                aria-hidden="true"
-              />
-              {String(entry.name ?? entry.dataKey)}
-            </span>
-            <span className={styles.tooltipValue}>
-              {format.money(value)}
-            </span>
-          </p>
-        );
+        return {
+          key: String(entry.dataKey),
+          name: String(entry.name ?? entry.dataKey),
+          value: format.money(value),
+          color: entry.color,
+        };
       })}
-    </div>
+    />
   );
 }
 
