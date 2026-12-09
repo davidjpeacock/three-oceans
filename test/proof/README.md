@@ -23,8 +23,9 @@ has its own check. `npm test` also runs these tests with the rest of the suite.
 Reference calculations live in `reference/` and are written from the documented
 rule, not by calling the engine:
 
-- `reference/tax.ts` — brackets, BPA phaseouts, surtax, abatement, health
-  premium, OAS clawback, indexing, and an independent gross-up bisection.
+- `reference/tax.ts` — brackets, BPA phaseouts, the federal age credit, surtax,
+  abatement, health premium, OAS clawback, indexing, and an independent
+  gross-up bisection.
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
   statutory anchors, LIRA unlock caps.
 - `reference/debt.ts` — independent monthly event simulation plus closed-form
@@ -75,6 +76,7 @@ cancellation is not held to an impossible absolute limit.
 | :--- | :--- | :--- |
 | Bracket integration and thresholds | Closed-form integral, continuity, marginal rates | Bracket rate and threshold mutants |
 | Federal and Manitoba BPA phaseouts | Linear ramp endpoints, slope-aware marginal rate | Federal and Manitoba slope mutants |
+| Federal age credit | Age-65 start, full and partial amounts, indexed threshold, pre-clawback income base, non-refundable cap | Reference equality across the age-credit boundaries |
 | Ontario surtax, Quebec abatement, health premium | Reference equality across bands and boundaries | Surtax and top-band health premium mutants |
 | OAS clawback | Threshold, cap, taxable-income deduction, reference equality | Clawback-rate mutant |
 | Gross-up solver | Independent adaptive bisection and target-net check | Solver scaling mutant |

@@ -29,8 +29,8 @@ and published from a tag-triggered GitHub Pages workflow.
   down when a retirement debt is cleared and dated one-off retirement expenses
   added to their containing year.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
-  Ontario surtax and health premium, Quebec federal abatement, OAS clawback,
-  CRA minimums, and jurisdictional LIF maximums.
+  the federal age credit, Ontario surtax and health premium, Quebec federal
+  abatement, OAS clawback, CRA minimums, and jurisdictional LIF maximums.
 - **One timeline:** monthly pre-retirement, annual drawdown, separate debt and
   home-purchase panels, a portfolio-balance overview, and an assumptions stamp. Balances keep
   growing during drawdown; monthly contributions are modelled before retirement.
