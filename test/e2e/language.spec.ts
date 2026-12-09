@@ -84,16 +84,25 @@ test.describe("French locale", () => {
       .click();
 
     await expect(
+      page.getByRole("dialog", {
+        name: "Ce que Three Oceans fait — et ne fait pas",
+      }),
+    ).toBeVisible();
+    await expect(
       page.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Ce que Three Oceans fait — et ne fait pas",
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Ce que le modèle ne fait pas" }),
     ).toBeVisible();
-    await expect(page.getByText("REER / FERR")).toBeVisible();
-    await expect(page.getByText("Récupération de la SV")).toBeVisible();
+    await expect(
+      page.getByRole("dialog").getByText("REER / FERR"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("dialog").getByText("Récupération de la SV"),
+    ).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(
@@ -102,16 +111,16 @@ test.describe("French locale", () => {
     ).toEqual([]);
 
     await page.emulateMedia({ media: "print" });
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(
-      page.getByRole("button", { name: "Retour" }),
-    ).toBeHidden();
-    await expect(page.getByText("REER / FERR")).toBeVisible();
-    await expect(
-      page.getByRole("definition").filter({ hasText: "régime enregistré" }),
-    ).toBeVisible();
+      page.getByRole("contentinfo"),
+    ).toContainText("Modélisation à des fins pédagogiques seulement");
 
     await page.emulateMedia({ media: "screen" });
-    await page.getByRole("button", { name: "Retour" }).click();
+    await page
+      .getByRole("button", { name: "Fermer la portée du modèle" })
+      .click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(
       page.getByRole("heading", { level: 1, name: "Rente du secteur public" }),
     ).toBeVisible();

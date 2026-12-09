@@ -85,7 +85,39 @@
 
 .primaryNavSlot {
   grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
   min-width: 0;
+}
+
+.modelNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.modelNav:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.modelNavCompact {
+  display: none;
 }
 
 .end {
@@ -225,6 +257,14 @@
 @media (max-width: 560px) {
   .actions {
     justify-content: flex-start;
+  }
+
+  .modelNavFull {
+    display: none;
+  }
+
+  .modelNavCompact {
+    display: inline;
   }
 
   .brandName {

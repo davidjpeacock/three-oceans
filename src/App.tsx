@@ -29,7 +29,7 @@ import type {
 } from "./ui/app/planStatus";
 import { ViewNav } from "./ui/app/ViewNav";
 import type { AppView, ViewHistoryState } from "./ui/app/view";
-import { AboutView } from "./ui/about/AboutView";
+import { AboutDialog } from "./ui/about/AboutDialog";
 import { SampleGallery } from "./ui/gallery/SampleGallery";
 import { FirstRunNote } from "./ui/results/FirstRunNote";
 import { ResultsView } from "./ui/results/ResultsView";
@@ -226,8 +226,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }, [locale, messages]);
   const [initial] = useState<InitialWorkspace>(loadInitialWorkspace);
   const [view, setView] = useState<AppView>(initial.view);
-  const [aboutReturnView, setAboutReturnView] =
-    useState<AppView>("results");
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(
     initial.activeSampleId,
   );
@@ -343,8 +342,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         !state ||
         (state.view !== "gallery" &&
           state.view !== "editor" &&
-          state.view !== "results" &&
-          state.view !== "about")
+          state.view !== "results")
       ) {
         return;
       }
@@ -398,12 +396,11 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }
 
   function openAbout(): void {
-    if (renderedView !== "about") setAboutReturnView(renderedView);
-    navigate("about", activeSampleId);
+    setAboutOpen(true);
   }
 
   function closeAbout(): void {
-    navigate(aboutReturnView, activeSampleId);
+    setAboutOpen(false);
   }
 
   function changeDraft(next: PlanDraft): void {
@@ -794,19 +791,14 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     />
   );
 
-  if (renderedView === "about") {
-    return (
-      <AboutView
-        primaryNav={primaryNav}
-        onHome={goHome}
-        onBack={closeAbout}
-      />
-    );
-  }
+  const aboutDialog = aboutOpen ? (
+    <AboutDialog onClose={closeAbout} />
+  ) : null;
 
   if (renderedView === "results") {
     return (
-      <ResultsView
+      <>
+        <ResultsView
         scenario={resultScenario}
         today={currentToday}
         title={
@@ -874,50 +866,58 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         }
         onHome={goHome}
       />
+        {aboutDialog}
+      </>
     );
   }
 
   if (renderedView === "editor" && draft && evaluation) {
     return (
-      <ScenarioForm
-        key={formKey}
-        draft={draft}
-        evaluation={evaluation}
-        today={currentToday}
-        autosave={autosave}
-        lastFile={lastFile}
-        notice={notices}
-        primaryNav={primaryNav}
-        onOpenAbout={openAbout}
-        focusIdentity={focusIdentity}
-        onFocusIdentityHandled={() => setFocusIdentity(false)}
-        onDraftChange={changeDraft}
-        onViewResults={() => {
-          setActiveSampleId(null);
-          navigate("results", null);
-        }}
-        onBackToGallery={() => navigate("gallery", activeSampleId)}
-        onExport={exportFile}
-        onImport={importFile}
-      />
+      <>
+        <ScenarioForm
+          key={formKey}
+          draft={draft}
+          evaluation={evaluation}
+          today={currentToday}
+          autosave={autosave}
+          lastFile={lastFile}
+          notice={notices}
+          primaryNav={primaryNav}
+          onOpenAbout={openAbout}
+          focusIdentity={focusIdentity}
+          onFocusIdentityHandled={() => setFocusIdentity(false)}
+          onDraftChange={changeDraft}
+          onViewResults={() => {
+            setActiveSampleId(null);
+            navigate("results", null);
+          }}
+          onBackToGallery={() => navigate("gallery", activeSampleId)}
+          onExport={exportFile}
+          onImport={importFile}
+        />
+        {aboutDialog}
+      </>
     );
   }
 
   return (
-    <SampleGallery
-      samples={SAMPLE_SCENARIOS}
-      saved={saved}
-      notice={notices}
-      primaryNav={primaryNav}
-      onOpenAbout={openAbout}
-      onContinue={continueSaved}
-      onDiscardSaved={discardSaved}
-      onOpenSample={showSample}
-      onStartBlank={startBlank}
-      onImport={importFile}
-      onExport={exportFile}
-      exportDisabled={!savedScenario}
-    />
+    <>
+      <SampleGallery
+        samples={SAMPLE_SCENARIOS}
+        saved={saved}
+        notice={notices}
+        primaryNav={primaryNav}
+        onOpenAbout={openAbout}
+        onContinue={continueSaved}
+        onDiscardSaved={discardSaved}
+        onOpenSample={showSample}
+        onStartBlank={startBlank}
+        onImport={importFile}
+        onExport={exportFile}
+        exportDisabled={!savedScenario}
+      />
+      {aboutDialog}
+    </>
   );
 }
 

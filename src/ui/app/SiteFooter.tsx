@@ -10,7 +10,7 @@ export type SiteFooterProps = {
   readonly sourceUrl?: string;
   /** App version shown beside the engine version. */
   readonly version?: string;
-  /** Opens the in-app model scope screen. */
+  /** Opens the in-app model scope dialog. */
   readonly onOpenAbout?: (() => void) | undefined;
 };
 

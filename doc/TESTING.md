@@ -173,8 +173,9 @@ Component tests live beside the UI:
   source line, and the withheld source link;
 - `src/ui/app/AppShell.test.tsx` covers the More disclosure state and Escape
   return;
-- `src/ui/about/AboutView.test.tsx` covers the model-scope screen in both
-  locales, the glossary, focus on open, and the back control;
+- `src/ui/about/AboutDialog.test.tsx` covers the model-scope dialog in both
+  locales, the glossary, focus on open, Escape and backdrop close, and focus
+  restoration;
 - `src/ui/form/PlanStatus.test.tsx` covers naming the next field;
 - `src/ui/results/cover.test.ts` covers the mobile headline selection;
 - `src/ui/timeline/TimelineCards.test.tsx` covers collapsed and expanded card
@@ -232,9 +233,9 @@ they cover.
   surfaces, hidden screen chrome and chart disclosures, the print-grid width and
   7pt floor, a fixed-size print copy for every chart card, full-width chart fill
   from desktop and mobile viewports, and generated Letter/A4 PDFs;
-- the shared footer on every view, every legal page, the in-app model scope and
-  its print layout, unchanged canonical legal file copies, and no third-party
-  requests.
+- the shared footer on every view, every legal page, the model-scope dialog and
+  its screen-only boundary, unchanged canonical legal file copies, and no
+  third-party requests.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.

@@ -108,15 +108,20 @@ test("the sample gallery passes axe", async ({ page }) => {
   await expectNoViolations(page);
 });
 
-test("the model scope screen passes axe", async ({ page }) => {
+test("the model scope dialog passes axe", async ({ page }) => {
   await page.goto("/");
   await page
     .getByRole("contentinfo")
     .getByRole("button", { name: "What the model does" })
     .click();
   await expect(
+    page.getByRole("dialog", {
+      name: "What Three Oceans does — and doesn't do",
+    }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", {
-      level: 1,
+      level: 2,
       name: "What Three Oceans does — and doesn't do",
     }),
   ).toBeVisible();

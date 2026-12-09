@@ -13,7 +13,7 @@ income.
 The header has an **EN / FR** control. The first visit follows the browser's
 preferred language; a choice is remembered in this browser. Switching language
 translates the shell, form, validation, results, charts, mobile cards, print
-report, the sample gallery, and the **What the model does** screen. It does not
+report, the sample gallery, and the **What the model does** dialog. It does not
 change the plan, its numbers, or the exported JSON.
 
 French money, percent, month, and timestamp formats come from `Intl` with
@@ -453,13 +453,17 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 Every view ends with one shared footer:
 
 - a short educational disclaimer with a link to the full disclaimer page;
-- **What the model does**, which opens the in-app scope screen and glossary;
+- **What the model does** in the header, plus the same action in the footer,
+  which opens the in-app scope and glossary as a dialog over the current view;
 - **License**, **Notice**, and **Third-party notices** links;
 - a **Source code** link to the project's GitHub repository;
 - the app version, engine version, copyright, and `GPL-3.0-only`.
 
-The **What the model does** screen summarizes `METHODOLOGY.md` section 6 and the
+The **What the model does** dialog summarizes `METHODOLOGY.md` section 7 and the
 glossary in this guide, and follows the active language like the rest of the app.
+It opens over the current view, closes with the close control, Escape, or a
+backdrop click, and returns focus to the control that opened it. The dialog is
+screen-only; the print report keeps the footer disclaimer but not the scope text.
 The license, notice, disclaimer, and third-party notice pages are generated from
 the canonical files at the repository root. The build also
 copies `LICENSE`, `NOTICE`, `DISCLAIMER.md`, `THIRD_PARTY_NOTICES.md`, and the

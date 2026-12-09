@@ -78,8 +78,13 @@ test.describe("first run", () => {
       .click();
 
     await expect(
+      page.getByRole("dialog", {
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeVisible();
+    await expect(
       page.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "What Three Oceans does — and doesn't do",
       }),
     ).toBeVisible();
@@ -87,7 +92,8 @@ test.describe("first run", () => {
       page.getByRole("heading", { name: "What it does not model" }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Close the model scope" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(
       page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
     ).toBeVisible();

@@ -43,19 +43,19 @@ test("autosaves a draft and restores it on the saved plan results", async ({
 
   await page.reload();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
   await expect(page.getByText("Saved plan")).toBeVisible();
 
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();
   await expect(
-    page.getByRole("heading", { name: "Continue your saved plan" }),
+    page.getByRole("heading", { level: 2, name: "Public-sector pension" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Back to results" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
 });
 
@@ -126,7 +126,7 @@ test("moves between results and the editor from the header", async ({
 
   await page.getByRole("button", { name: "View results" }).first().click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Plans", exact: true }).click();
@@ -137,7 +137,7 @@ test("moves between results and the editor from the header", async ({
 
   await page.goBack();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your retirement plan" }),
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
   ).toBeVisible();
   await page.goBack();
   await expect(
