@@ -424,4 +424,43 @@ test.describe("expanded chart tooltip", () => {
     await dispatchTouch(page, "touchend", x + 12, y);
     await expect(tooltip).toHaveCount(0);
   });
+
+  test("updates after pointer-only gestures following a touch", async ({
+    page,
+  }) => {
+    await openSample(page, PENSION_SAMPLE);
+    const card = chartCard(page, "Portfolio composition");
+    await card
+      .getByRole("button", { name: "Expand chart: Portfolio composition" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const svg = dialog.locator("svg.recharts-surface").first();
+    const box = await svg.boundingBox();
+    if (!box) throw new Error("missing expanded composition chart");
+    const y = box.y + box.height * 0.45;
+    const leftX = box.x + box.width * 0.05;
+    const middleX = box.x + box.width * 0.4;
+    const tooltip = dialog.locator(".recharts-tooltip-wrapper:visible").first();
+    const header = tooltip.locator("p").first();
+
+    // Some Android gestures after the first deliver pointer events without
+    // touch events. The pointer path must still seed a new active point.
+    await dispatchTouch(page, "touchstart", leftX, y);
+    await expect(tooltip).toBeVisible();
+    const first = await header.innerText();
+    await dispatchTouch(page, "touchend", leftX, y);
+    await expect(tooltip).toHaveCount(0);
+
+    await dispatchPointer(page, "pointerdown", middleX, y);
+    await expect(tooltip).toBeVisible();
+    await expect(header).not.toHaveText(first);
+    const middle = await header.innerText();
+
+    await dispatchPointer(page, "pointermove", middleX + 40, y);
+    await expect(header).not.toHaveText(middle);
+    await dispatchPointer(page, "pointerup", middleX + 40, y);
+    await expect(tooltip).toHaveCount(0);
+  });
 });
