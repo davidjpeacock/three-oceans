@@ -21,6 +21,9 @@ function PrintTable({
   const hasShortfall = periods.some(
     (period) => period.shortfall !== undefined,
   );
+  const oneOffPeriods = periods.filter(
+    (period) => (period.oneOffExpenses?.length ?? 0) > 0,
+  );
 
   return (
     <section className={styles.block}>
@@ -57,6 +60,11 @@ function PrintTable({
                       </span>
                     </span>
                   ) : null}
+                  {(period.oneOffExpenses?.length ?? 0) > 0 && index === 0 ? (
+                    <span className={styles.rowFlag}>
+                      <span aria-hidden="true"> ‡</span>
+                    </span>
+                  ) : null}
                 </td>
               ))}
             </tr>
@@ -65,6 +73,24 @@ function PrintTable({
       </table>
       {hasShortfall ? (
         <p className={styles.legend}>{messages.printGrid.shortfall}</p>
+      ) : null}
+      {oneOffPeriods.length > 0 ? (
+        <>
+          <p className={styles.legend}>{messages.printGrid.oneOffExpense}</p>
+          <ul className={styles.notes}>
+            {oneOffPeriods.flatMap((period) =>
+              (period.oneOffExpenses ?? []).map((expense) => (
+                <li key={`${period.key}-${expense.id}`}>
+                  {period.year}:{" "}
+                  {messages.timelineCards.oneOffExpense(
+                    expense.label ?? messages.timelineCards.oneOffExpenseFallback,
+                    format.money(expense.amount),
+                  )}
+                </li>
+              )),
+            )}
+          </ul>
+        </>
       ) : null}
     </section>
   );

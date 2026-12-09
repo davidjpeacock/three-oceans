@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, it } from "vitest";
 
 import { buildDrawdown } from "../../src/model/drawdown";
+import { inflationFactorForYear } from "../../src/model/dates";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Scenario } from "../../src/schema/scenario";
@@ -64,6 +65,58 @@ describe("drawdown property invariants", () => {
   const tfsaBalance = fc.integer({ min: 0, max: 1000000 });
   const desired = fc.integer({ min: 0, max: 300000 });
   const annualReturn = fc.integer({ min: 0, max: 800 }).map((value) => value / 10000);
+
+
+  it("adds a one-off expense only to its containing drawdown year", () => {
+    const amount = fc.integer({ min: 0, max: 100000 });
+    runProperty(
+      fc.property(
+        balance,
+        tfsaBalance,
+        desired,
+        annualReturn,
+        annualReturn,
+        amount,
+        (rrspBalance, tfBalance, desiredIncome, rrspReturn, tfsaReturn, oneOff) => {
+          const base = scenario(
+            rrspBalance,
+            tfBalance,
+            desiredIncome,
+            rrspReturn,
+            tfsaReturn,
+          );
+          const withExpense: Scenario = {
+            ...base,
+            oneOffExpenses: [
+              { id: "x_1", date: "2040-06-15", amount: oneOff },
+            ],
+          };
+          const baseRows = buildDrawdown(
+            base,
+            TODAY,
+            buildProjection(base, TODAY),
+          ).rows;
+          const expenseRows = buildDrawdown(
+            withExpense,
+            TODAY,
+            buildProjection(withExpense, TODAY),
+          ).rows;
+          const factor = inflationFactorForYear(0.02, 2040, 2026);
+          baseRows.forEach((row, index) => {
+            const year = Number(row.values["timeline.year"]);
+            const delta =
+              Number(expenseRows[index]?.values["series.targetNet"] ?? 0) -
+              Number(row.values["series.targetNet"] ?? 0);
+            assertClose(
+              delta,
+              year === 2040 ? oneOff * factor : 0,
+              "one-off target delta",
+            );
+          });
+        },
+      ),
+    );
+  });
 
   it("conserves gross, tax, net, and ending balances", () => {
     runProperty(

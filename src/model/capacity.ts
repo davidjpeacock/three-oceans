@@ -38,6 +38,8 @@ export type CapacityShortfall = {
   readonly age: number;
   /** After-tax gap for the year, in today's dollars. */
   readonly shortfall: number;
+  /** One-off expenses in the year, in today's dollars. */
+  readonly oneOffExpense: number;
 };
 
 export type CapacityContributionSolve = {
@@ -177,10 +179,15 @@ function shortfallsFor(
       year,
       drawdown.baseCalendarYear,
     );
+    const oneOffExpense = (drawdown.oneOffExpensesByYear.get(year) ?? []).reduce(
+      (sum, expense) => sum + expense.amount,
+      0,
+    );
     shortfalls.push({
       year,
       age: numeric(row.values["timeline.age"]),
       shortfall: gap / factor,
+      oneOffExpense,
     });
   });
   return shortfalls;

@@ -58,6 +58,7 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       ...input,
       schemaVersion: 5,
       events: mapDatedItems(input["events"]),
+      oneOffExpenses: input["oneOffExpenses"] ?? [],
       transfers: mapDatedItems(input["transfers"]),
       homePurchases: mapDatedItems(input["homePurchases"]),
       debts,

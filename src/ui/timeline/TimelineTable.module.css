@@ -148,6 +148,14 @@
   font-weight: 700;
 }
 
+.notes {
+  margin: 0.55rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 780px) {
   .frame {
     display: none;

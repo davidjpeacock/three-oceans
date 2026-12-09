@@ -60,6 +60,29 @@ export function validateDatedFlows(
     }
   });
 
+  const firstExpenseYear = hasDrawdown ? schedule.firstDrawdownYear : null;
+  const lastExpenseYear = hasDrawdown
+    ? schedule.firstDrawdownYear + schedule.yearCount - 1
+    : null;
+
+  scenario.oneOffExpenses.forEach((expense, index) => {
+    if (expense.amount <= 0.005) return;
+    const year = Number(expense.date.slice(0, 4));
+    if (
+      firstExpenseYear === null ||
+      lastExpenseYear === null ||
+      year < firstExpenseYear ||
+      year > lastExpenseYear
+    ) {
+      problems.push({
+        path: `oneOffExpenses.${index}.date`,
+        message: `The one-off expense in ${expense.date.slice(0, 7)} is outside the drawdown years and is not applied.`,
+        code: "expenseOutsideDrawdown",
+        params: { date: expense.date.slice(0, 7) },
+      });
+    }
+  });
+
   const lumpSums: DebtLumpSum[] = scenario.debts.lumpSums.map((entry) => ({
     id: entry.id,
     date: entry.date,

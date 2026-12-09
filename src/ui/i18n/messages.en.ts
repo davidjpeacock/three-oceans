@@ -447,6 +447,11 @@ export const en = {
       amount: "Event amount",
       account: "Event account",
     },
+    expense: {
+      date: "Expense date",
+      amount: "Expense amount",
+      label: "Expense label",
+    },
     transfer: {
       date: "Transfer date",
       fromAccount: "Transfer from",
@@ -561,6 +566,8 @@ export const en = {
         `The stepped target is not met in ${count} of ${years} drawdown years${
           age === null ? "" : `; the first is at age ${age}`
         }.`,
+      oneOffCause: (amount: string) =>
+        `The first shortfall includes a ${amount} one-off expense.`,
       endsAt: (amount: string) =>
         `The portfolio ends at ${amount} in today's dollars.`,
     },
@@ -590,6 +597,9 @@ export const en = {
     retirement: "Retirement",
     belowTarget: (amount: string) =>
       `Below target by ${amount} in today's dollars`,
+    oneOffExpense: (label: string, amount: string) =>
+      `One-off expense: ${label} (${amount} in today's dollars)`,
+    oneOffExpenseFallback: "Retirement expense",
     show: "View",
     hide: "Hide",
     showDetails: "View accounts and debts",
@@ -612,6 +622,8 @@ export const en = {
     drawdown: "Retirement drawdown",
     shortfall:
       "† After-tax income is below the targeted amount for the year; the gap is in today's dollars.",
+    oneOffExpense:
+      "‡ One-off retirement expense included in this year's target.",
   },
   charts: {
     legendAria: (title: string) => `${title} legend`,
@@ -664,6 +676,7 @@ export const en = {
     tfsa: "TFSA",
     netIncome: "Net income",
     target: "Target",
+    oneOffExpense: "One-off expense",
     debtFree: "Debt-free",
     taxEyebrow: "Tax",
     taxTitle: "Gross, tax, and net",
@@ -919,6 +932,7 @@ export const en = {
       accounts: "Accounts",
       debts: "Debts",
       pensions: "Pensions",
+      expenses: "Retirement expenses",
       datedAmounts: "Dated amounts",
       home: "Home purchases",
     },
@@ -959,6 +973,13 @@ export const en = {
           "Defined-benefit income, including an optional bridge benefit and CPI indexing.",
         summary: (count: number) =>
           `${count} ${count === 1 ? "pension" : "pensions"}`,
+      },
+      expenses: {
+        title: "One-off retirement expenses",
+        description:
+          "Dated after-tax spending needs, such as a roof, a car, or care costs. The amount is in today's dollars and is added to that drawdown year's target.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "one-off expense" : "one-off expenses"}`,
       },
       events: {
         title: "Dated contributions & withdrawals",
@@ -1024,6 +1045,7 @@ export const en = {
       month: "Month",
       date: "Date",
       amount: "Amount",
+      expenseLabel: "Label (optional)",
       applyTo: "Apply to",
       pensionName: "Pension name",
       pensionStartAge: "Start age",
@@ -1065,6 +1087,7 @@ export const en = {
       rolloverVehicle: "Use “Any” to match any vehicle.",
       month: "YYYY-MM. Applied in the selected month; days are not modelled.",
       date: "The model applies the amount in the selected month; the day is stored for reference.",
+      expenseLabel: "Shown with the affected year in the results and print report.",
       eventAmount: "Positive adds; negative withdraws.",
       eventAccount: "Choose the account this amount belongs to.",
       openedOn:
@@ -1108,6 +1131,7 @@ export const en = {
       addPension: "Add pension",
       addDebt: "Add debt",
       addDefinedBenefit: "Add defined-benefit pension",
+      addExpense: "Add a retirement expense",
       addDatedAmount: "Add a dated amount",
       addHomePurchase: "Add a home purchase",
       addTransfer: "Add a transfer",
@@ -1115,6 +1139,7 @@ export const en = {
       removeLoan: (title: string) => `Remove loan ${title}`,
       removeLumpSum: (index: number) => `Remove lump sum ${index}`,
       removePension: (title: string) => `Remove pension ${title}`,
+      removeExpense: (index: number) => `Remove expense ${index}`,
       removeDatedAmount: (index: number) => `Remove dated amount ${index}`,
       removeHomePurchase: (index: number) => `Remove home purchase ${index}`,
       removeTransfer: (index: number) => `Remove transfer ${index}`,
@@ -1171,6 +1196,7 @@ export const en = {
       loan: (index: number) => `Loan ${index}`,
       lumpSum: (index: number) => `Lump sum ${index}`,
       pension: (index: number) => `Pension ${index}`,
+      expense: (index: number) => `Retirement expense ${index}`,
       datedAmount: (index: number) => `Dated amount ${index}`,
       homePurchase: (index: number) => `Home purchase ${index}`,
       transfer: (index: number) => `Transfer ${index}`,

@@ -60,6 +60,12 @@ export const NO_DRAWDOWN_HOME: DrawdownHomePlan = {
   taxableIncomeByYear: new Map(),
 };
 
+export type DrawdownOneOffExpense = {
+  readonly id: string;
+  readonly label?: string;
+  readonly amount: number;
+};
+
 export type DrawdownResult = {
   readonly empty: boolean;
   readonly accounts: readonly DrawdownAccount[];
@@ -67,6 +73,11 @@ export type DrawdownResult = {
   readonly scalars: Readonly<Record<string, OutputValue>>;
   /** Actual modelled debt payments by calendar year, or empty. */
   readonly debtPaymentsByYear: ReadonlyMap<number, number>;
+  /** One-off expenses by drawdown year, in today's dollars. */
+  readonly oneOffExpensesByYear: ReadonlyMap<
+    number,
+    readonly DrawdownOneOffExpense[]
+  >;
   readonly baseCalendarYear: number;
   readonly firstDrawdownCalendarYear: number;
   readonly startAge: number;
@@ -389,6 +400,7 @@ export function buildDrawdown(
       rows: [],
       scalars: { "drawdown.empty": true },
       debtPaymentsByYear: new Map<number, number>(),
+      oneOffExpensesByYear: new Map<number, readonly DrawdownOneOffExpense[]>(),
       baseCalendarYear,
       firstDrawdownCalendarYear: firstYear,
       startAge: schedule.startAge,
@@ -400,6 +412,20 @@ export function buildDrawdown(
   }
 
   const lastDrawdownYear = firstYear + drawdownYearCount - 1;
+  const oneOffExpensesByYear = new Map<number, DrawdownOneOffExpense[]>();
+  scenario.oneOffExpenses.forEach((expense) => {
+    const year = Number(expense.date.slice(0, 4));
+    if (year < firstYear || year > lastDrawdownYear || expense.amount <= 0.005) {
+      return;
+    }
+    const entries = oneOffExpensesByYear.get(year) ?? [];
+    entries.push({
+      id: expense.id,
+      ...(expense.label === undefined ? {} : { label: expense.label }),
+      amount: expense.amount,
+    });
+    oneOffExpensesByYear.set(year, entries);
+  });
   const debtPaymentsByYear =
     debtPayments ??
     (scenario.assumptions.desiredAfterTaxIncome > 0
@@ -432,8 +458,12 @@ export function buildDrawdown(
       scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
     const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
     const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
+    const oneOffExpenses = oneOffExpensesByYear.get(calendarYear) ?? [];
+    const oneOffExpenseTotal =
+      oneOffExpenses.reduce((sum, expense) => sum + expense.amount, 0) *
+      inflationFactor;
     const indexedTargetIncome =
-      indexedLifestyleTarget + debtPayment + homePayment;
+      indexedLifestyleTarget + debtPayment + homePayment + oneOffExpenseTotal;
     const indexedClawbackThreshold =
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
@@ -732,6 +762,7 @@ export function buildDrawdown(
     accounts,
     rows,
     debtPaymentsByYear,
+    oneOffExpensesByYear,
     scalars: {
       "drawdown.empty": false,
       "drawdown.baseCalendarYear": baseCalendarYear,

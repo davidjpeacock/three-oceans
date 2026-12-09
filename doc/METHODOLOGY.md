@@ -154,13 +154,17 @@ drawdown behaviour is selected by the required `conversion` setting.
 When a plan sets a desired after-tax income and a loan remains outstanding during
 drawdown, the target has two phases. The drawdown target for calendar year `Y` is:
 
-`targetNet(Y) = desiredAfterTaxIncome × inflationFactor(Y) + debtPayments(Y)`
+`targetNet(Y) = desiredAfterTaxIncome × inflationFactor(Y) + debtPayments(Y) + homePayments(Y) + oneOffExpenses(Y)`
 
 - `debtPayments(Y)` is the sum of the accelerated debt simulation's actual
   `totalPayment` for the months in `Y`. It includes loan minimums, the monthly
   top-up, and lump sums actually applied, and it is nominal.
-- The lifestyle target remains indexed; only the debt add-on is nominal. The
-  add-on therefore shrinks in real terms as a fixed loan payment ages.
+- `homePayments(Y)` is the HBP cash repayment for the year, described below.
+- `oneOffExpenses(Y)` is the sum of the one-off retirement expenses dated in
+  `Y`, each indexed from today's dollars with the target.
+- The lifestyle target and one-off expenses remain indexed; only the debt add-on
+  is nominal. The debt add-on therefore shrinks in real terms as a fixed loan
+  payment ages.
 - A mid-year payoff carries only the payments made in that calendar year. The
   lower ongoing target starts in January of the following year.
 - There is no step when there is no drawdown debt, the debt clears before
@@ -179,6 +183,27 @@ drawdown, the target has two phases. The drawdown target for calendar year `Y` i
 `series.targetNet` carries the stepped target to the timeline, charts, summary,
 and print. `DrawdownResult.debtPaymentsByYear` exposes the derived payments for
 the capacity report and tests.
+
+### One-off retirement expenses
+
+`scenario.oneOffExpenses` is a separate list from `scenario.events`. Each entry
+has a calendar date, a non-negative amount in today's dollars, and an optional
+label. The date selects the containing drawdown year; the day does not change
+the annual target. A March and a December expense in the same year therefore
+produce the same annual numbers.
+
+- The indexed amount is added to `targetNet(Y)`, so the existing sequencing and
+  tax/clawback solver funds it from LIF, RRIF, RRSP, or TFSA balances without a
+  second withdrawal rule.
+- A zero amount is ignored. A date before the first drawdown year, after plan
+  end, or in a plan with no drawdown phase is retained, warned about, and not
+  applied.
+- A large expense can push a year over the OAS clawback threshold or create a
+  capacity shortfall. The capacity report reports the year, gap, and the one-off
+  amount that contributed to the first shortfall.
+- The timeline and print grid tag the affected year and show the label. The
+  income chart tooltip repeats the one-off amount; no separate column or chart
+  series is added.
 
 HBP cash repayments follow the same target treatment: the designated repayment
 is added to the year's target, the repayment is contributed to the chosen RRSP

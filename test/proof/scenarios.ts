@@ -4,6 +4,7 @@ import type {
   Loan,
   Pension,
   Scenario,
+  OneOffExpense,
   ScenarioEvent,
   ScenarioHomePurchase,
   ScenarioTransfer,
@@ -44,6 +45,7 @@ export type ScenarioOptions = {
   debts?: Partial<Debts>;
   pensions?: Pension[];
   events?: ScenarioEvent[];
+  oneOffExpenses?: OneOffExpense[];
   homePurchases?: ScenarioHomePurchase[];
   transfers?: ScenarioTransfer[];
 };
@@ -86,6 +88,7 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
     },
     pensions: options.pensions ?? [],
     events: options.events ?? [],
+    oneOffExpenses: options.oneOffExpenses ?? [],
     homePurchases: options.homePurchases ?? [],
     transfers: options.transfers ?? [],
   };

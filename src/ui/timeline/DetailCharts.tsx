@@ -23,7 +23,9 @@ import { ChartTooltipContent } from "./ChartTooltipContent";
 import { chartAxis, chartColors } from "./chartTheme";
 import styles from "./DetailCharts.module.css";
 
-type DataRow = Record<string, string | number>;
+type DataRow = Record<string, string | number> & {
+  oneOff?: number;
+};
 
 const INCOME_SOURCES = [
   { source: "series.government", key: "government", color: chartColors.series[0] },
@@ -90,6 +92,16 @@ function DetailTooltip({
       color: entry.color,
     }));
 
+  const oneOff = Number(point?.oneOff);
+  if (Number.isFinite(oneOff) && oneOff > 0.005) {
+    rows.push({
+      key: "oneOffExpense",
+      name: messages.detailCharts.oneOffExpense,
+      value: format.money(oneOff),
+      color: chartColors.target,
+    });
+  }
+
   if (rows.length === 0 && !showEmpty) return null;
 
   return <ChartTooltipContent label={header} rows={rows} />;
@@ -137,12 +149,18 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
   if (sources.length === 0) return null;
 
   const data: DataRow[] = rows.map((row) => {
+    const year = yearOf(row);
+    const oneOff = (view.oneOffExpensesByYear.get(year) ?? []).reduce(
+      (sum, expense) => sum + expense.amount,
+      0,
+    );
     const entry: DataRow = {
-      key: String(yearOf(row)),
-      year: yearOf(row),
+      key: String(year),
+      year,
       age: ageOf(row),
       net: rowNumber(row, "series.netIncome"),
       target: rowNumber(row, "series.targetNet"),
+      oneOff,
     };
     sources.forEach((source) => {
       entry[source.dataKey] = rowNumber(row, source.source);

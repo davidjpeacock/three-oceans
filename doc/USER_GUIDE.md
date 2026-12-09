@@ -218,6 +218,26 @@ and contributions. Use the `DC` account type for a plan in accumulation. Use a
 pension entry only for a DC plan already in payout, where you know the annuity
 amount.
 
+## Retirement expenses
+
+The **One-off retirement expenses** section models after-tax spending needs that
+happen once during drawdown, such as a roof, a car, a medical or care cost, or
+help for family.
+
+| Field | Meaning |
+| :--- | :--- |
+| **Date** | A calendar date. The expense applies to the drawdown year that contains it; the day does not change the annual result. |
+| **Amount** | In today's dollars. It is indexed with the retirement target. |
+| **Label** | Optional. Shown with the affected year in the timeline and print report. |
+
+The amount is added to that year's after-tax target, so the normal withdrawal
+sequence and the existing tax and OAS clawback calculations fund it. Other years
+are unchanged. A zero amount is ignored; a date outside the drawdown years is
+saved, warned about, and not applied. The income reality check includes the
+expense and names it when it contributes to the first shortfall. Recurring
+spending changes are not modelled here; use the target itself for ongoing
+changes.
+
 ## Results
 
 The unified timeline switches from monthly pre-retirement detail to annual
@@ -312,7 +332,8 @@ The printed report includes the report masthead, summary cards, the overview
 chart, the income reality check with its expanded **What would it take?**
 detail, assumptions stamp, the detail charts, the print-grid tables, the debt
 panel, the footer legal line, the disclaimer, and the source URL. Shortfall years keep their
-text marker and the print grid adds a legend. Screen navigation, expand
+text marker, one-off expense years carry the ‡ marker and their labels, and the
+print grid adds a legend. Screen navigation, expand
 controls, and the chart data-table disclosures are omitted; the print grid
 replaces the screen tables and mobile cards. The home purchase panel prints its
 tables and omits its mobile cards. The results arrangement carries into

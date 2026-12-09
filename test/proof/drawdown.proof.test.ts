@@ -791,3 +791,53 @@ describe("drawdown proof: DC pension", () => {
     );
   });
 });
+
+describe("drawdown proof: one-off retirement expenses", () => {
+  it("adds the amount to the containing year's target", () => {
+    const accounts = [
+      account("a_1", "RRSP", {
+        startBalance: 1_000_000,
+        monthlyContribution: 0,
+        annualReturn: 0.04,
+      }),
+    ];
+    const base = baseScenario({
+      desiredAfterTaxIncome: 40_000,
+      inflationRate: 0,
+      accounts,
+    });
+    const withExpense = baseScenario({
+      desiredAfterTaxIncome: 40_000,
+      inflationRate: 0,
+      accounts,
+      oneOffExpenses: [
+        { id: "x_1", date: "2040-06-15", amount: 12_000 },
+      ],
+    });
+    const baseDrawdown = buildDrawdown(
+      base,
+      TODAY,
+      buildProjection(base, TODAY),
+    );
+    const expenseDrawdown = buildDrawdown(
+      withExpense,
+      TODAY,
+      buildProjection(withExpense, TODAY),
+    );
+    const baseRow = baseDrawdown.rows.find(
+      (row) => row.values["timeline.year"] === 2040,
+    );
+    const expenseRow = expenseDrawdown.rows.find(
+      (row) => row.values["timeline.year"] === 2040,
+    );
+    assertProofClose(
+      rowNumber(expenseRow, "series.targetNet") -
+        rowNumber(baseRow, "series.targetNet"),
+      12_000,
+      "one-off expense target add-on",
+    );
+    expect(rowNumber(expenseRow, "summary.totalGross")).toBeGreaterThanOrEqual(
+      rowNumber(baseRow, "summary.totalGross"),
+    );
+  });
+});

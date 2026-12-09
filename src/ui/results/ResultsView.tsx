@@ -85,6 +85,19 @@ export function ResultsView({
     () => buildScenarioView(scenario, today),
     [scenario, today],
   );
+  const oneOffNotes = new Map(
+    [...view.oneOffExpensesByYear.entries()].map(([year, expenses]) => [
+      year,
+      expenses
+        .map((expense) =>
+          messages.timelineCards.oneOffExpense(
+            expense.label ?? messages.timelineCards.oneOffExpenseFallback,
+            format.money(expense.amount),
+          ),
+        )
+        .join(" · "),
+    ]),
+  );
   const mobile = useMediaQuery("(max-width: 760px)");
   const wideFacts = useMediaQuery("(min-width: 600px)");
   const ageFacts = useMediaQuery("(min-width: 380px)");
@@ -393,6 +406,7 @@ export function ResultsView({
                       caption={messages.results.timeline.drawdownCaption}
                       ariaLabel={messages.results.timeline.drawdownAria}
                       shortfalls={shortfalls}
+                      notes={oneOffNotes}
                     />
                   </>
                 ) : null}

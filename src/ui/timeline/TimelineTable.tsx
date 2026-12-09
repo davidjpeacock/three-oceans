@@ -48,6 +48,8 @@ type TimelineTableProps = {
   readonly ariaLabel: string;
   /** After-tax target gaps keyed by calendar year, in today's dollars. */
   readonly shortfalls?: ReadonlyMap<number, number>;
+  /** Short notes keyed by calendar year, such as one-off expenses. */
+  readonly notes?: ReadonlyMap<number, string>;
 };
 
 export function TimelineTable({
@@ -56,6 +58,7 @@ export function TimelineTable({
   caption,
   ariaLabel,
   shortfalls,
+  notes,
 }: TimelineTableProps) {
   const messages = useMessages();
   const format = useFormatters();
@@ -104,6 +107,7 @@ export function TimelineTable({
             {rows.map((row) => {
               const year = Number(row.values["timeline.year"]);
               const shortfall = shortfalls?.get(year);
+              const note = notes?.get(year);
               return (
                 <tr
                   key={row.key}
@@ -132,6 +136,12 @@ export function TimelineTable({
                           </span>
                         </span>
                       ) : null}
+                      {index === 0 && note !== undefined ? (
+                        <span className={styles.rowFlag}>
+                          <span aria-hidden="true"> ‡</span>
+                          <span className="visually-hidden"> {note}</span>
+                        </span>
+                      ) : null}
                     </td>
                   ))}
                 </tr>
@@ -140,6 +150,16 @@ export function TimelineTable({
           </tbody>
         </table>
       </div>
+      {notes && notes.size > 0 ? (
+        <ul className={styles.notes}>
+          {[...notes.entries()].map(([year, note]) => (
+            <li key={year}>
+              <span aria-hidden="true">‡ </span>
+              {note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

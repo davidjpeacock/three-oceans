@@ -248,6 +248,17 @@ const eventSchema = z
 
 export type ScenarioEvent = z.infer<typeof eventSchema>;
 
+const oneOffExpenseSchema = z
+  .object({
+    id: idSchema,
+    date: dateSchema,
+    amount: z.number().nonnegative(),
+    label: z.string().min(1).optional(),
+  })
+  .strict();
+
+export type OneOffExpense = z.infer<typeof oneOffExpenseSchema>;
+
 /**
  * A direct transfer between registered accounts. The account types determine
  * the tax treatment; the engine only supports the FHSA/RRSP directions that the
@@ -316,6 +327,7 @@ export const scenarioSchema = z
     debts: debtsSchema,
     pensions: z.array(pensionSchema),
     events: z.array(eventSchema),
+    oneOffExpenses: z.array(oneOffExpenseSchema),
     transfers: z.array(transferSchema),
     homePurchases: z.array(homePurchaseSchema),
   })
@@ -412,6 +424,7 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     ...duplicateIds(scenario.debts.loans, "debts.loans"),
     ...duplicateIds(scenario.pensions, "pensions"),
     ...duplicateIds(scenario.events, "events"),
+    ...duplicateIds(scenario.oneOffExpenses, "oneOffExpenses"),
     ...duplicateIds(scenario.debts.lumpSums, "debts.lumpSums"),
     ...duplicateIds(scenario.transfers, "transfers"),
     ...duplicateIds(scenario.homePurchases, "homePurchases"),

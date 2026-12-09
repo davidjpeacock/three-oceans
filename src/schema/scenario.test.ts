@@ -341,11 +341,19 @@ describe("validation", () => {
     scenario.events = [
       { id: "e_1", date: "2027-03-01", amount: 1000, account: "missing" },
     ];
+    scenario.oneOffExpenses = [
+      { id: "x_1", date: "2040-06-15", amount: 1000 },
+      { id: "x_1", date: "2041-06-15", amount: 1000 },
+    ];
 
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
     expect(result.warnings.map((warning) => warning.path)).toEqual(
-      expect.arrayContaining(["accounts.1.id", "events.0.account"]),
+      expect.arrayContaining([
+        "accounts.1.id",
+        "events.0.account",
+        "oneOffExpenses.1.id",
+      ]),
     );
   });
 });
@@ -385,6 +393,7 @@ describe("migration chain", () => {
     const scenario = migrate(legacy);
     expect(scenario.schemaVersion).toBe(5);
     expect(scenario.accounts).toEqual([]);
+    expect(scenario.oneOffExpenses).toEqual([]);
   });
 
   it("migrates version 4 month-only one-off dates to the first day", () => {
@@ -426,6 +435,7 @@ describe("migration chain", () => {
     expect(scenario.debts.lumpSums[0]?.date).toBe("2027-04-01");
     expect(scenario.transfers[0]?.date).toBe("2027-05-01");
     expect(scenario.homePurchases[0]?.date).toBe("2027-06-01");
+    expect(scenario.oneOffExpenses).toEqual([]);
   });
 
   it("migrates version 1 by dropping the unused formatting locale", () => {

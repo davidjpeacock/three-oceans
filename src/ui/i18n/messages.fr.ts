@@ -611,6 +611,7 @@ export const fr: Messages = {
       accounts: "Comptes",
       debts: "Dettes",
       pensions: "Rentes",
+      expenses: "Dépenses de retraite",
       datedAmounts: "Montants datés",
       home: "Achats de propriété",
     },
@@ -651,6 +652,13 @@ export const fr: Messages = {
           "Revenu à prestations déterminées, y compris une prestation de raccordement facultative et l'indexation au IPC.",
         summary: (count: number) =>
           `${count} ${count === 1 ? "rente" : "rentes"}`,
+      },
+      expenses: {
+        title: "Dépenses de retraite ponctuelles",
+        description:
+          "Besoins de dépenses après impôt datés, comme un toit, une voiture ou des soins. Le montant est en dollars d'aujourd'hui et s'ajoute à la cible de l'année de décaissement.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "dépense ponctuelle" : "dépenses ponctuelles"}`,
       },
       events: {
         title: "Cotisations et retraits datés",
@@ -716,6 +724,7 @@ export const fr: Messages = {
       month: "Mois",
       date: "Date",
       amount: "Montant",
+      expenseLabel: "Libellé (facultatif)",
       applyTo: "Appliquer à",
       pensionName: "Nom de la rente",
       pensionStartAge: "Âge de début",
@@ -760,6 +769,8 @@ export const fr: Messages = {
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       date:
         "Le modèle applique le montant dans le mois choisi; le jour est conservé pour référence.",
+      expenseLabel:
+        "Affiché avec l'année touchée dans les résultats et le rapport imprimé.",
       eventAmount: "Positif ajoute; négatif retire.",
       eventAccount: "Choisissez le compte auquel ce montant appartient.",
       openedOn:
@@ -803,6 +814,7 @@ export const fr: Messages = {
       addPension: "Ajouter une rente",
       addDebt: "Ajouter une dette",
       addDefinedBenefit: "Ajouter une rente à prestations déterminées",
+      addExpense: "Ajouter une dépense de retraite",
       addDatedAmount: "Ajouter un montant daté",
       addHomePurchase: "Ajouter un achat de propriété",
       addTransfer: "Ajouter un transfert",
@@ -811,6 +823,7 @@ export const fr: Messages = {
       removeLumpSum: (index: number) =>
         `Supprimer la somme forfaitaire ${index}`,
       removePension: (title: string) => `Supprimer la rente ${title}`,
+      removeExpense: (index: number) => `Supprimer la dépense ${index}`,
       removeDatedAmount: (index: number) =>
         `Supprimer le montant daté ${index}`,
       removeHomePurchase: (index: number) =>
@@ -872,6 +885,7 @@ export const fr: Messages = {
       loan: (index: number) => `Prêt ${index}`,
       lumpSum: (index: number) => `Somme forfaitaire ${index}`,
       pension: (index: number) => `Rente ${index}`,
+      expense: (index: number) => `Dépense de retraite ${index}`,
       datedAmount: (index: number) => `Montant daté ${index}`,
       homePurchase: (index: number) => `Achat de propriété ${index}`,
       transfer: (index: number) => `Transfert ${index}`,
@@ -962,6 +976,8 @@ export const fr: Messages = {
         `La cible par étapes n'est pas atteinte dans ${count} des ${years} années de décaissement${
           age === null ? "" : `; la première est à ${age} ans`
         }.`,
+      oneOffCause: (amount: string) =>
+        `Le premier manque comprend une dépense ponctuelle de ${amount}.`,
       endsAt: (amount: string) =>
         `Le portefeuille se termine à ${amount} en dollars d'aujourd'hui.`,
     },
@@ -1049,6 +1065,7 @@ export const fr: Messages = {
     tfsa: "CELI",
     netIncome: "Revenu net",
     target: "Cible",
+    oneOffExpense: "Dépense ponctuelle",
     debtFree: "Sans dette",
     taxEyebrow: "Impôt",
     taxTitle: "Brut, impôt et net",
@@ -1131,6 +1148,9 @@ export const fr: Messages = {
     retirement: "Retraite",
     belowTarget: (amount: string) =>
       `Sous la cible de ${amount} en dollars d'aujourd'hui`,
+    oneOffExpense: (label: string, amount: string) =>
+      `Dépense ponctuelle : ${label} (${amount} en dollars d'aujourd'hui)`,
+    oneOffExpenseFallback: "Dépense de retraite",
     show: "Voir",
     hide: "Masquer",
     showDetails: "Voir les comptes et les dettes",
@@ -1153,6 +1173,8 @@ export const fr: Messages = {
     drawdown: "Décaissement à la retraite",
     shortfall:
       "† Le revenu après impôt est sous le montant cible pour l'année; l'écart est en dollars d'aujourd'hui.",
+    oneOffExpense:
+      "‡ Une dépense de retraite ponctuelle est incluse dans la cible de cette année.",
   },
   migration: {
     problems: {
@@ -1310,6 +1332,11 @@ export const fr: Messages = {
       date: "Date de l'événement",
       amount: "Montant de l'événement",
       account: "Compte de l'événement",
+    },
+    expense: {
+      date: "Date de la dépense",
+      amount: "Montant de la dépense",
+      label: "Libellé de la dépense",
     },
     transfer: {
       date: "Date du transfert",
