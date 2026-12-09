@@ -57,6 +57,11 @@ export const fr: Messages = {
       description:
         "Un FERR, le RPC et la SV déjà en vigueur, avec un décaissement à partir des soldes d'aujourd'hui.",
     },
+    "couple-retiring-together": {
+      name: "Couple prenant sa retraite ensemble",
+      description:
+        "Deux personnes, des comptes distincts, le RPC et la SV, une rente PD et un fractionnement explicite de 50 % du revenu de pension ; résultats du ménage.",
+    },
     "first-home-purchase": {
       name: "Premier achat de propriété",
       description:
@@ -229,11 +234,11 @@ export const fr: Messages = {
       "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
-      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations du ménage et fractionnement du revenu de pension pour deux personnes, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "Modèle pour une seule personne ; aucun couple, fractionnement du revenu entre conjoints, prestation de survivant ni planification successorale.",
+      "La modification pour deux personnes, la retraite décalée, les prestations de survivant et la planification successorale ne sont pas modélisées. L'exemple pour un couple montre les résultats du ménage lorsque les deux personnes prennent leur retraite la même année.",
       "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
@@ -453,6 +458,9 @@ export const fr: Messages = {
     sampleCopiedTitle: "Exemple copié dans votre plan",
     sampleCopied: (name: string) =>
       `Vous travaillez maintenant avec une copie de « ${name} ». Modifiez les champs ou téléchargez le JSON quand vous êtes prêt.`,
+    twoPersonTitle: "La planification pour deux personnes arrive",
+    twoPersonMessage:
+      "Les résultats du ménage sont disponibles dans l'exemple pour un couple. La modification des plans pour deux personnes arrivera avec le formulaire du ménage.",
     emptyStartedTitle: "Plan vide créé",
     emptyStarted:
       "Commencez par votre date de naissance et votre province. Ajoutez des comptes, des dettes, des rentes et des événements seulement s'ils s'appliquent.",
@@ -507,7 +515,7 @@ export const fr: Messages = {
     sampleScenarios: "Scénarios d'exemple",
     tryStartingPoint: "Essayez un point de départ",
     samplesIntro:
-      "Ce sont des exemples synthétiques pour une seule personne. Ils montrent différents mélanges d'épargne enregistrée, de dettes, de rentes et de régimes immobilisés.",
+      "Ce sont des exemples synthétiques. L'exemple pour un couple utilise deux personnes ; les autres sont pour une seule personne. Ils montrent différents mélanges d'épargne enregistrée, de dettes, de rentes et de régimes immobilisés.",
     fromScratch: "À partir de zéro",
     buildYourOwn: "Bâtissez votre propre plan",
     emptyIntro:
@@ -1316,8 +1324,12 @@ export const fr: Messages = {
       duplicateId: (id: string) => `Identifiant en double « ${id} ».`,
       unknownOwner: (id: string) =>
         `Identifiant de personne inconnu « ${id} ».`,
+      unknownSplitPerson:
+        "Le fractionnement du revenu de pension doit viser deux personnes différentes.",
+      staggeredRetirement:
+        "Les deux personnes doivent commencer le décaissement la même année civile à cette étape.",
       twoPersonsNotSupported:
-        "Les plans pour deux personnes ne sont pas encore modélisés.",
+        "La modification d'un plan pour deux personnes n'est pas encore offerte. Ouvrez l'exemple pour voir les résultats du ménage.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>

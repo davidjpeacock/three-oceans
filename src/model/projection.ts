@@ -2,8 +2,8 @@ import type { Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths, monthKey, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
+import { householdSchedule } from "./household";
 import { projectionStartMonth } from "./parse";
-import { planSchedule } from "./schedule";
 
 export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
@@ -110,7 +110,10 @@ export function buildProjection(
 ): ProjectionResult {
   const accounts = scenario.accounts;
   const startMonth = projectionStartMonth(today);
-  const schedule = planSchedule(scenario, today);
+  const household = householdSchedule(scenario, today);
+  const drawdownYear = Math.max(
+    ...household.persons.map((person) => person.firstYear),
+  );
   const hasDrawdown =
     scenario.accounts.some(entersDrawdown) || scenario.pensions.length > 0;
 
@@ -124,15 +127,15 @@ export function buildProjection(
       ymIndex: new Map(),
       openingBalances: {},
       openingBalanceSource: "none",
-      firstDrawdownYear: schedule.firstDrawdownYear,
+      firstDrawdownYear: drawdownYear,
       monthsToDrawdown: 0,
       matchingJanIndex: -1,
       totalMonths: 0,
-      retired: schedule.retired,
+      retired: household.retired,
     };
   }
 
-  if (schedule.retired && hasDrawdown) {
+  if (household.retired && hasDrawdown) {
     return {
       empty: false,
       months: [],
@@ -141,7 +144,7 @@ export function buildProjection(
         "projection.empty": false,
         "projection.totalMonths": 0,
         "projection.monthsToDrawdown": 0,
-        "projection.firstDrawdownYear": schedule.firstDrawdownYear,
+        "projection.firstDrawdownYear": drawdownYear,
         "projection.matchingJanIndex": -1,
       },
       accountBalances: new Map(
@@ -152,7 +155,7 @@ export function buildProjection(
         accounts.map((account) => [account.id, account.startBalance]),
       ),
       openingBalanceSource: "today",
-      firstDrawdownYear: schedule.firstDrawdownYear,
+      firstDrawdownYear: drawdownYear,
       monthsToDrawdown: 0,
       matchingJanIndex: -1,
       totalMonths: 0,
@@ -160,7 +163,6 @@ export function buildProjection(
     };
   }
 
-  const drawdownYear = schedule.firstDrawdownYear;
   const monthsToDrawdown = hasDrawdown
     ? Math.max(0, monthsBetween(startMonth, yearMonth(drawdownYear, 1)))
     : 0;
@@ -308,6 +310,6 @@ export function buildProjection(
     monthsToDrawdown,
     matchingJanIndex,
     totalMonths,
-    retired: schedule.retired,
+    retired: household.retired,
   };
 }

@@ -101,10 +101,19 @@ const personSchema = z
 
 export type Person = z.infer<typeof personSchema>;
 
+const pensionSplitSchema = z
+  .object({
+    fromPersonId: idSchema,
+    toPersonId: idSchema,
+    percent: z.number().min(0).max(0.5),
+  })
+  .strict();
+
 const householdSchema = z
   .object({
     persons: z.array(personSchema).min(1).max(2),
     province: z.enum(PROVINCE_CODES),
+    pensionSplit: pensionSplitSchema.nullable(),
   })
   .strict();
 
@@ -329,7 +338,7 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(7),
+    schemaVersion: z.literal(8),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
     tagline: z.string().trim().max(160).optional(),
@@ -352,6 +361,8 @@ export type ScenarioInput = z.input<typeof scenarioSchema>;
 export type ValidationProblemCode =
   | "duplicateId"
   | "unknownOwner"
+  | "unknownSplitPerson"
+  | "staggeredRetirement"
   | "twoPersonsNotSupported"
   | "unknownAccount"
   | "unknownLoan"
@@ -472,6 +483,19 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
       });
     }
   });
+
+  const split = scenario.household.pensionSplit;
+  if (split) {
+    const from = personIds.has(split.fromPersonId);
+    const to = personIds.has(split.toPersonId);
+    if (!from || !to || split.fromPersonId === split.toPersonId) {
+      warnings.push({
+        path: "household.pensionSplit",
+        message: "Pension splitting must reference two different people.",
+        code: "unknownSplitPerson",
+      });
+    }
+  }
 
   scenario.events.forEach((event, index) => {
     if (!accountIds.has(event.account)) {
@@ -805,7 +829,7 @@ export function validateScenario(input: unknown): ValidationResult {
       errors: [
         {
           path: "household.persons",
-          message: "Two-person plans are not modelled yet.",
+          message: "Two-person editing is not available yet.",
           code: "twoPersonsNotSupported",
         },
       ],

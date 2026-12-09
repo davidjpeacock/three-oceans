@@ -603,3 +603,25 @@ test.describe("mobile", () => {
     expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 1);
   });
 });
+
+test("opens the couple sample and blocks two-person editing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Couple retiring together" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /every period, end to end/i }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /Make it yours/i }).click();
+  await expect(
+    page.getByText("Two-person planning is coming next"),
+  ).toBeVisible();
+});

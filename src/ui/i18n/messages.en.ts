@@ -62,6 +62,11 @@ export const en = {
       description:
         "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     },
+    "couple-retiring-together": {
+      name: "Couple retiring together",
+      description:
+        "Two people, separate accounts, CPP and OAS, a DB pension, and an explicit 50% pension split; household results.",
+    },
     "first-home-purchase": {
       name: "First home purchase",
       description:
@@ -144,11 +149,11 @@ export const en = {
       "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
-      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, household returns and pension splitting for two-person results, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Single-individual model; no couples, spousal income splitting, survivor benefits, or estate planning.",
+      "Two-person editing, staggered retirement, survivor benefits, and estate planning are not modelled. The couple sample shows household results for people retiring in the same year.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
@@ -348,6 +353,9 @@ export const en = {
     sampleCopiedTitle: "Sample copied into your plan",
     sampleCopied: (name: string) =>
       `You are now working with a copy of “${name}”. Edit the fields or download the JSON when ready.`,
+    twoPersonTitle: "Two-person planning is coming next",
+    twoPersonMessage:
+      "Household results are available in the couple sample. Editing two-person plans lands with the household form.",
     emptyStartedTitle: "Empty plan started",
     emptyStarted:
       "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
@@ -419,8 +427,12 @@ export const en = {
     problems: {
       duplicateId: (id: string) => `Duplicate id "${id}".`,
       unknownOwner: (id: string) => `Unknown person id "${id}".`,
+      unknownSplitPerson:
+        "Pension splitting must reference two different people.",
+      staggeredRetirement:
+        "Both people must start drawdown in the same calendar year in this stage.",
       twoPersonsNotSupported:
-        "Two-person plans are not modelled yet.",
+        "Two-person editing is not available yet. Open the couple sample to view household results.",
       unknownAccount: (id: string) => `Unknown account id "${id}".`,
       rolloverLockedAccount: (name: string) =>
         `The locked DC pension "${name}" cannot receive debt rollover.`,
@@ -1326,7 +1338,7 @@ export const en = {
     sampleScenarios: "Sample scenarios",
     tryStartingPoint: "Try a starting point",
     samplesIntro:
-      "These are synthetic, single-person examples. They show different mixes of registered savings, debt, pensions, and locked-in plans.",
+      "These are synthetic examples. The couple sample uses two people; the rest are single-person. They show different mixes of registered savings, debt, pensions, and locked-in plans.",
     fromScratch: "From scratch",
     buildYourOwn: "Build your own plan",
     emptyIntro:

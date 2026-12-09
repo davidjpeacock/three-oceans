@@ -28,6 +28,8 @@ rule, not by calling the engine:
   gross-up bisection.
 - `household-tax.proof.test.ts` — per-person returns and the explicit pension
   split, verified against the single-person tax function.
+- `household-drawdown.proof.test.ts` — two owned accounts, household target
+  conservation, and the pension-split path through drawdown.
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
   statutory anchors, LIRA unlock caps.
 - `reference/debt.ts` — independent monthly event simulation plus closed-form

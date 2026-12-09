@@ -504,6 +504,14 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
   }
 
   function customizeSample(sample: SampleScenario): void {
+    if (sample.scenario.household.persons.length > 1) {
+      setNotice({
+        tone: "info",
+        title: messages.notices.twoPersonTitle,
+        message: messages.notices.twoPersonMessage,
+      });
+      return;
+    }
     requestReplace({
       title: messages.notices.replaceTitle,
       description: messages.notices.replaceSample(
@@ -594,7 +602,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       return;
     }
 
-    const result = parseScenarioText(text);
+    const result = parseScenarioText(text, currentToday);
     if (!result.ok) {
       setNotice({
         tone: "error",
