@@ -118,14 +118,18 @@ function PeriodCard({
           {copy.belowTarget(format.money(period.shortfall))}
         </p>
       ) : null}
-      {period.oneOffExpenses?.map((expense) => (
-        <p key={expense.id} className={styles.oneOffExpense}>
+      {period.oneOffExpenses && period.oneOffExpenses.length > 0 ? (
+        <p className={styles.oneOffExpense}>
           {copy.oneOffExpense(
-            expense.label ?? copy.oneOffExpenseFallback,
-            format.money(expense.amount),
+            format.money(
+              period.oneOffExpenses.reduce(
+                (sum, expense) => sum + expense.amount,
+                0,
+              ),
+            ),
           )}
         </p>
-      ))}
+      ) : null}
       {visible.length > 0 ? (
         <dl className={styles.metrics}>
           {visible.map((column) => (

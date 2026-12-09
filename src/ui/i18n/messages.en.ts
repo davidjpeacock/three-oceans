@@ -597,9 +597,8 @@ export const en = {
     retirement: "Retirement",
     belowTarget: (amount: string) =>
       `Below target by ${amount} in today's dollars`,
-    oneOffExpense: (label: string, amount: string) =>
-      `One-off expense: ${label} (${amount} in today's dollars)`,
-    oneOffExpenseFallback: "Retirement expense",
+    oneOffExpense: (amount: string) =>
+      `One-off expense: ${amount} in today's dollars`,
     show: "View",
     hide: "Hide",
     showDetails: "View accounts and debts",
@@ -622,8 +621,7 @@ export const en = {
     drawdown: "Retirement drawdown",
     shortfall:
       "† After-tax income is below the targeted amount for the year; the gap is in today's dollars.",
-    oneOffExpense:
-      "‡ One-off retirement expense included in this year's target.",
+    oneOffExpense: "‡ One-off expenses.",
   },
   charts: {
     legendAria: (title: string) => `${title} legend`,
@@ -818,6 +816,7 @@ export const en = {
       retirementBegins: "Retirement begins",
       shortfallLegend:
         "Highlighted years fall below the after-tax target.",
+      oneOffLegend: "One-off expenses.",
       drawdownCaption: "Annual retirement drawdown",
       drawdownAria: "Annual retirement drawdown timeline",
     },

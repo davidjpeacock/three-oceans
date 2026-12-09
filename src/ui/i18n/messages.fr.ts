@@ -496,6 +496,7 @@ export const fr: Messages = {
       retirementBegins: "La retraite commence",
       shortfallLegend:
         "Les années surlignées sont sous la cible après impôt.",
+      oneOffLegend: "Dépenses ponctuelles.",
       drawdownCaption: "Décaissement annuel à la retraite",
       drawdownAria: "Chronologie annuelle du décaissement à la retraite",
     },
@@ -1148,9 +1149,8 @@ export const fr: Messages = {
     retirement: "Retraite",
     belowTarget: (amount: string) =>
       `Sous la cible de ${amount} en dollars d'aujourd'hui`,
-    oneOffExpense: (label: string, amount: string) =>
-      `Dépense ponctuelle : ${label} (${amount} en dollars d'aujourd'hui)`,
-    oneOffExpenseFallback: "Dépense de retraite",
+    oneOffExpense: (amount: string) =>
+      `Dépense ponctuelle : ${amount} en dollars d'aujourd'hui`,
     show: "Voir",
     hide: "Masquer",
     showDetails: "Voir les comptes et les dettes",
@@ -1173,8 +1173,7 @@ export const fr: Messages = {
     drawdown: "Décaissement à la retraite",
     shortfall:
       "† Le revenu après impôt est sous le montant cible pour l'année; l'écart est en dollars d'aujourd'hui.",
-    oneOffExpense:
-      "‡ Une dépense de retraite ponctuelle est incluse dans la cible de cette année.",
+    oneOffExpense: "‡ Dépenses ponctuelles.",
   },
   migration: {
     problems: {

@@ -53,19 +53,6 @@
   font-style: italic;
 }
 
-.notes {
-  margin: 0.15rem 0 0;
-  padding-left: 0;
-  list-style: none;
-  font-size: 7pt;
-  line-height: 1.35;
-}
-
-.table tr[data-one-off-expense]:not([data-shortfall]) td:first-child {
-  border-left: 2pt solid var(--target);
-  padding-left: 0.4rem;
-}
-
 @media print {
   .block {
     break-inside: auto;

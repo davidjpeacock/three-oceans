@@ -84,7 +84,7 @@
 }
 
 .card[data-one-off-expense]:not([data-shortfall]) {
-  border-color: var(--target-line);
+  border-color: var(--warning-line);
 }
 
 .shortfall {
@@ -101,10 +101,10 @@
 .oneOffExpense {
   margin: 0 0 0.7rem;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--target-line);
+  border: 1px solid var(--warning-line);
   border-radius: var(--radius-md);
-  background: var(--target-wash);
-  color: var(--target);
+  background: var(--warning-wash);
+  color: var(--warning);
   font-size: 0.74rem;
   font-weight: 600;
 }

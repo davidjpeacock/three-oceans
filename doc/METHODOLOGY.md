@@ -201,9 +201,10 @@ produce the same annual numbers.
 - A large expense can push a year over the OAS clawback threshold or create a
   capacity shortfall. The capacity report reports the year, gap, and the one-off
   amount that contributed to the first shortfall.
-- The timeline and print grid tag the affected year and show the label. The
-  income chart tooltip repeats the one-off amount; no separate column or chart
-  series is added.
+- The timeline and print grid tag the affected year with the same marker style
+  as a shortfall year. The income chart tooltip repeats the year's one-off
+  amount; no separate column or chart series is added. Expense labels stay in
+  the form and file and are not listed in the results.
 
 HBP cash repayments follow the same target treatment: the designated repayment
 is added to the year's target, the repayment is contributed to the chosen RRSP

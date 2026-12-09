@@ -24,8 +24,6 @@
   --debt: #a8431f;
   --debt-wash: #f4e3da;
   --target: #1d4ed8;
-  --target-wash: #e7ecfb;
-  --target-line: #b8c7f0;
   --focus: #1d4ed8;
   --danger: #9b2f1c;
   --danger-wash: #f8e6e0;
@@ -131,7 +129,6 @@ textarea {
     --surface-raised: #fff;
     --accent-wash: #fff;
     --debt-wash: #fff;
-    --target-wash: #fff;
     --warning-wash: #fff;
     --danger-wash: #fff;
     --success-wash: #fff;
