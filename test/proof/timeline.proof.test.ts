@@ -452,6 +452,7 @@ describe("timeline proof: source conservation", () => {
     expect(model.timeline.assumptions).toMatchObject({
       province: "ON",
       taxYear: 2026,
+      taxRuleVersion: "2026.1",
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95_323,

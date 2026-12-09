@@ -21,6 +21,21 @@ import {
 } from "./reference/tax";
 import { assertProofClose } from "./tolerance";
 
+const taxAt = (
+  income: number,
+  oas: number,
+  factor: number,
+  province: string,
+  age = 70,
+): number =>
+  computeCanadianTaxAndClawback({
+    netWorldIncome: income,
+    oasReceived: oas,
+    inflationFactor: factor,
+    provinceCode: province,
+    age,
+  });
+
 const INCOME_GRID = [
   0, 1, 5_000, 10_000, 20_000, 25_000, 36_000, 38_500, 48_000, 48_600,
   50_000, 53_891, 58_523, 61_200, 72_000, 72_600, 95_323, 100_000, 107_785,
@@ -114,8 +129,8 @@ describe("tax proof: reference equality", () => {
         for (const factor of INFLATION_FACTORS) {
           for (const oas of OAS_AMOUNTS) {
             assertProofClose(
-              computeCanadianTaxAndClawback(income, oas, factor, province),
-              referenceTax(income, oas, factor, province),
+              taxAt(income, oas, factor, province),
+              referenceTax(income, oas, factor, province, 70),
               `${province} income ${income} x ${factor} OAS ${oas}`,
               "tax",
             );
@@ -134,11 +149,11 @@ describe("tax proof: reference equality", () => {
         for (const offset of [-10, 10]) {
           const income = Math.max(0, threshold + offset);
           const engineMarginal =
-            computeCanadianTaxAndClawback(income + 0.01, 0, 1, province) -
-            computeCanadianTaxAndClawback(income, 0, 1, province);
+            taxAt(income + 0.01, 0, 1, province) -
+            taxAt(income, 0, 1, province);
           assertProofClose(
             engineMarginal / 0.01,
-            referenceMarginalRate(income, province),
+            referenceMarginalRate(income, province, 70),
             `${province} marginal at ${income}`,
             "tax",
           );
@@ -179,8 +194,8 @@ describe("tax proof: BPA phaseouts", () => {
     const federalRate = 0.29;
     const albertaRate = 0.13;
     const engineMarginal =
-      computeCanadianTaxAndClawback(income + 1, 0, 1, "AB") -
-      computeCanadianTaxAndClawback(income, 0, 1, "AB");
+      taxAt(income + 1, 0, 1, "AB") -
+      taxAt(income, 0, 1, "AB");
 
     assertProofClose(
       engineMarginal,
@@ -196,8 +211,8 @@ describe("tax proof: BPA phaseouts", () => {
 
     for (const income of [199_999, 200_000, 250_000, 300_000, 400_000]) {
       const marginal =
-        computeCanadianTaxAndClawback(income + 1, 0, 1, "MB") -
-        computeCanadianTaxAndClawback(income, 0, 1, "MB");
+        taxAt(income + 1, 0, 1, "MB") -
+        taxAt(income, 0, 1, "MB");
       const expectedProvincial = 0.174;
       const expectedFederal =
         income < 258_482
@@ -212,6 +227,95 @@ describe("tax proof: BPA phaseouts", () => {
   });
 });
 
+describe("tax proof: federal age credit", () => {
+  const federal = TAX_CONFIG_2026.FEDERAL;
+  const ageCreditAt = (income: number, factor = 1): number =>
+    Math.max(
+      0,
+      federal.ageAmount * factor -
+        federal.ageAmountReductionRate *
+          Math.max(0, income - federal.ageAmountThreshold * factor),
+    ) * federal.creditRate;
+
+  it("applies the full, partial, and zero age amount from age 65", () => {
+    for (const income of [federal.ageAmountThreshold, 50_000, 107_819]) {
+      const expected = ageCreditAt(income);
+      const difference =
+        taxAt(income, 0, 1, "ON", 64) - taxAt(income, 0, 1, "ON", 65);
+      assertProofClose(
+        difference,
+        expected,
+        `federal age credit at ${income}`,
+        "tax",
+      );
+    }
+  });
+
+  it("uses net income after the OAS clawback for the reduction", () => {
+    const income = 100_000;
+    const oas = 8_000;
+    const clawback = Math.min(
+      oas,
+      OAS_CLAWBACK_2026.rate *
+        Math.max(0, income - OAS_CLAWBACK_2026.threshold),
+    );
+    const difference =
+      taxAt(income, oas, 1, "ON", 64) - taxAt(income, oas, 1, "ON", 65);
+    assertProofClose(
+      difference,
+      ageCreditAt(income - clawback),
+      "federal age credit with OAS clawback",
+      "tax",
+    );
+  });
+
+  it("is non-refundable and cannot drive income tax below zero", () => {
+    for (const income of [0, 10_000, 20_000]) {
+      const tax = taxAt(income, 0, 1, "ON", 70);
+      expect(tax).toBeGreaterThanOrEqual(0);
+      expect(taxAt(income, 0, 1, "ON", 64) - tax).toBeLessThanOrEqual(
+        ageCreditAt(income) + 1e-9,
+      );
+    }
+  });
+
+  it("indexes the age amount and threshold by the inflation factor", () => {
+    const factor = 1.02;
+    const income = federal.ageAmountThreshold * factor;
+    const difference =
+      taxAt(income, 0, factor, "ON", 64) -
+      taxAt(income, 0, factor, "ON", 65);
+    assertProofClose(
+      difference,
+      ageCreditAt(income, factor),
+      "indexed federal age credit",
+      "tax",
+    );
+  });
+
+  it("matches the independent reference at the age-credit boundaries", () => {
+    for (const age of [64, 65, 70]) {
+      for (const income of [
+        0, 46_431, 46_432, 46_433, 50_000, 100_000, 107_818, 107_819,
+        107_820,
+      ]) {
+        for (const factor of INFLATION_FACTORS) {
+          for (const province of ["ON", "QC"] as const) {
+            for (const oas of [0, 8_000]) {
+              assertProofClose(
+                taxAt(income, oas, factor, province, age),
+                referenceTax(income, oas, factor, province, age),
+                `${province} age credit at ${income} x ${factor} age ${age}`,
+                "tax",
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+});
+
 describe("tax proof: surtax, abatement, and health premium", () => {
   it("matches the reference across the Ontario surtax tiers", () => {
     for (const income of [
@@ -219,8 +323,8 @@ describe("tax proof: surtax, abatement, and health premium", () => {
       150_000, 200_000, 300_000,
     ]) {
       assertProofClose(
-        computeCanadianTaxAndClawback(income, 0, 1, "ON"),
-        referenceTax(income, 0, 1, "ON"),
+        taxAt(income, 0, 1, "ON"),
+        referenceTax(income, 0, 1, "ON", 70),
         `ON surtax at ${income}`,
         "tax",
       );
@@ -232,8 +336,8 @@ describe("tax proof: surtax, abatement, and health premium", () => {
     expect(abatement).toBeGreaterThan(0);
     for (const income of [50_000, 100_000, 200_000, 500_000]) {
       assertProofClose(
-        computeCanadianTaxAndClawback(income, 0, 1, "QC"),
-        referenceTax(income, 0, 1, "QC"),
+        taxAt(income, 0, 1, "QC"),
+        referenceTax(income, 0, 1, "QC", 70),
         `QC abatement at ${income}`,
         "tax",
       );
@@ -269,16 +373,16 @@ describe("tax proof: OAS clawback", () => {
   it("starts at the indexed threshold and caps at OAS received", () => {
     const threshold = OAS_CLAWBACK_2026.threshold;
     expect(
-      referenceTax(threshold, 8_000, 1, "ON") -
-        referenceTax(threshold, 0, 1, "ON"),
+      referenceTax(threshold, 8_000, 1, "ON", 70) -
+        referenceTax(threshold, 0, 1, "ON", 70),
     ).toBeCloseTo(0, 10);
 
-    const above = referenceTax(threshold + 10_000, 8_000, 1, "ON");
-    const without = referenceTax(threshold + 10_000, 0, 1, "ON");
+    const above = referenceTax(threshold + 10_000, 8_000, 1, "ON", 70);
+    const without = referenceTax(threshold + 10_000, 0, 1, "ON", 70);
     expect(above).toBeGreaterThan(without);
 
-    const capped = referenceTax(1_000_000, 8_000, 1, "ON");
-    const uncapped = referenceTax(1_000_000, 0, 1, "ON");
+    const capped = referenceTax(1_000_000, 8_000, 1, "ON", 70);
+    const uncapped = referenceTax(1_000_000, 0, 1, "ON", 70);
     expect(capped - uncapped).toBeGreaterThan(0);
     expect(capped - uncapped).toBeLessThanOrEqual(8_000 + 1e-9);
   });
@@ -288,8 +392,8 @@ describe("tax proof: OAS clawback", () => {
       for (const income of [95_323, 95_324, 100_000, 150_000, 300_000]) {
         for (const oas of [0, 1_000, 8_000, 20_000]) {
           assertProofClose(
-            computeCanadianTaxAndClawback(income, oas, 1, province),
-            referenceTax(income, oas, 1, province),
+            taxAt(income, oas, 1, province),
+            referenceTax(income, oas, 1, province, 70),
             `${province} clawback at ${income} OAS ${oas}`,
             "tax",
           );
@@ -308,6 +412,7 @@ describe("tax proof: gross-up solver", () => {
       taxFree: number;
       factor: number;
       province: string;
+      age: number;
     }> = [];
     for (const province of ["ON", "QC", "AB", "MB"] as const) {
       for (const base of [0, 50_000, 100_000, 200_000]) {
@@ -319,6 +424,7 @@ describe("tax proof: gross-up solver", () => {
             taxFree: target > 100_000 ? 20_000 : 0,
             factor: 1,
             province,
+            age: 70,
           });
         }
       }
@@ -332,6 +438,7 @@ describe("tax proof: gross-up solver", () => {
         testCase.taxFree,
         testCase.factor,
         testCase.province,
+        testCase.age,
       );
       const reference = referenceSolveGrossNeededForNet(
         testCase.base,
@@ -339,6 +446,7 @@ describe("tax proof: gross-up solver", () => {
         testCase.target,
         testCase.taxFree,
         testCase.factor,
+        testCase.age,
         testCase.province,
       );
       assertProofClose(
@@ -349,11 +457,12 @@ describe("tax proof: gross-up solver", () => {
       );
 
       if (gross > 0) {
-        const tax = computeCanadianTaxAndClawback(
+        const tax = taxAt(
           testCase.base + gross,
           testCase.oas,
           testCase.factor,
           testCase.province,
+          testCase.age,
         );
         const net =
           testCase.base + gross - tax + testCase.taxFree;
@@ -368,9 +477,11 @@ describe("tax proof: gross-up solver", () => {
   });
 
   it("returns zero when the current net already exceeds the target", () => {
-    expect(solveGrossNeededForNet(200_000, 0, 50_000, 0, 1, "ON")).toBe(0);
+    expect(solveGrossNeededForNet(200_000, 0, 50_000, 0, 1, "ON", 70)).toBe(
+      0,
+    );
     expect(
-      referenceSolveGrossNeededForNet(200_000, 0, 50_000, 0, 1, "ON"),
+      referenceSolveGrossNeededForNet(200_000, 0, 50_000, 0, 1, 70, "ON"),
     ).toBe(0);
   });
 });

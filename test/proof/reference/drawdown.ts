@@ -35,14 +35,22 @@ export function referenceRrifYear(
   const maximum = startBalance;
   const grossNeeded =
     targetNet > 0
-      ? referenceSolveGrossNeededForNet(minimum, 0, targetNet, 0, 1, province)
+      ? referenceSolveGrossNeededForNet(
+          minimum,
+          0,
+          targetNet,
+          0,
+          1,
+          age,
+          province,
+        )
       : 0;
   const withdrawal = Math.min(maximum, minimum + grossNeeded);
   const endingBalance = Math.max(
     0,
     (startBalance - withdrawal) * (1 + annualReturn),
   );
-  const tax = referenceTax(withdrawal, 0, 1, province);
+  const tax = referenceTax(withdrawal, 0, 1, province, age);
   return {
     minimum,
     maximum,
@@ -73,14 +81,14 @@ export function referenceRrspYear(
 
   const grossNeeded =
     targetNet > 0
-      ? referenceSolveGrossNeededForNet(0, 0, targetNet, 0, 1, province)
+      ? referenceSolveGrossNeededForNet(0, 0, targetNet, 0, 1, age, province)
       : 0;
   const withdrawal = Math.min(startBalance, grossNeeded);
   const endingBalance = Math.max(
     0,
     (startBalance - withdrawal) * (1 + annualReturn),
   );
-  const tax = referenceTax(withdrawal, 0, 1, province);
+  const tax = referenceTax(withdrawal, 0, 1, province, age);
   return {
     minimum: 0,
     maximum: startBalance,
@@ -108,14 +116,22 @@ export function referenceLifYear(
   const maximum = Math.min(startBalance, startBalance * anchor);
   const grossNeeded =
     targetNet > 0
-      ? referenceSolveGrossNeededForNet(minimum, 0, targetNet, 0, 1, province)
+      ? referenceSolveGrossNeededForNet(
+          minimum,
+          0,
+          targetNet,
+          0,
+          1,
+          age,
+          province,
+        )
       : 0;
   const withdrawal = Math.min(maximum, minimum + grossNeeded);
   const endingBalance = Math.max(
     0,
     (startBalance - withdrawal) * (1 + annualReturn),
   );
-  const tax = referenceTax(withdrawal, 0, 1, province);
+  const tax = referenceTax(withdrawal, 0, 1, province, age);
   return {
     minimum,
     maximum,

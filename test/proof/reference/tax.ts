@@ -81,6 +81,7 @@ export function referenceTax(
   oasReceived: number,
   inflationFactor: number,
   provinceCode: string,
+  age: number,
 ): number {
   const factor = inflationFactor || 1;
   const code = String(provinceCode || "ON").toUpperCase();
@@ -97,9 +98,20 @@ export function referenceTax(
   if (taxableIncome <= 0) return Math.max(0, clawback);
 
   const federalTax = bracketTax(taxableIncome, federal.brackets, factor);
+  const ageCredit =
+    age >= 65
+      ? Math.max(
+          0,
+          federal.ageAmount * factor -
+            federal.ageAmountReductionRate *
+              Math.max(0, taxableIncome - federal.ageAmountThreshold * factor),
+        ) * federal.creditRate
+      : 0;
   const netFederalBeforeAbatement = Math.max(
     0,
-    federalTax - federalBpa(taxableIncome, factor) * federal.creditRate,
+    federalTax -
+      federalBpa(taxableIncome, factor) * federal.creditRate -
+      ageCredit,
   );
   const netFederal = province.fedAbatementRate
     ? Math.max(0, netFederalBeforeAbatement * (1 - province.fedAbatementRate))
@@ -136,13 +148,14 @@ export function referenceTax(
 export function referenceMarginalRate(
   income: number,
   provinceCode: string,
+  age: number,
   oasReceived = 0,
   inflationFactor = 1,
   step = 0.01,
 ): number {
   return (
-    (referenceTax(income + step, oasReceived, inflationFactor, provinceCode) -
-      referenceTax(income, oasReceived, inflationFactor, provinceCode)) /
+    (referenceTax(income + step, oasReceived, inflationFactor, provinceCode, age) -
+      referenceTax(income, oasReceived, inflationFactor, provinceCode, age)) /
     step
   );
 }
@@ -158,6 +171,7 @@ export function referenceSolveGrossNeededForNet(
   targetNet: number,
   currentTaxFreeNet: number,
   inflationFactor: number,
+  age: number,
   provinceCode: string,
 ): number {
   const factor = inflationFactor || 1;
@@ -166,6 +180,7 @@ export function referenceSolveGrossNeededForNet(
     oasReceived,
     factor,
     provinceCode,
+    age,
   );
   const currentTotalNet = baseTaxable - baseTax + currentTaxFreeNet;
   const gap = targetNet - currentTotalNet;
@@ -179,6 +194,7 @@ export function referenceSolveGrossNeededForNet(
       oasReceived,
       factor,
       provinceCode,
+      age,
     );
     const testNet =
       baseTaxable + high - testTax + currentTaxFreeNet;
@@ -193,6 +209,7 @@ export function referenceSolveGrossNeededForNet(
       oasReceived,
       factor,
       provinceCode,
+      age,
     );
     const testNet = baseTaxable + mid - testTax + currentTaxFreeNet;
     if (testNet < targetNet) {

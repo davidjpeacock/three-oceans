@@ -19,13 +19,15 @@ describe("tax property invariants", () => {
     provinceCode: string,
     oasReceived: number,
     infFactor: number,
+    age = 70,
   ): number =>
-    computeCanadianTaxAndClawback(
-      value,
+    computeCanadianTaxAndClawback({
+      netWorldIncome: value,
       oasReceived,
-      infFactor,
+      inflationFactor: infFactor,
       provinceCode,
-    );
+      age,
+    });
 
   it("is finite, non-negative, and never exceeds income", () => {
     runProperty(
@@ -58,6 +60,20 @@ describe("tax property invariants", () => {
             tax(low, provinceCode, oasReceived, infFactor) - 1e-6
           );
         },
+      ),
+    );
+  });
+
+  it("does not increase tax when the age credit becomes available", () => {
+    runProperty(
+      fc.property(
+        province,
+        income,
+        oas,
+        inflation,
+        (provinceCode, value, oasReceived, infFactor) =>
+          tax(value, provinceCode, oasReceived, infFactor, 65) <=
+          tax(value, provinceCode, oasReceived, infFactor, 64) + 1e-9,
       ),
     );
   });

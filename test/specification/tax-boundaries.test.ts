@@ -11,20 +11,36 @@ import type { TaxBracket } from "../../src/model/tax-config";
 const FED_BPA_PHASEOUT_SLOPE = ((16452 - 14829) / (258482 - 181440)) * 0.14;
 const MB_BPA_PHASEOUT_SLOPE = (15780 / 200000) * 0.108;
 
-const tax = (income: number, province: string, oas = 0): number =>
-  computeCanadianTaxAndClawback(income, oas, 1, province);
+const tax = (
+  income: number,
+  province: string,
+  oas = 0,
+  age = 70,
+): number =>
+  computeCanadianTaxAndClawback({
+    netWorldIncome: income,
+    oasReceived: oas,
+    inflationFactor: 1,
+    provinceCode: province,
+    age,
+  });
 
-const marginal = (income: number, province: string, oas = 0): number =>
-  tax(income + 1, province, oas) - tax(income, province, oas);
+const marginal = (
+  income: number,
+  province: string,
+  oas = 0,
+  age = 70,
+): number =>
+  tax(income + 1, province, oas, age) - tax(income, province, oas, age);
 
 describe("tax boundary specification", () => {
   it("matches hand-calculated totals at selected incomes", () => {
     const cases: Array<[string, number, number]> = [
-      ["ON", 100000, 21520.5544],
+      ["ON", 100000, 21356.3624],
       ["ON", 200000, 64721.980775],
-      ["QC", 100000, 25647.395375],
-      ["AB", 100000, 21347.205],
-      ["BC", 100000, 20295.006],
+      ["QC", 100000, 25510.295055],
+      ["AB", 100000, 21183.013],
+      ["BC", 100000, 20130.814],
       ["MB", 200000, 67596.049015],
     ];
 
@@ -35,8 +51,8 @@ describe("tax boundary specification", () => {
 
   it("changes marginal rates at federal and provincial bracket boundaries", () => {
     const cases: Array<[string, number, number]> = [
-      ["AB", 58523, 0.285],
-      ["AB", 61200, 0.305],
+      ["AB", 58523, 0.306],
+      ["AB", 61200, 0.326],
       ["AB", 117045, 0.36],
       ["AB", 154259, 0.38],
       ["AB", 181439, 0.38],
@@ -45,10 +61,10 @@ describe("tax boundary specification", () => {
       ["AB", 200000, 0.29 + 0.13 + FED_BPA_PHASEOUT_SLOPE],
       ["AB", 246813, 0.29 + 0.14 + FED_BPA_PHASEOUT_SLOPE],
       ["AB", 258482, 0.33 + 0.14],
-      ["ON", 53891, 0.14 + 0.0915],
-      ["ON", 100000, 0.205 + 0.0915 * 1.2],
+      ["ON", 53891, 0.14 + 0.0915 + 0.021],
+      ["ON", 100000, 0.205 + 0.0915 * 1.2 + 0.021],
       ["ON", 190000, 0.29 + 0.1216 * 1.56 + FED_BPA_PHASEOUT_SLOPE],
-      ["QC", 54345, 0.19 + 0.14 * 0.835],
+      ["QC", 54345, 0.19 + 0.14 * 0.835 + 0.021 * 0.835],
       ["QC", 108680, 0.24 + 0.205 * 0.835],
       ["MB", 199999, 0.29 + 0.174 + FED_BPA_PHASEOUT_SLOPE],
       [
@@ -65,13 +81,37 @@ describe("tax boundary specification", () => {
     }
   });
 
+  it("applies the federal age credit from age 65 and phases it out", () => {
+    const creditAt = (income: number): number =>
+      Math.max(0, 9208 - 0.15 * Math.max(0, income - 46432)) * 0.14;
+
+    expect(tax(46432, "ON", 0, 64) - tax(46432, "ON", 0, 65)).toBeCloseTo(
+      creditAt(46432),
+      2,
+    );
+    expect(tax(50000, "ON", 0, 64) - tax(50000, "ON", 0, 65)).toBeCloseTo(
+      creditAt(50000),
+      2,
+    );
+    expect(tax(100000, "ON", 0, 64) - tax(100000, "ON", 0, 65)).toBeCloseTo(
+      creditAt(100000),
+      2,
+    );
+    expect(tax(107819, "ON", 0, 64) - tax(107819, "ON", 0, 65)).toBeCloseTo(
+      0,
+      6,
+    );
+  });
+
   it("models OAS clawback at the threshold and caps it at OAS received", () => {
     expect(tax(95323, "ON", 8000)).toBeCloseTo(tax(95323, "ON", 0), 10);
 
     const firstDollarClawback =
       tax(95324, "ON", 8000) - tax(95324, "ON", 0);
     expect(firstDollarClawback).toBeGreaterThan(0);
-    expect(firstDollarClawback).toBeCloseTo(0.1028, 3);
+    // The age credit rises slightly as the clawback lowers net income, so the
+    // net cost is below the 0.1028 clawback-only marginal.
+    expect(firstDollarClawback).toBeCloseTo(0.09963, 3);
 
     const onCapDifference = tax(500000, "ON", 8000) - tax(500000, "ON", 0);
     expect(onCapDifference).toBeCloseTo(3717.632, 2);
@@ -134,9 +174,11 @@ describe("tax boundary specification", () => {
 
   it("solves the gross withdrawal needed for a target net", () => {
     const target = 50000;
-    const gross = solveGrossNeededForNet(0, 0, target, 0, 1, "ON");
+    const gross = solveGrossNeededForNet(0, 0, target, 0, 1, "ON", 70);
     expect(gross).toBeGreaterThan(0);
     expect(gross - tax(gross, "ON", 0)).toBeCloseTo(target, 4);
-    expect(solveGrossNeededForNet(100000, 0, target, 0, 1, "ON")).toBe(0);
+    expect(solveGrossNeededForNet(100000, 0, target, 0, 1, "ON", 70)).toBe(
+      0,
+    );
   });
 });

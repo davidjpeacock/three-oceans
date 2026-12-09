@@ -174,6 +174,7 @@ describe("unified timeline", () => {
     expect(result.assumptions).toEqual({
       province: "ON",
       taxYear: 2026,
+      taxRuleVersion: "2026.1",
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,

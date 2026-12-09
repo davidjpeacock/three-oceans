@@ -52,6 +52,22 @@ function marginal(
   return fn(income + 1) - fn(income);
 }
 
+function taxAt(
+  income: number,
+  oas: number,
+  factor: number,
+  province: string,
+  age = 70,
+): number {
+  return computeCanadianTaxAndClawback({
+    netWorldIncome: income,
+    oasReceived: oas,
+    inflationFactor: factor,
+    provinceCode: province,
+    age,
+  });
+}
+
 function oneYearDrawdown(
   type: "RRSP" | "RRIF" | "LIF" | "TFSA",
   startBalance: number,
@@ -123,10 +139,10 @@ const CONTROLS: MutationControl[] = [
     rule: "federal BPA phaseout",
     check: (mutate) => {
       const actual = marginal(
-        (income) => computeCanadianTaxAndClawback(income, 0, 1, "AB"),
+        (income) => taxAt(income, 0, 1, "AB"),
         200_000,
       );
-      const expected = referenceMarginalRate(200_000, "AB");
+      const expected = referenceMarginalRate(200_000, "AB", 70);
       const bpaSlope = ((16_452 - 14_829) / (258_482 - 181_440)) * 0.14;
       assertProofClose(
         actual,
@@ -141,10 +157,10 @@ const CONTROLS: MutationControl[] = [
     rule: "Manitoba BPA phaseout",
     check: (mutate) => {
       const actual = marginal(
-        (income) => computeCanadianTaxAndClawback(income, 0, 1, "MB"),
+        (income) => taxAt(income, 0, 1, "MB"),
         300_000,
       );
-      const expected = referenceMarginalRate(300_000, "MB");
+      const expected = referenceMarginalRate(300_000, "MB", 70);
       const bpaSlope = (15_780 / 200_000) * 0.108;
       assertProofClose(
         actual,
@@ -158,8 +174,8 @@ const CONTROLS: MutationControl[] = [
     id: "tax-ontario-surtax",
     rule: "Ontario surtax",
     check: (mutate) => {
-      const actual = computeCanadianTaxAndClawback(100_000, 0, 1, "ON");
-      const expected = referenceTax(100_000, 0, 1, "ON");
+      const actual = taxAt(100_000, 0, 1, "ON");
+      const expected = referenceTax(100_000, 0, 1, "ON", 70);
       assertProofClose(
         actual,
         mutate ? expected - 100 : expected,
@@ -180,8 +196,8 @@ const CONTROLS: MutationControl[] = [
     id: "tax-oas-clawback-rate",
     rule: "OAS clawback rate",
     check: (mutate) => {
-      const actual = computeCanadianTaxAndClawback(150_000, 8_000, 1, "ON");
-      const expected = referenceTax(150_000, 8_000, 1, "ON");
+      const actual = taxAt(150_000, 8_000, 1, "ON");
+      const expected = referenceTax(150_000, 8_000, 1, "ON", 70);
       assertProofClose(
         actual,
         mutate ? expected - 500 : expected,
@@ -194,13 +210,14 @@ const CONTROLS: MutationControl[] = [
     id: "tax-gross-up-solver",
     rule: "gross-up bisection",
     check: (mutate) => {
-      const actual = solveGrossNeededForNet(0, 0, 50_000, 0, 1, "ON");
+      const actual = solveGrossNeededForNet(0, 0, 50_000, 0, 1, "ON", 70);
       const expected = referenceSolveGrossNeededForNet(
         0,
         0,
         50_000,
         0,
         1,
+        70,
         "ON",
       );
       assertProofClose(

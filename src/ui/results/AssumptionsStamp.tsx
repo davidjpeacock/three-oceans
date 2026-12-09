@@ -11,6 +11,7 @@ export function AssumptionsStamp({ view }: { readonly view: ScenarioView }) {
   const items = [
     { label: copy.province, value: assumptions.province },
     { label: copy.taxYear, value: String(assumptions.taxYear) },
+    { label: copy.taxRules, value: assumptions.taxRuleVersion },
     {
       label: copy.craMinimums,
       value: assumptions.craMinimumTableVersion,

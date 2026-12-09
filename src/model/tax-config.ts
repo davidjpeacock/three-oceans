@@ -25,6 +25,12 @@ export type FederalTaxConfig = {
   readonly bpaPhaseoutStart: number;
   readonly bpaPhaseoutEnd: number;
   readonly creditRate: number;
+  /** Federal age amount available from age 65, before the income reduction. */
+  readonly ageAmount: number;
+  /** Net income above which the age amount is reduced. */
+  readonly ageAmountThreshold: number;
+  /** Share of net income above the threshold that reduces the age amount. */
+  readonly ageAmountReductionRate: number;
   readonly brackets: readonly TaxBracket[];
 };
 
@@ -39,6 +45,11 @@ const FEDERAL: FederalTaxConfig = {
   bpaPhaseoutStart: 181440,
   bpaPhaseoutEnd: 258482,
   creditRate: 0.14,
+  // CRA 2026 TD1 and indexation: $9,208 fully available to $46,432 of net
+  // income, reduced by 15% of the excess and claimed at the 14% lowest rate.
+  ageAmount: 9208,
+  ageAmountThreshold: 46432,
+  ageAmountReductionRate: 0.15,
   brackets: [
     [58523, 0.14],
     [117045, 0.205],
@@ -216,6 +227,8 @@ const PROVINCES: Readonly<Record<ProvinceCode, ProvinceTaxConfig>> = {
 
 export const TAX_CONFIG_2026 = {
   year: 2026,
+  /** Bump when the rule set changes within the same tax year. */
+  ruleVersion: "2026.1",
   FEDERAL,
   PROVINCES,
 } as const;

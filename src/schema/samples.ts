@@ -454,7 +454,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 20, unit: "Years" },
-        desiredAfterTaxIncome: 52000,
+        desiredAfterTaxIncome: 53000,
         cpp: { baseAt65: 12400, startAge: 70 },
         oas: { baseAt65: 7600, startAge: 70 },
       },

@@ -45,17 +45,31 @@ export function calculateOntarioHealthPremium(income: number): number {
   return 900;
 }
 
+export type TaxReturnInput = {
+  readonly netWorldIncome: number;
+  readonly oasReceived: number;
+  readonly inflationFactor: number;
+  readonly provinceCode: string;
+  /** Age turned during the calendar year; the age credit starts at 65. */
+  readonly age: number;
+};
+
 /**
  * Estimated 2026 federal + provincial/territorial tax plus the OAS clawback.
- * `inflationFactor` scales the bracket thresholds and BPA, matching the
- * drawdown model's indexed target.
+ * `inflationFactor` scales the bracket thresholds, BPA, and age amount,
+ * matching the drawdown model's indexed target. The age credit is reduced on
+ * net income after the OAS clawback (line 23600), which is the statutory base.
  */
 export function computeCanadianTaxAndClawback(
-  netWorldIncome: number,
-  oasReceived: number,
-  inflationFactor: number,
-  provinceCode: string,
+  input: TaxReturnInput,
 ): number {
+  const {
+    netWorldIncome,
+    oasReceived,
+    inflationFactor,
+    provinceCode,
+    age,
+  } = input;
   const factor = inflationFactor || 1;
   const code = String(provinceCode || "ON").toUpperCase();
   const province = getProvinceTaxConfig(code);
@@ -85,9 +99,18 @@ export function computeCanadianTaxAndClawback(
     );
     federalBpa -= (federal.bpaMax - federal.bpaMin) * factor * reductionRatio;
   }
+  const ageCredit =
+    age >= 65
+      ? Math.max(
+          0,
+          federal.ageAmount * factor -
+            federal.ageAmountReductionRate *
+              Math.max(0, taxableIncome - federal.ageAmountThreshold * factor),
+        ) * federal.creditRate
+      : 0;
   let netFederalTax = Math.max(
     0,
-    grossFederalTax - federalBpa * federal.creditRate,
+    grossFederalTax - federalBpa * federal.creditRate - ageCredit,
   );
 
   if (province.fedAbatementRate) {
@@ -197,14 +220,16 @@ export function solveGrossNeededForNet(
   currentTaxFreeNet: number,
   inflationFactor: number,
   provinceCode: string,
+  age: number,
   nonCashTaxableIncome = 0,
 ): number {
-  const baseTax = computeCanadianTaxAndClawback(
-    baseTaxable,
+  const baseTax = computeCanadianTaxAndClawback({
+    netWorldIncome: baseTaxable,
     oasReceived,
     inflationFactor,
     provinceCode,
-  );
+    age,
+  });
   const currentTotalNet =
     baseTaxable - nonCashTaxableIncome - baseTax + currentTaxFreeNet;
   const netGap = targetNet - currentTotalNet;
@@ -215,12 +240,13 @@ export function solveGrossNeededForNet(
   for (let iteration = 0; iteration < 40; iteration += 1) {
     const mid = 0.5 * (low + high);
     const testTaxable = baseTaxable + mid;
-    const testTax = computeCanadianTaxAndClawback(
-      testTaxable,
+    const testTax = computeCanadianTaxAndClawback({
+      netWorldIncome: testTaxable,
       oasReceived,
       inflationFactor,
       provinceCode,
-    );
+      age,
+    });
     const testNet =
       testTaxable - nonCashTaxableIncome - testTax + currentTaxFreeNet;
     if (testNet < targetNet) {
