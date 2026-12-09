@@ -302,7 +302,8 @@ rule version (`2026.1`):
   of net income above `$46,432` and claimed at the 14% lowest federal rate. The
   reduction uses net income after the OAS clawback (line 23600). The credit is
   non-refundable, cannot reduce income tax below zero, and is applied before the
-  Quebec abatement. Provincial age credits are a separate follow-up.
+  Quebec abatement. Provincial age credits are not modelled; the 12-province
+  phase-out schedule fails the scope test's long-schedule limit.
 - **Provincial/territorial:** full bracket and BPA schedules for all 13
   jurisdictions, including Ontario's two-tier surtax and health premium and
   Manitoba's BPA phaseout above `$200,000`.
@@ -316,6 +317,9 @@ rule version (`2026.1`):
 
 ## 6. Validation and identity
 
+- A scenario stores a household with one person in stage 1. Every account and
+  pension carries an `owner` that must reference a stored person. A plan with
+  more than one person is a validation error until the two-return stage.
 - Account `type` is a required legal enum; the engine never inspects a name.
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
@@ -361,7 +365,8 @@ A rule that fails any condition is recorded in the list below, not implemented.
 The user-facing scope list must say so; the model never claims completeness it
 does not have.
 
-- Single-individual model; no spousal income splitting or survivor benefits.
+- Single-individual model; the schema stores one person in stage 1. No spousal
+  income splitting or survivor benefits.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.
@@ -388,10 +393,10 @@ does not have.
   prorated for a mid-year conversion.
 - LIF maximum schedules and CRA factors use fixed tables; verify against the
   applicable jurisdiction.
-- GIS, provincial income supplements, the pension income credit, and provincial
-  low-income reductions are not modelled. The size and direction of the
-  omission depend on income and province; the user guide records the GIS
-  workaround.
+- GIS, provincial income supplements, provincial age credits, the pension
+  income credit, and provincial low-income reductions are not modelled. The size
+  and direction of the omission depend on income and province; the user guide
+  records the GIS workaround.
 
 ## 8. Verification
 

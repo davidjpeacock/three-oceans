@@ -66,6 +66,10 @@ is a design change, not a refactor.
   pass the scope test in `doc/METHODOLOGY.md` §7 before it enters the engine.
   Elective rules enter as explicit inputs or documented defaults, never as an
   optimiser.
+- **Household shape is explicit.** The schema stores `household.persons`, and
+  every account and pension has an `owner`. Stage 1 permits one person; stage 2
+  extends the same shape to two. The engine reads person one through
+  `primaryPerson()`.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
