@@ -197,6 +197,7 @@ export function solveGrossNeededForNet(
   currentTaxFreeNet: number,
   inflationFactor: number,
   provinceCode: string,
+  nonCashTaxableIncome = 0,
 ): number {
   const baseTax = computeCanadianTaxAndClawback(
     baseTaxable,
@@ -204,7 +205,8 @@ export function solveGrossNeededForNet(
     inflationFactor,
     provinceCode,
   );
-  const currentTotalNet = baseTaxable - baseTax + currentTaxFreeNet;
+  const currentTotalNet =
+    baseTaxable - nonCashTaxableIncome - baseTax + currentTaxFreeNet;
   const netGap = targetNet - currentTotalNet;
   if (netGap <= 0.005) return 0;
 
@@ -219,7 +221,8 @@ export function solveGrossNeededForNet(
       inflationFactor,
       provinceCode,
     );
-    const testNet = testTaxable - testTax + currentTaxFreeNet;
+    const testNet =
+      testTaxable - nonCashTaxableIncome - testTax + currentTaxFreeNet;
     if (testNet < targetNet) {
       low = mid;
     } else {
