@@ -154,6 +154,21 @@ function loanLegend(loans: readonly LoanSeries[]): ChartLegendItem[] {
   }));
 }
 
+/**
+ * Recharts keeps each series registered once and preserves that order while
+ * its data key is reused. The total line persists between modes, so without a
+ * remount its tooltip row stays first while the legend lists it last. Remount
+ * when the mode or loan list changes so registration follows the render order.
+ */
+function debtSeriesKey(
+  mode: ChartMode,
+  loans: readonly LoanSeries[],
+): string {
+  return mode === "total"
+    ? "total"
+    : `loans|${loans.map((loan) => loan.loanId).join("|")}`;
+}
+
 function DebtPayoffChart({
   points,
   loans,
@@ -169,6 +184,7 @@ function DebtPayoffChart({
   const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
+  const seriesKey = debtSeriesKey(mode, loans);
   const legend: ChartLegendItem[] =
     mode === "total"
       ? [
@@ -180,8 +196,10 @@ function DebtPayoffChart({
           },
         ]
       : [
-          { label: copy.totalSeries, color: chartColors.debt },
+          // The total line renders last so it paints above the loans; keep the
+          // legend and tooltip rows in that same order.
           ...loanLegend(loans),
+          { label: copy.totalSeries, color: chartColors.debt },
         ];
 
   const columns =
@@ -249,6 +267,7 @@ function DebtPayoffChart({
         interactionProps={touch.interactionProps}
       >
         <LineChart
+          key={seriesKey}
           data={points}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
@@ -352,12 +371,15 @@ function InterestChart({
   const touch = useTouchTooltip();
   if (points.length === 0) return null;
 
+  const seriesKey = debtSeriesKey(mode, loans);
   const legend: ChartLegendItem[] =
     mode === "total"
       ? [{ label: copy.interestLegend, color: chartColors.tax }]
       : [
-          { label: copy.totalSeries, color: chartColors.tax },
+          // The total line renders last so it paints above the loans; keep the
+          // legend and tooltip rows in that same order.
           ...loanLegend(loans),
+          { label: copy.totalSeries, color: chartColors.tax },
         ];
 
   const columns =
@@ -423,6 +445,7 @@ function InterestChart({
         interactionProps={touch.interactionProps}
       >
         <LineChart
+          key={seriesKey}
           data={points}
           accessibilityLayer={false}
           margin={{ top: 8, right: 12, bottom: 4, left: 4 }}
