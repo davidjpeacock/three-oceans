@@ -27,7 +27,7 @@ type ResultsViewProps = {
   readonly scenario: Scenario;
   readonly today: string;
   readonly title: string;
-  readonly description: string;
+  readonly description?: string;
   readonly badge?: ReactNode;
   readonly actions?: ReactNode;
   /** Sample statement shown in the hero and print masthead. */
@@ -195,7 +195,9 @@ export function ResultsView({
       <header className={`print-only ${styles.printMasthead}`}>
         <p className={styles.printBrand}>{messages.results.printBrand}</p>
         <p className={styles.printTitle}>{title}</p>
-        <p className={styles.printDescription}>{description}</p>
+        {description ? (
+          <p className={styles.printDescription}>{description}</p>
+        ) : null}
         {isSample ? (
           <p className={styles.printSample}>
             {messages.results.printSample}
@@ -222,7 +224,7 @@ export function ResultsView({
               {title}
             </h1>
           </div>
-          <p className={styles.lede}>{description}</p>
+          {description ? <p className={styles.lede}>{description}</p> : null}
           {cover ? <CoverStat cover={cover} /> : null}
           {isSample ? (
             <p className={styles.sampleNote}>{messages.results.sampleNote}</p>

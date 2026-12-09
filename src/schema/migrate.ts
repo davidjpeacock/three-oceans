@@ -1,6 +1,6 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -64,6 +64,11 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       debts,
     };
   },
+  // Version 6 adds optional plan display text; the shape needs no rewriting.
+  5: (input) => ({
+    ...input,
+    schemaVersion: 6,
+  }),
 };
 
 export type MigrationProblemCode =

@@ -89,8 +89,10 @@ export type HomePurchaseDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 5;
+  schemaVersion: 6;
   updatedAt: string;
+  name: string;
+  tagline: string;
   identity: {
     birthDate: string;
     province: ProvinceCode | "";
@@ -246,9 +248,12 @@ const planDraftSchema = z
         z.literal(3),
         z.literal(4),
         z.literal(5),
+        z.literal(6),
       ])
-      .transform(() => 5 as const),
+      .transform(() => 6 as const),
     updatedAt: text,
+    name: text.default(""),
+    tagline: text.default(""),
     identity: z
       .object({
         birthDate: text,
@@ -318,8 +323,10 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 5,
+    schemaVersion: 6,
     updatedAt: nowIso,
+    name: "",
+    tagline: "",
     identity: {
       birthDate: "",
       province: "",
@@ -363,8 +370,10 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 5,
+    schemaVersion: 6,
     updatedAt: scenario.updatedAt,
+    name: scenario.name ?? "",
+    tagline: scenario.tagline ?? "",
     identity: {
       birthDate: scenario.you.birthDate,
       province: scenario.you.province,
@@ -589,8 +598,10 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 5,
+    schemaVersion: 6,
     updatedAt: draft.updatedAt,
+    ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
+    ...(draft.tagline.trim() ? { tagline: draft.tagline.trim() } : {}),
     settings: { currency: "CAD" },
     you: {
       birthDate: draft.identity.birthDate.trim(),
@@ -810,6 +821,8 @@ export function parsePlanDraft(value: unknown): DraftParseResult {
 const FIXED_FIELD_KEYS: Readonly<
   Record<string, keyof Messages["validation"]["fields"]>
 > = {
+  name: "name",
+  tagline: "tagline",
   "you.birthDate": "birthDate",
   "you.province": "province",
   "you.lifJurisdiction": "lifJurisdiction",

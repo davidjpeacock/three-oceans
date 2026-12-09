@@ -42,13 +42,11 @@ import {
   type PlanDraft,
 } from "./ui/form/draft";
 import { ScenarioForm } from "./ui/form/ScenarioForm";
-import type { Formatters } from "./ui/format";
 import { useFormatters, useLocale, useMessages } from "./ui/i18n/context";
 import { migrationDetail } from "./ui/i18n/migration";
 import { problemDetail } from "./ui/i18n/problems";
 import { I18nProvider } from "./ui/i18n/provider";
 import { type Locale, resolveLocale } from "./ui/i18n/locale";
-import type { Messages } from "./ui/i18n/messages";
 import { readStoredLocale, writeStoredLocale } from "./ui/i18n/preference";
 import { sampleText } from "./ui/i18n/samples";
 import { isDebtOnlyScenario } from "./ui/results/buildView";
@@ -204,43 +202,6 @@ function loadInitialWorkspace(): InitialWorkspace {
     activeSampleId: null,
     orientationDismissed,
   };
-}
-
-function planDescription(
-  scenario: Scenario,
-  messages: Messages,
-  format: Formatters,
-): string {
-  const copy = messages.app.description;
-  if (isDebtOnlyScenario(scenario)) {
-    const total = scenario.debts.loans.reduce(
-      (sum, loan) => sum + loan.balance,
-      0,
-    );
-    return copy.debtOnly(
-      scenario.you.province,
-      copy.loans(scenario.debts.loans.length),
-      format.money(total),
-      scenario.debts.strategy,
-    );
-  }
-
-  const parts = [
-    scenario.you.province,
-    copy.retirementAt(scenario.you.planStartAge),
-    copy.planToAge(scenario.you.planEndAge),
-    copy.accounts(scenario.accounts.length),
-  ];
-
-  if (scenario.debts.loans.length > 0) {
-    parts.push(copy.loans(scenario.debts.loans.length));
-  }
-
-  if (scenario.pensions.length > 0) {
-    parts.push(copy.pensions(scenario.pensions.length));
-  }
-
-  return copy.summary(parts);
 }
 
 type AppProps = {
@@ -487,12 +448,18 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       readonly destination: "editor" | "results";
     },
   ): void {
-    const scenario: Scenario = options.strategy
+    const text = sampleText(sample, messages);
+    const base: Scenario = options.strategy
       ? {
           ...sample.scenario,
           debts: { ...sample.scenario.debts, strategy: options.strategy },
         }
       : sample.scenario;
+    const scenario: Scenario = {
+      ...base,
+      name: base.name ?? text.name,
+      tagline: base.tagline ?? text.description,
+    };
 
     changeDraft(draftFromScenario(scenario));
     setFocusIdentity(false);
@@ -501,9 +468,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     setNotice({
       tone: "info",
       title: messages.notices.sampleCopiedTitle,
-      message: messages.notices.sampleCopied(
-        sampleText(sample, messages).name,
-      ),
+      message: messages.notices.sampleCopied(text.name),
     });
     navigate(options.destination, null);
   }
@@ -808,6 +773,8 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       activeSampleId={displayedSampleId}
       canShowResults={canShowResults}
       samples={SAMPLE_SCENARIOS}
+      savedPlanName={savedScenario?.name}
+      savedPlanTagline={savedScenario?.tagline}
       onShowGallery={() => navigate("gallery", activeSampleId)}
       onBackToResults={() => navigate("results", activeSampleId)}
       onEditPlan={() => {
@@ -845,14 +812,15 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
         title={
           resultSample
             ? sampleText(resultSample, messages).name
-            : isDebtOnlyScenario(resultScenario)
-              ? messages.app.debtOnlyTitle
-              : messages.app.retirementTitle
+            : resultScenario.name?.trim() ||
+              (isDebtOnlyScenario(resultScenario)
+                ? messages.app.debtOnlyTitle
+                : messages.app.retirementTitle)
         }
         description={
           resultSample
             ? sampleText(resultSample, messages).description
-            : planDescription(resultScenario, messages, format)
+            : (resultScenario.tagline?.trim() ?? "")
         }
         badge={
           resultSample ? (
