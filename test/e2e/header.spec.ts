@@ -192,6 +192,26 @@ test.describe("mobile header", () => {
     ).toBeVisible();
   });
 
+  test("opens the model scope from More and returns focus", async ({ page }) => {
+    await page.goto("/");
+    const more = page.getByRole("button", { name: "More" });
+    await more.click();
+    await page
+      .locator("#header-actions")
+      .getByRole("button", { name: "What the model does" })
+      .click();
+
+    await expect(
+      page.getByRole("dialog", {
+        name: "What Three Oceans does — and doesn't do",
+      }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Close the model scope" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(more).toBeFocused();
+  });
+
   test("keeps the Plans and More controls clear at narrow widths", async ({
     page,
   }) => {

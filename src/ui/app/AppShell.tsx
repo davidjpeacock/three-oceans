@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { useMessages } from "../i18n/context";
+import { Button } from "./Button";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteFooter } from "./SiteFooter";
 import { useMediaQuery } from "./useMediaQuery";
@@ -173,6 +174,12 @@ export function AppShell({
     };
   }, [moreOpen]);
 
+  function openAboutFromMore(): void {
+    setMoreOpen(false);
+    moreButtonRef.current?.focus();
+    onOpenAbout?.();
+  }
+
   return (
     <div className={styles.app} id="top">
       <nav className="screen-only" aria-label={messages.shell.skipLinks}>
@@ -211,15 +218,9 @@ export function AppShell({
                 type="button"
                 className={styles.modelNav}
                 aria-haspopup="dialog"
-                aria-label={messages.footer.model}
                 onClick={onOpenAbout}
               >
-                <span className={styles.modelNavFull}>
-                  {messages.footer.model}
-                </span>
-                <span className={styles.modelNavCompact} aria-hidden="true">
-                  {messages.about.openCompact}
-                </span>
+                {messages.footer.model}
               </button>
             ) : null}
           </div>
@@ -227,7 +228,7 @@ export function AppShell({
 
         <div className={styles.end}>
           {badge ? <div className={styles.badgeSlot}>{badge}</div> : null}
-          {actions ? (
+          {actions || onOpenAbout ? (
             <div
               ref={actionsRef}
               className={styles.actionsWrap}
@@ -251,6 +252,17 @@ export function AppShell({
                 className={`${styles.actions} screen-only`}
               >
                 {actions}
+                {onOpenAbout ? (
+                  <div className={styles.moreModel}>
+                    <Button
+                      small
+                      aria-haspopup="dialog"
+                      onClick={openAboutFromMore}
+                    >
+                      {messages.footer.model}
+                    </Button>
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}

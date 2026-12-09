@@ -116,7 +116,7 @@
   color: var(--ink);
 }
 
-.modelNavCompact {
+.moreModel {
   display: none;
 }
 
@@ -220,6 +220,17 @@
     display: inline-flex;
   }
 
+  .modelNav {
+    display: none;
+  }
+
+  .moreModel {
+    display: block;
+    margin-top: 0.15rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--line);
+  }
+
   .actions {
     position: absolute;
     top: calc(100% + 0.5rem);
@@ -257,14 +268,6 @@
 @media (max-width: 560px) {
   .actions {
     justify-content: flex-start;
-  }
-
-  .modelNavFull {
-    display: none;
-  }
-
-  .modelNavCompact {
-    display: inline;
   }
 
   .brandName {
