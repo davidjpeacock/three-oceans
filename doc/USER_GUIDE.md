@@ -325,10 +325,14 @@ highlighted and carry a text marker, so the flag does not depend on colour. The
 timeline cards repeat the shortfall amount, and the printed grid adds a legend
 for its marker.
 
-The timeline tables scroll inside their own pane: the header and first column
-stay visible so the period and columns remain in context. The home purchase
-panel does not use tables on mobile; its HBP schedule, FHSA withdrawals, and
-transfers become cards, while the desktop and printed views keep the tables.
+The timeline tables scroll inside their own pane when a plan has more columns
+than the pane can show: the header and first column stay visible so the period
+and columns remain in context. Account columns sit under a group header that
+names the account, separated by a vertical rule, and each column header names
+only its field; the full account-and-field name remains available to screen
+readers and in print. The home purchase panel does not use tables on mobile;
+its HBP schedule, FHSA withdrawals, and transfers become cards, while the
+desktop and printed views keep the tables.
 The mobile cards expand for the remaining detail, and the “During drawdown”
 tags make the HBP/drawdown overlap visible. Each chart has an **Expand** control
 (and a desktop chart click) that opens a larger chart dialog. Close it with the

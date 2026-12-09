@@ -243,6 +243,23 @@ test("keeps the table header and first column in view while scrolling", async ({
   expect(headerHit.inHeader).toBe(true);
 });
 
+test("fits a two-account pre-retirement grid without horizontal scrolling", async ({
+  page,
+}) => {
+  await openSample(page, "Modest-income renter");
+
+  const region = page.getByRole("region", {
+    name: "Annual pre-retirement timeline",
+  });
+  await expect(region).toBeVisible();
+
+  const geometry = await region.evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth + 1);
+});
+
 test("expands a chart into a dialog and restores focus", async ({ page }) => {
   await page.goto("/");
 

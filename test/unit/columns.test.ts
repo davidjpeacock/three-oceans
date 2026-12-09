@@ -6,7 +6,11 @@ import { buildDrawdown } from "../../src/model/drawdown";
 import { buildProjection } from "../../src/model/projection";
 import { buildTimeline } from "../../src/model/timeline";
 import { SAMPLE_SCENARIO } from "../../src/schema/samples";
-import { columnGroupLabel, columnLabel } from "../../src/ui/i18n/columns";
+import {
+  columnFieldLabel,
+  columnGroupLabel,
+  columnLabel,
+} from "../../src/ui/i18n/columns";
 
 const TODAY = "2026-01-15";
 
@@ -50,6 +54,32 @@ describe("column registry labels", () => {
     for (const column of columns) {
       if (column.label.kind === "core") continue;
       expect(columnLabel(column).startsWith(column.label.name)).toBe(true);
+    }
+  });
+
+  it("keeps account columns in an account group with the same name", () => {
+    for (const column of columns) {
+      if (
+        column.label.kind !== "account" &&
+        column.label.kind !== "accountDraw"
+      ) {
+        continue;
+      }
+      expect(column.group.kind).toBe("account");
+      if (column.group.kind === "account") {
+        expect(column.group.name).toBe(column.label.name);
+      }
+    }
+  });
+
+  it("keeps the field text free of the group name", () => {
+    for (const column of columns) {
+      if (column.group.kind !== "account") continue;
+      const field = columnFieldLabel(column);
+      expect(field.length).toBeGreaterThan(0);
+      if (column.label.kind !== "core") {
+        expect(field).not.toContain(column.label.name);
+      }
     }
   });
 });
