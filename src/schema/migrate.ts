@@ -1,6 +1,6 @@
 import { scenarioSchema, type Scenario } from "./scenario";
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -118,6 +118,18 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     };
     delete next["you"];
     return next;
+  },
+  // Version 8 adds the optional pension-split election.
+  7: (input) => {
+    const household = isRecord(input["household"]) ? input["household"] : {};
+    return {
+      ...input,
+      schemaVersion: 8,
+      household: {
+        ...household,
+        pensionSplit: household["pensionSplit"] ?? null,
+      },
+    };
   },
 };
 

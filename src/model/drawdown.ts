@@ -1,6 +1,12 @@
-import type { Account, AccountType, Scenario } from "../schema/scenario";
+import type {
+  Account,
+  AccountType,
+  Person,
+  Scenario,
+} from "../schema/scenario";
 import type { AnnualOutputRow, OutputValue } from "./output";
 import {
+  ageOnJanuaryFirst,
   inflationFactorForYear,
   turnedAgeForYear,
 } from "./dates";
@@ -17,9 +23,16 @@ import {
   solveGrossNeededForNet,
 } from "./tax";
 import type { ProjectionResult } from "./projection";
-import { householdProvince, primaryPerson } from "./household";
+import {
+  householdProvince,
+  householdSchedule,
+  primaryPerson,
+} from "./household";
 import { annualDebtPayments } from "./debt";
-import { planSchedule } from "./schedule";
+import {
+  computeHouseholdTax,
+  solveHouseholdGrossNeededForNet,
+} from "./household-tax";
 
 export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
@@ -27,6 +40,8 @@ export type DrawdownQualifier = "locked" | "unlocked" | null;
 export type DrawdownAccount = {
   /** Stable output key: the account id, plus `.locked`/`.unlocked` for a split source. */
   readonly key: string;
+  /** The person who owns the source account. */
+  readonly ownerId: string;
   /** The legal account that supplied this balance. */
   readonly sourceAccountId: string;
   /** The legal account type; `type` is the drawdown behaviour. */
@@ -124,6 +139,7 @@ type SplitQualifiers = {
  */
 function splitLockedBalance(
   account: Account,
+  ownerId: string,
   startingBalance: number,
   unlockShare: number,
   availableFromTurnAge: number,
@@ -136,6 +152,7 @@ function splitLockedBalance(
   if (lockedShare > 0) {
     accounts.push({
       key: `${account.id}.locked`,
+      ownerId,
       sourceAccountId: account.id,
       sourceType: account.type,
       qualifier: qualifiers.locked,
@@ -150,6 +167,7 @@ function splitLockedBalance(
   }
   accounts.push({
     key: `${account.id}.unlocked`,
+    ownerId,
     sourceAccountId: account.id,
     sourceType: account.type,
     qualifier: qualifiers.unlocked,
@@ -161,121 +179,6 @@ function splitLockedBalance(
     conversionTurnAge: unlockedConversionTurnAge,
     availableFromTurnAge,
   });
-  return accounts;
-}
-
-function buildDrawdownAccounts(
-  scenario: Scenario,
-  projection: ProjectionResult,
-  firstTurnedAge: number,
-): DrawdownAccount[] {
-  const person = primaryPerson(scenario);
-  const rrspConversionAge = person.rrspConversionAge;
-  const liraConversionAge = person.liraConversionAge;
-  const rawUnlock = Math.min(1, Math.max(0, person.liraUnlockPercent));
-  const liraUnlock = Math.min(
-    rawUnlock,
-    liraUnlockCapFor(person.lifJurisdiction, liraConversionAge),
-  );
-
-  const accounts: DrawdownAccount[] = [];
-
-  scenario.accounts.forEach((account) => {
-    if (!entersDrawdown(account)) return;
-    const startingBalance = projection.openingBalances[account.id] ?? 0;
-
-    if (account.type === "LIRA" && liraUnlock > 0) {
-      accounts.push(
-        ...splitLockedBalance(
-          account,
-          startingBalance,
-          liraUnlock,
-          liraConversionAge,
-          liraConversionAge,
-          rrspConversionAge,
-          { locked: "locked", unlocked: "unlocked" },
-        ),
-      );
-      return;
-    }
-
-    if (account.type === "DC") {
-      if (account.conversion === "LIF") {
-        const dcUnlock = Math.min(
-          rawUnlock,
-          liraUnlockCapFor(person.lifJurisdiction, firstTurnedAge),
-        );
-        if (dcUnlock > 0) {
-          accounts.push(
-            ...splitLockedBalance(
-              account,
-              startingBalance,
-              dcUnlock,
-              firstTurnedAge,
-              firstTurnedAge,
-              rrspConversionAge,
-              { locked: null, unlocked: null },
-            ),
-          );
-          return;
-        }
-        accounts.push({
-          key: account.id,
-          sourceAccountId: account.id,
-          sourceType: account.type,
-          qualifier: null,
-          name: account.name,
-          type: "LIRA",
-          vehicle: account.vehicle,
-          annualReturn: account.annualReturn,
-          initialBalance: startingBalance,
-          conversionTurnAge: firstTurnedAge,
-          availableFromTurnAge: firstTurnedAge,
-        });
-        return;
-      }
-
-      accounts.push({
-        key: account.id,
-        sourceAccountId: account.id,
-        sourceType: account.type,
-        qualifier: null,
-        name: account.name,
-        type: "RRSP",
-        vehicle: account.vehicle,
-        annualReturn: account.annualReturn,
-        initialBalance: startingBalance,
-        conversionTurnAge: rrspConversionAge,
-        availableFromTurnAge: firstTurnedAge,
-      });
-      return;
-    }
-
-    const type = account.type;
-    if (type === "Non-Registered" || type === "FHSA") return;
-    const conversionTurnAge =
-      type === "RRSP"
-        ? rrspConversionAge
-        : type === "LIRA"
-          ? liraConversionAge
-          : null;
-    const availableFromTurnAge = type === "LIRA" ? liraConversionAge : 0;
-
-    accounts.push({
-      key: account.id,
-      sourceAccountId: account.id,
-      sourceType: account.type,
-      qualifier: null,
-      name: account.name,
-      type,
-      vehicle: account.vehicle,
-      annualReturn: account.annualReturn,
-      initialBalance: startingBalance,
-      conversionTurnAge,
-      availableFromTurnAge,
-    });
-  });
-
   return accounts;
 }
 
@@ -363,12 +266,142 @@ function accountState(
   };
 }
 
+function buildDrawdownAccounts(
+  scenario: Scenario,
+  projection: ProjectionResult,
+  firstYear: number,
+): DrawdownAccount[] {
+  const personsById = new Map(
+    scenario.household.persons.map((person) => [person.id, person]),
+  );
+  const fallback = primaryPerson(scenario);
+  const accounts: DrawdownAccount[] = [];
+
+  scenario.accounts.forEach((account) => {
+    if (!entersDrawdown(account)) return;
+    const owner = personsById.get(account.owner) ?? fallback;
+    const birthDate = parseLocalDate(owner.birthDate);
+    if (!birthDate) {
+      throw new Error(`Invalid birthDate: ${owner.birthDate}`);
+    }
+    const ownerStartAge = ageOnJanuaryFirst(birthDate, firstYear);
+    const ownerFirstTurnedAge = turnedAgeForYear(birthDate, ownerStartAge);
+    const rrspConversionAge = owner.rrspConversionAge;
+    const liraConversionAge = owner.liraConversionAge;
+    const rawUnlock = Math.min(1, Math.max(0, owner.liraUnlockPercent));
+    const liraUnlock = Math.min(
+      rawUnlock,
+      liraUnlockCapFor(owner.lifJurisdiction, liraConversionAge),
+    );
+    const startingBalance = projection.openingBalances[account.id] ?? 0;
+
+    if (account.type === "LIRA" && liraUnlock > 0) {
+      accounts.push(
+        ...splitLockedBalance(
+          account,
+          owner.id,
+          startingBalance,
+          liraUnlock,
+          liraConversionAge,
+          liraConversionAge,
+          rrspConversionAge,
+          { locked: "locked", unlocked: "unlocked" },
+        ),
+      );
+      return;
+    }
+
+    if (account.type === "DC") {
+      if (account.conversion === "LIF") {
+        const dcUnlock = Math.min(
+          rawUnlock,
+          liraUnlockCapFor(owner.lifJurisdiction, ownerFirstTurnedAge),
+        );
+        if (dcUnlock > 0) {
+          accounts.push(
+            ...splitLockedBalance(
+              account,
+              owner.id,
+              startingBalance,
+              dcUnlock,
+              ownerFirstTurnedAge,
+              ownerFirstTurnedAge,
+              rrspConversionAge,
+              { locked: null, unlocked: null },
+            ),
+          );
+          return;
+        }
+        accounts.push({
+          key: account.id,
+          ownerId: owner.id,
+          sourceAccountId: account.id,
+          sourceType: account.type,
+          qualifier: null,
+          name: account.name,
+          type: "LIRA",
+          vehicle: account.vehicle,
+          annualReturn: account.annualReturn,
+          initialBalance: startingBalance,
+          conversionTurnAge: ownerFirstTurnedAge,
+          availableFromTurnAge: ownerFirstTurnedAge,
+        });
+        return;
+      }
+
+      accounts.push({
+        key: account.id,
+        ownerId: owner.id,
+        sourceAccountId: account.id,
+        sourceType: account.type,
+        qualifier: null,
+        name: account.name,
+        type: "RRSP",
+        vehicle: account.vehicle,
+        annualReturn: account.annualReturn,
+        initialBalance: startingBalance,
+        conversionTurnAge: rrspConversionAge,
+        availableFromTurnAge: ownerFirstTurnedAge,
+      });
+      return;
+    }
+
+    const type = account.type;
+    if (type === "Non-Registered" || type === "FHSA") return;
+    const conversionTurnAge =
+      type === "RRSP"
+        ? rrspConversionAge
+        : type === "LIRA"
+          ? liraConversionAge
+          : null;
+    const availableFromTurnAge = type === "LIRA" ? liraConversionAge : 0;
+
+    accounts.push({
+      key: account.id,
+      ownerId: owner.id,
+      sourceAccountId: account.id,
+      sourceType: account.type,
+      qualifier: null,
+      name: account.name,
+      type,
+      vehicle: account.vehicle,
+      annualReturn: account.annualReturn,
+      initialBalance: startingBalance,
+      conversionTurnAge,
+      availableFromTurnAge,
+    });
+  });
+
+  return accounts;
+}
+
+
 /**
  * Pure year-by-year retirement drawdown model. Opening balances come from the
  * in-memory projection by account id; no rendered grid rows or column offsets
  * are involved. `today` is required and defines the base calendar year.
  */
-export function buildDrawdown(
+function buildHouseholdDrawdown(
   scenario: Scenario,
   today: string,
   projection: ProjectionResult,
@@ -376,18 +409,516 @@ export function buildDrawdown(
   home: DrawdownHomePlan = NO_DRAWDOWN_HOME,
 ): DrawdownResult {
   const baseCalendarYear = todayYearMonth(today).year;
+  const household = householdSchedule(scenario, today);
+  if (household.staggered) {
+    throw new Error(
+      "Staggered retirement is not modelled until the next household stage.",
+    );
+  }
+  const firstYear = Math.max(
+    ...household.persons.map((entry) => entry.firstYear),
+  );
+  const lastDrawdownYear = household.endYear;
+  const drawdownYearCount = lastDrawdownYear - firstYear + 1;
+  const primary = primaryPerson(scenario);
+  const primaryBirthDate = parseLocalDate(primary.birthDate);
+  if (!primaryBirthDate) {
+    throw new Error(`Invalid birthDate: ${primary.birthDate}`);
+  }
+  const startAge = ageOnJanuaryFirst(primaryBirthDate, firstYear);
+  const endAge = ageOnJanuaryFirst(primaryBirthDate, lastDrawdownYear);
+  const accounts = buildDrawdownAccounts(scenario, projection, firstYear);
+  const hasUnlockedLira = accounts.some(
+    (account) => account.qualifier === "unlocked",
+  );
+  const hasDbPensions = scenario.pensions.length > 0;
+  const split = scenario.household.pensionSplit;
+  const splitOption = split ? { split } : {};
+
+  if (accounts.length === 0 && !hasDbPensions) {
+    return {
+      empty: true,
+      accounts: [],
+      rows: [],
+      scalars: { "drawdown.empty": true },
+      debtPaymentsByYear: new Map<number, number>(),
+      oneOffExpensesByYear: new Map<number, readonly DrawdownOneOffExpense[]>(),
+      baseCalendarYear,
+      firstDrawdownCalendarYear: firstYear,
+      startAge,
+      endAge,
+      drawdownYearCount,
+      hasDbPensions,
+      retired: household.retired,
+    };
+  }
+
+  const oneOffExpensesByYear = new Map<number, DrawdownOneOffExpense[]>();
+  scenario.oneOffExpenses.forEach((expense) => {
+    const year = Number(expense.date.slice(0, 4));
+    if (year < firstYear || year > lastDrawdownYear || expense.amount <= 0.005) {
+      return;
+    }
+    const entries = oneOffExpensesByYear.get(year) ?? [];
+    entries.push({
+      id: expense.id,
+      ...(expense.label === undefined ? {} : { label: expense.label }),
+      amount: expense.amount,
+    });
+    oneOffExpensesByYear.set(year, entries);
+  });
+  const debtPaymentsByYear =
+    debtPayments ??
+    (scenario.assumptions.desiredAfterTaxIncome > 0
+      ? annualDebtPayments(scenario, today, lastDrawdownYear)
+      : new Map<number, number>());
+  const runningBalances = accounts.map((account) => account.initialBalance);
+  const previousLifStartingBalances = accounts.map(() => 0);
+  const previousLifTotalDraws = accounts.map(() => 0);
+  const rows: AnnualOutputRow[] = [];
+
+  type PersonState = {
+    readonly person: Person;
+    readonly age: number;
+    readonly turnedAge: number;
+    readonly cpp: number;
+    readonly oas: number;
+    taxableIncome: number;
+    eligiblePensionIncome: number;
+  };
+
+  for (let yearIndex = 0; yearIndex < drawdownYearCount; yearIndex += 1) {
+    const calendarYear = firstYear + yearIndex;
+    const yearsFromBase = Math.max(0, calendarYear - baseCalendarYear);
+    const inflationFactor = inflationFactorForYear(
+      scenario.assumptions.inflationRate,
+      calendarYear,
+      baseCalendarYear,
+    );
+    const indexedLifestyleTarget =
+      scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
+    const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
+    const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
+    const homeTaxableIncome =
+      home.taxableIncomeByYear.get(calendarYear) ?? 0;
+    const oneOffExpenses = oneOffExpensesByYear.get(calendarYear) ?? [];
+    const oneOffExpenseTotal =
+      oneOffExpenses.reduce((sum, expense) => sum + expense.amount, 0) *
+      inflationFactor;
+    const indexedTargetIncome =
+      indexedLifestyleTarget + debtPayment + homePayment + oneOffExpenseTotal;
+    const indexedClawbackThreshold =
+      OAS_CLAWBACK_2026.threshold * inflationFactor;
+
+    const personStates: PersonState[] = scenario.household.persons.map(
+      (person) => {
+        const birthDate = parseLocalDate(person.birthDate);
+        if (!birthDate) {
+          throw new Error(`Invalid birthDate: ${person.birthDate}`);
+        }
+        const age = ageOnJanuaryFirst(birthDate, calendarYear);
+        const turnedAge = turnedAgeForYear(birthDate, age);
+        const cppAdjustment =
+          person.cpp.startAge < 65
+            ? 1 - (65 - person.cpp.startAge) * 0.072
+            : 1 + (person.cpp.startAge - 65) * 0.084;
+        const oasAdjustment = 1 + (person.oas.startAge - 65) * 0.072;
+        const cpp =
+          age >= person.cpp.startAge
+            ? person.cpp.baseAt65 * cppAdjustment * inflationFactor
+            : 0;
+        const oasBase =
+          age >= person.oas.startAge
+            ? person.oas.baseAt65 * oasAdjustment * inflationFactor
+            : 0;
+        const oas = age >= 75 ? oasBase * 1.1 : oasBase;
+        return {
+          person,
+          age,
+          turnedAge,
+          cpp,
+          oas,
+          taxableIncome: cpp + oas,
+          eligiblePensionIncome: 0,
+        };
+      },
+    );
+
+    let dbLifetimeTotal = 0;
+    let dbBridgeTotal = 0;
+    scenario.pensions.forEach((pension) => {
+      const owner = personStates.find(
+        (state) => state.person.id === pension.owner,
+      );
+      if (!owner || owner.age < pension.startAge) return;
+      const effectiveInflationFactor = Math.pow(
+        1 + scenario.assumptions.inflationRate * pension.indexingShare,
+        yearsFromBase,
+      );
+      const lifetime = pension.annualBenefit * effectiveInflationFactor;
+      const bridge =
+        owner.age < 65 ? pension.bridgeTo65 * effectiveInflationFactor : 0;
+      dbLifetimeTotal += lifetime;
+      dbBridgeTotal += bridge;
+      owner.taxableIncome += lifetime + bridge;
+      owner.eligiblePensionIncome += lifetime + bridge;
+    });
+    const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
+
+    if (personStates[0] && homeTaxableIncome > 0) {
+      personStates[0].taxableIncome += homeTaxableIncome;
+    }
+
+    const states = accounts.map((account, index) => {
+      const owner =
+        personStates.find((state) => state.person.id === account.ownerId) ??
+        personStates[0]!;
+      const state = accountState(
+        account,
+        runningBalances[index] ?? 0,
+        owner.age,
+        yearIndex,
+        owner.turnedAge,
+        owner.person.lifJurisdiction,
+        previousLifStartingBalances[index] ?? 0,
+        previousLifTotalDraws[index] ?? 0,
+      );
+      owner.taxableIncome += state.minimumDraw;
+      if (
+        (state.isRrifIncome || state.isLif) &&
+        owner.turnedAge >= 65
+      ) {
+        owner.eligiblePensionIncome += state.minimumDraw;
+      }
+      return state;
+    });
+
+    const totalGovernmentBenefits = personStates.reduce(
+      (sum, state) => sum + state.cpp + state.oas,
+      0,
+    );
+    const taxPersons = () =>
+      personStates.map((state) => ({
+        id: state.person.id,
+        age: state.age,
+        netWorldIncome: state.taxableIncome,
+        oasReceived: state.oas,
+        eligiblePensionIncome: state.eligiblePensionIncome,
+      }));
+
+    if (indexedTargetIncome > 0) {
+      DRAW_GROUPS.forEach((targetGroup) => {
+        states.forEach((state) => {
+          if (state.drawGroup !== targetGroup) return;
+          const owner =
+            personStates.find(
+              (entry) => entry.person.id === state.account.ownerId,
+            ) ?? personStates[0]!;
+          const availableRoom = Math.max(
+            0,
+            state.availableRoom - state.extraDraw,
+          );
+          if (availableRoom <= 0) return;
+          const clawbackRoom =
+            owner.oas > 0
+              ? Math.max(0, indexedClawbackThreshold - owner.taxableIncome)
+              : availableRoom;
+          if (clawbackRoom <= 0) return;
+          const eligibleWithdrawal =
+            (state.isRrifIncome || state.isLif) && owner.turnedAge >= 65;
+          const grossNeeded = solveHouseholdGrossNeededForNet({
+            persons: taxPersons(),
+            targetNet: indexedTargetIncome,
+            taxFreeNet: 0,
+            ownerId: owner.person.id,
+            availableRoom,
+            inflationFactor,
+            provinceCode: householdProvince(scenario),
+            ...splitOption,
+            eligibleWithdrawal,
+            nonCashTaxableIncome: homeTaxableIncome,
+          });
+          const withdrawalAmount = Math.min(
+            availableRoom,
+            clawbackRoom,
+            grossNeeded,
+          );
+          state.extraDraw = withdrawalAmount;
+          owner.taxableIncome += withdrawalAmount;
+          if (eligibleWithdrawal) {
+            owner.eligiblePensionIncome += withdrawalAmount;
+          }
+        });
+      });
+    }
+
+    let tfsaTotalWithdrawal = 0;
+    if (indexedTargetIncome > 0) {
+      states.forEach((state) => {
+        if (state.account.type !== "TFSA") return;
+        const currentTax = computeHouseholdTax({
+          persons: taxPersons(),
+          inflationFactor,
+          provinceCode: householdProvince(scenario),
+          ...splitOption,
+        }).totalTax;
+        const currentNet =
+          personStates.reduce(
+            (sum, entry) => sum + entry.taxableIncome,
+            0,
+          ) -
+          homeTaxableIncome -
+          currentTax +
+          tfsaTotalWithdrawal;
+        const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
+        const withdrawalAmount = Math.min(
+          state.startingBalance,
+          netShortfall,
+        );
+        state.withdrawal = withdrawalAmount;
+        tfsaTotalWithdrawal += withdrawalAmount;
+      });
+    }
+
+    if (indexedTargetIncome > 0) {
+      DRAW_GROUPS.forEach((targetGroup) => {
+        states.forEach((state) => {
+          if (state.drawGroup !== targetGroup) return;
+          const owner =
+            personStates.find(
+              (entry) => entry.person.id === state.account.ownerId,
+            ) ?? personStates[0]!;
+          const availableOverflow = Math.max(
+            0,
+            state.availableRoom - state.extraDraw - state.overflowDraw,
+          );
+          if (availableOverflow <= 0) return;
+          const eligibleWithdrawal =
+            (state.isRrifIncome || state.isLif) && owner.turnedAge >= 65;
+          const grossNeeded = solveHouseholdGrossNeededForNet({
+            persons: taxPersons(),
+            targetNet: indexedTargetIncome,
+            taxFreeNet: tfsaTotalWithdrawal,
+            ownerId: owner.person.id,
+            availableRoom: availableOverflow,
+            inflationFactor,
+            provinceCode: householdProvince(scenario),
+            ...splitOption,
+            eligibleWithdrawal,
+            nonCashTaxableIncome: homeTaxableIncome,
+          });
+          const withdrawalAmount = Math.min(availableOverflow, grossNeeded);
+          state.overflowDraw = withdrawalAmount;
+          owner.taxableIncome += withdrawalAmount;
+          if (eligibleWithdrawal) {
+            owner.eligiblePensionIncome += withdrawalAmount;
+          }
+        });
+      });
+    }
+
+    let lifDrawTotal = 0;
+    let rrifDrawTotal = 0;
+    let rrspDrawTotal = 0;
+    let unlockedLiraDrawTotal = 0;
+    let lifEndingBalanceTotal = 0;
+    let rrifEndingBalanceTotal = 0;
+    let rrspEndingBalanceTotal = 0;
+    let unlockedLiraEndingBalanceTotal = 0;
+    let tfsaEndingBalanceTotal = 0;
+    let totalEndingBalance = 0;
+
+    const primaryState = personStates[0]!;
+    const values: Record<string, OutputValue> = {
+      "timeline.year": calendarYear,
+      "timeline.age": primaryState.age,
+      "gov.cpp": personStates.reduce((sum, state) => sum + state.cpp, 0),
+      "gov.oas": personStates.reduce((sum, state) => sum + state.oas, 0),
+      "gov.total": totalGovernmentBenefits,
+    };
+
+    if (hasDbPensions) {
+      values["pension.lifetime"] = dbLifetimeTotal;
+      values["pension.bridge"] = dbBridgeTotal;
+      values["pension.total"] = totalDbPension;
+    }
+
+    states.forEach((state, index) => {
+      const base = `account.${state.account.key}`;
+      const totalWithdrawal =
+        state.minimumDraw + state.extraDraw + state.overflowDraw;
+      const homeContribution =
+        state.account.sourceType === "RRSP" &&
+        state.account.key === state.account.sourceAccountId
+          ? (home.contributionsByYear.get(calendarYear)?.[
+              state.account.sourceAccountId
+            ] ?? 0)
+          : 0;
+
+      if (
+        state.account.type === "RRSP" ||
+        state.account.type === "RRIF"
+      ) {
+        state.endingBalance = Math.max(
+          0,
+          (state.startingBalance - totalWithdrawal + homeContribution) *
+            (1 + state.account.annualReturn),
+        );
+        if (state.account.qualifier === "unlocked") {
+          unlockedLiraDrawTotal += totalWithdrawal;
+          unlockedLiraEndingBalanceTotal += state.endingBalance;
+        } else if (state.isRrifIncome) {
+          rrifDrawTotal += totalWithdrawal;
+          rrifEndingBalanceTotal += state.endingBalance;
+        } else {
+          rrspDrawTotal += totalWithdrawal;
+          rrspEndingBalanceTotal += state.endingBalance;
+        }
+        values[`${base}.startBalance`] = state.startingBalance;
+        values[`${base}.craMinRate`] = state.minimumRate;
+        values[`${base}.craMin`] = state.minimumDraw;
+        values[`${base}.extraDraw`] = state.extraDraw;
+        values[`${base}.overflowDraw`] = state.overflowDraw;
+        values[`${base}.endBalance`] = state.endingBalance;
+      } else if (
+        state.account.type === "LIF" ||
+        state.account.type === "LIRA"
+      ) {
+        state.endingBalance = Math.max(
+          0,
+          (state.startingBalance - totalWithdrawal) *
+            (1 + state.account.annualReturn),
+        );
+        lifDrawTotal += totalWithdrawal;
+        lifEndingBalanceTotal += state.endingBalance;
+        previousLifStartingBalances[index] = state.startingBalance;
+        previousLifTotalDraws[index] = totalWithdrawal;
+        values[`${base}.startBalance`] = state.startingBalance;
+        values[`${base}.craMinRate`] = state.minimumRate;
+        values[`${base}.lifMaxRate`] = state.maximumRate;
+        values[`${base}.minDraw`] = state.minimumDraw;
+        values[`${base}.maxDraw`] = state.maximumDraw;
+        values[`${base}.extraDraw`] = state.extraDraw;
+        values[`${base}.overflowDraw`] = state.overflowDraw;
+        values[`${base}.endBalance`] = state.endingBalance;
+      } else {
+        state.endingBalance = Math.max(
+          0,
+          (state.startingBalance - state.withdrawal) *
+            (1 + state.account.annualReturn),
+        );
+        tfsaEndingBalanceTotal += state.endingBalance;
+        values[`${base}.startBalance`] = state.startingBalance;
+        values[`${base}.withdrawal`] = state.withdrawal;
+        values[`${base}.endBalance`] = state.endingBalance;
+      }
+
+      runningBalances[index] = state.endingBalance;
+      totalEndingBalance += state.endingBalance;
+    });
+
+    const portfolioWithdrawal =
+      lifDrawTotal +
+      rrifDrawTotal +
+      rrspDrawTotal +
+      unlockedLiraDrawTotal +
+      tfsaTotalWithdrawal;
+    const totalGross =
+      portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
+    const estimatedTax = computeHouseholdTax({
+      persons: taxPersons(),
+      inflationFactor,
+      provinceCode: householdProvince(scenario),
+      ...splitOption,
+    }).totalTax;
+    const netIncome = totalGross - estimatedTax;
+
+    values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
+    values["summary.totalGross"] = totalGross;
+    values["summary.tax"] = estimatedTax;
+    values["summary.netIncome"] = netIncome;
+    values["summary.totalEndBalance"] = totalEndingBalance;
+    values["series.government"] = totalGovernmentBenefits;
+    if (hasDbPensions) {
+      values["series.dbPension"] = totalDbPension;
+    }
+    values["series.lifDraw"] = lifDrawTotal;
+    values["series.rrifDraw"] = rrifDrawTotal;
+    values["series.rrspDraw"] = rrspDrawTotal;
+    if (hasUnlockedLira) {
+      values["series.unlockedLiraDraw"] = unlockedLiraDrawTotal;
+    }
+    values["series.tfsaDraw"] = tfsaTotalWithdrawal;
+    values["series.totalGross"] = totalGross;
+    values["series.tax"] = estimatedTax;
+    values["series.netIncome"] = netIncome;
+    values["series.targetNet"] = indexedTargetIncome;
+    values["series.totalEndBalance"] = totalEndingBalance;
+    values["series.lifEndBalance"] = lifEndingBalanceTotal;
+    values["series.rrifEndBalance"] = rrifEndingBalanceTotal;
+    values["series.rrspEndBalance"] = rrspEndingBalanceTotal;
+    if (hasUnlockedLira) {
+      values["series.unlockedLiraEndBalance"] =
+        unlockedLiraEndingBalanceTotal;
+    }
+    values["series.tfsaEndBalance"] = tfsaEndingBalanceTotal;
+    rows.push({ year: calendarYear, values });
+  }
+
+  return {
+    empty: false,
+    accounts,
+    rows,
+    scalars: {
+      "drawdown.yearCount": rows.length,
+      "drawdown.firstYear": firstYear,
+      "drawdown.startAge": startAge,
+      "drawdown.endAge": endAge,
+      "drawdown.hasDbPensions": hasDbPensions,
+      "drawdown.accountCount": accounts.length,
+    },
+    debtPaymentsByYear,
+    oneOffExpensesByYear,
+    baseCalendarYear,
+    firstDrawdownCalendarYear: firstYear,
+    startAge,
+    endAge,
+    drawdownYearCount,
+    hasDbPensions,
+    retired: household.retired,
+  };
+}
+
+export function buildDrawdown(
+  scenario: Scenario,
+  today: string,
+  projection: ProjectionResult,
+  debtPayments?: ReadonlyMap<number, number>,
+  home: DrawdownHomePlan = NO_DRAWDOWN_HOME,
+): DrawdownResult {
+  if (scenario.household.persons.length > 1) {
+    return buildHouseholdDrawdown(
+      scenario,
+      today,
+      projection,
+      debtPayments,
+      home,
+    );
+  }
+  const baseCalendarYear = todayYearMonth(today).year;
   const person = primaryPerson(scenario);
   const birthDate = parseLocalDate(person.birthDate);
   if (!birthDate) {
     throw new Error(`Invalid birthDate: ${person.birthDate}`);
   }
 
-  const schedule = planSchedule(scenario, today);
-  const startAge = schedule.startAge;
-  const { endAge, firstDrawdownYear: firstYear, yearCount: drawdownYearCount } =
-    schedule;
-  const firstTurnedAge = turnedAgeForYear(birthDate, startAge);
-  const accounts = buildDrawdownAccounts(scenario, projection, firstTurnedAge);
+  const household = householdSchedule(scenario, today);
+  const firstYear = household.firstYear;
+  const lastDrawdownYear = household.endYear;
+  const drawdownYearCount = lastDrawdownYear - firstYear + 1;
+  const startAge = ageOnJanuaryFirst(birthDate, firstYear);
+  const endAge = ageOnJanuaryFirst(birthDate, lastDrawdownYear);
+  const accounts = buildDrawdownAccounts(scenario, projection, firstYear);
   const hasUnlockedLira = accounts.some(
     (account) => account.qualifier === "unlocked",
   );
@@ -403,15 +934,14 @@ export function buildDrawdown(
       oneOffExpensesByYear: new Map<number, readonly DrawdownOneOffExpense[]>(),
       baseCalendarYear,
       firstDrawdownCalendarYear: firstYear,
-      startAge: schedule.startAge,
+      startAge,
       endAge,
       drawdownYearCount,
       hasDbPensions,
-      retired: schedule.retired,
+      retired: household.retired,
     };
   }
 
-  const lastDrawdownYear = firstYear + drawdownYearCount - 1;
   const oneOffExpensesByYear = new Map<number, DrawdownOneOffExpense[]>();
   scenario.oneOffExpenses.forEach((expense) => {
     const year = Number(expense.date.slice(0, 4));
@@ -781,6 +1311,6 @@ export function buildDrawdown(
     endAge,
     drawdownYearCount,
     hasDbPensions,
-    retired: schedule.retired,
+    retired: household.retired,
   };
 }

@@ -43,11 +43,12 @@ export type NewScenarioIdentity = {
  */
 export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
   return {
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: identity.updatedAt,
     settings: { ...DEFAULT_SETTINGS },
     household: {
       province: identity.province,
+      pensionSplit: null,
       persons: [
         {
           ...DEFAULT_PERSON,

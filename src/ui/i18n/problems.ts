@@ -22,6 +22,10 @@ export function problemDetail(
       return copy.duplicateId(param(problem, "id"));
     case "unknownOwner":
       return copy.unknownOwner(param(problem, "id"));
+    case "unknownSplitPerson":
+      return copy.unknownSplitPerson;
+    case "staggeredRetirement":
+      return copy.staggeredRetirement;
     case "twoPersonsNotSupported":
       return copy.twoPersonsNotSupported;
     case "unknownAccount":

@@ -51,6 +51,83 @@ export type HouseholdTaxResult = {
  * This is the stage-2 tax foundation. It is not yet wired into drawdown or the
  * form; stage 2b supplies the per-person incomes and eligible pension amounts.
  */
+export type HouseholdGrossUpInput = {
+  readonly persons: readonly HouseholdTaxPerson[];
+  readonly targetNet: number;
+  readonly taxFreeNet: number;
+  readonly ownerId: string;
+  readonly availableRoom: number;
+  readonly inflationFactor: number;
+  readonly provinceCode: string;
+  readonly split?: PensionSplit | null;
+  readonly eligibleWithdrawal: boolean;
+  readonly nonCashTaxableIncome?: number;
+};
+
+/**
+ * Find the gross withdrawal from one person's account that brings the household
+ * after-tax income to `targetNet`, holding every other income fixed. The
+ * withdrawal is added to the owner's income, and to eligible pension income
+ * when the source qualifies for pension splitting.
+ */
+export function solveHouseholdGrossNeededForNet(
+  input: HouseholdGrossUpInput,
+): number {
+  const {
+    persons,
+    targetNet,
+    taxFreeNet,
+    ownerId,
+    availableRoom,
+    inflationFactor,
+    provinceCode,
+    split,
+    eligibleWithdrawal,
+    nonCashTaxableIncome = 0,
+  } = input;
+  const owner = persons.find((person) => person.id === ownerId);
+  if (!owner) throw new Error("The withdrawal owner is not in the household.");
+  if (availableRoom <= 0) return 0;
+
+  const netAt = (withdrawal: number): number => {
+    const adjusted = persons.map((person) =>
+      person.id === ownerId
+        ? {
+            ...person,
+            netWorldIncome: person.netWorldIncome + withdrawal,
+            eligiblePensionIncome:
+              person.eligiblePensionIncome +
+              (eligibleWithdrawal ? withdrawal : 0),
+          }
+        : person,
+    );
+    return (
+      computeHouseholdTax({
+        persons: adjusted,
+        inflationFactor,
+        provinceCode,
+        ...(split ? { split } : {}),
+      }).totalNetIncome -
+      nonCashTaxableIncome +
+      taxFreeNet
+    );
+  };
+
+  if (netAt(0) >= targetNet - 0.005) return 0;
+  let low = 0;
+  let high = availableRoom;
+  if (netAt(high) < targetNet) return high;
+  for (let iteration = 0; iteration < 40; iteration += 1) {
+    const mid = 0.5 * (low + high);
+    if (netAt(mid) < targetNet) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return 0.5 * (low + high);
+}
+
 export function computeHouseholdTax(
   input: HouseholdTaxInput,
 ): HouseholdTaxResult {
