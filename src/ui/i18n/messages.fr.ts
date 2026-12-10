@@ -389,9 +389,9 @@ export const fr: Messages = {
           "Avalanche rembourse le taux le plus élevé d'abord ; boule de neige rembourse le plus petit solde d'abord. Un supplément mensuel s'ajoute aux paiements minimums.",
       },
       {
-        term: "Somme forfaitaire et réaffectation",
+        term: "Somme forfaitaire, recyclage et réaffectation",
         definition:
-          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. La réaffectation réinvestit les minimums et le supplément libérés une fois les dettes remboursées.",
+          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. Le recyclage garde un minimum libéré dans le budget de la dette ; la réaffectation envoie le budget restant aux placements une fois les dettes remboursées.",
       },
       {
         term: "Dollars d'aujourd'hui et indexation",
@@ -863,6 +863,10 @@ export const fr: Messages = {
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
+      recycleFreedPayments:
+        "Garder chaque paiement libéré dans le budget de la dette",
+      loanRecycleFreedPayment:
+        "Garder ce paiement lorsque le prêt est remboursé",
       rolloverEnabled:
         "Réinvestir les paiements libérés une fois les dettes payées",
       rolloverTarget: "Cible de réaffectation",
@@ -939,6 +943,10 @@ export const fr: Messages = {
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
       monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
+      recycleFreedPayments:
+        "Le minimum d'un prêt remboursé reste dans le bassin mensuel et accélère le prêt suivant. Une fois toutes les dettes éteintes, la réaffectation décide si le budget restant va aux placements.",
+      loanRecycleFreedPayment:
+        "Désactivez pour laisser le paiement de ce prêt quitter le budget de la dette lorsqu'il est remboursé. Les autres prêts continuent la cascade.",
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
@@ -1176,7 +1184,7 @@ export const fr: Messages = {
     shortfall: (amount: string, target: string) =>
       `Écart de ${amount} · cible ${target}`,
     firstYearIncome: "Revenu de la première année",
-    monthlyPayment: "Paiement mensuel",
+    monthlyPayment: "Paiement mensuel initial",
     minimumsTopUp: "Minimums plus versement supplémentaire",
     strategy: "Stratégie",
     rolloverEnabled: "Réaffectation activée",
@@ -1278,10 +1286,14 @@ export const fr: Messages = {
   debt: {
     eyebrow: "Dette",
     title: "La trajectoire de remboursement",
-    descriptionRollover: (strategy: string) =>
-      `Ordre ${strategy}, avec les paiements libérés réinvestis dans le plan une fois les soldes éteints.`,
-    description: (strategy: string) =>
-      `Ordre ${strategy} avec le bassin de paiement configuré; les paiements libérés ne sont pas réinvestis.`,
+    description: (strategy: string, recycling: boolean, rollover: boolean) => {
+      const base = recycling
+        ? `Ordre ${strategy} avec les paiements libérés gardés dans le budget de la dette.`
+        : `Ordre ${strategy}; chaque paiement libéré quitte le budget de la dette lorsque son prêt est remboursé.`;
+      return rollover
+        ? `${base} Une fois les soldes éteints, le budget restant est réinvesti.`
+        : `${base} Une fois les soldes éteints, le budget restant n'est pas réinvesti.`;
+    },
     startingDebt: "Dette de départ",
     debtFree: "Sans dette",
     notReached: "Non atteint",

@@ -125,7 +125,7 @@ test("shows a debt-only sample without retirement surfaces", async ({
   await expect(page.getByText(/ON · 2 loans · Debt payoff/)).toBeVisible();
   const summary = page.getByRole("region", { name: "Plan summary" });
   await expect(summary.getByText("Starting debt")).toBeVisible();
-  await expect(summary.getByText("Monthly payment")).toBeVisible();
+  await expect(summary.getByText("Initial monthly payment")).toBeVisible();
   await expect(summary.getByText("Avalanche")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the payoff path/i }),

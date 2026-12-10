@@ -39,6 +39,7 @@ export type LoanDraft = {
   balance: string;
   minPayment: string;
   rate: string;
+  recycleFreedPayment: boolean;
 };
 
 export type LumpSumDraft = {
@@ -142,6 +143,7 @@ export type PlanDraft = {
     loans: LoanDraft[];
     strategy: "Avalanche" | "Snowball";
     monthlyTopUp: string;
+    recycleFreedPayments: boolean;
     rollover: {
       enabled: boolean;
       account: string;
@@ -200,6 +202,7 @@ const loanDraftSchema = z
     balance: text,
     minPayment: text,
     rate: text,
+    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
@@ -294,6 +297,7 @@ const debtsDraftSchema = z
     loans: z.array(loanDraftSchema),
     strategy: z.enum(["Avalanche", "Snowball"]),
     monthlyTopUp: text,
+    recycleFreedPayments: z.boolean().default(true),
     rollover: z
       .object({
         enabled: z.boolean(),
@@ -459,6 +463,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
       loans: [],
       strategy: "Avalanche",
       monthlyTopUp: "0",
+      recycleFreedPayments: true,
       rollover: {
         enabled: false,
         account: "Proportional",
@@ -558,9 +563,11 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         balance: moneyText(loan.balance),
         minPayment: moneyText(loan.minPayment),
         rate: percentText(loan.rate),
+        recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: scenario.debts.strategy,
       monthlyTopUp: moneyText(scenario.debts.monthlyTopUp),
+      recycleFreedPayments: scenario.debts.recycleFreedPayments,
       rollover: {
         enabled: scenario.debts.rollover.enabled,
         account: scenario.debts.rollover.account,
@@ -829,9 +836,11 @@ function buildCandidate(
         balance: amountField(loan.balance, "required"),
         minPayment: amountField(loan.minPayment, "zero"),
         rate: percentField(loan.rate, "required"),
+        recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: draft.debts.strategy,
       monthlyTopUp: amountField(draft.debts.monthlyTopUp, "zero"),
+      recycleFreedPayments: draft.debts.recycleFreedPayments,
       rollover: {
         enabled: draft.debts.rollover.enabled,
         account: draft.debts.rollover.account,
@@ -1311,7 +1320,14 @@ export function newAccountDraft(
 }
 
 export function newLoanDraft(id: string): LoanDraft {
-  return { id, name: "", balance: "", minPayment: "0", rate: "" };
+  return {
+    id,
+    name: "",
+    balance: "",
+    minPayment: "0",
+    rate: "",
+    recycleFreedPayment: true,
+  };
 }
 
 export function newLumpSumDraft(id: string): LumpSumDraft {
