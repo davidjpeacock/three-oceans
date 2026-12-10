@@ -135,7 +135,32 @@ return for each person, applies the explicit pension split, and checks the
 household after-tax target against the combined net. Both returns continue
 through the later plan end. Per-person tax, net income, CPP/QPP, OAS, and age
 are reported alongside the household totals; the two net incomes sum to the
-household net. Survivor benefits are not modelled yet.
+household net.
+
+#### Survivor transition
+
+The earlier plan end is the last full year both people are alive. From January 1
+of the following year the plan is a survivor plan; the later plan end sets the
+household horizon.
+
+- The deceased person’s CPP, OAS, and DB lifetime pension stop. OAS remains an
+  individual benefit, so the survivor keeps their own OAS. GIS is a later stage.
+- Registered and TFSA balances roll over tax-free to the survivor, preserving
+  account types. Rolled LIRA/LIF accounts keep the deceased person’s LIF
+  jurisdiction, unlock settings, and conversion ages. Account minimums and
+  maximums continue on the original annuitant’s age schedule; income is
+  attributed to the survivor.
+- A DB pension pays the survivor `survivorPercent` of the lifetime benefit. The
+  bridge stops at 65 or the first death. The survivor pension begins at the
+  later of the first death and the deceased person’s pension start age.
+- CPP survivor income is `cppSurvivorPercent` of the deceased person’s CPP at
+  65, indexed. It begins at the survivor’s CPP start age, or at the first death
+  if the survivor is already receiving CPP. It is added to the survivor’s own
+  CPP; the combined benefit is not capped.
+- Survivor spending is `spendingPercent` of the lifestyle target. Debt
+  payments, HBP repayments, and one-off expenses keep their own rules.
+- Pension splitting is disabled in survivor years. The deceased person’s return
+  is zero and the survivor files the only return.
 
 ### DC pensions
 
@@ -333,16 +358,17 @@ rule version (`2026.1`):
 total for a supplied set of incomes. Pension splitting is an explicit direction
 and a 0–50% share of eligible pension income; the caller supplies the eligible
 amount after the age rules. The engine is wired into drawdown for one- and
-two-person scenarios, including staggered retirement starts. The editor and
-JSON import accept one or two people. Pension splitting is always an explicit
-input; the engine never chooses the direction or percentage.
+two-person scenarios, including staggered retirement starts and the survivor
+transition. The editor and JSON import accept one or two people. Pension
+splitting and survivor percentages are always explicit inputs; the engine never
+chooses them.
 
 ## 6. Validation and identity
 
 - A scenario stores a household. The engine supports one or two people; the
   editor starts with one and can add a partner. Every account and pension
   carries an `owner` that must reference a stored person. Two-person results
-  allow staggered retirement starts.
+  allow staggered retirement starts and require explicit survivor settings.
 - Account `type` is a required legal enum; the engine never inspects a name.
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
@@ -389,8 +415,11 @@ The user-facing scope list must say so; the model never claims completeness it
 does not have.
 
 - The editor starts with one person and can add a partner. Two-person results
-  are supported, including staggered retirement starts. Survivor benefits are
-  not yet modelled.
+  are supported, including staggered retirement starts and the survivor
+  transition.
+- Survivor modelling uses one plan-level spending percentage and one plan-level
+  CPP survivor percentage. The CPP combined-benefit cap, DB survivor bridge
+  benefits, and plan-specific survivor eligibility rules are not modelled.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.

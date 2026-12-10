@@ -71,6 +71,12 @@ is a design change, not a refactor.
   people, including staggered retirement starts; the editor starts with one and
   can add a partner. `primaryPerson()` is the single-person shortcut; household
   drawdown reads the full persons array.
+- **Survivor rules are explicit.** The earlier plan end is the last full year
+  together; the survivor transition starts the following January. Registered
+  and TFSA balances roll over tax-free, and rolled locked accounts keep the
+  deceased’s jurisdiction and age schedule. Survivor spending, CPP survivor, and
+  DB survivor percentages are explicit inputs and are never optimised. The
+  deceased’s return and financial columns are zero in survivor years.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
@@ -102,9 +108,9 @@ from the last released version; do not ship intermediate version numbers.
   `ui/i18n/columns.ts` owns the label text. Desktop tables, mobile cards, and
   print all read it. Do not hand-write a column list.
 - **A one-person plan is an individual.** The form and results say “You”, not
-  “household”. Partner language, owner selectors, pension splitting, and
-  per-person columns appear only after the user adds a second person. Do not
-  render an empty partner slot or a dominant household framing.
+  “household”. Partner language, owner selectors, pension splitting, survivor
+  settings, and per-person columns appear only after the user adds a second
+  person. Do not render an empty partner slot or a dominant household framing.
 - **Language is a device preference.** The shell switch persists
   `three-oceans.locale.v1`, the first visit follows `navigator.languages`, and
   the choice never enters the scenario or exported JSON. Every screen, including

@@ -7,10 +7,11 @@ the same thing whichever way it enters the app.
 The editor starts with one person. An individual plan has one birthdate, one
 province, and one set of accounts, debts, and pensions. A second person is
 optional: **Add a partner** in the You section adds a partner identity, separate
-CPP/OAS, account and pension owners, and an explicit pension split. The engine
-computes separate returns for a two-person plan, including when the two people
-retire in different years. Survivor benefits and joint accounts are not yet
-available.
+CPP/OAS, account and pension owners, an explicit pension split, and the
+survivor settings. The engine computes separate returns for a two-person plan,
+including when the two people retire in different years, and continues the plan
+for the survivor after the earlier plan end. Joint accounts and tax
+optimisation are not modelled.
 
 ## Language and formatting
 
@@ -64,13 +65,22 @@ start and end ages, conversion ages, and CPP/OAS. Accounts and pensions gain an
 owner selector. Pension splitting is available as an explicit direction and a
 0–50% share of eligible pension income; the model does not choose it for you.
 
+The **Survivor** block sets **Survivor spending (%)** and **CPP/QPP survivor
+(%)**. The earlier plan end is treated as the first death; the survivor
+transition starts January 1 of the next year, and the later plan end sets the
+household horizon. Survivor spending applies to the lifestyle target; debt
+payments, HBP repayments, and one-off expenses keep their own rules. DB pensions
+also carry a per-pension **Survivor benefit (%)**.
+
 Remove an empty partner from the partner card. A partner who owns an account or
 pension must have those items reassigned or removed first.
 
 Two-person results add **Your** and **Partner** CPP/QPP, OAS, tax, and after-tax
 income columns, plus a partner age. They are desktop columns, available in the
 mobile card details, and the partner age also prints; the per-person amounts are
-omitted from print in favour of the household totals.
+omitted from print in favour of the household totals. After the survivor
+transition, the deceased person’s per-person financial columns are zero and the
+survivor columns carry the rolled-over income.
 
 The header is the main navigation:
 
@@ -123,7 +133,7 @@ missing field in the plan status strip. It is not a separate wizard.
 | **Province** | Province/territory of residence; selects tax rules. |
 | **LIF jurisdiction** | Jurisdiction for LIF maximums and LIRA unlocking. Can be federal even when residence is provincial. |
 | **Plan start age** | Age at which retirement begins. When your age today has reached this value, the plan is already retired: drawdown starts January 1 of next year from today's balances, and no monthly accumulation rows are shown. |
-| **Plan end age** | Last age in the drawdown schedule. |
+| **Plan end age** | Last age in the drawdown schedule. In a two-person plan the earlier end is treated as the first death and the later end sets the household horizon. |
 | **RRSP conversion age** | Age at which RRSPs are treated as RRIF income. |
 | **LIRA conversion age** | Age at which LIRAs mature into LIF/RRSP treatment. |
 | **LIRA unlock %** | Optional one-time unlock at conversion, capped by jurisdiction. |
@@ -259,8 +269,10 @@ they have nothing to compare.
 ## Pensions
 
 Defined benefit pensions have a start age, annual benefit, optional bridge
-benefit to 65, and a `% of CPI` indexing share. With a partner, each pension has
-an **Owner** selector. DB income is taxable and appears in the drawdown summary.
+benefit to 65, a `% of CPI` indexing share, and, with a partner, a **Survivor
+benefit (%)**. The survivor percentage applies to the lifetime pension; the
+bridge stops at 65 or the first death. With a partner, each pension also has an
+**Owner** selector. DB income is taxable and appears in the drawdown summary.
 
 A DC pension is not a pension entry; it is an account, because it has a balance
 and contributions. Use the `DC` account type for a plan in accumulation. Use a
@@ -305,9 +317,10 @@ and no investment or pension timeline shows the debt panel, a debt-free summary,
 and the payoff charts.
 
 - **Summary cards:** debt-free date, projected balance at retirement (or
-  **Portfolio today** for an already-retired plan), and target vs projected
-  first-year after-tax income. The first-year target includes debt payments when
-  a loan is still outstanding.
+  **Portfolio today** for an already-retired plan), target vs projected
+  first-year after-tax income, and, when the plan ends differ, the **Survivor
+  transition** year with the survivor spending percentage. The first-year target
+  includes debt payments when a loan is still outstanding.
 - **Income reality check:** in the Overview section, below the portfolio balance chart,
   the plan reports the maximum constant ongoing after-tax income it can sustain
   through plan end, in today's dollars. When a target is set, it states whether
