@@ -228,6 +228,11 @@ export const en = {
           "The retirement years when the plan spends portfolio and pension income.",
       },
       {
+        term: "Survivor transition",
+        definition:
+          "The year after the earlier plan end, when the plan continues for the surviving partner. Registered and TFSA balances roll over, the deceased person's CPP/OAS and DB lifetime pension stop, survivor benefits begin, and spending steps to the survivor percentage.",
+      },
+      {
         term: "Projection",
         definition:
           "The pre-retirement growth path before drawdown begins.",

@@ -323,6 +323,11 @@ export const fr: Messages = {
           "Les années de retraite pendant lesquelles le plan puise dans le portefeuille et le revenu de pension.",
       },
       {
+        term: "Transition au survivant",
+        definition:
+          "L'année suivant l'âge de fin de plan le plus rapproché, lorsque le plan continue pour le partenaire survivant. Les soldes enregistrés et le CELI sont transférés, le RPC/SV et la rente PD viagère de la personne décédée cessent, les prestations de survivant commencent et les dépenses passent au pourcentage du survivant.",
+      },
+      {
         term: "Projection",
         definition:
           "La trajectoire de croissance avant la retraite, avant le début du décaissement.",
