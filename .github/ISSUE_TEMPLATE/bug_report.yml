@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a problem with Three Oceans
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Three Oceans. Please do not attach a real
+        plan file to a public issue: it contains birth dates, income, balances,
+        and debts. Redact personal and financial details, or share a minimal
+        reproduction. If you need to share privately, say so before attaching
+        anything.
+
+  - type: input
+    id: engine-version
+    attributes:
+      label: Engine version
+      description: Shown in the footer as "engine x.y.z", and near the top of an exported JSON file.
+      placeholder: "0.11.1"
+    validations:
+      required: true
+
+  - type: input
+    id: schema-version
+    attributes:
+      label: Schema version
+      description: Shown in the assumptions stamp on the results screen, or as schemaVersion in a saved JSON file.
+      placeholder: "7"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the shortest sequence that shows the problem, including the plan settings or sample used.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. See ...
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: For example Chrome on Windows, or Safari on iPhone. Optional.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have removed or redacted personal and financial information from anything I am attaching.
+          required: true
