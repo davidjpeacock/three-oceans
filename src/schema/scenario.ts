@@ -222,6 +222,8 @@ const loanSchema = z
     balance: z.number().nonnegative(),
     minPayment: z.number().nonnegative(),
     rate: z.number().min(0).max(1),
+    /** Keep this loan's minimum in the debt budget after it is paid off. */
+    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
@@ -249,6 +251,8 @@ const debtsSchema = z
     loans: z.array(loanSchema),
     strategy: z.enum(["Avalanche", "Snowball"]),
     monthlyTopUp: z.number().nonnegative(),
+    /** Keep paid-off minimums in the monthly debt budget. */
+    recycleFreedPayments: z.boolean().default(true),
     rollover: rolloverSchema,
     lumpSums: z.array(debtLumpSumSchema),
   })

@@ -13,6 +13,7 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     balance: 1000,
     minPayment: 100,
     rate: 0,
+    recycleFreedPayment: true,
     ...overrides,
   };
 }
@@ -37,7 +38,11 @@ function scenario(loans: Loan[], monthlyTopUp = 0): Scenario {
 
 function simulate(
   loans: Loan[],
-  options: { strategy?: "Avalanche" | "Snowball"; topUp?: number } = {},
+  options: {
+    strategy?: "Avalanche" | "Snowball";
+    topUp?: number;
+    recycle?: boolean;
+  } = {},
 ) {
   return simulateDebtPayoff(
     loans,
@@ -45,6 +50,7 @@ function simulate(
     options.topUp ?? 0,
     [],
     TODAY,
+    options.recycle ?? true,
   );
 }
 
@@ -103,6 +109,7 @@ describe("debt edge-case specification", () => {
       0,
       [{ id: "ls_1", date: "2026-02-01", amount: 2000, target: null }],
       TODAY,
+      true,
     );
     expect(result.monthsToPayoff).toBe(1);
     expect(result.rows).toHaveLength(1);
@@ -123,6 +130,7 @@ describe("debt edge-case specification", () => {
       0,
       [{ id: "ls_1", date: "2027-01-01", amount: 2, target: null }],
       TODAY,
+      true,
     );
     const januaryIndex = result.rows.findIndex((row) => row.ym === "2027-01");
     expect(januaryIndex).toBeGreaterThan(0);

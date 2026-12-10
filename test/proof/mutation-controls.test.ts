@@ -328,9 +328,9 @@ const CONTROLS: MutationControl[] = [
     rule: "monthly debt interest",
     check: (mutate) => {
       const loans = [loan("l_1", { balance: 1_000, minPayment: 500, rate: 0.12 })];
-      const actual = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY)
+      const actual = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY, true)
         .totalInterestPaid;
-      const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY)
+      const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY, true)
         .totalInterestPaid;
       assertProofClose(actual, mutate ? 0 : expected, "debt interest");
     },
@@ -343,7 +343,7 @@ const CONTROLS: MutationControl[] = [
         loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
         loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
       ];
-      const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY);
+      const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY, true);
       const paidToLow =
         result.rows[0]?.perLoan.find((entry) => entry.loanId === "l_low")
           ?.paid ?? 0;
@@ -360,6 +360,7 @@ const CONTROLS: MutationControl[] = [
         0,
         [],
         TODAY,
+        true,
       );
       expect(result.rows).toHaveLength(mutate ? 720 : 360);
     },
@@ -379,6 +380,7 @@ const CONTROLS: MutationControl[] = [
         0,
         lumpSums,
         TODAY,
+        true,
       ).rows[0]?.totalPayment ?? 0;
       const expected = referenceDebt(
         loans,
@@ -386,6 +388,7 @@ const CONTROLS: MutationControl[] = [
         0,
         lumpSums,
         TODAY,
+        true,
       ).rows[0]?.totalPayment ?? 0;
       assertProofClose(
         actual,
