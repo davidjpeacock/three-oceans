@@ -85,8 +85,20 @@ timezone.
   future drawdown is in range, today's start balance for a retired drawdown
   plan, and the last projected month for a projection-only plan.
   `openingBalanceSource` records which case supplied the balances.
+- **Spousal attribution ledger:** for each RRSP, projection records positive
+  contributions by calendar year: monthly contributions, positive dated
+  amounts, debt-rollover allocations, and HBP repayments. Direct transfers are
+  not contributions and do not enter the ledger; a negative dated amount is a
+  withdrawal and does not reduce it. Contributions stop at the account owner's
+  plan start. Contributions before the projection start are embedded in the
+  opening balance and are not recorded, so an already-retired plan has no
+  modelled contribution history. The ledger follows the source account through
+  RRSP → RRIF conversion.
 - **Output:** balances are keyed by account id. Drawdown and the UI consume
   `accountBalances`, `projectionBalanceAt`, and `openingBalances` directly.
+  Projection also exposes `contributionsByAccountYear` for the attribution
+  ledger, and drawdown exposes the attributed amount by year and account for
+  tests; neither is a results column.
 
 ## 3. Retirement drawdown
 
@@ -162,6 +174,32 @@ household horizon.
   payments, HBP repayments, and one-off expenses keep their own rules.
 - Pension splitting is disabled in survivor years. The deceased person’s return
   is zero and the survivor files the only return.
+
+#### Spousal RRSP attribution
+
+An RRSP may name a `contributor`; absent means the owner. This models the
+spousal rule in ITA 146(8.3), not the general attribution regime in ITA
+74.1–74.5.
+
+- A withdrawal is attributed to the contributor up to the contributions made in
+  the withdrawal year and the two preceding calendar years that have not already
+  been attributed. Any excess belongs to the owner.
+- The model consumes contributions oldest first. The statute sets the window and
+  cap, not a dollar-level ordering; oldest-first is the documented convention and
+  preserves each contribution's full three-year window.
+- Attribution is applied to minimums and optional withdrawals, before the GIS
+  income test and before the household gross-up solve. The attributed amount is
+  included on exactly one return; combined income is unchanged.
+- Attributed RRIF/LIF income is eligible pension income on the contributor's
+  return only when the contributor has reached 65. Pension splitting applies
+  after attribution.
+- The ledger follows the source account through RRSP → RRIF conversion. It is
+  not reset at conversion.
+- If the contributor dies first, attribution stops in the survivor years. If the
+  annuitant dies first, the rollover preserves the contributor and the ledger;
+  with two people the contributor is the survivor, so the income is theirs.
+- A standalone RRIF has no contributor field. Mixed personal and spousal
+  contributions must be entered as separate accounts.
 
 ### DC pensions
 
@@ -367,6 +405,12 @@ transition. The editor and JSON import accept one or two people. Pension
 splitting and survivor percentages are always explicit inputs; the engine never
 chooses them.
 
+Drawdown supplies the income for each return after spousal attribution. The
+attributed share and the owner share are never both counted: the attributed
+amount moves to the contributor's return, the remainder stays with the owner,
+and the combined income used by GIS is unchanged for the same gross withdrawal.
+Pension splitting is applied after that routing.
+
 #### Guaranteed Income Supplement
 
 `src/model/gis.ts` computes the federal GIS for a single person or a couple. GIS
@@ -393,8 +437,10 @@ income or the OAS clawback.
 
 - A scenario stores a household. The engine supports one or two people; the
   editor starts with one and can add a partner. Every account and pension
-  carries an `owner` that must reference a stored person. Two-person results
-  allow staggered retirement starts and require explicit survivor settings.
+  carries an `owner` that must reference a stored person. An RRSP may also carry
+  a `contributor`; absence means the owner, and an unknown person is a warning.
+  Two-person results allow staggered retirement starts and require explicit
+  survivor settings.
 - Account `type` is a required legal enum; the engine never inspects a name.
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
@@ -429,8 +475,8 @@ A rule is admitted only when all three conditions hold:
    changes the displayed tax but never the plan is documented, not modelled.
 3. **One rule, one home.** It is one documented rule with one data home —
    normally one table — and boundary tests in the proof suite. A rule that needs
-   a long schedule of provincial phase-outs, carry-forwards, attribution rules,
-   or an optimisation is out of scope.
+   a long schedule of provincial phase-outs, carry-forwards, or an optimisation
+   is out of scope.
 
 An elective rule, such as pension income splitting, enters only as an explicit
 scenario input or a documented default. The model never solves for the
@@ -446,6 +492,13 @@ does not have.
 - Survivor modelling uses one plan-level spending percentage and one plan-level
   CPP survivor percentage. The CPP combined-benefit cap, DB survivor bridge
   benefits, and plan-specific survivor eligibility rules are not modelled.
+- Spousal RRSP attribution is modelled for an RRSP with an explicit contributor,
+  using contributions recorded from the projection start. General attribution
+  under ITA 74.1–74.5, joint accounts, joint tenancy and survivorship,
+  non-registered attribution, the living-apart exception, RRSP deduction room,
+  and mixed personal and spousal contributions in one account are not modelled.
+  Enter mixed contributions as separate accounts. A standalone RRIF has no
+  contributor field.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.

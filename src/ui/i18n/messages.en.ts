@@ -65,7 +65,7 @@ export const en = {
     "couple-retiring-together": {
       name: "Couple retiring together",
       description:
-        "Two people, separate accounts, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
+        "Two people, a spousal RRSP contributor, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
     },
     "couple-retiring-apart": {
       name: "Couple retiring apart",
@@ -151,14 +151,14 @@ export const en = {
     modelsHeading: "What it models",
     models: [
       "Accumulation: monthly compounding, employee and employer DC contributions, dated account events and transfers, and opening balances.",
-      "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
+      "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, RRIF/LIF minimums and maximums, and spousal RRSP attribution when a contributor is named.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
       "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, GIS, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Joint accounts, attribution rules, and estate planning are not modelled. Add a partner to compute a two-person plan.",
+      "Spousal RRSP attribution is modelled for an RRSP with a named contributor: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Contributions before the plan start and contributions after the annuitant's plan start are not recorded. Joint accounts, general income attribution, and estate planning are not modelled. Add a partner to compute a two-person plan.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
@@ -176,6 +176,11 @@ export const en = {
         term: "RRSP / RRIF",
         definition:
           "A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum, and RRSP balances convert at the RRSP conversion age.",
+      },
+      {
+        term: "Spousal RRSP / contributor",
+        definition:
+          "An RRSP whose contributor is the other partner. Withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. The rest stays with the owner. Choose Same as owner for a personal RRSP; split mixed contributions into two accounts.",
       },
       {
         term: "LIRA / LIF",
