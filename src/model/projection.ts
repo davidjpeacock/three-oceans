@@ -4,6 +4,7 @@ import { addMonths, monthKey, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
 import { householdSchedule } from "./household";
 import { projectionStartMonth } from "./parse";
+import { addContribution } from "./spousal";
 
 export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
@@ -34,6 +35,11 @@ export type ProjectionHomePlan = {
     Record<string, Readonly<Record<string, number>>>
   >;
   readonly accounts: ReadonlySet<string>;
+  /** HBP repayments by calendar year and account id. */
+  readonly contributionsByYear?: ReadonlyMap<
+    number,
+    Readonly<Record<string, number>>
+  >;
 };
 
 export const NO_PROJECTION_HOME: ProjectionHomePlan = {
@@ -65,6 +71,15 @@ export type ProjectionResult = {
   readonly scalars: Readonly<Record<string, OutputValue>>;
   /** Balances by account id, aligned with `months`. */
   readonly accountBalances: ReadonlyMap<string, readonly number[]>;
+  /**
+   * Positive contributions by RRSP account id and calendar year. This is the
+   * spousal-attribution ledger; it is derived from monthly, dated, rollover,
+   * and HBP repayment inflows.
+   */
+  readonly contributionsByAccountYear: ReadonlyMap<
+    string,
+    ReadonlyMap<number, number>
+  >;
   readonly ymIndex: ReadonlyMap<string, number>;
   /**
    * Balances used to open drawdown: today's start balances for a retired plan,
@@ -124,6 +139,7 @@ export function buildProjection(
       rows: [],
       scalars: { "projection.empty": true },
       accountBalances: new Map(),
+      contributionsByAccountYear: new Map(),
       ymIndex: new Map(),
       openingBalances: {},
       openingBalanceSource: "none",
@@ -150,6 +166,7 @@ export function buildProjection(
       accountBalances: new Map(
         accounts.map((account) => [account.id, []]),
       ),
+      contributionsByAccountYear: new Map(),
       ymIndex: new Map(),
       openingBalances: Object.fromEntries(
         accounts.map((account) => [account.id, account.startBalance]),
@@ -217,6 +234,10 @@ export function buildProjection(
   const accountBalances = new Map<string, number[]>(
     accounts.map((account) => [account.id, []]),
   );
+  const contributionsByAccountYear = new Map<
+    string,
+    Map<number, number>
+  >();
 
   const months: ProjectionMonth[] = [];
   const rows: MonthlyOutputRow[] = [];
@@ -253,6 +274,32 @@ export function buildProjection(
         (rolloverAllocations[account.id] ?? 0) +
         (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;
+
+      if (account.type === "RRSP") {
+        const history =
+          contributionsByAccountYear.get(account.id) ??
+          new Map<number, number>();
+        contributionsByAccountYear.set(account.id, history);
+        const monthlyContribution = contributionsAllowed
+          ? account.monthlyContribution
+          : 0;
+        const rolloverContribution = Math.max(
+          0,
+          rolloverAllocations[account.id] ?? 0,
+        );
+        const hbpContribution =
+          (homeAllocations[account.id] ?? 0) > 0
+            ? (home.contributionsByYear?.get(month.year)?.[account.id] ?? 0)
+            : 0;
+        const totalContribution =
+          monthlyContribution +
+          rolloverContribution +
+          Math.max(0, lumpDelta) +
+          hbpContribution;
+        if (totalContribution > 0) {
+          addContribution(history, month.year, totalContribution);
+        }
+      }
       const effectiveBase = Math.max(
         0,
         startBalance + contribution + lumpDelta,
@@ -324,6 +371,7 @@ export function buildProjection(
       "projection.matchingJanIndex": matchingJanIndex,
     },
     accountBalances,
+    contributionsByAccountYear,
     ymIndex,
     openingBalances,
     openingBalanceSource,
