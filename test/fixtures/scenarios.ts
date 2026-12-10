@@ -1,13 +1,16 @@
-import type {
-  Account,
-  Debts,
-  Loan,
-  Pension,
-  Scenario,
-  OneOffExpense,
-  ScenarioEvent,
-  ScenarioHomePurchase,
-  ScenarioTransfer,
+import {
+  accountSchema,
+  scenarioSchema,
+  type Account,
+  type Debts,
+  type Loan,
+  type Pension,
+  type Person,
+  type Scenario,
+  type OneOffExpense,
+  type ScenarioEvent,
+  type ScenarioHomePurchase,
+  type ScenarioTransfer,
 } from "../../src/schema/scenario";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import { buildDebtModel, type DebtModel } from "../../src/model/debt";
@@ -125,7 +128,7 @@ export function account(
     base["employerMonthlyContribution"] ??= 0;
     base["conversion"] ??= "LIF";
   }
-  return base as Account;
+  return accountSchema.parse(base);
 }
 
 export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
@@ -160,6 +163,67 @@ export function event(
   accountId: string,
 ): ScenarioEvent {
   return { id, date, amount, account: accountId };
+}
+
+export type HouseholdScenarioOptions = ScenarioOptions & {
+  partner?: Partial<Person>;
+  survivor?: NonNullable<Scenario["household"]["survivor"]>;
+  pensionSplit?: Scenario["household"]["pensionSplit"];
+};
+
+/**
+ * One schema-valid household scenario with a primary person and a partner.
+ * The default partner shares the primary birth date but has an earlier plan
+ * end, so the survivor transition is exercised unless a test overrides it.
+ */
+export function householdScenario(
+  options: HouseholdScenarioOptions = {},
+): Scenario {
+  const base = baseScenario(options);
+  const primary = base.household.persons[0];
+  if (!primary) throw new Error("base scenario has no person");
+  const partner = person("person_2", {
+    birthDate: primary.birthDate,
+    planStartAge: 65,
+    planEndAge: 92,
+    ...options.partner,
+  });
+  return validatedScenario({
+    ...base,
+    household: {
+      ...base.household,
+      persons: [primary, partner],
+      survivor:
+        options.survivor ?? {
+          spendingPercent: 0.7,
+          cppSurvivorPercent: 0.6,
+        },
+      pensionSplit: options.pensionSplit ?? null,
+    },
+  });
+}
+
+export function person(
+  id: string,
+  overrides: Partial<Person> = {},
+): Person {
+  return {
+    id,
+    birthDate: "1970-06-15",
+    lifJurisdiction: "ON",
+    planStartAge: 65,
+    planEndAge: 95,
+    rrspConversionAge: 71,
+    liraConversionAge: 71,
+    liraUnlockPercent: 0,
+    cpp: { baseAt65: 0, startAge: 65 },
+    oas: { baseAt65: 0, startAge: 65 },
+    ...overrides,
+  };
+}
+
+export function validatedScenario(input: Scenario): Scenario {
+  return scenarioSchema.parse(input);
 }
 
 export type BuiltModel = {

@@ -4,7 +4,7 @@ import type { Scenario } from "../../src/schema/scenario";
 import { buildCapacityReport } from "../../src/model/capacity";
 import { inflationFactorForYear } from "../../src/model/dates";
 import { GIS_2026 } from "../../src/model/tax-config";
-import { account, baseScenario, buildModel } from "./scenarios";
+import { account, baseScenario, buildModel } from "../fixtures/scenarios";
 
 function singleGisScenario(): Scenario {
   return baseScenario({

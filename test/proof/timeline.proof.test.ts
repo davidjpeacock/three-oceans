@@ -8,7 +8,7 @@ import {
   account,
   baseScenario,
   loan,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function numeric(value: unknown): number {

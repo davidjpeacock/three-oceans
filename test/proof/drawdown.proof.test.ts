@@ -18,7 +18,7 @@ import {
   baseScenario,
   pension,
   type ScenarioOptions,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function oneYear(

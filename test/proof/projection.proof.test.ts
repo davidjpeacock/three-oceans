@@ -16,7 +16,7 @@ import {
   baseScenario,
   event,
   loan,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 const NO_EXTENSION = {

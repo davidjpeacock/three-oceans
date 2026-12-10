@@ -11,7 +11,7 @@ import {
   referenceAllocateDebtRollover,
   referenceEvaluateRolloverMatch,
 } from "./reference/rollover";
-import { TODAY, account, baseScenario, loan } from "./scenarios";
+import { TODAY, account, baseScenario, loan } from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 const ACCOUNT_SETS: Account[][] = [

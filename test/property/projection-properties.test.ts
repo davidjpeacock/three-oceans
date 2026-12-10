@@ -4,6 +4,7 @@ import { describe, it } from "vitest";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Account, Scenario } from "../../src/schema/scenario";
+import { account } from "../fixtures/scenarios";
 import { assertClose, runProperty } from "./property-helpers";
 
 const TODAY = "2026-01-15";
@@ -21,27 +22,24 @@ const accountArbitrary = fc
   )
   .map((entries) =>
     entries.map((entry, index): Account => {
-      const base = {
-        id: `a_${index + 1}`,
-        name: `Account ${index + 1}`,
-        vehicle: "VEQT",
+      const id = `a_${index + 1}`;
+      const common = {
+        owner: "person_1",
         startBalance: entry.startBalance,
         monthlyContribution: entry.monthlyContribution,
         annualReturn: entry.annualReturn,
-        type: entry.type,
       };
       if (entry.type === "TFSA") {
-        return { ...base, type: "TFSA" as const, retirement: true } as Account;
+        return account(id, "TFSA", { ...common, retirement: true });
       }
       if (entry.type === "DC") {
-        return {
-          ...base,
-          type: "DC" as const,
+        return account(id, "DC", {
+          ...common,
           employerMonthlyContribution: entry.employerMonthlyContribution,
-          conversion: "LIF" as const,
-        } as Account;
+          conversion: "LIF",
+        });
       }
-      return base as Account;
+      return account(id, entry.type, common);
     }),
   );
 
