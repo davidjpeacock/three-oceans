@@ -206,6 +206,13 @@ describe("spousal RRSP proof: drawdown routing", () => {
       "household tax is the sum of the two returns",
       "tax",
     );
+    assertProofClose(
+      Number(row.values["person.1.netIncome"]) +
+        Number(row.values["person.2.netIncome"]),
+      Number(row.values["summary.netIncome"]),
+      "per-person net income sums to the household",
+      "money",
+    );
   });
 
   it("carries attribution through the RRSP to RRIF conversion", () => {

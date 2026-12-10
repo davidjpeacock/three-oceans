@@ -662,6 +662,13 @@ describe("migration chain", () => {
     expect(scenario.schemaVersion).toBe(7);
   });
 
+  it("accepts an unreleased version 7 RRSP without a contributor", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [account({ type: "RRSP" })];
+    const parsed = scenarioSchema.parse(scenario);
+    expect(parsed.accounts[0]).not.toHaveProperty("contributor");
+  });
+
   it("rejects a version from the future", () => {
     expect(() =>
       migrate({ ...baseScenario(), schemaVersion: 8 }),
@@ -675,6 +682,14 @@ describe("migration chain", () => {
         id: "a_1",
         name: "RRSP",
         type: "RRSP",
+        startBalance: 1000,
+        monthlyContribution: 0,
+        annualReturn: 0.05,
+      },
+      {
+        id: "a_2",
+        name: "RRIF",
+        type: "RRIF",
         startBalance: 1000,
         monthlyContribution: 0,
         annualReturn: 0.05,
@@ -702,6 +717,7 @@ describe("migration chain", () => {
       type: "RRSP",
       contributor: "person_1",
     });
+    expect(scenario.accounts[1]).not.toHaveProperty("contributor");
     expect(scenario.pensions[0]?.owner).toBe("person_1");
     expect(scenario.pensions[0]?.survivorPercent).toBe(1);
   });
