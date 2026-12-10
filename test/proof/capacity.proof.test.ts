@@ -14,7 +14,7 @@ import {
   baseScenario,
   comprehensiveScenario,
   loan,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function withTarget(scenario: Scenario, target: number): Scenario {

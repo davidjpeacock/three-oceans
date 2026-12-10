@@ -8,7 +8,7 @@ import {
   referenceZeroRateMonths,
   type ReferenceDebtResult,
 } from "./reference/debt";
-import { TODAY, loan } from "./scenarios";
+import { TODAY, loan } from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function compareSimulation(

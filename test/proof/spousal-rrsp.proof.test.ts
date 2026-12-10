@@ -14,7 +14,7 @@ import {
 import { computeCanadianTaxAndClawback } from "../../src/model/tax";
 import type { Scenario } from "../../src/schema/scenario";
 import { SpousalReferenceLedger } from "./reference/spousal";
-import { TODAY, account, baseScenario } from "./scenarios";
+import { TODAY, account, baseScenario } from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function twoPersonScenario(options: {

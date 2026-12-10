@@ -6,7 +6,7 @@ import {
   HBP_CONFIG,
   hbpRepaymentStartYear,
 } from "../../src/model/home-config";
-import { baseScenario, account, TODAY } from "./scenarios";
+import { baseScenario, account, TODAY } from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 function hbpScenario(

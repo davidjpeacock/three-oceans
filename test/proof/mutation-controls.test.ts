@@ -40,7 +40,7 @@ import {
   baseScenario,
   loan,
   pension,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 import { assertProofClose } from "./tolerance";
 
 type MutationControl = {

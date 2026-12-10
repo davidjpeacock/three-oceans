@@ -6,7 +6,7 @@ import {
   baseScenario,
   buildModel,
   pension,
-} from "./scenarios";
+} from "../fixtures/scenarios";
 
 function householdScenario(
   overrides: {

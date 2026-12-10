@@ -6,6 +6,7 @@ import { inflationFactorForYear } from "../../src/model/dates";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Scenario } from "../../src/schema/scenario";
+import { account } from "../fixtures/scenarios";
 import { assertClose, runProperty } from "./property-helpers";
 
 const TODAY = "2026-01-15";
@@ -42,27 +43,19 @@ function scenario(
       inflationRate: 0.02,
     },
     accounts: [
-      {
-        id: "a_1",
-        owner: "person_1",
+      account("a_1", "RRSP", {
         name: "Personal RRSP",
-        vehicle: "VEQT",
-        type: "RRSP",
         startBalance: rrspBalance,
         monthlyContribution: 0,
         annualReturn: rrspReturn,
-      },
-      {
-        id: "a_2",
-        owner: "person_1",
+      }),
+      account("a_2", "TFSA", {
         name: "Personal TFSA",
-        vehicle: "VEQT",
-        type: "TFSA",
         retirement: true,
         startBalance: tfsaBalance,
         monthlyContribution: 0,
         annualReturn: tfsaReturn,
-      },
+      }),
     ],
   };
 }
