@@ -506,6 +506,9 @@ function buildHouseholdDrawdown(
     readonly oas: number;
     taxableIncome: number;
     eligiblePensionIncome: number;
+    dbIncome: number;
+    taxableWithdrawals: number;
+    taxFreeWithdrawals: number;
   };
 
   for (let yearIndex = 0; yearIndex < drawdownYearCount; yearIndex += 1) {
@@ -561,6 +564,9 @@ function buildHouseholdDrawdown(
           oas,
           taxableIncome: cpp + oas,
           eligiblePensionIncome: 0,
+          dbIncome: 0,
+          taxableWithdrawals: 0,
+          taxFreeWithdrawals: 0,
         };
       },
     );
@@ -583,6 +589,7 @@ function buildHouseholdDrawdown(
       dbBridgeTotal += bridge;
       owner.taxableIncome += lifetime + bridge;
       owner.eligiblePensionIncome += lifetime + bridge;
+      owner.dbIncome += lifetime + bridge;
     });
     const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
 
@@ -796,6 +803,15 @@ function buildHouseholdDrawdown(
       }
       const totalWithdrawal =
         state.minimumDraw + state.extraDraw + state.overflowDraw;
+      const owner =
+        personStates.find(
+          (entry) => entry.person.id === state.account.ownerId,
+        ) ?? personStates[0]!;
+      if (state.account.type === "TFSA") {
+        owner.taxFreeWithdrawals += state.withdrawal;
+      } else {
+        owner.taxableWithdrawals += totalWithdrawal;
+      }
       const homeContribution =
         state.account.sourceType === "RRSP" &&
         state.account.key === state.account.sourceAccountId
@@ -874,12 +890,13 @@ function buildHouseholdDrawdown(
       tfsaTotalWithdrawal;
     const totalGross =
       portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
-    const estimatedTax = computeHouseholdTax({
+    const taxResult = computeHouseholdTax({
       persons: taxPersons(),
       inflationFactor,
       provinceCode: householdProvince(scenario),
       ...splitOption,
-    }).totalTax;
+    });
+    const estimatedTax = taxResult.totalTax;
     const netIncome = totalGross - estimatedTax;
 
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
@@ -887,6 +904,25 @@ function buildHouseholdDrawdown(
     values["summary.tax"] = estimatedTax;
     values["summary.netIncome"] = netIncome;
     values["summary.totalEndBalance"] = totalEndingBalance;
+    if (personStates.length > 1) {
+      values["timeline.age.person2"] = personStates[1]?.age ?? 0;
+      personStates.forEach((state, index) => {
+        const personTax =
+          taxResult.persons.find(
+            (entry) => entry.id === state.person.id,
+          )?.tax ?? 0;
+        const personGross =
+          state.cpp +
+          state.oas +
+          state.dbIncome +
+          state.taxableWithdrawals +
+          state.taxFreeWithdrawals;
+        values[`person.${index + 1}.cpp`] = state.cpp;
+        values[`person.${index + 1}.oas`] = state.oas;
+        values[`person.${index + 1}.tax`] = personTax;
+        values[`person.${index + 1}.netIncome`] = personGross - personTax;
+      });
+    }
     values["series.government"] = totalGovernmentBenefits;
     if (hasDbPensions) {
       values["series.dbPension"] = totalDbPension;

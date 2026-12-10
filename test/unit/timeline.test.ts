@@ -477,6 +477,7 @@ describe("column registry", () => {
     const columns = buildColumnRegistry({
       accounts: [],
       drawdownAccounts: [],
+      persons: [],
       loans: [
         {
           id: "l_1",
@@ -516,6 +517,7 @@ describe("column registry", () => {
     const columns = buildColumnRegistry({
       accounts: [],
       drawdownAccounts: [],
+      persons: [],
       loans: [],
       hasDbPensions: true,
     });
@@ -528,6 +530,85 @@ describe("column registry", () => {
     );
   });
 
+  it("adds partner age and per-person columns only for two people", () => {
+    const single = buildColumnRegistry({
+      accounts: [],
+      drawdownAccounts: [],
+      persons: scenario().household.persons,
+      loans: [],
+      hasDbPensions: true,
+    });
+    expect(single.map((column) => column.id)).not.toContain(
+      "timeline.age.person2",
+    );
+    expect(single.map((column) => column.id)).not.toContain(
+      "person.2.tax",
+    );
+
+    const base = scenario();
+    const person = base.household.persons[0]!;
+    const couple: Scenario = {
+      ...base,
+      household: {
+        ...base.household,
+        persons: [
+          person,
+          {
+            ...person,
+            id: "person_2",
+            cpp: { baseAt65: 9000, startAge: 65 },
+            oas: { baseAt65: 7000, startAge: 65 },
+          },
+        ],
+      },
+    };
+    const projection = buildProjection(couple, TODAY);
+    const drawdown = buildDrawdown(couple, TODAY, projection);
+    const columns = buildColumnRegistry({
+      accounts: couple.accounts,
+      drawdownAccounts: drawdown.accounts,
+      persons: couple.household.persons,
+      loans: [],
+      hasDbPensions: false,
+    });
+    const ids = columns.map((column) => column.id);
+    expect(ids).toContain("timeline.age.person2");
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "person.1.tax",
+        "person.1.netIncome",
+        "person.2.cpp",
+        "person.2.oas",
+        "person.2.tax",
+        "person.2.netIncome",
+      ]),
+    );
+
+    const result = timeline(couple).result;
+    const drawdownColumns = columnsForSection(result.columns, "drawdown");
+    const primaryAge = drawdownColumns.findIndex(
+      (column) => column.id === "timeline.age",
+    );
+    const partnerAge = drawdownColumns.findIndex(
+      (column) => column.id === "timeline.age.person2",
+    );
+    expect(primaryAge).toBeGreaterThanOrEqual(0);
+    expect(partnerAge).toBe(primaryAge + 1);
+    expect(drawdownColumns[0]?.id).toBe("timeline.year");
+
+    const print = columnsForSurface(result.columns, "print").map(
+      (column) => column.id,
+    );
+    expect(print).toContain("timeline.age.person2");
+    expect(print).not.toContain("person.1.tax");
+    expect(print).not.toContain("person.2.netIncome");
+    const mobile = columnsForSurface(result.columns, "mobile").map(
+      (column) => column.id,
+    );
+    expect(mobile).not.toContain("person.1.tax");
+    expect(mobile).not.toContain("timeline.age.person2");
+  });
+
   it("adds unlocked LIRA columns only when the LIRA is split", () => {
     const columnsFor = (input: Scenario) => {
       const projection = buildProjection(input, TODAY);
@@ -535,6 +616,7 @@ describe("column registry", () => {
       return buildColumnRegistry({
         accounts: input.accounts,
         drawdownAccounts: drawdown.accounts,
+        persons: input.household.persons,
         loans: [],
         hasDbPensions: false,
       }).map((column) => column.id);

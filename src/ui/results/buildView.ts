@@ -197,6 +197,8 @@ export function columnsForView(
     columnsForSection(view.timeline.columns, section),
     surface,
   );
+  const sectionRows =
+    section === "accumulation" ? view.accumulationYearRows : view.annualRows;
 
   return sectionColumns.filter((column) => {
     const groupKey =
@@ -208,13 +210,13 @@ export function columnsForView(
     const optionalGroup =
       groupKey === "government" || groupKey === "dbPension";
     if (optionalGroup) {
-      return view.timeline.rows.some((row) => {
+      return sectionRows.some((row) => {
         const value = row.values[column.id];
         return typeof value === "number" && Math.abs(value) > 0.005;
       });
     }
 
-    return view.timeline.rows.some((row) => {
+    return sectionRows.some((row) => {
       const value = row.values[column.id];
       return value !== undefined && value !== "";
     });

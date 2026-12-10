@@ -1,4 +1,4 @@
-import type { Account } from "../schema/scenario";
+import type { Account, Person } from "../schema/scenario";
 import type { DebtLoan } from "./debt";
 import type { DrawdownAccount } from "./drawdown";
 
@@ -30,6 +30,7 @@ export type CoreColumnKey =
   | "timeline.year"
   | "timeline.month"
   | "timeline.age"
+  | "timeline.age.person2"
   | "portfolio.balance"
   | "portfolio.netFlow"
   | "portfolio.growth"
@@ -42,6 +43,14 @@ export type CoreColumnKey =
   | "gov.cpp"
   | "gov.oas"
   | "gov.total"
+  | "person.1.cpp"
+  | "person.1.oas"
+  | "person.1.tax"
+  | "person.1.netIncome"
+  | "person.2.cpp"
+  | "person.2.oas"
+  | "person.2.tax"
+  | "person.2.netIncome"
   | "series.government"
   | "series.dbPension"
   | "series.lifDraw"
@@ -101,6 +110,7 @@ export type CoreGroupKey =
   | "summary"
   | "preRetirement"
   | "government"
+  | "people"
   | "dbPension"
   | "chartSeries"
   | "debt"
@@ -153,6 +163,7 @@ export type Column = {
 export type ColumnRegistryInput = {
   readonly accounts: readonly Account[];
   readonly drawdownAccounts: readonly DrawdownAccount[];
+  readonly persons: readonly Pick<Person, "id" | "cpp" | "oas">[];
   readonly loans: readonly DebtLoan[];
   readonly hasDbPensions: boolean;
 };
@@ -240,6 +251,16 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     format: "age",
     mobile: 0,
     print: 0,
+    defaultVisible: true,
+  },
+  {
+    // Only added for two-person plans; the primary age stays the frozen one.
+    id: "timeline.age.person2",
+    group: "timeline",
+    section: "all",
+    format: "age",
+    mobile: 3,
+    print: 1,
     defaultVisible: true,
   },
   {
@@ -349,10 +370,79 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     print: 0,
     defaultVisible: true,
   },
+  {
+    id: "person.1.cpp",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.1.oas",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.1.tax",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.1.netIncome",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.2.cpp",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.2.oas",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.2.tax",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "person.2.netIncome",
+    group: "people",
+    section: "drawdown",
+    format: "money",
+    mobile: 3,
+    print: 2,
+    defaultVisible: true,
+  },
 ];
-
-export const CORE_COLUMNS: readonly Column[] =
-  CORE_COLUMN_SPECS.map(coreColumn);
 
 function drawFields(type: DrawdownAccount["type"]): AccountDrawField[] {
   if (type === "RRSP" || type === "RRIF") {
@@ -418,10 +508,22 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
     columns.push(column);
   };
 
-  CORE_COLUMNS.forEach(add);
-
   const hasDrawdown =
     input.drawdownAccounts.length > 0 || input.hasDbPensions;
+  const hasPartner = input.persons.length > 1;
+
+  CORE_COLUMN_SPECS.forEach((spec) => {
+    if (spec.id === "timeline.age.person2" && !hasPartner) return;
+    if (spec.id.startsWith("person.")) {
+      if (!hasPartner || !hasDrawdown) return;
+      const person = input.persons[spec.id.startsWith("person.1") ? 0 : 1];
+      if (!person) return;
+      if (spec.id.endsWith(".cpp") && person.cpp.baseAt65 <= 0) return;
+      if (spec.id.endsWith(".oas") && person.oas.baseAt65 <= 0) return;
+    }
+    addCoreColumn(add, spec);
+  });
+
   const hasUnlockedLira = input.drawdownAccounts.some(
     (account) => account.qualifier === "unlocked",
   );

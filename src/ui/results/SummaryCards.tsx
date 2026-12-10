@@ -116,7 +116,7 @@ function buildCards(
   cards.push({
     id: "plan-horizon",
     label: copy.planHorizon,
-    value: copy.horizon(startAge, primaryPerson(view.scenario).planEndAge),
+    value: copy.horizon(startAge, markers.planEnd.age),
     sub: view.hasDrawdown
       ? retired
         ? copy.drawdownRetired

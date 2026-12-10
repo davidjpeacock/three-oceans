@@ -708,6 +708,7 @@ const CONTROLS: MutationControl[] = [
       const columns = buildColumnRegistry({
         accounts: [account("a_1", "RRSP")],
         drawdownAccounts: [],
+        persons: [],
         loans: [],
         hasDbPensions: false,
       });

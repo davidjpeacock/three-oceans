@@ -427,6 +427,46 @@ describe("ResultsView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders per-person columns only for a two-person household", () => {
+    const couple = SAMPLE_SCENARIOS.find(
+      (sample) => sample.id === "couple-retiring-together",
+    );
+    expect(couple).toBeDefined();
+    if (!couple) return;
+
+    renderWithI18n(
+      <ResultsView
+        scenario={couple.scenario}
+        today={TODAY}
+        onStrategyChange={strategyChange}
+        title="Couple plan"
+        description="Two people."
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("columnheader", { name: "Partner age" }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("columnheader", { name: "Partner tax" }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("columnheader", { name: "Your after-tax income" })
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("omits per-person columns for a single-person household", () => {
+    renderSample();
+
+    expect(
+      screen.queryByRole("columnheader", { name: "Partner age" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: "Partner tax" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders the print grid outside the screen surfaces", () => {
     renderSample();
 
