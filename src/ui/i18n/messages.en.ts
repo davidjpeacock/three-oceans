@@ -358,9 +358,6 @@ export const en = {
     sampleCopiedTitle: "Sample copied into your plan",
     sampleCopied: (name: string) =>
       `You are now working with a copy of “${name}”. Edit the fields or download the JSON when ready.`,
-    twoPersonTitle: "Two-person planning is coming next",
-    twoPersonMessage:
-      "Household results are available in the couple sample. Editing two-person plans lands with the household form.",
     emptyStartedTitle: "Empty plan started",
     emptyStarted:
       "Start with your birthdate and province. Add accounts, debts, pensions, and events only if they apply.",
@@ -434,8 +431,6 @@ export const en = {
       unknownOwner: (id: string) => `Unknown person id "${id}".`,
       unknownSplitPerson:
         "Pension splitting must reference two different people.",
-      twoPersonsNotSupported:
-        "Two-person editing is not available yet. Open the couple sample to view household results.",
       unknownAccount: (id: string) => `Unknown account id "${id}".`,
       rolloverLockedAccount: (name: string) =>
         `The locked DC pension "${name}" cannot receive debt rollover.`,
@@ -507,6 +502,10 @@ export const en = {
       tagline: "Tagline",
       birthDate: "Birth date",
       owner: "Owner",
+      pensionSplit: "Pension income split",
+      pensionSplitPercent: "Share of eligible pension income",
+      pensionSplitFrom: "Pension split from",
+      pensionSplitTo: "Pension split to",
       date: "Date",
       province: "Province",
       lifJurisdiction: "LIF jurisdiction",
@@ -1037,6 +1036,10 @@ export const en = {
       `${count} ${count === 1 ? "account" : "accounts"}`,
     backToSamples: "Back to samples",
     navLabel: "Plan form sections",
+    people: {
+      you: "You",
+      partner: "Partner",
+    },
     errorsHeading: (count: number) =>
       `Fix ${count} ${count === 1 ? "field" : "fields"} before viewing results`,
     warningsHeading: (count: number) => `Warnings (${count})`,
@@ -1044,6 +1047,7 @@ export const en = {
       "These do not block the projection, but review them before relying on the results.",
     nav: {
       you: "You",
+      youPartner: "You & partner",
       assumptions: "Assumptions",
       accounts: "Accounts",
       debts: "Debts",
@@ -1055,8 +1059,11 @@ export const en = {
     sections: {
       identity: {
         title: "You",
+        titlePartner: "You & partner",
         description:
           "A name and tagline for the plan, then the birthdate, province, and ages that set its shape. There is no default birthdate or province.",
+        descriptionPartner:
+          "A name and tagline for the plan, then the shared province and each person's birthdate, ages, and LIF settings. The partner is optional.",
         summary: (province: string, age: string) =>
           `${province} · retirement at ${age}`,
       },
@@ -1117,8 +1124,13 @@ export const en = {
     fields: {
       planName: "Plan name (optional)",
       planTagline: "Tagline (optional)",
-      birthDate: "Birth date",
       owner: "Owner",
+      pensionSplit: "Split eligible pension income",
+      pensionSplitTitle: "Pension income splitting",
+      pensionSplitPercent: "Share of eligible pension income (%)",
+      pensionSplitFrom: "Pension split from",
+      pensionSplitTo: "Pension split to",
+      birthDate: "Birth date",
       province: "Province of residence",
       lifJurisdiction: "LIF jurisdiction",
       liraUnlock: "LIRA unlock at conversion (%)",
@@ -1178,6 +1190,21 @@ export const en = {
         "Shown as the title on the results and saved plan. Leave blank for the generic title.",
       planTagline:
         "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts.",
+      addPartner:
+        "Optional. Add a second person to model a couple; leave it out for an individual plan.",
+      partnerOwnsAssets: (accounts: number, pensions: number) => {
+        const parts = [
+          accounts > 0
+            ? `${accounts} ${accounts === 1 ? "account" : "accounts"}`
+            : "",
+          pensions > 0
+            ? `${pensions} ${pensions === 1 ? "pension" : "pensions"}`
+            : "",
+        ].filter(Boolean);
+        return `This partner owns ${parts.join(" and ")}. Reassign or remove them before removing the partner.`;
+      },
+      pensionSplit:
+        "Only eligible pension income is split. Choose the direction and percentage; the model never optimises the split.",
       birthDate:
         "YYYY-MM-DD. Drives age turns, drawdown start, and CRA minimums.",
       province: "Selects the tax rules.",
@@ -1250,6 +1277,8 @@ export const en = {
       sameAsSource: "Same as source account",
     },
     buttons: {
+      addPartner: "Add a partner",
+      removePartner: "Remove partner",
       addAccount: "Add account",
       addLoan: "Add loan",
       addLumpSum: "Add lump sum",
@@ -1304,14 +1333,18 @@ export const en = {
     unknownLoan: (id: string) => `Unknown loan (${id})`,
     removeAccountTitle: "Remove this account?",
     removeLoanTitle: "Remove this loan?",
+    removePartnerTitle: "Remove the partner?",
     removeAccountAction: "Remove account",
     removeLoanAction: "Remove loan",
+    removePartnerAction: "Remove partner",
     removeAccountConfirm: (linked: string) =>
       `Removing this account also removes ${linked}. Continue?`,
     removeLoanConfirm: (targets: number) =>
       `Removing this loan clears ${targets} lump-sum ${
         targets === 1 ? "target" : "targets"
       }. Continue?`,
+    removePartnerConfirm:
+      "This removes the partner's birthdate, ages, LIF settings, and CPP/OAS from the plan.",
     linkedDated: (count: number) =>
       `${count} linked ${count === 1 ? "dated amount" : "dated amounts"}`,
     rolloverTarget: "the debt rollover target",
@@ -1325,6 +1358,7 @@ export const en = {
       datedAmount: (index: number) => `Dated amount ${index}`,
       homePurchase: (index: number) => `Home purchase ${index}`,
       transfer: (index: number) => `Transfer ${index}`,
+      partner: "Partner",
       field: "Field",
       plan: "Plan",
     },

@@ -362,7 +362,6 @@ export type ValidationProblemCode =
   | "duplicateId"
   | "unknownOwner"
   | "unknownSplitPerson"
-  | "twoPersonsNotSupported"
   | "unknownAccount"
   | "unknownLoan"
   | "planEnd"
@@ -443,10 +442,11 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   const warnings: ValidationProblem[] = [];
   const accountIds = new Set(scenario.accounts.map((account) => account.id));
   const loanIds = new Set(scenario.debts.loans.map((loan) => loan.id));
-  const person = scenario.household.persons[0];
-  if (!person) return warnings;
-  const personIds = new Set(
-    scenario.household.persons.map((entry) => entry.id),
+  const persons = scenario.household.persons;
+  const personIds = new Set(persons.map((entry) => entry.id));
+  const personById = new Map(persons.map((entry) => [entry.id, entry]));
+  const accountOwnerById = new Map(
+    scenario.accounts.map((account) => [account.id, account.owner]),
   );
 
   warnings.push(
@@ -483,19 +483,6 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     }
   });
 
-  const split = scenario.household.pensionSplit;
-  if (split) {
-    const from = personIds.has(split.fromPersonId);
-    const to = personIds.has(split.toPersonId);
-    if (!from || !to || split.fromPersonId === split.toPersonId) {
-      warnings.push({
-        path: "household.pensionSplit",
-        message: "Pension splitting must reference two different people.",
-        code: "unknownSplitPerson",
-      });
-    }
-  }
-
   scenario.events.forEach((event, index) => {
     if (!accountIds.has(event.account)) {
       warnings.push({
@@ -510,10 +497,11 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
   const accountTypes = new Map(
     scenario.accounts.map((account) => [account.id, account.type]),
   );
-  const birthDate = parseLocalDate(person.birthDate);
 
   scenario.accounts.forEach((account, index) => {
     if (account.type !== "FHSA" || !account.openedOn) return;
+    const owner = personById.get(account.owner);
+    const birthDate = owner ? parseLocalDate(owner.birthDate) : null;
     if (account.openedOn < "2023-04") {
       warnings.push({
         path: `accounts.${index}.openedOn`,
@@ -572,20 +560,28 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
           params: { from: fromType, to: toType },
         });
       }
-      if (
-        fromType === "RRSP" &&
-        toType === "FHSA" &&
-        birthDate &&
-        Number(transfer.date.slice(0, 4)) >
-          birthDate.year + person.rrspConversionAge
-      ) {
-        warnings.push({
-          path: `transfers.${index}.date`,
-          message:
-            "An RRSP to FHSA transfer must happen before the RRSP conversion age.",
-          code: "rrspConversionAge",
-          params: { age: person.rrspConversionAge },
-        });
+      if (fromType === "RRSP" && toType === "FHSA") {
+        const fromOwnerId = accountOwnerById.get(transfer.fromAccount);
+        const fromOwner = fromOwnerId
+          ? personById.get(fromOwnerId)
+          : undefined;
+        const fromBirthDate = fromOwner
+          ? parseLocalDate(fromOwner.birthDate)
+          : null;
+        if (
+          fromOwner &&
+          fromBirthDate &&
+          Number(transfer.date.slice(0, 4)) >
+            fromBirthDate.year + fromOwner.rrspConversionAge
+        ) {
+          warnings.push({
+            path: `transfers.${index}.date`,
+            message:
+              "An RRSP to FHSA transfer must happen before the RRSP conversion age.",
+            code: "rrspConversionAge",
+            params: { age: fromOwner.rrspConversionAge },
+          });
+        }
       }
     }
   });
@@ -617,6 +613,11 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     }
 
     if (purchase.program === "HBP") {
+      const ownerId = accountOwnerById.get(purchase.account);
+      const owner = ownerId ? personById.get(ownerId) : undefined;
+      const ownerBirthDate = owner
+        ? parseLocalDate(owner.birthDate)
+        : null;
       if (purchase.repaymentAccount !== undefined) {
         const repaymentType = accountTypes.get(purchase.repaymentAccount);
         if (repaymentType === undefined) {
@@ -635,7 +636,10 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
           });
         }
       }
-      if (birthDate && Number(purchase.date.slice(0, 4)) > birthDate.year + 71) {
+      if (
+        ownerBirthDate &&
+        Number(purchase.date.slice(0, 4)) > ownerBirthDate.year + 71
+      ) {
         warnings.push({
           path: `homePurchases.${index}.date`,
           message: "An HBP withdrawal must happen by the end of the year you turn 71.",
@@ -686,73 +690,79 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     }
   }
 
-  if (person.planStartAge >= person.planEndAge) {
-    warnings.push({
-      path: "household.persons.0.planEndAge",
-      message: "Plan end age must be later than the plan start age.",
-      code: "planEnd",
-    });
-  }
+  persons.forEach((person, personIndex) => {
+    if (person.planStartAge >= person.planEndAge) {
+      warnings.push({
+        path: `household.persons.${personIndex}.planEndAge`,
+        message: "Plan end age must be later than the plan start age.",
+        code: "planEnd",
+      });
+    }
 
-  const hasLiraSource = scenario.accounts.some(
-    (account) => account.type === "LIRA" || account.type === "LIF",
-  );
-  const lockedDcSources = scenario.accounts.filter(
-    (account) => account.type === "DC" && account.conversion === "LIF",
-  );
+    const personAccounts = scenario.accounts.filter(
+      (account) => account.owner === person.id,
+    );
+    const hasLiraSource = personAccounts.some(
+      (account) => account.type === "LIRA" || account.type === "LIF",
+    );
+    const lockedDcSources = personAccounts.filter(
+      (account) => account.type === "DC" && account.conversion === "LIF",
+    );
 
-  if (
-    person.liraUnlockPercent > 0 &&
-    !hasLiraSource &&
-    lockedDcSources.length === 0
-  ) {
-    warnings.push({
-      path: "household.persons.0.liraUnlockPercent",
-      message:
-        "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
-      code: "liraUnlockNoAccount",
-    });
-  }
+    if (
+      person.liraUnlockPercent > 0 &&
+      !hasLiraSource &&
+      lockedDcSources.length === 0
+    ) {
+      warnings.push({
+        path: `household.persons.${personIndex}.liraUnlockPercent`,
+        message:
+          "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
+        code: "liraUnlockNoAccount",
+      });
+    }
 
-  const unlockCaps: Array<{ age: number; cap: number }> = [];
-  if (hasLiraSource) {
-    unlockCaps.push({
-      age: person.liraConversionAge,
-      cap: liraUnlockCapFor(
-        person.lifJurisdiction,
-        person.liraConversionAge,
-      ),
-    });
-  }
-  if (lockedDcSources.length > 0) {
-    const dcConversionAge = birthDate
-      ? turnedAgeForYear(birthDate, person.planStartAge)
-      : person.planStartAge;
-    unlockCaps.push({
-      age: dcConversionAge,
-      cap: liraUnlockCapFor(person.lifJurisdiction, dcConversionAge),
-    });
-  }
-  const bindingCap = unlockCaps.reduce<{ age: number; cap: number } | null>(
-    (lowest, entry) =>
-      lowest === null || entry.cap < lowest.cap ? entry : lowest,
-    null,
-  );
-  if (
-    bindingCap !== null &&
-    person.liraUnlockPercent > bindingCap.cap
-  ) {
-    warnings.push({
-      path: "household.persons.0.liraUnlockPercent",
-      message: `${person.lifJurisdiction} permits at most ${Math.round(bindingCap.cap * 100)}% unlocking at conversion age ${bindingCap.age}.`,
-      code: "liraUnlockCap",
-      params: {
-        jurisdiction: person.lifJurisdiction,
-        percent: Math.round(bindingCap.cap * 100),
-        age: bindingCap.age,
-      },
-    });
-  }
+    const personBirthDate = parseLocalDate(person.birthDate);
+    const unlockCaps: Array<{ age: number; cap: number }> = [];
+    if (hasLiraSource) {
+      unlockCaps.push({
+        age: person.liraConversionAge,
+        cap: liraUnlockCapFor(
+          person.lifJurisdiction,
+          person.liraConversionAge,
+        ),
+      });
+    }
+    if (lockedDcSources.length > 0) {
+      const dcConversionAge = personBirthDate
+        ? turnedAgeForYear(personBirthDate, person.planStartAge)
+        : person.planStartAge;
+      unlockCaps.push({
+        age: dcConversionAge,
+        cap: liraUnlockCapFor(person.lifJurisdiction, dcConversionAge),
+      });
+    }
+    const bindingCap = unlockCaps.reduce<{ age: number; cap: number } | null>(
+      (lowest, entry) =>
+        lowest === null || entry.cap < lowest.cap ? entry : lowest,
+      null,
+    );
+    if (
+      bindingCap !== null &&
+      person.liraUnlockPercent > bindingCap.cap
+    ) {
+      warnings.push({
+        path: `household.persons.${personIndex}.liraUnlockPercent`,
+        message: `${person.lifJurisdiction} permits at most ${Math.round(bindingCap.cap * 100)}% unlocking at conversion age ${bindingCap.age}.`,
+        code: "liraUnlockCap",
+        params: {
+          jurisdiction: person.lifJurisdiction,
+          percent: Math.round(bindingCap.cap * 100),
+          age: bindingCap.age,
+        },
+      });
+    }
+  });
 
   return warnings;
 }
@@ -821,19 +831,27 @@ export function validateScenario(input: unknown): ValidationResult {
     };
   }
 
-  if (parsed.data.household.persons.length > 1) {
-    return {
-      ok: false,
-      data: null,
-      errors: [
-        {
-          path: "household.persons",
-          message: "Two-person editing is not available yet.",
-          code: "twoPersonsNotSupported",
-        },
-      ],
-      warnings: [],
-    };
+  const personIds = new Set(
+    parsed.data.household.persons.map((person) => person.id),
+  );
+  const split = parsed.data.household.pensionSplit;
+  if (split) {
+    const from = personIds.has(split.fromPersonId);
+    const to = personIds.has(split.toPersonId);
+    if (!from || !to || split.fromPersonId === split.toPersonId) {
+      return {
+        ok: false,
+        data: null,
+        errors: [
+          {
+            path: "household.pensionSplit",
+            message: "Pension splitting must reference two different people.",
+            code: "unknownSplitPerson",
+          },
+        ],
+        warnings: [],
+      };
+    }
   }
 
   return {

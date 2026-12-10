@@ -27,8 +27,10 @@ import {
   newLumpSumDraft,
   newOneOffExpenseDraft,
   newPensionDraft,
+  newPersonDraft,
   newTransferDraft,
   nextDraftId,
+  partnerAssetCounts,
   removeAccountFromDraft,
   removeLoanFromDraft,
   sectionForPath,
@@ -41,6 +43,7 @@ import {
   type LumpSumDraft,
   type OneOffExpenseDraft,
   type PensionDraft,
+  type PersonDraft,
   type PlanDraft,
   type TransferDraft,
 } from "./draft";
@@ -457,8 +460,77 @@ export function ScenarioForm({
     onDraftChange(next);
   }
 
-  function updateIdentity(patch: Partial<PlanDraft["identity"]>): void {
-    update({ ...draft, identity: { ...draft.identity, ...patch } });
+  function updateHousehold(
+    patch: Partial<PlanDraft["household"]>,
+  ): void {
+    update({ ...draft, household: { ...draft.household, ...patch } });
+  }
+
+  function updatePerson(
+    index: number,
+    patch: Partial<PersonDraft>,
+  ): void {
+    updateHousehold({
+      persons: draft.household.persons.map((person, personIndex) =>
+        personIndex === index ? { ...person, ...patch } : person,
+      ),
+    });
+  }
+
+  function updateProvince(province: ProvinceCode): void {
+    const previous = draft.household.province;
+    updateHousehold({
+      province,
+      persons: draft.household.persons.map((person) => {
+        const shouldFollow =
+          !person.lifJurisdiction || person.lifJurisdiction === previous;
+        return shouldFollow
+          ? { ...person, lifJurisdiction: province }
+          : person;
+      }),
+    });
+  }
+
+  function addPartner(): void {
+    if (draft.household.persons.length > 1) return;
+    const partner = newPersonDraft("person_2");
+    if (draft.household.province) {
+      partner.lifJurisdiction = draft.household.province;
+    }
+    updateHousehold({
+      pensionSplit: {
+        ...draft.household.pensionSplit,
+        enabled: false,
+        toPersonId: partner.id,
+      },
+      persons: [...draft.household.persons, partner],
+    });
+    setOpen((previous) => ({ ...previous, identity: true }));
+  }
+
+  function removePartner(): void {
+    const partner = draft.household.persons[1];
+    if (!partner) return;
+    setPendingConfirm({
+      title: copy.removePartnerTitle,
+      description: copy.removePartnerConfirm,
+      confirmLabel: copy.removePartnerAction,
+      onConfirm: () => {
+        update({
+          ...draft,
+          household: {
+            ...draft.household,
+            pensionSplit: {
+              ...draft.household.pensionSplit,
+              enabled: false,
+              toPersonId: "person_2",
+            },
+            persons: [draft.household.persons[0]!],
+          },
+        });
+        setTouched(new Set());
+      },
+    });
   }
 
   function updatePlan(
@@ -728,7 +800,7 @@ export function ScenarioForm({
   }
 
   function addEvent(): void {
-    const account = draft.identity.province
+    const account = draft.household.province
       ? draft.accounts[0]?.id
       : undefined;
     if (!account) return;
@@ -772,15 +844,211 @@ export function ScenarioForm({
     onViewResults();
   }
 
-  const hasRrsp = draft.accounts.some((account) => account.type === "RRSP");
-  const hasLira = draft.accounts.some(
-    (account) =>
-      account.type === "LIRA" ||
-      account.type === "LIF" ||
-      (account.type === "DC" && account.conversion === "LIF"),
+  const hasPartner = draft.household.persons.length > 1;
+  const hasAnyRrsp = draft.accounts.some(
+    (account) => account.type === "RRSP",
   );
-  const showLiraTiming =
-    hasLira || (Number(draft.identity.liraUnlockPercent) || 0) > 0;
+  const partnerAssets = partnerAssetCounts(draft);
+  const personAccounts = (ownerId: string) =>
+    draft.accounts.filter((account) => account.owner === ownerId);
+  const personHasRrsp = (ownerId: string) =>
+    personAccounts(ownerId).some((account) => account.type === "RRSP");
+  const personShowLiraTiming = (person: PersonDraft) =>
+    personAccounts(person.id).some(
+      (account) =>
+        account.type === "LIRA" ||
+        account.type === "LIF" ||
+        (account.type === "DC" && account.conversion === "LIF"),
+    ) || (Number(person.liraUnlockPercent) || 0) > 0;
+
+  const provinceOptions = PROVINCE_CODES.map((code) => ({
+    value: code,
+    label: `${messages.provinces[code]} (${code})`,
+  }));
+  const jurisdictionOptions = LIF_JURISDICTIONS.map((code) => ({
+    value: code,
+    label:
+      code === "FED"
+        ? copy.federal
+        : `${messages.provinces[code]} (${code})`,
+  }));
+  const personOptions = draft.household.persons.map((person, index) => ({
+    value: person.id,
+    label: index === 0 ? copy.people.you : copy.people.partner,
+  }));
+
+  function renderPersonFields(
+    person: PersonDraft,
+    index: number,
+    options: { readonly includeProvince: boolean },
+  ): ReactNode {
+    const path = (field: string) =>
+      `household.persons.${index}.${field}`;
+    const label = (text: string) =>
+      index === 0 ? text : `${copy.people.partner} · ${text}`;
+    const hasRrsp = personHasRrsp(person.id);
+    const showLira = personShowLiraTiming(person);
+
+    return (
+      <>
+        <div className={styles.row}>
+          <TextField
+            path={path("birthDate")}
+            label={label(copy.fields.birthDate)}
+            required
+            type="date"
+            min="1920-01-01"
+            max="2150-12-31"
+            value={person.birthDate}
+            onChange={(value) => updatePerson(index, { birthDate: value })}
+            onBlur={() => markTouched(path("birthDate"))}
+            error={errorFor(path("birthDate"))}
+            hint={copy.hints.birthDate}
+          />
+          {options.includeProvince ? (
+            <SelectField
+              path="household.province"
+              label={copy.fields.province}
+              required
+              value={draft.household.province}
+              placeholder={copy.placeholders.province}
+              options={provinceOptions}
+              onChange={(value) => updateProvince(value as ProvinceCode)}
+              onBlur={() => markTouched("household.province")}
+              error={errorFor("household.province")}
+              hint={copy.hints.province}
+            />
+          ) : (
+            <SelectField
+              path={path("lifJurisdiction")}
+              label={label(copy.fields.lifJurisdiction)}
+              required
+              value={person.lifJurisdiction}
+              placeholder={copy.placeholders.jurisdiction}
+              options={jurisdictionOptions}
+              onChange={(value) =>
+                updatePerson(index, {
+                  lifJurisdiction: value as LifJurisdiction,
+                })
+              }
+              onBlur={() => markTouched(path("lifJurisdiction"))}
+              error={errorFor(path("lifJurisdiction"))}
+              hint={copy.hints.lifJurisdiction}
+            />
+          )}
+        </div>
+
+        {options.includeProvince ? (
+          <div className={styles.row}>
+            <SelectField
+              path={path("lifJurisdiction")}
+              label={label(copy.fields.lifJurisdiction)}
+              required
+              value={person.lifJurisdiction}
+              placeholder={copy.placeholders.jurisdiction}
+              options={jurisdictionOptions}
+              onChange={(value) =>
+                updatePerson(index, {
+                  lifJurisdiction: value as LifJurisdiction,
+                })
+              }
+              onBlur={() => markTouched(path("lifJurisdiction"))}
+              error={errorFor(path("lifJurisdiction"))}
+              hint={copy.hints.lifJurisdiction}
+            />
+            <TextField
+              path={path("liraUnlockPercent")}
+              label={label(copy.fields.liraUnlock)}
+              value={person.liraUnlockPercent}
+              inputMode="decimal"
+              onChange={(value) =>
+                updatePerson(index, { liraUnlockPercent: value })
+              }
+              onBlur={() => markTouched(path("liraUnlockPercent"))}
+              error={errorFor(path("liraUnlockPercent"))}
+              hint={copy.hints.liraUnlock}
+            />
+          </div>
+        ) : (
+          <div className={`${styles.row} ${styles.rowSingle}`}>
+            <TextField
+              path={path("liraUnlockPercent")}
+              label={label(copy.fields.liraUnlock)}
+              value={person.liraUnlockPercent}
+              inputMode="decimal"
+              onChange={(value) =>
+                updatePerson(index, { liraUnlockPercent: value })
+              }
+              onBlur={() => markTouched(path("liraUnlockPercent"))}
+              error={errorFor(path("liraUnlockPercent"))}
+              hint={copy.hints.liraUnlock}
+            />
+          </div>
+        )}
+
+        <div className={styles.row}>
+          <TextField
+            path={path("planStartAge")}
+            label={label(copy.fields.planStartAge)}
+            required
+            value={person.planStartAge}
+            inputMode="numeric"
+            onChange={(value) =>
+              updatePerson(index, { planStartAge: value })
+            }
+            onBlur={() => markTouched(path("planStartAge"))}
+            error={errorFor(path("planStartAge"))}
+            hint={copy.hints.planStartAge}
+          />
+          <TextField
+            path={path("planEndAge")}
+            label={label(copy.fields.planEndAge)}
+            required
+            value={person.planEndAge}
+            inputMode="numeric"
+            onChange={(value) => updatePerson(index, { planEndAge: value })}
+            onBlur={() => markTouched(path("planEndAge"))}
+            error={errorFor(path("planEndAge"))}
+          />
+        </div>
+
+        {hasRrsp || showLira ? (
+          <div className={styles.row}>
+            {hasRrsp ? (
+              <TextField
+                path={path("rrspConversionAge")}
+                label={label(copy.fields.rrspConversionAge)}
+                required
+                value={person.rrspConversionAge}
+                inputMode="numeric"
+                onChange={(value) =>
+                  updatePerson(index, { rrspConversionAge: value })
+                }
+                onBlur={() => markTouched(path("rrspConversionAge"))}
+                error={errorFor(path("rrspConversionAge"))}
+                hint={copy.hints.rrspConversion}
+              />
+            ) : null}
+            {showLira ? (
+              <TextField
+                path={path("liraConversionAge")}
+                label={label(copy.fields.liraConversionAge)}
+                required
+                value={person.liraConversionAge}
+                inputMode="numeric"
+                onChange={(value) =>
+                  updatePerson(index, { liraConversionAge: value })
+                }
+                onBlur={() => markTouched(path("liraConversionAge"))}
+                error={errorFor(path("liraConversionAge"))}
+                hint={copy.hints.liraConversion}
+              />
+            ) : null}
+          </div>
+        ) : null}
+      </>
+    );
+  }
   const lockedRolloverTarget = draft.accounts.find(
     (account) =>
       account.id === draft.debts.rollover.account &&
@@ -806,7 +1074,10 @@ export function ScenarioForm({
     label: string;
     count?: string;
   }> = [
-    { id: "identity", label: copy.nav.you },
+    {
+      id: "identity",
+      label: hasPartner ? copy.nav.youPartner : copy.nav.you,
+    },
     { id: "assumptions", label: copy.nav.assumptions },
     {
       id: "accounts",
@@ -892,7 +1163,7 @@ export function ScenarioForm({
         <div className={styles.heroMeta}>
           <ul>
             <li>{copy.today(today)}</li>
-            <li>{draft.identity.province || copy.provinceNotSet}</li>
+            <li>{draft.household.province || copy.provinceNotSet}</li>
             <li>{copy.accountCount(draft.accounts.length)}</li>
           </ul>
         </div>
@@ -1014,11 +1285,19 @@ export function ScenarioForm({
       >
         <FormSection
           id="identity"
-          title={copy.sections.identity.title}
-          description={copy.sections.identity.description}
+          title={
+            hasPartner
+              ? copy.sections.identity.titlePartner
+              : copy.sections.identity.title
+          }
+          description={
+            hasPartner
+              ? copy.sections.identity.descriptionPartner
+              : copy.sections.identity.description
+          }
           summary={copy.sections.identity.summary(
-            draft.identity.province || copy.provinceNotSet,
-            draft.identity.planStartAge || "—",
+            draft.household.province || copy.provinceNotSet,
+            draft.household.persons[0]?.planStartAge || "—",
           )}
           open={open.identity}
           onToggle={() =>
@@ -1055,137 +1334,197 @@ export function ScenarioForm({
             />
           </div>
 
-          <div className={styles.row}>
-            <TextField
-              path="household.persons.0.birthDate"
-              label={copy.fields.birthDate}
-              required
-              type="date"
-              min="1920-01-01"
-              max="2150-12-31"
-              value={draft.identity.birthDate}
-              onChange={(value) => updateIdentity({ birthDate: value })}
-              onBlur={() => markTouched("household.persons.0.birthDate")}
-              error={errorFor("household.persons.0.birthDate")}
-              hint={copy.hints.birthDate}
-            />
-            <SelectField
-              path="household.province"
-              label={copy.fields.province}
-              required
-              value={draft.identity.province}
-              placeholder={copy.placeholders.province}
-              options={PROVINCE_CODES.map((code) => ({
-                value: code,
-                label: `${messages.provinces[code]} (${code})`,
-              }))}
-              onChange={(value) => {
-                const province = value as ProvinceCode;
-                const shouldFollow =
-                  !draft.identity.lifJurisdiction ||
-                  draft.identity.lifJurisdiction === draft.identity.province;
-                updateIdentity({
-                  province,
-                  ...(shouldFollow ? { lifJurisdiction: province } : {}),
-                });
-              }}
-              onBlur={() => markTouched("household.province")}
-              error={errorFor("household.province")}
-              hint={copy.hints.province}
-            />
-          </div>
+          {hasPartner ? (
+            <>
+              <div className={`${styles.row} ${styles.rowSingle}`}>
+                <SelectField
+                  path="household.province"
+                  label={copy.fields.province}
+                  required
+                  value={draft.household.province}
+                  placeholder={copy.placeholders.province}
+                  options={provinceOptions}
+                  onChange={(value) =>
+                    updateProvince(value as ProvinceCode)
+                  }
+                  onBlur={() => markTouched("household.province")}
+                  error={errorFor("household.province")}
+                  hint={copy.hints.province}
+                />
+              </div>
 
-          <div className={styles.row}>
-            <SelectField
-              path="household.persons.0.lifJurisdiction"
-              label={copy.fields.lifJurisdiction}
-              required
-              value={draft.identity.lifJurisdiction}
-              placeholder={copy.placeholders.jurisdiction}
-              options={LIF_JURISDICTIONS.map((code) => ({
-                value: code,
-                label:
-                  code === "FED"
-                    ? copy.federal
-                    : `${messages.provinces[code]} (${code})`,
-              }))}
-              onChange={(value) =>
-                updateIdentity({ lifJurisdiction: value as LifJurisdiction })
-              }
-              onBlur={() => markTouched("household.persons.0.lifJurisdiction")}
-              error={errorFor("household.persons.0.lifJurisdiction")}
-              hint={copy.hints.lifJurisdiction}
-            />
-            <TextField
-              path="household.persons.0.liraUnlockPercent"
-              label={copy.fields.liraUnlock}
-              value={draft.identity.liraUnlockPercent}
-              inputMode="decimal"
-              onChange={(value) =>
-                updateIdentity({ liraUnlockPercent: value })
-              }
-              onBlur={() => markTouched("household.persons.0.liraUnlockPercent")}
-              error={errorFor("household.persons.0.liraUnlockPercent")}
-              hint={copy.hints.liraUnlock}
-            />
-          </div>
+              <div className={styles.items}>
+                {draft.household.persons.map((person, index) => (
+                  <article
+                    key={person.id}
+                    className={styles.item}
+                    aria-labelledby={`person-${index}-heading`}
+                  >
+                    <header className={styles.itemHeader}>
+                      <div className={styles.itemTitle}>
+                        <h3 id={`person-${index}-heading`}>
+                          {index === 0
+                            ? copy.people.you
+                            : copy.people.partner}
+                        </h3>
+                      </div>
+                      {index === 1 &&
+                      partnerAssets.accounts === 0 &&
+                      partnerAssets.pensions === 0 ? (
+                        <Button
+                          small
+                          variant="quiet"
+                          onClick={removePartner}
+                          aria-label={copy.buttons.removePartner}
+                        >
+                          Remove
+                        </Button>
+                      ) : null}
+                    </header>
+                    {renderPersonFields(person, index, {
+                      includeProvince: false,
+                    })}
+                    {index === 1 &&
+                    (partnerAssets.accounts > 0 ||
+                      partnerAssets.pensions > 0) ? (
+                      <p className={styles.inlineNote}>
+                        {copy.hints.partnerOwnsAssets(
+                          partnerAssets.accounts,
+                          partnerAssets.pensions,
+                        )}
+                      </p>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
 
-          <div className={styles.row}>
-            <TextField
-              path="household.persons.0.planStartAge"
-              label={copy.fields.planStartAge}
-              required
-              value={draft.identity.planStartAge}
-              inputMode="numeric"
-              onChange={(value) => updateIdentity({ planStartAge: value })}
-              onBlur={() => markTouched("household.persons.0.planStartAge")}
-              error={errorFor("household.persons.0.planStartAge")}
-              hint={copy.hints.planStartAge}
-            />
-            <TextField
-              path="household.persons.0.planEndAge"
-              label={copy.fields.planEndAge}
-              required
-              value={draft.identity.planEndAge}
-              inputMode="numeric"
-              onChange={(value) => updateIdentity({ planEndAge: value })}
-              onBlur={() => markTouched("household.persons.0.planEndAge")}
-              error={errorFor("household.persons.0.planEndAge")}
-            />
-          </div>
+              <div className={styles.item}>
+                <header className={styles.itemHeader}>
+                  <div className={styles.itemTitle}>
+                    <h3>{copy.fields.pensionSplitTitle}</h3>
+                  </div>
+                </header>
+                <CheckboxField
+                  path="household.pensionSplit.enabled"
+                  label={copy.fields.pensionSplit}
+                  checked={draft.household.pensionSplit.enabled}
+                  onChange={(checked) =>
+                    updateHousehold({
+                      pensionSplit: {
+                        ...draft.household.pensionSplit,
+                        enabled: checked,
+                      },
+                    })
+                  }
+                  hint={copy.hints.pensionSplit}
+                />
+                {draft.household.pensionSplit.enabled ? (
+                  <>
+                    <div className={styles.row}>
+                      <SelectField
+                        path="household.pensionSplit.fromPersonId"
+                        label={copy.fields.pensionSplitFrom}
+                        value={draft.household.pensionSplit.fromPersonId}
+                        options={personOptions}
+                        onChange={(value) => {
+                          const other =
+                            draft.household.persons.find(
+                              (person) => person.id !== value,
+                            )?.id ?? value;
+                          updateHousehold({
+                            pensionSplit: {
+                              ...draft.household.pensionSplit,
+                              fromPersonId: value,
+                              toPersonId:
+                                draft.household.pensionSplit.toPersonId ===
+                                value
+                                  ? other
+                                  : draft.household.pensionSplit.toPersonId,
+                            },
+                          });
+                        }}
+                        onBlur={() =>
+                          markTouched(
+                            "household.pensionSplit.fromPersonId",
+                          )
+                        }
+                        error={errorFor(
+                          "household.pensionSplit.fromPersonId",
+                        )}
+                      />
+                      <SelectField
+                        path="household.pensionSplit.toPersonId"
+                        label={copy.fields.pensionSplitTo}
+                        value={draft.household.pensionSplit.toPersonId}
+                        options={personOptions.filter(
+                          (option) =>
+                            option.value !==
+                            draft.household.pensionSplit.fromPersonId,
+                        )}
+                        onChange={(value) =>
+                          updateHousehold({
+                            pensionSplit: {
+                              ...draft.household.pensionSplit,
+                              toPersonId: value,
+                            },
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            "household.pensionSplit.toPersonId",
+                          )
+                        }
+                        error={errorFor(
+                          "household.pensionSplit.toPersonId",
+                        )}
+                      />
+                    </div>
+                    <div className={`${styles.row} ${styles.rowSingle}`}>
+                      <TextField
+                        path="household.pensionSplit.percent"
+                        label={copy.fields.pensionSplitPercent}
+                        required
+                        value={draft.household.pensionSplit.percent}
+                        inputMode="decimal"
+                        onChange={(value) =>
+                          updateHousehold({
+                            pensionSplit: {
+                              ...draft.household.pensionSplit,
+                              percent: value,
+                            },
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            "household.pensionSplit.percent",
+                          )
+                        }
+                        error={errorFor(
+                          "household.pensionSplit.percent",
+                        )}
+                        hint={copy.hints.pensionSplit}
+                      />
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            renderPersonFields(draft.household.persons[0]!, 0, {
+              includeProvince: true,
+            })
+          )}
 
-          <div className={styles.row}>
-            {hasRrsp ? (
-              <TextField
-                path="household.persons.0.rrspConversionAge"
-                label={copy.fields.rrspConversionAge}
-                required
-                value={draft.identity.rrspConversionAge}
-                inputMode="numeric"
-                onChange={(value) =>
-                  updateIdentity({ rrspConversionAge: value })
-                }
-                onBlur={() => markTouched("household.persons.0.rrspConversionAge")}
-                error={errorFor("household.persons.0.rrspConversionAge")}
-                hint={copy.hints.rrspConversion}
-              />
-            ) : null}
-            {showLiraTiming ? (
-              <TextField
-                path="household.persons.0.liraConversionAge"
-                label={copy.fields.liraConversionAge}
-                required
-                value={draft.identity.liraConversionAge}
-                inputMode="numeric"
-                onChange={(value) =>
-                  updateIdentity({ liraConversionAge: value })
-                }
-                onBlur={() => markTouched("household.persons.0.liraConversionAge")}
-                error={errorFor("household.persons.0.liraConversionAge")}
-                hint={copy.hints.liraConversion}
-              />
-            ) : null}
-          </div>
+          {!hasPartner ? (
+            <>
+              <div className={styles.addRow}>
+                <Button onClick={addPartner}>
+                  {copy.buttons.addPartner}
+                </Button>
+              </div>
+              <p className={styles.inlineNote}>{copy.hints.addPartner}</p>
+            </>
+          ) : null}
         </FormSection>
 
         <FormSection
@@ -1267,57 +1606,71 @@ export function ScenarioForm({
             />
           </div>
 
-          <div className={styles.row}>
-            <TextField
-              path="household.persons.0.cpp.baseAt65"
-              label={copy.fields.cppAt65}
-              value={draft.assumptions.cppBaseAt65}
-              inputMode="decimal"
-              onChange={(value) =>
-                updateAssumptions({ cppBaseAt65: value })
-              }
-              onBlur={() => markTouched("household.persons.0.cpp.baseAt65")}
-              error={errorFor("household.persons.0.cpp.baseAt65")}
-            />
-            <TextField
-              path="household.persons.0.cpp.startAge"
-              label={copy.fields.cppStartAge}
-              required
-              value={draft.assumptions.cppStartAge}
-              inputMode="numeric"
-              onChange={(value) =>
-                updateAssumptions({ cppStartAge: value })
-              }
-              onBlur={() => markTouched("household.persons.0.cpp.startAge")}
-              error={errorFor("household.persons.0.cpp.startAge")}
-            />
-          </div>
-
-          <div className={styles.row}>
-            <TextField
-              path="household.persons.0.oas.baseAt65"
-              label={copy.fields.oasAt65}
-              value={draft.assumptions.oasBaseAt65}
-              inputMode="decimal"
-              onChange={(value) =>
-                updateAssumptions({ oasBaseAt65: value })
-              }
-              onBlur={() => markTouched("household.persons.0.oas.baseAt65")}
-              error={errorFor("household.persons.0.oas.baseAt65")}
-            />
-            <TextField
-              path="household.persons.0.oas.startAge"
-              label={copy.fields.oasStartAge}
-              required
-              value={draft.assumptions.oasStartAge}
-              inputMode="numeric"
-              onChange={(value) =>
-                updateAssumptions({ oasStartAge: value })
-              }
-              onBlur={() => markTouched("household.persons.0.oas.startAge")}
-              error={errorFor("household.persons.0.oas.startAge")}
-            />
-          </div>
+          {draft.household.persons.map((person, index) => {
+            const path = (field: string) =>
+              `household.persons.${index}.${field}`;
+            const label = (text: string) =>
+              index === 0 ? text : `${copy.people.partner} · ${text}`;
+            return (
+              <div key={person.id}>
+                {hasPartner ? (
+                  <h3 className={styles.groupHeading}>
+                    {index === 0 ? copy.people.you : copy.people.partner}
+                  </h3>
+                ) : null}
+                <div className={styles.row}>
+                  <TextField
+                    path={path("cppBaseAt65")}
+                    label={label(copy.fields.cppAt65)}
+                    value={person.cppBaseAt65}
+                    inputMode="decimal"
+                    onChange={(value) =>
+                      updatePerson(index, { cppBaseAt65: value })
+                    }
+                    onBlur={() => markTouched(path("cppBaseAt65"))}
+                    error={errorFor(path("cppBaseAt65"))}
+                  />
+                  <TextField
+                    path={path("cppStartAge")}
+                    label={label(copy.fields.cppStartAge)}
+                    required
+                    value={person.cppStartAge}
+                    inputMode="numeric"
+                    onChange={(value) =>
+                      updatePerson(index, { cppStartAge: value })
+                    }
+                    onBlur={() => markTouched(path("cppStartAge"))}
+                    error={errorFor(path("cppStartAge"))}
+                  />
+                </div>
+                <div className={styles.row}>
+                  <TextField
+                    path={path("oasBaseAt65")}
+                    label={label(copy.fields.oasAt65)}
+                    value={person.oasBaseAt65}
+                    inputMode="decimal"
+                    onChange={(value) =>
+                      updatePerson(index, { oasBaseAt65: value })
+                    }
+                    onBlur={() => markTouched(path("oasBaseAt65"))}
+                    error={errorFor(path("oasBaseAt65"))}
+                  />
+                  <TextField
+                    path={path("oasStartAge")}
+                    label={label(copy.fields.oasStartAge)}
+                    required
+                    value={person.oasStartAge}
+                    inputMode="numeric"
+                    onChange={(value) =>
+                      updatePerson(index, { oasStartAge: value })
+                    }
+                    onBlur={() => markTouched(path("oasStartAge"))}
+                    error={errorFor(path("oasStartAge"))}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </FormSection>
 
         <FormSection
@@ -1390,6 +1743,24 @@ export function ScenarioForm({
                       error={errorFor(`accounts.${index}.name`)}
                     />
                   </div>
+
+                  {hasPartner ? (
+                    <div className={`${styles.row} ${styles.rowSingle}`}>
+                      <SelectField
+                        path={`accounts.${index}.owner`}
+                        label={copy.fields.owner}
+                        value={account.owner}
+                        options={personOptions}
+                        onChange={(value) =>
+                          updateAccount(index, { owner: value })
+                        }
+                        onBlur={() =>
+                          markTouched(`accounts.${index}.owner`)
+                        }
+                        error={errorFor(`accounts.${index}.owner`)}
+                      />
+                    </div>
+                  ) : null}
 
                   <div className={styles.row}>
                     <TextField
@@ -1592,9 +1963,9 @@ export function ScenarioForm({
                 <Button
                   small
                   onClick={() =>
-                    addHomePurchase(hasRrsp ? "HBP" : "FHSA")
+                    addHomePurchase(hasAnyRrsp ? "HBP" : "FHSA")
                   }
-                  disabled={!hasRrsp && !hasFhsa}
+                  disabled={!hasAnyRrsp && !hasFhsa}
                 >
                   {copy.buttons.addHomePurchase}
                 </Button>
@@ -1976,6 +2347,24 @@ export function ScenarioForm({
                         error={errorFor(`pensions.${index}.startAge`)}
                       />
                     </div>
+
+                    {hasPartner ? (
+                      <div className={`${styles.row} ${styles.rowSingle}`}>
+                        <SelectField
+                          path={`pensions.${index}.owner`}
+                          label={copy.fields.owner}
+                          value={pension.owner}
+                          options={personOptions}
+                          onChange={(value) =>
+                            updatePension(index, { owner: value })
+                          }
+                          onBlur={() =>
+                            markTouched(`pensions.${index}.owner`)
+                          }
+                          error={errorFor(`pensions.${index}.owner`)}
+                        />
+                      </div>
+                    ) : null}
                     <div className={styles.row}>
                       <TextField
                         path={`pensions.${index}.annualBenefit`}

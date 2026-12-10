@@ -14,11 +14,12 @@ import {
   type ValidationProblem,
 } from "../../schema/scenario";
 import { validateDatedFlows } from "../../model/dated-flows";
-import { householdProvince, primaryPerson } from "../../model/household";
+import { householdProvince } from "../../model/household";
 import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
   id: string;
+  owner: string;
   type: AccountType | "";
   name: string;
   vehicle: string;
@@ -48,6 +49,7 @@ export type LumpSumDraft = {
 
 export type PensionDraft = {
   id: string;
+  owner: string;
   name: string;
   startAge: string;
   annualBenefit: string;
@@ -88,31 +90,44 @@ export type HomePurchaseDraft = {
   repaymentAccount: string;
 };
 
+export type PersonDraft = {
+  id: string;
+  birthDate: string;
+  lifJurisdiction: LifJurisdiction | "";
+  planStartAge: string;
+  planEndAge: string;
+  rrspConversionAge: string;
+  liraConversionAge: string;
+  liraUnlockPercent: string;
+  cppBaseAt65: string;
+  cppStartAge: string;
+  oasBaseAt65: string;
+  oasStartAge: string;
+};
+
+export type PensionSplitDraft = {
+  enabled: boolean;
+  fromPersonId: string;
+  toPersonId: string;
+  percent: string;
+};
+
 export type PlanDraft = {
-  draftVersion: 1;
+  draftVersion: 2;
   schemaVersion: 7;
   updatedAt: string;
   name: string;
   tagline: string;
-  identity: {
-    birthDate: string;
+  household: {
     province: ProvinceCode | "";
-    lifJurisdiction: LifJurisdiction | "";
-    planStartAge: string;
-    planEndAge: string;
-    rrspConversionAge: string;
-    liraConversionAge: string;
-    liraUnlockPercent: string;
+    pensionSplit: PensionSplitDraft;
+    persons: PersonDraft[];
   };
   assumptions: {
     inflationRate: string;
     horizonLength: string;
     horizonUnit: "Years" | "Months";
     desiredAfterTaxIncome: string;
-    cppBaseAt65: string;
-    cppStartAge: string;
-    oasBaseAt65: string;
-    oasStartAge: string;
   };
   accounts: AccountDraft[];
   debts: {
@@ -148,22 +163,25 @@ const accountType = z.union([z.enum(ACCOUNT_TYPES), z.literal("")]);
 const province = z.union([z.enum(PROVINCE_CODES), z.literal("")]);
 const lifJurisdiction = z.union([z.enum(LIF_JURISDICTIONS), z.literal("")]);
 
+const accountDraftShape = {
+  id: text,
+  type: accountType,
+  name: text,
+  vehicle: text,
+  startBalance: text,
+  monthlyContribution: text,
+  employerMonthlyContribution: text.default(""),
+  annualReturn: text,
+  retirement: z.boolean(),
+  openedOn: text.default(""),
+  conversion: z
+    .union([z.literal("LIF"), z.literal("RRSP"), z.literal("")])
+    .default(""),
+};
+
+const accountDraftV1Schema = z.object(accountDraftShape).strict();
 const accountDraftSchema = z
-  .object({
-    id: text,
-    type: accountType,
-    name: text,
-    vehicle: text,
-    startBalance: text,
-    monthlyContribution: text,
-    employerMonthlyContribution: text.default(""),
-    annualReturn: text,
-    retirement: z.boolean(),
-    openedOn: text.default(""),
-    conversion: z
-      .union([z.literal("LIF"), z.literal("RRSP"), z.literal("")])
-      .default(""),
-  })
+  .object({ ...accountDraftShape, owner: text })
   .strict();
 
 const loanDraftSchema = z
@@ -185,15 +203,18 @@ const lumpSumDraftSchema = z
   })
   .strict();
 
+const pensionDraftShape = {
+  id: text,
+  name: text,
+  startAge: text,
+  annualBenefit: text,
+  bridgeTo65: text,
+  indexingShare: text,
+};
+
+const pensionDraftV1Schema = z.object(pensionDraftShape).strict();
 const pensionDraftSchema = z
-  .object({
-    id: text,
-    name: text,
-    startAge: text,
-    annualBenefit: text,
-    bridgeTo65: text,
-    indexingShare: text,
-  })
+  .object({ ...pensionDraftShape, owner: text })
   .strict();
 
 const eventDraftSchema = z
@@ -237,22 +258,78 @@ const homePurchaseDraftSchema = z
   })
   .strict();
 
-const planDraftSchema = z
+const draftSchemaVersion = z
+  .union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+    z.literal(6),
+    z.literal(7),
+  ])
+  .transform(() => 7 as const);
+
+const assumptionsDraftSchema = z
+  .object({
+    inflationRate: text,
+    horizonLength: text,
+    horizonUnit: z.enum(["Years", "Months"]),
+    desiredAfterTaxIncome: text,
+  })
+  .strict();
+
+const debtsDraftSchema = z
+  .object({
+    loans: z.array(loanDraftSchema),
+    strategy: z.enum(["Avalanche", "Snowball"]),
+    monthlyTopUp: text,
+    rollover: z
+      .object({
+        enabled: z.boolean(),
+        account: text,
+        vehicle: text,
+      })
+      .strict(),
+    lumpSums: z.array(lumpSumDraftSchema),
+  })
+  .strict();
+
+const personDraftSchema = z
+  .object({
+    id: text,
+    birthDate: text,
+    lifJurisdiction,
+    planStartAge: text,
+    planEndAge: text,
+    rrspConversionAge: text,
+    liraConversionAge: text,
+    liraUnlockPercent: text,
+    cppBaseAt65: text,
+    cppStartAge: text,
+    oasBaseAt65: text,
+    oasStartAge: text,
+  })
+  .strict();
+
+const pensionSplitDraftSchema = z
+  .object({
+    enabled: z.boolean(),
+    fromPersonId: text,
+    toPersonId: text,
+    percent: text,
+  })
+  .strict();
+
+/**
+ * Version 1 stored one identity and the CPP/OAS amounts in the assumptions.
+ * Version 2 stores the people and their benefits together. Drafts are
+ * browser-local, so the old shape is migrated on load rather than rejected.
+ */
+const planDraftV1Schema = z
   .object({
     draftVersion: z.literal(1),
-    // Drafts written before the schema bump still load; the candidate always
-    // uses the current schema version.
-    schemaVersion: z
-      .union([
-        z.literal(1),
-        z.literal(2),
-        z.literal(3),
-        z.literal(4),
-        z.literal(5),
-        z.literal(6),
-        z.literal(7),
-      ])
-      .transform(() => 7 as const),
+    schemaVersion: draftSchemaVersion,
     updatedAt: text,
     name: text.default(""),
     tagline: text.default(""),
@@ -280,22 +357,33 @@ const planDraftSchema = z
         oasStartAge: text,
       })
       .strict(),
-    accounts: z.array(accountDraftSchema),
-    debts: z
+    accounts: z.array(accountDraftV1Schema),
+    debts: debtsDraftSchema,
+    pensions: z.array(pensionDraftV1Schema),
+    events: z.array(eventDraftSchema),
+    oneOffExpenses: z.array(oneOffExpenseDraftSchema).default([]),
+    transfers: z.array(transferDraftSchema).default([]),
+    homePurchases: z.array(homePurchaseDraftSchema).default([]),
+  })
+  .strict();
+
+const planDraftSchema = z
+  .object({
+    draftVersion: z.literal(2),
+    schemaVersion: draftSchemaVersion,
+    updatedAt: text,
+    name: text.default(""),
+    tagline: text.default(""),
+    household: z
       .object({
-        loans: z.array(loanDraftSchema),
-        strategy: z.enum(["Avalanche", "Snowball"]),
-        monthlyTopUp: text,
-        rollover: z
-          .object({
-            enabled: z.boolean(),
-            account: text,
-            vehicle: text,
-          })
-          .strict(),
-        lumpSums: z.array(lumpSumDraftSchema),
+        province,
+        pensionSplit: pensionSplitDraftSchema,
+        persons: z.array(personDraftSchema).min(1).max(2),
       })
       .strict(),
+    assumptions: assumptionsDraftSchema,
+    accounts: z.array(accountDraftSchema),
+    debts: debtsDraftSchema,
     pensions: z.array(pensionDraftSchema),
     events: z.array(eventDraftSchema),
     oneOffExpenses: z.array(oneOffExpenseDraftSchema).default([]),
@@ -303,6 +391,8 @@ const planDraftSchema = z
     homePurchases: z.array(homePurchaseDraftSchema).default([]),
   })
   .strict();
+
+type PlanDraftV1 = z.infer<typeof planDraftV1Schema>;
 
 function percentText(value: number): string {
   return String(Number((value * 100).toFixed(10)));
@@ -324,30 +414,26 @@ function trimOrEmpty(value: string | undefined): string {
  */
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
-    draftVersion: 1,
+    draftVersion: 2,
     schemaVersion: 7,
     updatedAt: nowIso,
     name: "",
     tagline: "",
-    identity: {
-      birthDate: "",
+    household: {
       province: "",
-      lifJurisdiction: "",
-      planStartAge: "65",
-      planEndAge: "95",
-      rrspConversionAge: "71",
-      liraConversionAge: "71",
-      liraUnlockPercent: "0",
+      pensionSplit: {
+        enabled: false,
+        fromPersonId: "person_1",
+        toPersonId: "person_2",
+        percent: "50",
+      },
+      persons: [newPersonDraft("person_1")],
     },
     assumptions: {
       inflationRate: "2.1",
       horizonLength: "25",
       horizonUnit: "Years",
       desiredAfterTaxIncome: "0",
-      cppBaseAt65: "0",
-      cppStartAge: "65",
-      oasBaseAt65: "0",
-      oasStartAge: "65",
     },
     accounts: [],
     debts: {
@@ -370,22 +456,43 @@ export function createBlankDraft(nowIso: string): PlanDraft {
 }
 
 export function draftFromScenario(scenario: Scenario): PlanDraft {
-  const person = primaryPerson(scenario);
+  const secondPerson = scenario.household.persons[1];
+  const split = scenario.household.pensionSplit;
   return {
-    draftVersion: 1,
+    draftVersion: 2,
     schemaVersion: 7,
     updatedAt: scenario.updatedAt,
     name: scenario.name ?? "",
     tagline: scenario.tagline ?? "",
-    identity: {
-      birthDate: person.birthDate,
+    household: {
       province: householdProvince(scenario),
-      lifJurisdiction: person.lifJurisdiction,
-      planStartAge: String(person.planStartAge),
-      planEndAge: String(person.planEndAge),
-      rrspConversionAge: String(person.rrspConversionAge),
-      liraConversionAge: String(person.liraConversionAge),
-      liraUnlockPercent: percentText(person.liraUnlockPercent),
+      pensionSplit: split
+        ? {
+            enabled: true,
+            fromPersonId: split.fromPersonId,
+            toPersonId: split.toPersonId,
+            percent: percentText(split.percent),
+          }
+        : {
+            enabled: false,
+            fromPersonId: "person_1",
+            toPersonId: secondPerson?.id ?? "person_2",
+            percent: "50",
+          },
+      persons: scenario.household.persons.map((person) => ({
+        id: person.id,
+        birthDate: person.birthDate,
+        lifJurisdiction: person.lifJurisdiction,
+        planStartAge: String(person.planStartAge),
+        planEndAge: String(person.planEndAge),
+        rrspConversionAge: String(person.rrspConversionAge),
+        liraConversionAge: String(person.liraConversionAge),
+        liraUnlockPercent: percentText(person.liraUnlockPercent),
+        cppBaseAt65: moneyText(person.cpp.baseAt65),
+        cppStartAge: String(person.cpp.startAge),
+        oasBaseAt65: moneyText(person.oas.baseAt65),
+        oasStartAge: String(person.oas.startAge),
+      })),
     },
     assumptions: {
       inflationRate: percentText(scenario.assumptions.inflationRate),
@@ -394,13 +501,10 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       desiredAfterTaxIncome: moneyText(
         scenario.assumptions.desiredAfterTaxIncome,
       ),
-      cppBaseAt65: moneyText(person.cpp.baseAt65),
-      cppStartAge: String(person.cpp.startAge),
-      oasBaseAt65: moneyText(person.oas.baseAt65),
-      oasStartAge: String(person.oas.startAge),
     },
     accounts: scenario.accounts.map((account) => ({
       id: account.id,
+      owner: account.owner,
       type: account.type,
       name: account.name,
       vehicle: trimOrEmpty(account.vehicle),
@@ -440,6 +544,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
     },
     pensions: scenario.pensions.map((pension) => ({
       id: pension.id,
+      owner: pension.owner,
       name: pension.name,
       startAge: String(pension.startAge),
       annualBenefit: moneyText(pension.annualBenefit),
@@ -536,7 +641,7 @@ function ageField(raw: string): number | string {
 function accountCandidate(account: AccountDraft): Record<string, unknown> {
   const base: Record<string, unknown> = {
     id: account.id,
-    owner: "person_1",
+    owner: account.owner,
     name: account.name.trim(),
     startBalance: amountField(account.startBalance, "required"),
     monthlyContribution: amountField(account.monthlyContribution, "zero"),
@@ -574,6 +679,41 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   return { ...base, type: account.type };
 }
 
+function personCandidate(person: PersonDraft): Record<string, unknown> {
+  return {
+    id: person.id,
+    birthDate: person.birthDate.trim(),
+    lifJurisdiction: person.lifJurisdiction,
+    planStartAge: ageField(person.planStartAge),
+    planEndAge: ageField(person.planEndAge),
+    rrspConversionAge: ageField(person.rrspConversionAge),
+    liraConversionAge: ageField(person.liraConversionAge),
+    liraUnlockPercent: percentField(person.liraUnlockPercent, "zero"),
+    cpp: {
+      baseAt65: amountField(person.cppBaseAt65, "zero"),
+      startAge: ageField(person.cppStartAge),
+    },
+    oas: {
+      baseAt65: amountField(person.oasBaseAt65, "zero"),
+      startAge: ageField(person.oasStartAge),
+    },
+  };
+}
+
+function pensionSplitCandidate(
+  draft: PlanDraft,
+): Record<string, unknown> | null {
+  const split = draft.household.pensionSplit;
+  if (!split.enabled || draft.household.persons.length < 2) return null;
+  const percent = percentField(split.percent, "required");
+  if (percent === 0) return null;
+  return {
+    fromPersonId: split.fromPersonId,
+    toPersonId: split.toPersonId,
+    percent,
+  };
+}
+
 function buildCandidate(
   draft: PlanDraft,
   messages: Messages,
@@ -608,31 +748,9 @@ function buildCandidate(
     ...(draft.tagline.trim() ? { tagline: draft.tagline.trim() } : {}),
     settings: { currency: "CAD" },
     household: {
-      province: draft.identity.province,
-      pensionSplit: null,
-      persons: [
-        {
-          id: "person_1",
-          birthDate: draft.identity.birthDate.trim(),
-          lifJurisdiction: draft.identity.lifJurisdiction,
-          planStartAge: ageField(draft.identity.planStartAge),
-          planEndAge: ageField(draft.identity.planEndAge),
-          rrspConversionAge: ageField(draft.identity.rrspConversionAge),
-          liraConversionAge: ageField(draft.identity.liraConversionAge),
-          liraUnlockPercent: percentField(
-            draft.identity.liraUnlockPercent,
-            "zero",
-          ),
-          cpp: {
-            baseAt65: amountField(draft.assumptions.cppBaseAt65, "zero"),
-            startAge: ageField(draft.assumptions.cppStartAge),
-          },
-          oas: {
-            baseAt65: amountField(draft.assumptions.oasBaseAt65, "zero"),
-            startAge: ageField(draft.assumptions.oasStartAge),
-          },
-        },
-      ],
+      province: draft.household.province,
+      pensionSplit: pensionSplitCandidate(draft),
+      persons: draft.household.persons.map(personCandidate),
     },
     assumptions: {
       inflationRate: percentField(
@@ -673,7 +791,7 @@ function buildCandidate(
     },
     pensions: draft.pensions.map((pension) => ({
       id: pension.id,
-      owner: "person_1",
+      owner: pension.owner,
       name: pension.name.trim(),
       startAge: ageField(pension.startAge),
       annualBenefit: amountField(pension.annualBenefit, "required"),
@@ -814,13 +932,77 @@ export function evaluateDraft(
   };
 }
 
+function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
+  return {
+    draftVersion: 2,
+    schemaVersion: 7,
+    updatedAt: v1.updatedAt,
+    name: v1.name,
+    tagline: v1.tagline,
+    household: {
+      province: v1.identity.province,
+      pensionSplit: {
+        enabled: false,
+        fromPersonId: "person_1",
+        toPersonId: "person_2",
+        percent: "50",
+      },
+      persons: [
+        {
+          id: "person_1",
+          birthDate: v1.identity.birthDate,
+          lifJurisdiction: v1.identity.lifJurisdiction,
+          planStartAge: v1.identity.planStartAge,
+          planEndAge: v1.identity.planEndAge,
+          rrspConversionAge: v1.identity.rrspConversionAge,
+          liraConversionAge: v1.identity.liraConversionAge,
+          liraUnlockPercent: v1.identity.liraUnlockPercent,
+          cppBaseAt65: v1.assumptions.cppBaseAt65,
+          cppStartAge: v1.assumptions.cppStartAge,
+          oasBaseAt65: v1.assumptions.oasBaseAt65,
+          oasStartAge: v1.assumptions.oasStartAge,
+        },
+      ],
+    },
+    assumptions: {
+      inflationRate: v1.assumptions.inflationRate,
+      horizonLength: v1.assumptions.horizonLength,
+      horizonUnit: v1.assumptions.horizonUnit,
+      desiredAfterTaxIncome: v1.assumptions.desiredAfterTaxIncome,
+    },
+    accounts: v1.accounts.map((account) => ({
+      ...account,
+      owner: "person_1",
+    })),
+    debts: v1.debts,
+    pensions: v1.pensions.map((pension) => ({
+      ...pension,
+      owner: "person_1",
+    })),
+    events: v1.events,
+    oneOffExpenses: v1.oneOffExpenses,
+    transfers: v1.transfers,
+    homePurchases: v1.homePurchases,
+  };
+}
+
 export function parsePlanDraft(value: unknown): DraftParseResult {
   const parsed = planDraftSchema.safeParse(value);
   if (parsed.success) {
     return { ok: true, draft: parsed.data };
   }
 
-  const issue = parsed.error.issues[0];
+  const legacy = planDraftV1Schema.safeParse(value);
+  if (legacy.success) {
+    return { ok: true, draft: migrateDraftV1(legacy.data) };
+  }
+
+  const legacyInput =
+    typeof value === "object" &&
+    value !== null &&
+    "draftVersion" in value &&
+    (value as { draftVersion?: unknown }).draftVersion === 1;
+  const issue = (legacyInput ? legacy.error : parsed.error).issues[0];
   return {
     ok: false,
     message: issue
@@ -834,27 +1016,36 @@ const FIXED_FIELD_KEYS: Readonly<
 > = {
   name: "name",
   tagline: "tagline",
-  "household.persons.0.birthDate": "birthDate",
   "household.province": "province",
-  "household.persons.0.lifJurisdiction": "lifJurisdiction",
-  "household.persons.0.planStartAge": "planStartAge",
-  "household.persons.0.planEndAge": "planEndAge",
-  "household.persons.0.rrspConversionAge": "rrspConversionAge",
-  "household.persons.0.liraConversionAge": "liraConversionAge",
-  "household.persons.0.liraUnlockPercent": "liraUnlockPercent",
+  "household.pensionSplit": "pensionSplit",
+  "household.pensionSplit.percent": "pensionSplitPercent",
+  "household.pensionSplit.fromPersonId": "pensionSplitFrom",
+  "household.pensionSplit.toPersonId": "pensionSplitTo",
   "assumptions.inflationRate": "inflationRate",
   "assumptions.horizon.length": "horizonLength",
   "assumptions.horizon.unit": "horizonUnit",
   "assumptions.desiredAfterTaxIncome": "desiredAfterTaxIncome",
-  "household.persons.0.cpp.baseAt65": "cppAt65",
-  "household.persons.0.cpp.startAge": "cppStartAge",
-  "household.persons.0.oas.baseAt65": "oasAt65",
-  "household.persons.0.oas.startAge": "oasStartAge",
   "debts.strategy": "debtStrategy",
   "debts.monthlyTopUp": "monthlyTopUp",
   "debts.rollover.account": "rolloverTarget",
   "debts.rollover.vehicle": "rolloverVehicle",
   "settings.currency": "currency",
+};
+
+const PERSON_FIELD_KEYS: Readonly<
+  Record<string, keyof Messages["validation"]["fields"]>
+> = {
+  birthDate: "birthDate",
+  lifJurisdiction: "lifJurisdiction",
+  planStartAge: "planStartAge",
+  planEndAge: "planEndAge",
+  rrspConversionAge: "rrspConversionAge",
+  liraConversionAge: "liraConversionAge",
+  liraUnlockPercent: "liraUnlockPercent",
+  "cpp.baseAt65": "cppAt65",
+  "cpp.startAge": "cppStartAge",
+  "oas.baseAt65": "oasAt65",
+  "oas.startAge": "oasStartAge",
 };
 
 function lookup<T extends Record<string, string>>(
@@ -873,6 +1064,16 @@ export function fieldLabel(
   const copy = messages.validation;
   const fixed = FIXED_FIELD_KEYS[path];
   if (fixed) return copy.fields[fixed];
+
+  const personMatch = /^household\.persons\.(\d+)\.(.+)$/.exec(path);
+  if (personMatch) {
+    const index = Number(personMatch[1]);
+    const key = PERSON_FIELD_KEYS[personMatch[2] ?? ""];
+    const label = key ? copy.fields[key] : copy.field;
+    return index === 0
+      ? label
+      : `${messages.form.item.partner} · ${label}`;
+  }
 
   const accountMatch = /^accounts\.(\d+)\.(\w+)$/.exec(path);
   if (accountMatch) {
@@ -985,10 +1186,7 @@ export type FormSectionId =
   | "home";
 
 export function sectionForPath(path: string): FormSectionId {
-  if (
-    path.startsWith("household.persons.0.cpp.") ||
-    path.startsWith("household.persons.0.oas.")
-  ) {
+  if (/^household\.persons\.\d+\.(cpp|oas)\./.test(path)) {
     return "assumptions";
   }
   if (path.startsWith("household.")) return "identity";
@@ -1014,9 +1212,30 @@ export function nextDraftId(
   return `${prefix}_${index}`;
 }
 
-export function newAccountDraft(id: string): AccountDraft {
+export function newPersonDraft(id: string): PersonDraft {
   return {
     id,
+    birthDate: "",
+    lifJurisdiction: "",
+    planStartAge: "65",
+    planEndAge: "95",
+    rrspConversionAge: "71",
+    liraConversionAge: "71",
+    liraUnlockPercent: "0",
+    cppBaseAt65: "0",
+    cppStartAge: "65",
+    oasBaseAt65: "0",
+    oasStartAge: "65",
+  };
+}
+
+export function newAccountDraft(
+  id: string,
+  owner = "person_1",
+): AccountDraft {
+  return {
+    id,
+    owner,
     type: "",
     name: "",
     vehicle: "",
@@ -1038,9 +1257,13 @@ export function newLumpSumDraft(id: string): LumpSumDraft {
   return { id, date: "", amount: "", target: null };
 }
 
-export function newPensionDraft(id: string): PensionDraft {
+export function newPensionDraft(
+  id: string,
+  owner = "person_1",
+): PensionDraft {
   return {
     id,
+    owner,
     name: "",
     startAge: "65",
     annualBenefit: "",
@@ -1084,6 +1307,22 @@ export function newHomePurchaseDraft(
     repaymentMode: "minimum",
     annualAmount: "",
     repaymentAccount: "",
+  };
+}
+
+export function partnerAssetCounts(draft: PlanDraft): {
+  readonly accounts: number;
+  readonly pensions: number;
+} {
+  const partner = draft.household.persons[1];
+  if (!partner) return { accounts: 0, pensions: 0 };
+  return {
+    accounts: draft.accounts.filter(
+      (account) => account.owner === partner.id,
+    ).length,
+    pensions: draft.pensions.filter(
+      (pension) => pension.owner === partner.id,
+    ).length,
   };
 }
 

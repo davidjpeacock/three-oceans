@@ -24,8 +24,6 @@ export function problemDetail(
       return copy.unknownOwner(param(problem, "id"));
     case "unknownSplitPerson":
       return copy.unknownSplitPerson;
-    case "twoPersonsNotSupported":
-      return copy.twoPersonsNotSupported;
     case "unknownAccount":
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":

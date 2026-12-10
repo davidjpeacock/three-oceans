@@ -12,9 +12,18 @@ import {
   parsePlanDraft,
   removeAccountFromDraft,
   removeLoanFromDraft,
+  type PlanDraft,
 } from "./draft";
 
 const NOW = "2026-12-03T15:04:05-05:00";
+
+function setIdentity(draft: PlanDraft): PlanDraft {
+  const person = draft.household.persons[0]!;
+  person.birthDate = "1978-05-15";
+  draft.household.province = "ON";
+  person.lifJurisdiction = "ON";
+  return draft;
+}
 
 describe("gallery samples", () => {
   it("uses stable, unique ids and valid scenarios", () => {
@@ -30,7 +39,6 @@ describe("gallery samples", () => {
 
   it("round-trips every sample through the form draft", () => {
     for (const sample of SAMPLE_SCENARIOS) {
-      if (sample.scenario.household.persons.length > 1) continue;
       const draft = draftFromScenario(sample.scenario);
       const evaluation = evaluateDraft(draft);
       expect(evaluation.errors).toEqual([]);
@@ -88,9 +96,7 @@ describe("form draft evaluation", () => {
 
   it("requires an explicit account type", () => {
     const draft = createBlankDraft(NOW);
-    draft.identity.birthDate = "1978-05-15";
-    draft.identity.province = "ON";
-    draft.identity.lifJurisdiction = "ON";
+    setIdentity(draft);
     draft.accounts = [newAccountDraft("a_1")];
 
     const evaluation = evaluateDraft(draft);
@@ -103,9 +109,7 @@ describe("form draft evaluation", () => {
 
   it("requires a DC conversion target", () => {
     const draft = createBlankDraft(NOW);
-    draft.identity.birthDate = "1978-05-15";
-    draft.identity.province = "ON";
-    draft.identity.lifJurisdiction = "ON";
+    setIdentity(draft);
     draft.accounts = [
       {
         ...newAccountDraft("a_1"),
@@ -130,9 +134,7 @@ describe("form draft evaluation", () => {
 
   it("maps DC employer contributions and conversion to the scenario", () => {
     const draft = createBlankDraft(NOW);
-    draft.identity.birthDate = "1978-05-15";
-    draft.identity.province = "ON";
-    draft.identity.lifJurisdiction = "ON";
+    setIdentity(draft);
     draft.accounts = [
       {
         ...newAccountDraft("a_1"),
@@ -157,9 +159,7 @@ describe("form draft evaluation", () => {
 
   it("treats blank contributions as zero but requires a balance", () => {
     const draft = createBlankDraft(NOW);
-    draft.identity.birthDate = "1978-05-15";
-    draft.identity.province = "ON";
-    draft.identity.lifJurisdiction = "ON";
+    setIdentity(draft);
     draft.accounts = [
       {
         ...newAccountDraft("a_1"),
@@ -185,9 +185,7 @@ describe("form draft evaluation", () => {
 
   it("keeps a TFSA retirement flag and drops it from registered types", () => {
     const draft = createBlankDraft(NOW);
-    draft.identity.birthDate = "1978-05-15";
-    draft.identity.province = "ON";
-    draft.identity.lifJurisdiction = "ON";
+    setIdentity(draft);
     draft.accounts = [
       {
         ...newAccountDraft("a_1"),
@@ -216,6 +214,101 @@ describe("form draft evaluation", () => {
     expect(parsePlanDraft({ draftVersion: 1 }).ok).toBe(false);
   });
 
+
+  it("keeps a blank draft as one person", () => {
+    const draft = createBlankDraft(NOW);
+    expect(draft.draftVersion).toBe(2);
+    expect(draft.household.persons).toHaveLength(1);
+    expect(draft.household.persons[0]?.id).toBe("person_1");
+    expect(draft.household.pensionSplit.enabled).toBe(false);
+    setIdentity(draft);
+    expect(evaluateDraft(draft).scenario?.household.pensionSplit).toBeNull();
+  });
+
+  it("round-trips a two-person sample and its pension split", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "couple-retiring-together",
+    );
+    expect(sample).toBeDefined();
+    if (!sample) return;
+
+    const draft = draftFromScenario(sample.scenario);
+    expect(draft.household.persons).toHaveLength(2);
+    expect(draft.household.pensionSplit.enabled).toBe(true);
+    expect(draft.household.persons[1]?.id).toBe("person_2");
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario).toEqual(sample.scenario);
+  });
+
+  it("migrates a version 1 draft to one person with owners", () => {
+    const legacy = {
+      draftVersion: 1,
+      schemaVersion: 6,
+      updatedAt: NOW,
+      name: "Legacy plan",
+      tagline: "",
+      identity: {
+        birthDate: "1978-05-15",
+        province: "ON",
+        lifJurisdiction: "ON",
+        planStartAge: "65",
+        planEndAge: "95",
+        rrspConversionAge: "71",
+        liraConversionAge: "71",
+        liraUnlockPercent: "0",
+      },
+      assumptions: {
+        inflationRate: "2.1",
+        horizonLength: "25",
+        horizonUnit: "Years",
+        desiredAfterTaxIncome: "0",
+        cppBaseAt65: "12000",
+        cppStartAge: "65",
+        oasBaseAt65: "8000",
+        oasStartAge: "65",
+      },
+      accounts: [
+        {
+          id: "a_1",
+          type: "RRSP",
+          name: "RRSP",
+          vehicle: "",
+          startBalance: "1000",
+          monthlyContribution: "0",
+          annualReturn: "5",
+          retirement: false,
+        },
+      ],
+      debts: {
+        loans: [],
+        strategy: "Avalanche",
+        monthlyTopUp: "0",
+        rollover: {
+          enabled: false,
+          account: "Proportional",
+          vehicle: "Any",
+        },
+        lumpSums: [],
+      },
+      pensions: [],
+      events: [],
+      oneOffExpenses: [],
+      transfers: [],
+      homePurchases: [],
+    };
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.draft.draftVersion).toBe(2);
+    expect(parsed.draft.household.persons).toHaveLength(1);
+    expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("12000");
+    expect(parsed.draft.accounts[0]?.owner).toBe("person_1");
+    expect(parsed.draft.household.pensionSplit.enabled).toBe(false);
+  });
+
   it("loads a pre-home draft without the new fields", () => {
     const current = createBlankDraft(NOW);
     const legacy = {
@@ -224,6 +317,7 @@ describe("form draft evaluation", () => {
       accounts: [
         {
           id: "a_1",
+          owner: "person_1",
           type: "RRSP",
           name: "RRSP",
           vehicle: "",

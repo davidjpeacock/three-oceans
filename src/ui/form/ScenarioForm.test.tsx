@@ -44,9 +44,10 @@ function Harness({
 
 function blankWithIdentity(): PlanDraft {
   const draft = createBlankDraft(NOW);
-  draft.identity.birthDate = "1978-05-15";
-  draft.identity.province = "ON";
-  draft.identity.lifJurisdiction = "ON";
+  const person = draft.household.persons[0]!;
+  person.birthDate = "1978-05-15";
+  draft.household.province = "ON";
+  person.lifJurisdiction = "ON";
   return draft;
 }
 
@@ -259,7 +260,8 @@ describe("ScenarioForm", () => {
 
   it("renders warnings without blocking results", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
-    draft.identity.planEndAge = draft.identity.planStartAge;
+    const person = draft.household.persons[0]!;
+    person.planEndAge = person.planStartAge;
 
     renderWithI18n(<Harness initial={draft} />);
 
@@ -343,5 +345,101 @@ describe("ScenarioForm", () => {
       screen.getByRole("button", { name: "Remove account Account 1" }),
     );
     expect(screen.getByText(/No accounts yet\. Add an RRSP/)).toBeInTheDocument();
+  });
+
+  it("keeps the default form individual", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+
+    expect(
+      screen.getByRole("button", { name: "Add a partner" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("article", { name: "Partner" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Partner · Birth date"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Split eligible pension income"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("adds a partner with separate identity, benefits, and split controls", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+
+    expect(
+      screen.getByRole("article", { name: "Partner" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Partner · Birth date")).toHaveValue("");
+    expect(
+      screen.queryByRole("button", { name: "Add a partner" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Split eligible pension income"),
+    ).not.toBeChecked();
+
+    fireEvent.click(screen.getByLabelText("Split eligible pension income"));
+    expect(screen.getByLabelText("Pension split from")).toHaveValue(
+      "person_1",
+    );
+    expect(screen.getByLabelText("Pension split to")).toHaveValue(
+      "person_2",
+    );
+    expect(
+      screen.getByLabelText("Share of eligible pension income (%)"),
+    ).toHaveValue("50");
+  });
+
+  it("adds owner selectors only when a partner exists", () => {
+    const draft = blankWithIdentity();
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    expect(screen.queryByLabelText("Owner")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    expect(screen.getByLabelText("Owner")).toHaveValue("person_1");
+    fireEvent.change(screen.getByLabelText("Owner"), {
+      target: { value: "person_2" },
+    });
+    expect(screen.getByLabelText("Owner")).toHaveValue("person_2");
+  });
+
+  it("removes an empty partner after confirmation", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove partner" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Remove the partner?",
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Remove partner" }),
+    );
+
+    expect(
+      screen.queryByRole("article", { name: "Partner" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add a partner" }),
+    ).toBeInTheDocument();
+  });
+
+  it("blocks removing a partner who owns an account", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    fireEvent.change(screen.getByLabelText("Owner"), {
+      target: { value: "person_2" },
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "Remove partner" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/This partner owns 1 account/i),
+    ).toBeInTheDocument();
   });
 });
