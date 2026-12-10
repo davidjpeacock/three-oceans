@@ -441,10 +441,16 @@ tables and omits its mobile cards. The results arrangement carries into
 print: the overview and income charts use the full report width, while the tax,
 composition, and debt charts are two-up to save paper. The full-width charts are
 sized for the paper rather than the device, so printing from a phone still fills
-the report card. Chart cards, summary cards, and the assumptions stamp stay on
-one page where possible, table headers repeat, and rows are not split. The print
-columns keep totals and drop component columns so the grid fits Letter and A4;
-printed text stays at roughly 7pt or larger.
+the report card. The overview and income charts use shorter paper-only heights
+so the overview stays on the first page with the summary and the income chart
+stays with its section heading. Chart cards, summary cards, and the assumptions
+stamp stay on one page where possible, table headers repeat, and rows are not
+split. The print columns keep totals and drop component columns so
+the grid fits Letter and A4; the drawdown grid starts with the calendar year and
+age, and the pre-retirement grid starts with the period and age. The print grid
+carries the only Timeline heading; the screen section heading is omitted. The
+debt metric cards fill their row on narrow paper, and printed text stays at
+roughly 7pt or larger.
 
 ### Mobile and print
 
