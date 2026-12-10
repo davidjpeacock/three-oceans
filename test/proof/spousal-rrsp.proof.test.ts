@@ -27,7 +27,14 @@ function twoPersonScenario(options: {
   events?: Scenario["events"];
   homePurchases?: Scenario["homePurchases"];
   pensionSplit?: Scenario["household"]["pensionSplit"];
+  cppOas?: boolean;
 } = {}): Scenario {
+  const cpp = options.cppOas
+    ? { baseAt65: 6_000, startAge: 65 }
+    : { baseAt65: 0, startAge: 65 };
+  const oas = options.cppOas
+    ? { baseAt65: 7_000, startAge: 65 }
+    : { baseAt65: 0, startAge: 65 };
   const base = baseScenario({
     birthDate: "1970-06-15",
     planStartAge: options.planStartAge ?? 65,
@@ -65,8 +72,8 @@ function twoPersonScenario(options: {
           planStartAge: options.planStartAge ?? 65,
           planEndAge: options.person1EndAge ?? 70,
           rrspConversionAge: options.rrspConversionAge ?? 71,
-          cpp: { baseAt65: 0, startAge: 65 },
-          oas: { baseAt65: 0, startAge: 65 },
+          cpp,
+          oas,
         },
         {
           ...first,
@@ -74,8 +81,8 @@ function twoPersonScenario(options: {
           planStartAge: options.planStartAge ?? 65,
           planEndAge: options.person2EndAge ?? 70,
           rrspConversionAge: options.rrspConversionAge ?? 71,
-          cpp: { baseAt65: 0, startAge: 65 },
-          oas: { baseAt65: 0, startAge: 65 },
+          cpp,
+          oas,
         },
       ],
     },
@@ -314,6 +321,48 @@ describe("spousal RRSP proof: GIS and survivor", () => {
     );
   });
 
+  it("adds HBP repayments during drawdown to the attribution ledger", () => {
+    const scenario = twoPersonScenario({
+      contributor: "person_2",
+      planStartAge: 64,
+      rrspConversionAge: 71,
+      person1EndAge: 95,
+      person2EndAge: 95,
+      cppOas: true,
+      homePurchases: [
+        {
+          id: "h_1",
+          date: "2034-06-15",
+          program: "HBP",
+          account: "a_1",
+          amount: 20_000,
+          repayment: { mode: "minimum" },
+          repaymentAccount: "a_1",
+        },
+      ],
+    });
+    const home = buildHomeModel(scenario, TODAY);
+    const projection = buildProjection(
+      scenario,
+      TODAY,
+      undefined,
+      home,
+    );
+    const drawdown = buildDrawdown(
+      scenario,
+      TODAY,
+      projection,
+      undefined,
+      home,
+    );
+    const row = drawdown.rows.find(
+      (entry) => entry.values["timeline.year"] === 2042,
+    )!;
+
+    expect(Number(row.values["account.a_1.craMin"])).toBeGreaterThan(0);
+    expect(attributed(drawdown, 2042)).toBeGreaterThan(0);
+  });
+
   it("stops attribution when the contributor dies first", () => {
     const scenario = twoPersonScenario({
       contributor: "person_2",
@@ -321,6 +370,7 @@ describe("spousal RRSP proof: GIS and survivor", () => {
       rrspConversionAge: 71,
       person1EndAge: 95,
       person2EndAge: 70,
+      cppOas: true,
       homePurchases: [
         {
           id: "h_1",
@@ -349,6 +399,12 @@ describe("spousal RRSP proof: GIS and survivor", () => {
     );
 
     expect(drawdown.survivorStartCalendarYear).toBe(2042);
+    const survivorRow = drawdown.rows.find(
+      (row) => row.values["timeline.year"] === 2042,
+    )!;
+    expect(
+      Number(survivorRow.values["account.a_1.craMin"]),
+    ).toBeGreaterThan(0);
     expect(attributed(drawdown, 2042)).toBe(0);
     expect(attributed(drawdown, 2043)).toBe(0);
   });
@@ -360,6 +416,7 @@ describe("spousal RRSP proof: GIS and survivor", () => {
       rrspConversionAge: 71,
       person1EndAge: 70,
       person2EndAge: 95,
+      cppOas: true,
       homePurchases: [
         {
           id: "h_1",
