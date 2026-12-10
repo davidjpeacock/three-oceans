@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+const PAPER_CONTENT_WIDTH = {
+  Letter: 725,
+  A4: 703,
+} as const;
+
 test("shows per-loan payoff detail and switches the debt charts by loan", async ({
   page,
 }) => {
@@ -164,3 +169,37 @@ for (const viewport of [
     expect(gap).toBeGreaterThan(16);
   });
 }
+
+test("keeps the printed payoff metrics row filled", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /Retiring with a mortgage/ }).click();
+  await page.emulateMedia({ media: "print" });
+
+  for (const [format, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+    await page.setViewportSize({ width, height: 1000 });
+
+    const metrics = page
+      .locator("section[aria-labelledby='debt-heading']")
+      .getByText("Starting debt", { exact: true })
+      .locator("..")
+      .locator("..");
+    await expect(metrics, format).toBeVisible();
+
+    const geometry = await metrics.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const last = element.lastElementChild?.getBoundingClientRect();
+      return {
+        background: getComputedStyle(element).backgroundColor,
+        width: rect.width,
+        right: rect.right,
+        lastWidth: last?.width ?? 0,
+        lastRight: last?.right ?? 0,
+      };
+    });
+
+    expect(geometry.background, format).toBe("rgb(255, 255, 255)");
+    expect(geometry.lastWidth / geometry.width, format).toBeGreaterThan(0.9);
+    expect(geometry.lastRight, format).toBeLessThanOrEqual(geometry.right + 1);
+  }
+});
