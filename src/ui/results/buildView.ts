@@ -2,7 +2,6 @@ import { buildCapacityReport, type CapacityReport } from "../../model/capacity";
 import { columnsForSection, columnsForSurface } from "../../model/columns";
 import type { Column } from "../../model/columns";
 import { buildDebtModel, type DebtModel } from "../../model/debt";
-import { primaryPerson } from "../../model/household";
 import {
   buildDrawdown,
   type DrawdownAccount,
@@ -170,9 +169,9 @@ export function buildScenarioView(
       home.transfers.length > 0 ||
       scenario.accounts.some((account) => account.type === "FHSA"),
     hasDbPensions: drawdown.hasDbPensions,
-    hasGovernmentBenefits:
-      primaryPerson(scenario).cpp.baseAt65 > 0 ||
-      primaryPerson(scenario).oas.baseAt65 > 0,
+    hasGovernmentBenefits: scenario.household.persons.some(
+      (person) => person.cpp.baseAt65 > 0 || person.oas.baseAt65 > 0,
+    ),
     capacity,
     debt,
     oneOffExpensesByYear: drawdown.oneOffExpensesByYear,

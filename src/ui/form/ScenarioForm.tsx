@@ -501,6 +501,7 @@ export function ScenarioForm({
       pensionSplit: {
         ...draft.household.pensionSplit,
         enabled: false,
+        fromPersonId: "person_1",
         toPersonId: partner.id,
       },
       persons: [...draft.household.persons, partner],
@@ -523,6 +524,7 @@ export function ScenarioForm({
             pensionSplit: {
               ...draft.household.pensionSplit,
               enabled: false,
+              fromPersonId: "person_1",
               toPersonId: "person_2",
             },
             persons: [draft.household.persons[0]!],
