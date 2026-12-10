@@ -194,6 +194,9 @@ Full command reference: `doc/TESTING.md`.
   `main`, fast-forward, and delete the local working branch. GitHub deletes the
   remote head branch; never delete a remote branch by hand.
 - Do not push directly to `main`, including for documentation or a one-line fix.
+- Never force-push any branch, including a short-lived feature branch. Integrate
+  `main` with a merge or open a fresh branch instead of rewriting published
+  history.
 - Never merge, deploy, or move a tag. Leave the merge to the maintainer.
 
 ## 8. Commit conventions
