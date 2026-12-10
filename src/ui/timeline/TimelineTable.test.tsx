@@ -35,6 +35,39 @@ describe("TimelineTable", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("keeps the frozen period in its own group and starts the summary at age", () => {
+    const view = buildScenarioView(SAMPLE_SCENARIO, TODAY);
+    const columns = columnsForView(view, "drawdown", "desktop");
+    const { container } = renderWithI18n(
+      <TimelineTable
+        rows={view.annualRows}
+        columns={columns}
+        caption="Drawdown"
+        ariaLabel="Drawdown"
+      />,
+    );
+
+    const groupCells = [
+      ...container.querySelectorAll("thead tr:first-child th"),
+    ];
+    expect(groupCells[0]).toHaveAttribute("colspan", "1");
+    expect(groupCells[0]).toHaveTextContent("Timeline");
+    expect(groupCells[1]).toHaveTextContent("Summary");
+
+    const summaryCount = columns.filter(
+      (column) =>
+        column.group.kind === "core" && column.group.key === "summary",
+    ).length;
+    expect(groupCells[1]).toHaveAttribute("colspan", String(summaryCount));
+    expect(groupCells[1]).not.toHaveAttribute("data-group-start");
+    expect(groupCells[2]).toHaveAttribute("data-group-start", "true");
+
+    const ageHeader = container.querySelector(
+      "thead tr:last-child th:nth-child(2)",
+    );
+    expect(ageHeader).toHaveAttribute("data-group-start", "true");
+  });
+
   it("marks a one-off expense year for the highlight", () => {
     const view = buildScenarioView(
       {

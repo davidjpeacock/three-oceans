@@ -68,10 +68,12 @@
   text-transform: uppercase;
 }
 
+/* The group row names the groups and carries a rule under it, separating the
+   group names from the field names below. */
 .table thead tr:first-child th {
   padding-top: 0.85rem;
   padding-bottom: 0.35rem;
-  border-bottom: 0;
+  border-bottom: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--accent);
   font-size: 0.62rem;
@@ -79,13 +81,11 @@
   text-align: left;
 }
 
-/* A rule at each group boundary ties the columns to the group header above
+/* A fence at each group boundary ties the columns to the group header above
    them, so the header row can name only the field instead of repeating the
-   account name in every column. */
-.table thead tr:first-child th + th {
-  border-left: 1px solid var(--line-strong);
-}
-
+   account name in every column. The first group is the frozen period/year
+   column, so its fence is the sticky cell's right border and the next group
+   skips the left border. */
 .table th.groupStart,
 .table td.groupStart {
   border-left: 1px solid var(--line-strong);
@@ -128,11 +128,14 @@
   z-index: 22;
 }
 
+/* The first group is the frozen period/year column, so this border is both the
+   frozen-pane edge and the first group fence. */
 .table thead .stickyGroup {
   position: sticky;
   left: 0;
   z-index: 21;
   background: var(--surface);
+  border-right: 1px solid var(--line-strong);
 }
 
 .table tbody tr:nth-child(even) .stickyColumn {

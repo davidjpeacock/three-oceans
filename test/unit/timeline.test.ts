@@ -475,6 +475,35 @@ describe("column registry", () => {
     expect(drawdown).not.toContain("timeline.period");
   });
 
+  it("keeps the frozen time column in its own group and the ages with the summary", () => {
+    const { result } = timeline(scenario());
+    const groupOf = (section: "accumulation" | "drawdown", id: string) =>
+      columnsForSection(result.columns, section).find(
+        (column) => column.id === id,
+      )?.group;
+
+    expect(groupOf("drawdown", "timeline.year")).toEqual({
+      kind: "core",
+      key: "timeline",
+    });
+    expect(groupOf("accumulation", "timeline.period")).toEqual({
+      kind: "core",
+      key: "timeline",
+    });
+    expect(groupOf("drawdown", "timeline.age")).toEqual({
+      kind: "core",
+      key: "summary",
+    });
+    expect(groupOf("accumulation", "timeline.age")).toEqual({
+      kind: "core",
+      key: "summary",
+    });
+    expect(groupOf("drawdown", "portfolio.balance")).toEqual({
+      kind: "core",
+      key: "summary",
+    });
+  });
+
   it("keeps totals and drops component columns from the print surface", () => {
     const columns = buildColumnRegistry({
       accounts: [],
@@ -579,6 +608,9 @@ describe("column registry", () => {
     });
     const ids = columns.map((column) => column.id);
     expect(ids).toContain("timeline.age.person2");
+    expect(
+      columns.find((column) => column.id === "timeline.age.person2")?.group,
+    ).toEqual({ kind: "core", key: "summary" });
     expect(ids).toEqual(
       expect.arrayContaining([
         "person.1.tax",

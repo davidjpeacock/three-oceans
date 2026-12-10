@@ -260,7 +260,7 @@ they cover.
 - the unified results view and the gallery sample chooser;
 - building a scenario from empty through the form;
 - header navigation between results and the editor, including browser history;
-- frozen table headers and first columns while scrolling;
+- frozen table headers and first columns, and full-height timeline header rules;
 - chart expansion, rendered chart content, dialog close behaviour, focus
   restoration, and the mobile portrait hint;
 - axe scans of the results view (with chart data tables open), each expanded
