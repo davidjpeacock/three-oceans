@@ -24,6 +24,12 @@ export function problemDetail(
       return copy.unknownOwner(param(problem, "id"));
     case "unknownSplitPerson":
       return copy.unknownSplitPerson;
+    case "survivorRequired":
+      return copy.survivorRequired;
+    case "survivorWithoutPartner":
+      return copy.survivorWithoutPartner;
+    case "survivorPercentReview":
+      return copy.survivorPercentReview;
     case "unknownAccount":
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":

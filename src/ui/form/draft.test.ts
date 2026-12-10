@@ -236,6 +236,10 @@ describe("form draft evaluation", () => {
     expect(draft.household.persons).toHaveLength(2);
     expect(draft.household.pensionSplit.enabled).toBe(true);
     expect(draft.household.persons[1]?.id).toBe("person_2");
+    expect(draft.household.survivor).toEqual({
+      spendingPercent: "70",
+      cppSurvivorPercent: "60",
+    });
 
     const evaluation = evaluateDraft(draft);
     expect(evaluation.errors).toEqual([]);
@@ -307,6 +311,7 @@ describe("form draft evaluation", () => {
     expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("12000");
     expect(parsed.draft.accounts[0]?.owner).toBe("person_1");
     expect(parsed.draft.household.pensionSplit.enabled).toBe(false);
+    expect(parsed.draft.household.survivor).toBeNull();
   });
 
   it("loads a pre-home draft without the new fields", () => {

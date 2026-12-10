@@ -65,7 +65,7 @@ export const en = {
     "couple-retiring-together": {
       name: "Couple retiring together",
       description:
-        "Two people, separate accounts, CPP and OAS, a DB pension, and an explicit 50% pension split; household results.",
+        "Two people, separate accounts, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
     },
     "couple-retiring-apart": {
       name: "Couple retiring apart",
@@ -154,11 +154,11 @@ export const en = {
       "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
-      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns and pension splitting when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Survivor benefits and estate planning are not modelled. Add a partner to compute a two-person plan.",
+      "Joint accounts, attribution rules, and estate planning are not modelled. Add a partner to compute a two-person plan.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
@@ -431,6 +431,11 @@ export const en = {
       unknownOwner: (id: string) => `Unknown person id "${id}".`,
       unknownSplitPerson:
         "Pension splitting must reference two different people.",
+      survivorRequired: "A two-person plan needs survivor settings.",
+      survivorWithoutPartner:
+        "Survivor settings have no effect without a partner.",
+      survivorPercentReview:
+        "Review the 100% survivor benefit for this pension.",
       unknownAccount: (id: string) => `Unknown account id "${id}".`,
       rolloverLockedAccount: (name: string) =>
         `The locked DC pension "${name}" cannot receive debt rollover.`,
@@ -506,6 +511,9 @@ export const en = {
       pensionSplitPercent: "Share of eligible pension income",
       pensionSplitFrom: "Pension split from",
       pensionSplitTo: "Pension split to",
+      survivor: "Survivor settings",
+      survivorSpending: "Survivor spending",
+      cppSurvivor: "CPP/QPP survivor percentage",
       date: "Date",
       province: "Province",
       lifJurisdiction: "LIF jurisdiction",
@@ -556,6 +564,7 @@ export const en = {
       annualBenefit: "Annual benefit",
       bridgeTo65: "Bridge to 65",
       indexingShare: "Indexing share",
+      survivorPercent: "Survivor benefit",
     },
     event: {
       date: "Event date",
@@ -700,6 +709,9 @@ export const en = {
     rolloverEnabled: "Rollover enabled",
     rolloverOff: "Rollover off",
     planHorizon: "Plan horizon",
+    survivorTransition: "Survivor transition",
+    survivorSpending: (percent: number) =>
+      `${percent}% of the lifestyle target`,
     horizon: (start: number, end: number) => `Age ${start} → ${end}`,
     drawdownRetired: "Annual drawdown from today's balances",
     drawdown: "Monthly before retirement, annual during drawdown",
@@ -1130,6 +1142,10 @@ export const en = {
       pensionSplitPercent: "Share of eligible pension income (%)",
       pensionSplitFrom: "Pension split from",
       pensionSplitTo: "Pension split to",
+      survivorTitle: "Survivor",
+      survivorSpending: "Survivor spending (%)",
+      cppSurvivor: "CPP/QPP survivor (%)",
+      survivorPercent: "Survivor benefit (%)",
       birthDate: "Birth date",
       province: "Province of residence",
       lifJurisdiction: "LIF jurisdiction",
@@ -1205,6 +1221,12 @@ export const en = {
       },
       pensionSplit:
         "Only eligible pension income is split. Choose the direction and percentage; the model never optimises the split.",
+      survivor:
+        "The earlier plan end is treated as the first death; the later plan end sets the household horizon. Survivor spending applies to the lifestyle target; debt, HBP repayments, and one-off expenses keep their own rules.",
+      survivorPercent:
+        "Share of the lifetime pension paid to the survivor. The bridge stops at 65 or the first death.",
+      planEndAge:
+        "The earlier plan end is treated as the first death; the later plan end sets the household horizon.",
       birthDate:
         "YYYY-MM-DD. Drives age turns, drawdown start, and CRA minimums.",
       province: "Selects the tax rules.",

@@ -107,6 +107,12 @@ export type DrawdownResult = {
   readonly drawdownYearCount: number;
   readonly hasDbPensions: boolean;
   readonly retired: boolean;
+  /** Last full calendar year both people are alive, or null. */
+  readonly firstDeathCalendarYear: number | null;
+  /** First calendar year with a survivor transition, or null. */
+  readonly survivorStartCalendarYear: number | null;
+  /** Person id of the survivor, or null. */
+  readonly survivorPersonId: string | null;
 };
 
 type DrawGroup = "LIF" | "RRIF" | "RRSP";
@@ -455,6 +461,25 @@ function buildHouseholdDrawdown(
   const hasDbPensions = scenario.pensions.length > 0;
   const split = scenario.household.pensionSplit;
   const splitOption = split ? { split } : {};
+  const survivorConfig = scenario.household.survivor;
+  if (scenario.household.persons.length > 1 && !survivorConfig) {
+    throw new Error("A two-person plan needs survivor settings.");
+  }
+  const survivorInfo = (() => {
+    if (household.persons.length < 2) return null;
+    const [first, second] = household.persons;
+    if (!first || !second || first.endYear === second.endYear) return null;
+    const survivor = first.endYear > second.endYear ? first : second;
+    const deceased = first.endYear > second.endYear ? second : first;
+    return {
+      survivorId: survivor.person.id,
+      deceasedId: deceased.person.id,
+      firstDeathYear: deceased.endYear,
+      survivorStartYear: deceased.endYear + 1,
+    };
+  })();
+  const accountOwnerIds = accounts.map((account) => account.ownerId);
+  let survivorRolloverDone = false;
 
   if (accounts.length === 0 && !hasDbPensions) {
     return {
@@ -471,6 +496,9 @@ function buildHouseholdDrawdown(
       drawdownYearCount,
       hasDbPensions,
       retired: household.retired,
+      firstDeathCalendarYear: survivorInfo?.firstDeathYear ?? null,
+      survivorStartCalendarYear: survivorInfo?.survivorStartYear ?? null,
+      survivorPersonId: survivorInfo?.survivorId ?? null,
     };
   }
 
@@ -513,6 +541,16 @@ function buildHouseholdDrawdown(
 
   for (let yearIndex = 0; yearIndex < drawdownYearCount; yearIndex += 1) {
     const calendarYear = firstYear + yearIndex;
+    const isSurvivorYear =
+      survivorInfo !== null && calendarYear >= survivorInfo.survivorStartYear;
+    if (isSurvivorYear && !survivorRolloverDone && survivorInfo) {
+      accounts.forEach((account, index) => {
+        if (account.ownerId === survivorInfo.deceasedId) {
+          accountOwnerIds[index] = survivorInfo.survivorId;
+        }
+      });
+      survivorRolloverDone = true;
+    }
     const yearsFromBase = Math.max(0, calendarYear - baseCalendarYear);
     const inflationFactor = inflationFactorForYear(
       scenario.assumptions.inflationRate,
@@ -520,7 +558,10 @@ function buildHouseholdDrawdown(
       baseCalendarYear,
     );
     const indexedLifestyleTarget =
-      scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
+      scenario.assumptions.desiredAfterTaxIncome *
+      (isSurvivorYear ? (survivorConfig?.spendingPercent ?? 1) : 1) *
+      inflationFactor;
+    const yearSplitOption = isSurvivorYear ? {} : splitOption;
     const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
     const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
     const homeTaxableIncome =
@@ -534,6 +575,12 @@ function buildHouseholdDrawdown(
     const indexedClawbackThreshold =
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
+    const deceasedPerson =
+      survivorInfo !== null
+        ? scenario.household.persons.find(
+            (person) => person.id === survivorInfo.deceasedId,
+          )
+        : undefined;
     const personStates: PersonState[] = scenario.household.persons.map(
       (person) => {
         const birthDate = parseLocalDate(person.birthDate);
@@ -542,12 +589,14 @@ function buildHouseholdDrawdown(
         }
         const age = ageOnJanuaryFirst(birthDate, calendarYear);
         const turnedAge = turnedAgeForYear(birthDate, age);
+        const isDeceased =
+          isSurvivorYear && survivorInfo?.deceasedId === person.id;
         const cppAdjustment =
           person.cpp.startAge < 65
             ? 1 - (65 - person.cpp.startAge) * 0.072
             : 1 + (person.cpp.startAge - 65) * 0.084;
         const oasAdjustment = 1 + (person.oas.startAge - 65) * 0.072;
-        const cpp =
+        const ownCpp =
           age >= person.cpp.startAge
             ? person.cpp.baseAt65 * cppAdjustment * inflationFactor
             : 0;
@@ -555,7 +604,19 @@ function buildHouseholdDrawdown(
           age >= person.oas.startAge
             ? person.oas.baseAt65 * oasAdjustment * inflationFactor
             : 0;
-        const oas = age >= 75 ? oasBase * 1.1 : oasBase;
+        const ownOas = age >= 75 ? oasBase * 1.1 : oasBase;
+        const survivorCpp =
+          isSurvivorYear &&
+          survivorInfo?.survivorId === person.id &&
+          survivorConfig &&
+          deceasedPerson &&
+          age >= person.cpp.startAge
+            ? deceasedPerson.cpp.baseAt65 *
+              survivorConfig.cppSurvivorPercent *
+              inflationFactor
+            : 0;
+        const cpp = isDeceased ? 0 : ownCpp + survivorCpp;
+        const oas = isDeceased ? 0 : ownOas;
         return {
           person,
           age,
@@ -571,17 +632,39 @@ function buildHouseholdDrawdown(
       },
     );
 
+    const survivorState = survivorInfo
+      ? personStates.find(
+          (state) => state.person.id === survivorInfo.survivorId,
+        )
+      : undefined;
     let dbLifetimeTotal = 0;
     let dbBridgeTotal = 0;
     scenario.pensions.forEach((pension) => {
       const owner = personStates.find(
         (state) => state.person.id === pension.owner,
       );
-      if (!owner || owner.age < pension.startAge) return;
+      if (!owner) return;
       const effectiveInflationFactor = Math.pow(
         1 + scenario.assumptions.inflationRate * pension.indexingShare,
         yearsFromBase,
       );
+      if (
+        isSurvivorYear &&
+        survivorInfo &&
+        pension.owner === survivorInfo.deceasedId
+      ) {
+        if (owner.age < pension.startAge || !survivorState) return;
+        const survivorLifetime =
+          pension.annualBenefit *
+          pension.survivorPercent *
+          effectiveInflationFactor;
+        dbLifetimeTotal += survivorLifetime;
+        survivorState.taxableIncome += survivorLifetime;
+        survivorState.eligiblePensionIncome += survivorLifetime;
+        survivorState.dbIncome += survivorLifetime;
+        return;
+      }
+      if (owner.age < pension.startAge) return;
       const lifetime = pension.annualBenefit * effectiveInflationFactor;
       const bridge =
         owner.age < 65 ? pension.bridgeTo65 * effectiveInflationFactor : 0;
@@ -593,22 +676,32 @@ function buildHouseholdDrawdown(
     });
     const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
 
-    if (personStates[0] && homeTaxableIncome > 0) {
-      personStates[0].taxableIncome += homeTaxableIncome;
+    const homeState =
+      isSurvivorYear && survivorInfo
+        ? personStates.find(
+            (state) => state.person.id === survivorInfo.survivorId,
+          )
+        : personStates[0];
+    if (homeState && homeTaxableIncome > 0) {
+      homeState.taxableIncome += homeTaxableIncome;
     }
 
     const states = accounts.map((account, index) => {
-      const owner =
+      const annuitant =
         personStates.find((state) => state.person.id === account.ownerId) ??
         personStates[0]!;
+      const owner =
+        personStates.find(
+          (state) => state.person.id === accountOwnerIds[index],
+        ) ?? annuitant;
       const pending = account.entryYear > calendarYear;
       const state = accountState(
         account,
         pending ? 0 : (runningBalances[index] ?? 0),
-        owner.age,
+        annuitant.age,
         yearIndex,
-        owner.turnedAge,
-        owner.person.lifJurisdiction,
+        annuitant.turnedAge,
+        annuitant.person.lifJurisdiction,
         previousLifStartingBalances[index] ?? 0,
         previousLifTotalDraws[index] ?? 0,
       );
@@ -639,11 +732,11 @@ function buildHouseholdDrawdown(
 
     if (indexedTargetIncome > 0) {
       DRAW_GROUPS.forEach((targetGroup) => {
-        states.forEach((state) => {
+        states.forEach((state, index) => {
           if (state.drawGroup !== targetGroup) return;
           const owner =
             personStates.find(
-              (entry) => entry.person.id === state.account.ownerId,
+              (entry) => entry.person.id === accountOwnerIds[index],
             ) ?? personStates[0]!;
           const availableRoom = Math.max(
             0,
@@ -665,7 +758,7 @@ function buildHouseholdDrawdown(
             availableRoom,
             inflationFactor,
             provinceCode: householdProvince(scenario),
-            ...splitOption,
+            ...yearSplitOption,
             eligibleWithdrawal,
             nonCashTaxableIncome: homeTaxableIncome,
           });
@@ -691,7 +784,7 @@ function buildHouseholdDrawdown(
           persons: taxPersons(),
           inflationFactor,
           provinceCode: householdProvince(scenario),
-          ...splitOption,
+          ...yearSplitOption,
         }).totalTax;
         const currentNet =
           personStates.reduce(
@@ -713,11 +806,11 @@ function buildHouseholdDrawdown(
 
     if (indexedTargetIncome > 0) {
       DRAW_GROUPS.forEach((targetGroup) => {
-        states.forEach((state) => {
+        states.forEach((state, index) => {
           if (state.drawGroup !== targetGroup) return;
           const owner =
             personStates.find(
-              (entry) => entry.person.id === state.account.ownerId,
+              (entry) => entry.person.id === accountOwnerIds[index],
             ) ?? personStates[0]!;
           const availableOverflow = Math.max(
             0,
@@ -734,7 +827,7 @@ function buildHouseholdDrawdown(
             availableRoom: availableOverflow,
             inflationFactor,
             provinceCode: householdProvince(scenario),
-            ...splitOption,
+            ...yearSplitOption,
             eligibleWithdrawal,
             nonCashTaxableIncome: homeTaxableIncome,
           });
@@ -805,7 +898,7 @@ function buildHouseholdDrawdown(
         state.minimumDraw + state.extraDraw + state.overflowDraw;
       const owner =
         personStates.find(
-          (entry) => entry.person.id === state.account.ownerId,
+          (entry) => entry.person.id === accountOwnerIds[index],
         ) ?? personStates[0]!;
       if (state.account.type === "TFSA") {
         owner.taxFreeWithdrawals += state.withdrawal;
@@ -894,7 +987,7 @@ function buildHouseholdDrawdown(
       persons: taxPersons(),
       inflationFactor,
       provinceCode: householdProvince(scenario),
-      ...splitOption,
+      ...yearSplitOption,
     });
     const estimatedTax = taxResult.totalTax;
     const netIncome = totalGross - estimatedTax;
@@ -971,6 +1064,9 @@ function buildHouseholdDrawdown(
     drawdownYearCount,
     hasDbPensions,
     retired: household.retired,
+    firstDeathCalendarYear: survivorInfo?.firstDeathYear ?? null,
+    survivorStartCalendarYear: survivorInfo?.survivorStartYear ?? null,
+    survivorPersonId: survivorInfo?.survivorId ?? null,
   };
 }
 
@@ -1024,6 +1120,9 @@ export function buildDrawdown(
       drawdownYearCount,
       hasDbPensions,
       retired: household.retired,
+      firstDeathCalendarYear: null,
+      survivorStartCalendarYear: null,
+      survivorPersonId: null,
     };
   }
 
@@ -1397,5 +1496,8 @@ export function buildDrawdown(
     drawdownYearCount,
     hasDbPensions,
     retired: household.retired,
+    firstDeathCalendarYear: null,
+    survivorStartCalendarYear: null,
+    survivorPersonId: null,
   };
 }

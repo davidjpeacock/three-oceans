@@ -637,6 +637,15 @@ test("customizes the couple sample with editable partner fields", async ({
   await expect(
     page.getByLabel("Split eligible pension income"),
   ).toBeChecked();
+  await expect(page.getByLabel("Survivor spending (%)")).toHaveValue(
+    "70",
+  );
+  await expect(page.getByLabel("CPP/QPP survivor (%)")).toHaveValue(
+    "60",
+  );
+  await expect(page.getByLabel("Survivor benefit (%)")).toHaveValue(
+    "100",
+  );
 });
 
 test("shows per-person columns for a couple", async ({ page }) => {
@@ -654,6 +663,23 @@ test("shows per-person columns for a couple", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByRole("columnheader", { name: "Your after-tax income" }),
+  ).toBeVisible();
+});
+
+test("shows the survivor transition for a couple with different plan ends", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+
+  await expect(
+    page.getByText("Survivor transition", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("70% of the lifestyle target", { exact: true }).first(),
   ).toBeVisible();
 });
 

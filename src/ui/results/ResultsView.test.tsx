@@ -507,6 +507,40 @@ describe("ResultsView", () => {
     ).not.toBeInTheDocument();
   });
 
+
+  it("shows the survivor transition for a couple with different plan ends", () => {
+    const couple = SAMPLE_SCENARIOS.find(
+      (sample) => sample.id === "couple-retiring-together",
+    );
+    expect(couple).toBeDefined();
+    if (!couple) return;
+
+    renderWithI18n(
+      <ResultsView
+        scenario={couple.scenario}
+        today={TODAY}
+        onStrategyChange={strategyChange}
+        title="Couple plan"
+        description="Two people."
+      />,
+    );
+
+    expect(
+      screen.getAllByText("Survivor transition").length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("70% of the lifestyle target").length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("omits the survivor transition for a single person", () => {
+    renderSample();
+
+    expect(
+      screen.queryByText("Survivor transition"),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders the print grid outside the screen surfaces", () => {
     renderSample();
 

@@ -113,6 +113,22 @@ function buildCards(
     });
   }
 
+  if (markers.firstDeath) {
+    const survivor = view.scenario.household.survivor;
+    cards.push({
+      id: "survivor-transition",
+      label: copy.survivorTransition,
+      value: String(markers.firstDeath.year),
+      ...(survivor
+        ? {
+            sub: copy.survivorSpending(
+              Math.round(survivor.spendingPercent * 100),
+            ),
+          }
+        : {}),
+    });
+  }
+
   cards.push({
     id: "plan-horizon",
     label: copy.planHorizon,

@@ -55,6 +55,7 @@ export type PensionDraft = {
   annualBenefit: string;
   bridgeTo65: string;
   indexingShare: string;
+  survivorPercent: string;
 };
 
 export type EventDraft = {
@@ -112,6 +113,11 @@ export type PensionSplitDraft = {
   percent: string;
 };
 
+export type SurvivorDraft = {
+  spendingPercent: string;
+  cppSurvivorPercent: string;
+};
+
 export type PlanDraft = {
   draftVersion: 2;
   schemaVersion: 7;
@@ -121,6 +127,7 @@ export type PlanDraft = {
   household: {
     province: ProvinceCode | "";
     pensionSplit: PensionSplitDraft;
+    survivor: SurvivorDraft | null;
     persons: PersonDraft[];
   };
   assumptions: {
@@ -210,6 +217,7 @@ const pensionDraftShape = {
   annualBenefit: text,
   bridgeTo65: text,
   indexingShare: text,
+  survivorPercent: text.default("100"),
 };
 
 const pensionDraftV1Schema = z.object(pensionDraftShape).strict();
@@ -321,6 +329,13 @@ const pensionSplitDraftSchema = z
   })
   .strict();
 
+const survivorDraftSchema = z
+  .object({
+    spendingPercent: text,
+    cppSurvivorPercent: text,
+  })
+  .strict();
+
 /**
  * Version 1 stored one identity and the CPP/OAS amounts in the assumptions.
  * Version 2 stores the people and their benefits together. Drafts are
@@ -378,6 +393,7 @@ const planDraftSchema = z
       .object({
         province,
         pensionSplit: pensionSplitDraftSchema,
+        survivor: survivorDraftSchema.nullable().default(null),
         persons: z.array(personDraftSchema).min(1).max(2),
       })
       .strict(),
@@ -427,6 +443,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
         toPersonId: "person_2",
         percent: "50",
       },
+      survivor: null,
       persons: [newPersonDraft("person_1")],
     },
     assumptions: {
@@ -479,6 +496,16 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
             toPersonId: secondPerson?.id ?? "person_2",
             percent: "50",
           },
+      survivor: scenario.household.survivor
+        ? {
+            spendingPercent: percentText(
+              scenario.household.survivor.spendingPercent,
+            ),
+            cppSurvivorPercent: percentText(
+              scenario.household.survivor.cppSurvivorPercent,
+            ),
+          }
+        : null,
       persons: scenario.household.persons.map((person) => ({
         id: person.id,
         birthDate: person.birthDate,
@@ -550,6 +577,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       annualBenefit: moneyText(pension.annualBenefit),
       bridgeTo65: moneyText(pension.bridgeTo65),
       indexingShare: percentText(pension.indexingShare),
+      survivorPercent: percentText(pension.survivorPercent),
     })),
     events: scenario.events.map((event) => ({
       id: event.id,
@@ -750,6 +778,18 @@ function buildCandidate(
     household: {
       province: draft.household.province,
       pensionSplit: pensionSplitCandidate(draft),
+      survivor: draft.household.survivor
+        ? {
+            spendingPercent: percentField(
+              draft.household.survivor.spendingPercent,
+              "required",
+            ),
+            cppSurvivorPercent: percentField(
+              draft.household.survivor.cppSurvivorPercent,
+              "required",
+            ),
+          }
+        : null,
       persons: draft.household.persons.map(personCandidate),
     },
     assumptions: {
@@ -797,6 +837,7 @@ function buildCandidate(
       annualBenefit: amountField(pension.annualBenefit, "required"),
       bridgeTo65: amountField(pension.bridgeTo65, "zero"),
       indexingShare: percentField(pension.indexingShare, "required"),
+      survivorPercent: percentField(pension.survivorPercent, "required"),
     })),
     events: draft.events.map((event) => ({
       id: event.id,
@@ -947,6 +988,7 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
         toPersonId: "person_2",
         percent: "50",
       },
+      survivor: null,
       persons: [
         {
           id: "person_1",
@@ -1021,6 +1063,9 @@ const FIXED_FIELD_KEYS: Readonly<
   "household.pensionSplit.percent": "pensionSplitPercent",
   "household.pensionSplit.fromPersonId": "pensionSplitFrom",
   "household.pensionSplit.toPersonId": "pensionSplitTo",
+  "household.survivor": "survivor",
+  "household.survivor.spendingPercent": "survivorSpending",
+  "household.survivor.cppSurvivorPercent": "cppSurvivor",
   "assumptions.inflationRate": "inflationRate",
   "assumptions.horizon.length": "horizonLength",
   "assumptions.horizon.unit": "horizonUnit",
@@ -1269,6 +1314,7 @@ export function newPensionDraft(
     annualBenefit: "",
     bridgeTo65: "0",
     indexingShare: "100",
+    survivorPercent: "100",
   };
 }
 

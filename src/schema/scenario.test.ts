@@ -100,6 +100,10 @@ describe("scenario schema", () => {
       person,
       { ...person, id: "person_2" },
     ];
+    scenario.household.survivor = {
+      spendingPercent: 0.7,
+      cppSurvivorPercent: 0,
+    };
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -122,6 +126,10 @@ describe("scenario schema", () => {
         liraUnlockPercent: 0.5,
       },
     ];
+    scenario.household.survivor = {
+      spendingPercent: 0.7,
+      cppSurvivorPercent: 0,
+    };
     const result = validateScenario(scenario);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -137,6 +145,82 @@ describe("scenario schema", () => {
         }),
       ]),
     );
+  });
+
+  it("rejects a two-person plan without survivor settings", () => {
+    const scenario = baseScenario();
+    const person = scenario.household.persons[0]!;
+    scenario.household.persons = [
+      person,
+      { ...person, id: "person_2" },
+    ];
+    scenario.household.survivor = null;
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors[0]).toMatchObject({
+        path: "household.survivor",
+        code: "survivorRequired",
+      });
+    }
+  });
+
+  it("warns when survivor settings have no partner", () => {
+    const scenario = baseScenario();
+    scenario.household.survivor = {
+      spendingPercent: 0.7,
+      cppSurvivorPercent: 0,
+    };
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warnings.map((warning) => warning.code)).toContain(
+        "survivorWithoutPartner",
+      );
+    }
+  });
+
+  it("asks to review a 100% DB survivor benefit", () => {
+    const scenario = baseScenario();
+    const person = scenario.household.persons[0]!;
+    scenario.household.persons = [
+      { ...person, planEndAge: 80 },
+      {
+        ...person,
+        id: "person_2",
+        planEndAge: 95,
+        cpp: { baseAt65: 9000, startAge: 65 },
+        oas: { baseAt65: 7000, startAge: 65 },
+      },
+    ];
+    scenario.household.survivor = {
+      spendingPercent: 0.7,
+      cppSurvivorPercent: 0,
+    };
+    scenario.pensions = [
+      {
+        id: "p_1",
+        owner: "person_1",
+        name: "DB pension",
+        startAge: 65,
+        annualBenefit: 24000,
+        bridgeTo65: 0,
+        indexingShare: 1,
+        survivorPercent: 1,
+      },
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warnings).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: "pensions.0.survivorPercent",
+            code: "survivorPercentReview",
+          }),
+        ]),
+      );
+    }
   });
 
   it("rejects pension splitting with an unknown person", () => {
@@ -181,6 +265,7 @@ describe("scenario schema", () => {
         annualBenefit: 1000,
         bridgeTo65: 0,
         indexingShare: 0,
+        survivorPercent: 1,
       },
     ];
     const result = validateScenario(scenario);
@@ -548,9 +633,11 @@ describe("migration chain", () => {
     expect(scenario.schemaVersion).toBe(7);
     expect(scenario.household.province).toBe("ON");
     expect(scenario.household.pensionSplit).toBeNull();
+    expect(scenario.household.survivor).toBeNull();
     expect(scenario.household.persons[0]?.birthDate).toBe("1978-05-15");
     expect(scenario.accounts[0]?.owner).toBe("person_1");
     expect(scenario.pensions[0]?.owner).toBe("person_1");
+    expect(scenario.pensions[0]?.survivorPercent).toBe(1);
   });
 
   it("migrates version 2 by adding the empty home arrays", () => {

@@ -28,6 +28,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -112,6 +113,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           annualBenefit: 42000,
           bridgeTo65: 8000,
           indexingShare: 1,
+          survivorPercent: 1,
         },
       ],
       events: [
@@ -146,6 +148,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "BC",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -233,6 +236,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -302,6 +306,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "BC",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -361,6 +366,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "NS",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -430,6 +436,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -492,6 +499,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "AB",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -561,6 +569,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -640,6 +649,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -724,6 +734,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -793,6 +804,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -897,6 +909,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -1001,6 +1014,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -1064,7 +1078,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "couple-retiring-together",
     name: "Couple retiring together",
     description:
-      "Two people, separate accounts, CPP and OAS, a DB pension, and an explicit 50% pension split; household results.",
+      "Two people, separate accounts, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
     scenario: scenarioSchema.parse({
       schemaVersion: 7,
       updatedAt: UPDATED_AT,
@@ -1075,6 +1089,10 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           fromPersonId: "person_1",
           toPersonId: "person_2",
           percent: 0.5,
+        },
+        survivor: {
+          spendingPercent: 0.7,
+          cppSurvivorPercent: 0.6,
         },
         persons: [
           {
@@ -1094,7 +1112,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
             birthDate: "1962-06-15",
             lifJurisdiction: "ON",
             planStartAge: 65,
-            planEndAge: 90,
+            planEndAge: 95,
             rrspConversionAge: 71,
             liraConversionAge: 71,
             liraUnlockPercent: 0,
@@ -1168,6 +1186,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           annualBenefit: 30000,
           bridgeTo65: 0,
           indexingShare: 1,
+          survivorPercent: 1,
         },
       ],
       events: [],
@@ -1188,6 +1207,10 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       household: {
         province: "ON",
         pensionSplit: null,
+        survivor: {
+          spendingPercent: 0.7,
+          cppSurvivorPercent: 0.6,
+        },
         persons: [
           {
             id: "person_1",

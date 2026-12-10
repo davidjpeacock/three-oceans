@@ -7,6 +7,7 @@ import type { DebtModel } from "./debt";
 import type { DrawdownResult } from "./drawdown";
 import type { ProjectionResult } from "./projection";
 import { parseLocalDate } from "./parse";
+import { ageOnJanuaryFirst } from "./dates";
 import {
   CRA_MINIMUM_TABLE_VERSION,
   OAS_CLAWBACK_2026,
@@ -88,6 +89,7 @@ export type TimelineResult = {
   readonly debtLoans: readonly DebtLoanSummary[];
   readonly markers: {
     readonly retirement: TimelineMarker;
+    readonly firstDeath: TimelineMarker | null;
     readonly debtFree: TimelineMarker | null;
     readonly planEnd: TimelineMarker;
   };
@@ -351,6 +353,17 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     age: drawdown.endAge,
     period: String(planEndYear),
   };
+  const firstDeath: TimelineMarker | null =
+    drawdown.firstDeathCalendarYear === null
+      ? null
+      : {
+          year: drawdown.firstDeathCalendarYear,
+          age: ageOnJanuaryFirst(
+            birthDate,
+            drawdown.firstDeathCalendarYear,
+          ),
+          period: String(drawdown.firstDeathCalendarYear),
+        };
 
   const cumulativeInterestByLoan = new Map<string, number>();
   const debtSeries: DebtChartPoint[] = debt.sim.rows.map((row) => {
@@ -447,7 +460,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     overviewSeries,
     debtSeries,
     debtLoans,
-    markers: { retirement, debtFree, planEnd },
+    markers: { retirement, firstDeath, debtFree, planEnd },
     summary: {
       debtFree,
       retirementBalance,

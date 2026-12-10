@@ -206,6 +206,7 @@ describe("capacity proof: bracket and monotonicity", () => {
             annualBenefit: 24_000,
             bridgeTo65: 0,
             indexingShare: 1,
+            survivorPercent: 1,
           },
         ],
       }),
