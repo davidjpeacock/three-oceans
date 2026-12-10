@@ -193,6 +193,51 @@ test("keeps the overview chart on the first printed page", async ({ page }) => {
   }
 });
 
+test("applies the shared print fragmentation contract", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /Retiring with a mortgage/ }).click();
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({
+    width: PAPER_CONTENT_WIDTH.Letter,
+    height: 1000,
+  });
+
+  const debt = page.locator("section[aria-labelledby='debt-heading']");
+  const metrics = debt
+    .getByText("Starting debt", { exact: true })
+    .locator("..")
+    .locator("..");
+  const loans = debt
+    .getByText("Loans", { exact: true })
+    .locator("..")
+    .locator("..")
+    .locator("..");
+
+  await expect(page.getByRole("region", { name: "Plan summary" })).toHaveClass(
+    /print-keep/,
+  );
+  await expect(metrics).toHaveClass(/print-keep/);
+  await expect(loans).toHaveClass(/print-clone/);
+  await expect(
+    page.locator("figure").filter({
+      has: page.getByRole("heading", { name: "Remaining debt" }),
+    }),
+  ).toHaveClass(/print-keep/);
+  await expect(page.locator("#assumptions section")).toHaveClass(/print-keep/);
+  await expect(page.getByRole("contentinfo")).toHaveClass(/print-keep/);
+
+  await expect(metrics).toHaveCSS("break-inside", "avoid");
+  const boxDecoration = await loans.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return (
+      style.boxDecorationBreak ||
+      style.getPropertyValue("box-decoration-break")
+    );
+  });
+  expect(boxDecoration).toBe("clone");
+});
+
 test("fills each printed chart card at a desktop viewport", async ({
   page,
 }) => {

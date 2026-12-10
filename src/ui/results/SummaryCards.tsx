@@ -160,7 +160,7 @@ export function SummaryCards({
 
   return (
     <section
-      className={styles.summary}
+      className={`${styles.summary} print-keep`}
       aria-label={messages.summary.planSummary}
     >
       {cards.map((card) => (

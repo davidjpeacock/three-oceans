@@ -337,7 +337,6 @@
   }
 
   .block {
-    break-inside: avoid;
     box-shadow: none;
   }
 

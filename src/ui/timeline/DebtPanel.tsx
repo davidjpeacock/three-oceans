@@ -248,7 +248,7 @@ function DebtPayoffChart({
     >
       <ChartCanvas
         defaultHeight={280}
-        printWidth={300}
+        printSize="debt"
         seriesKey={seriesKey}
       >
         <LineChart
@@ -418,7 +418,7 @@ function InterestChart({
     >
       <ChartCanvas
         defaultHeight={280}
-        printWidth={300}
+        printSize="debt"
         seriesKey={seriesKey}
       >
         <LineChart
@@ -603,7 +603,7 @@ function LoanTable({
   if (loans.length === 0) return null;
 
   return (
-    <div className={styles.loans}>
+    <div className={`${styles.loans} print-clone`}>
       <div className={styles.loansHeader}>
         <div className={styles.loansHeading}>
           <h3>{copy.loans}</h3>
@@ -697,7 +697,7 @@ export function DebtPanel({
         </div>
       </header>
 
-      <div className={styles.metrics}>
+      <div className={`${styles.metrics} print-keep`}>
         <div className={styles.metric}>
           <p className={styles.metricLabel}>{copy.startingDebt}</p>
           <p className={styles.metricValue}>{format.money(totalStartingDebt)}</p>

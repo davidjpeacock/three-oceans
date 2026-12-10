@@ -228,7 +228,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printHeight={280} printWidth={640}>
+      <ChartCanvas defaultHeight={310} printSize="full">
         <ComposedChart
           data={data}
           accessibilityLayer={false}
@@ -350,7 +350,7 @@ function TaxChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={300}>
+      <ChartCanvas defaultHeight={310} printSize="half">
         <LineChart
           data={data}
           accessibilityLayer={false}
@@ -486,7 +486,7 @@ function CompositionChart({ view }: { readonly view: ScenarioView }) {
     >
       <ChartCanvas
         defaultHeight={310}
-        printWidth={300}
+        printSize="half"
         seriesKey={seriesKey}
       >
         <AreaChart

@@ -59,7 +59,11 @@ function SectionHeader({
 }) {
   return (
     <header
-      className={[styles.sectionHeader, screenOnly ? "screen-only" : ""]
+      className={[
+        styles.sectionHeader,
+        "print-with-next",
+        screenOnly ? "screen-only" : "",
+      ]
         .filter(Boolean)
         .join(" ")}
     >
@@ -199,7 +203,9 @@ export function ResultsView({
       onHome={onHome}
       onOpenAbout={onOpenAbout}
     >
-      <header className={`print-only ${styles.printMasthead}`}>
+      <header
+        className={`print-only print-with-next ${styles.printMasthead}`}
+      >
         <p className={styles.printBrand}>{messages.results.printBrand}</p>
         <p className={styles.printTitle}>{title}</p>
         {description ? (

@@ -2,6 +2,7 @@ import { cloneElement, useMemo, type ReactElement } from "react";
 import { ResponsiveContainer } from "recharts";
 
 import { useChartHeight } from "./chartHeight";
+import { PRINT_CHART_SIZE, type PrintChartSize } from "./printChart";
 import { ChartTooltipActiveContext } from "./chartTooltipContext";
 import { useTouchTooltip } from "./useTouchTooltip";
 
@@ -12,18 +13,13 @@ type ChartElementProps = {
 
 export function ChartCanvas({
   defaultHeight,
-  printWidth,
-  printHeight,
+  printSize,
   seriesKey,
   children,
 }: {
   readonly defaultHeight: number;
-  readonly printWidth: number;
-  /**
-   * Overrides the printed chart height when the card must fit a paper page.
-   * The screen chart still uses `defaultHeight`.
-   */
-  readonly printHeight?: number;
+  /** The shared paper dimensions for this chart. */
+  readonly printSize: PrintChartSize;
   /**
    * Set when a chart reuses stable series keys but their order can change
    * while the component stays mounted. Recharts keeps a series registered in
@@ -43,11 +39,10 @@ export function ChartCanvas({
     seriesKey === undefined
       ? children
       : cloneElement(children, { key: seriesKey });
-  const paperHeight =
-    printHeight ?? (typeof height === "number" ? height : defaultHeight);
+  const paper = PRINT_CHART_SIZE[printSize];
   const printChart = cloneElement(
     screenChart as ReactElement<ChartElementProps>,
-    { width: printWidth, height: paperHeight },
+    { width: paper.width, height: paper.height },
   );
 
   return (
@@ -59,7 +54,7 @@ export function ChartCanvas({
       </div>
       <div
         className="print-only"
-        style={{ width: printWidth, marginInline: "auto" }}
+        style={{ width: paper.width, marginInline: "auto" }}
       >
         {printChart}
       </div>

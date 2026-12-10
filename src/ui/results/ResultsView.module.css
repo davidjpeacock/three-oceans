@@ -357,11 +357,6 @@
 }
 
 @media print {
-  .printMasthead {
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
   .section {
     margin-top: 1.25rem;
   }

@@ -166,7 +166,7 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
         rows: tableRows,
       }}
     >
-      <ChartCanvas defaultHeight={340} printHeight={290} printWidth={640}>
+      <ChartCanvas defaultHeight={340} printSize="overview">
         <AreaChart
           data={points}
           accessibilityLayer={false}

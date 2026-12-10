@@ -51,7 +51,7 @@ export function SiteFooter({
   const legal = (page: string) => withBase(baseUrl, `legal/${page}`);
 
   return (
-    <footer className={styles.footer}>
+    <footer className={`${styles.footer} print-keep`}>
       <div className={styles.inner}>
         <div className={styles.top}>
           <div className={styles.lede}>
