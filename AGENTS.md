@@ -107,6 +107,10 @@ always recomputed. Version rules live in `doc/RELEASING.md` and
 change is unreleased, extend the target version in place and keep one migration
 from the last released version; do not ship intermediate version numbers.
 
+An exported file also carries `engineVersion` as provenance. It lives outside
+`scenarioSchema`, is stripped before validation, and is never treated as an
+input or used to change behaviour.
+
 ## 4. UI, print, and accessibility
 
 - **Column registry is the single source.** `model/columns.ts` owns ids,
