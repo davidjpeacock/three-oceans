@@ -449,7 +449,11 @@ describe("column registry", () => {
     const mobile = columnsForSurface(result.columns, "mobile");
     const print = columnsForSurface(result.columns, "print");
     expect(mobile.every((column) => column.mobile <= 1)).toBe(true);
-    expect(print.every((column) => column.mobile <= 2)).toBe(true);
+    expect(
+      print.every(
+        (column) => (column.print ?? (column.mobile <= 2 ? 0 : 2)) < 2,
+      ),
+    ).toBe(true);
     expect(mobile.map((column) => column.id)).toEqual(
       expect.arrayContaining([
         "timeline.period",
@@ -527,6 +531,7 @@ describe("column registry", () => {
     expect(print).toEqual(
       expect.arrayContaining([
         "timeline.period",
+        "timeline.year",
         "timeline.age",
         "portfolio.balance",
         "summary.netIncome",
@@ -542,6 +547,10 @@ describe("column registry", () => {
     expect(print).not.toContain("gov.oas");
     expect(print).not.toContain("pension.lifetime");
     expect(print).not.toContain("pension.bridge");
+    expect(
+      columnsForSurface(columnsForSection(columns, "drawdown"), "print")[0]
+        ?.id,
+    ).toBe("timeline.year");
   });
 
   it("adds DB pension columns when a pension is present", () => {

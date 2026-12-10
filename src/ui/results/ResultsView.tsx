@@ -49,14 +49,20 @@ function SectionHeader({
   title,
   description,
   id,
+  screenOnly = false,
 }: {
   readonly eyebrow: string;
   readonly title: string;
   readonly description: string;
   readonly id: string;
+  readonly screenOnly?: boolean;
 }) {
   return (
-    <header className={styles.sectionHeader}>
+    <header
+      className={[styles.sectionHeader, screenOnly ? "screen-only" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <p className={styles.eyebrow}>{eyebrow}</p>
       <h2 id={id}>{title}</h2>
       <p className={styles.sectionDescription}>{description}</p>
@@ -335,6 +341,7 @@ export function ResultsView({
                 eyebrow={messages.results.timeline.eyebrow}
                 title={messages.results.timeline.title}
                 description={messages.results.timeline.description}
+                screenOnly
               />
               <div className="screen-only">
                 {view.hasAccumulation ? (

@@ -13,11 +13,17 @@ type ChartElementProps = {
 export function ChartCanvas({
   defaultHeight,
   printWidth,
+  printHeight,
   seriesKey,
   children,
 }: {
   readonly defaultHeight: number;
   readonly printWidth: number;
+  /**
+   * Overrides the printed chart height when the card must fit a paper page.
+   * The screen chart still uses `defaultHeight`.
+   */
+  readonly printHeight?: number;
   /**
    * Set when a chart reuses stable series keys but their order can change
    * while the component stays mounted. Recharts keeps a series registered in
@@ -37,10 +43,11 @@ export function ChartCanvas({
     seriesKey === undefined
       ? children
       : cloneElement(children, { key: seriesKey });
-  const printHeight = typeof height === "number" ? height : defaultHeight;
+  const paperHeight =
+    printHeight ?? (typeof height === "number" ? height : defaultHeight);
   const printChart = cloneElement(
     screenChart as ReactElement<ChartElementProps>,
-    { width: printWidth, height: printHeight },
+    { width: printWidth, height: paperHeight },
   );
 
   return (
