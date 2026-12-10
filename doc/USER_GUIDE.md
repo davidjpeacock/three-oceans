@@ -279,6 +279,20 @@ and contributions. Use the `DC` account type for a plan in accumulation. Use a
 pension entry only for a DC plan already in payout, where you know the annuity
 amount.
 
+## Government benefits
+
+CPP/QPP and OAS use the base amounts and start ages in **Assumptions**. OAS
+includes the age-75 increase and the recovery tax.
+
+GIS is calculated, not entered. It is available from 65 while OAS is in pay, is
+non-taxable, and counts toward the after-tax target. The test uses current-year
+income excluding OAS and GIS; TFSA withdrawals do not count. Single and couple
+rates are modelled, and after the first death the survivor is tested as a single
+person. The model uses one linear phase-out between the published maximum and
+income cutoff; the separate top-up phase, earnings exemption, Allowance, and
+prior-year income test are not modelled. The assumptions stamp shows the GIS
+table version.
+
 ## Retirement expenses
 
 The **One-off retirement expenses** section models after-tax spending needs that
@@ -321,6 +335,8 @@ and the payoff charts.
   first-year after-tax income, and, when the plan ends differ, the **Survivor
   transition** year with the survivor spending percentage. The first-year target
   includes debt payments when a loan is still outstanding.
+- **Government benefits:** CPP/QPP, OAS, and GIS appear in the timeline,
+  government totals, income chart, and export. GIS is omitted when it is zero.
 - **Income reality check:** in the Overview section, below the portfolio balance chart,
   the plan reports the maximum constant ongoing after-tax income it can sustain
   through plan end, in today's dollars. When a target is set, it states whether
@@ -480,7 +496,7 @@ rules.
 - **One-off expense:** A dated retirement cost entered in today's dollars. It is indexed into the target for the drawdown year that contains it and is not an ongoing expense.
 - **CPP / QPP:** Canada Pension Plan or Quebec Pension Plan income. The entered base at 65 is adjusted for the selected start age and indexed.
 - **OAS:** Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.
-- **GIS:** The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.
+- **GIS:** The non-taxable Guaranteed Income Supplement for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income excluding OAS and GIS. The model uses one linear phase-out between the published maximum and cutoff; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.

@@ -144,7 +144,8 @@ of the following year the plan is a survivor plan; the later plan end sets the
 household horizon.
 
 - The deceased person’s CPP, OAS, and DB lifetime pension stop. OAS remains an
-  individual benefit, so the survivor keeps their own OAS. GIS is a later stage.
+  individual benefit, so the survivor keeps their own OAS. GIS is recalculated
+  as a single-person benefit.
 - Registered and TFSA balances roll over tax-free to the survivor, preserving
   account types. Rolled LIRA/LIF accounts keep the deceased person’s LIF
   jurisdiction, unlock settings, and conversion ages. Account minimums and
@@ -351,6 +352,9 @@ rule version (`2026.1`):
   `(1 + inflation)^years-from-base`.
 - **CRA minimums:** `CRA_MINIMUM_TABLE_2026` and its version are data in the same
   tax-config module.
+- **GIS:** `GIS_2026` owns the single, couple-both-OAS, and couple-one-OAS
+  maximums, income cutoffs, and version. The assumptions stamp shows the GIS
+  year and version.
 
 ### Household tax foundation
 
@@ -362,6 +366,28 @@ two-person scenarios, including staggered retirement starts and the survivor
 transition. The editor and JSON import accept one or two people. Pension
 splitting and survivor percentages are always explicit inputs; the engine never
 chooses them.
+
+#### Guaranteed Income Supplement
+
+`src/model/gis.ts` computes the federal GIS for a single person or a couple. GIS
+is non-taxable: it counts toward the after-tax target but not toward taxable
+income or the OAS clawback.
+
+- **Single:** the published 2026 maximum and income cutoff, with a linear
+  phase-out between them. A survivor is tested as a single person.
+- **Couple, both receiving OAS:** the combined maximum is twice the published
+  per-person maximum, tested against combined countable income and split
+  equally.
+- **Couple, one receiving OAS:** the OAS recipient receives the single-scale
+  maximum against combined countable income; the other person receives no GIS.
+- **Countable income:** current-year taxable income minus OAS. It includes CPP,
+  DB, registered withdrawals, and other taxable income; it excludes TFSA
+  withdrawals and GIS.
+- GIS begins at 65 while OAS is in pay. The model does not use prior-year income;
+  current-year income is a planning approximation.
+- The published maximum includes the internal top-up; the model uses one linear
+  phase-out between the maximum and cutoff. The separate top-up phase, earnings
+  exemption, Allowance, and provincial supplements are not modelled.
 
 ## 6. Validation and identity
 
@@ -446,10 +472,12 @@ does not have.
   prorated for a mid-year conversion.
 - LIF maximum schedules and CRA factors use fixed tables; verify against the
   applicable jurisdiction.
-- GIS, provincial income supplements, provincial age credits, the pension
-  income credit, and provincial low-income reductions are not modelled. The size
-  and direction of the omission depend on income and province; the user guide
-  records the GIS workaround.
+- Provincial income supplements, provincial age credits, the pension income
+  credit, and provincial low-income reductions are not modelled. The size and
+  direction of the omission depend on income and province.
+- GIS uses one linear phase-out between the published maximum and income cutoff.
+  The separate top-up phase, GIS earnings exemption, Allowance, prior-year income
+  test, and provincial supplements are not modelled.
 
 ## 8. Verification
 
