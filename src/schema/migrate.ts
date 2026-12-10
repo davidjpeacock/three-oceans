@@ -88,11 +88,13 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       return value.map((item) => {
         if (!isRecord(item)) return item;
         const owner =
-          typeof item["owner"] === "string" ? item["owner"] : "person_1";
+          item["owner"] === undefined ? "person_1" : item["owner"];
         return {
           ...item,
-          owner,
-          ...(item["type"] === "RRSP" && item["contributor"] === undefined
+          ...(item["owner"] === undefined ? { owner } : {}),
+          ...(item["type"] === "RRSP" &&
+          item["contributor"] === undefined &&
+          typeof owner === "string"
             ? { contributor: owner }
             : {}),
         };
