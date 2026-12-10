@@ -201,5 +201,21 @@ test("keeps the printed payoff metrics row filled", async ({ page }) => {
     expect(geometry.background, format).toBe("rgb(255, 255, 255)");
     expect(geometry.lastWidth / geometry.width, format).toBeGreaterThan(0.9);
     expect(geometry.lastRight, format).toBeLessThanOrEqual(geometry.right + 1);
+
+    const surround = await metrics.evaluate((element) => {
+      const style = getComputedStyle(element, "::after");
+      return {
+        content: style.content,
+        top: Number.parseFloat(style.borderTopWidth),
+        right: Number.parseFloat(style.borderRightWidth),
+        bottom: Number.parseFloat(style.borderBottomWidth),
+        left: Number.parseFloat(style.borderLeftWidth),
+      };
+    });
+    expect(surround.content, format).not.toBe("none");
+    expect(surround.top, format).toBeGreaterThan(0);
+    expect(surround.right, format).toBeGreaterThan(0);
+    expect(surround.bottom, format).toBeGreaterThan(0);
+    expect(surround.left, format).toBeGreaterThan(0);
   }
 });
