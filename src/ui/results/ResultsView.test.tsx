@@ -456,6 +456,46 @@ describe("ResultsView", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("shows partner benefits when only the partner has them", () => {
+    const couple = SAMPLE_SCENARIOS.find(
+      (sample) => sample.id === "couple-retiring-together",
+    );
+    expect(couple).toBeDefined();
+    if (!couple) return;
+    const first = couple.scenario.household.persons[0]!;
+    const scenario: Scenario = {
+      ...couple.scenario,
+      household: {
+        ...couple.scenario.household,
+        persons: [
+          {
+            ...first,
+            cpp: { baseAt65: 0, startAge: 65 },
+            oas: { baseAt65: 0, startAge: 65 },
+          },
+          couple.scenario.household.persons[1]!,
+        ],
+      },
+    };
+
+    renderWithI18n(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        onStrategyChange={strategyChange}
+        title="Partner benefits only"
+        description="Only the partner has CPP and OAS."
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("columnheader", { name: "Partner CPP/QPP" }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("columnheader", { name: "Partner OAS" }).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("omits per-person columns for a single-person household", () => {
     renderSample();
 
