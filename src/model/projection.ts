@@ -180,6 +180,21 @@ export function buildProjection(
   const accountsWithLumps = new Set(
     scenario.events.map((event) => event.account),
   );
+  const personById = new Map(
+    scenario.household.persons.map((person) => [person.id, person]),
+  );
+  const accountContributionEndYear = new Map<string, number>();
+  if (scenario.household.persons.length > 1) {
+    accounts.forEach((account) => {
+      const owner = personById.get(account.owner);
+      const scheduleEntry = household.persons.find(
+        (entry) => entry.person.id === owner?.id,
+      );
+      if (scheduleEntry) {
+        accountContributionEndYear.set(account.id, scheduleEntry.firstYear);
+      }
+    });
+  }
 
   const hasCashFlow = new Map<string, boolean>();
   accounts.forEach((account) => {
@@ -226,9 +241,15 @@ export function buildProjection(
       const startBalance = runningBalances[accountIndex] ?? 0;
       const employerContribution =
         account.type === "DC" ? account.employerMonthlyContribution : 0;
+      const contributionEndYear = accountContributionEndYear.get(account.id);
+      const contributionsAllowed =
+        contributionEndYear === undefined ||
+        month.year < contributionEndYear ||
+        (month.year === contributionEndYear && month.month === 1);
       const contribution =
-        account.monthlyContribution +
-        employerContribution +
+        (contributionsAllowed
+          ? account.monthlyContribution + employerContribution
+          : 0) +
         (rolloverAllocations[account.id] ?? 0) +
         (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;

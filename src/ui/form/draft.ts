@@ -14,11 +14,7 @@ import {
   type ValidationProblem,
 } from "../../schema/scenario";
 import { validateDatedFlows } from "../../model/dated-flows";
-import {
-  householdProvince,
-  householdScheduleProblem,
-  primaryPerson,
-} from "../../model/household";
+import { householdProvince, primaryPerson } from "../../model/household";
 import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
@@ -94,7 +90,7 @@ export type HomePurchaseDraft = {
 
 export type PlanDraft = {
   draftVersion: 1;
-  schemaVersion: 8;
+  schemaVersion: 7;
   updatedAt: string;
   name: string;
   tagline: string;
@@ -255,9 +251,8 @@ const planDraftSchema = z
         z.literal(5),
         z.literal(6),
         z.literal(7),
-        z.literal(8),
       ])
-      .transform(() => 8 as const),
+      .transform(() => 7 as const),
     updatedAt: text,
     name: text.default(""),
     tagline: text.default(""),
@@ -330,7 +325,7 @@ function trimOrEmpty(value: string | undefined): string {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 1,
-    schemaVersion: 8,
+    schemaVersion: 7,
     updatedAt: nowIso,
     name: "",
     tagline: "",
@@ -378,7 +373,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
   const person = primaryPerson(scenario);
   return {
     draftVersion: 1,
-    schemaVersion: 8,
+    schemaVersion: 7,
     updatedAt: scenario.updatedAt,
     name: scenario.name ?? "",
     tagline: scenario.tagline ?? "",
@@ -607,7 +602,7 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 8,
+    schemaVersion: 7,
     updatedAt: draft.updatedAt,
     ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
     ...(draft.tagline.trim() ? { tagline: draft.tagline.trim() } : {}),
@@ -804,13 +799,9 @@ export function evaluateDraft(
   }
 
   const validation = validateScenario(parsed.data);
-  const scheduleProblem = today
-    ? householdScheduleProblem(parsed.data, today)
-    : null;
   const errors = dedupeErrorsByPath([
     ...buildErrors,
     ...(validation.ok ? [] : validation.errors),
-    ...(scheduleProblem ? [scheduleProblem] : []),
   ]);
 
   const modelWarnings =

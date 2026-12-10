@@ -338,7 +338,7 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(8),
+    schemaVersion: z.literal(7),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
     tagline: z.string().trim().max(160).optional(),
@@ -362,7 +362,6 @@ export type ValidationProblemCode =
   | "duplicateId"
   | "unknownOwner"
   | "unknownSplitPerson"
-  | "staggeredRetirement"
   | "twoPersonsNotSupported"
   | "unknownAccount"
   | "unknownLoan"

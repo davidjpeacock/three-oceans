@@ -602,7 +602,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
       return;
     }
 
-    const result = parseScenarioText(text, currentToday);
+    const result = parseScenarioText(text);
     if (!result.ok) {
       setNotice({
         tone: "error",

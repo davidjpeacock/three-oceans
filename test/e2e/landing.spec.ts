@@ -625,3 +625,18 @@ test("opens the couple sample and blocks two-person editing", async ({
     page.getByText("Two-person planning is coming next"),
   ).toBeVisible();
 });
+
+test("opens the staggered couple sample", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring apart/ })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Couple retiring apart" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /every period, end to end/i }),
+  ).toBeVisible();
+});

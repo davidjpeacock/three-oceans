@@ -5,10 +5,10 @@ view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
 The editor is single-person: one birthdate, one province, and one set of
-accounts, debts, and pensions. The engine and the **Couple retiring together**
-sample compute a two-person household with separate returns and an explicit
-pension split. Two-person editing, staggered retirement, survivor benefits, and
-joint accounts are not yet available.
+accounts, debts, and pensions. The engine and the couple samples compute a
+two-person household with separate returns and an explicit pension split,
+including when the two people retire in different years. Two-person editing,
+survivor benefits, and joint accounts are not yet available.
 
 ## Language and formatting
 
@@ -46,8 +46,9 @@ one-off and lump-sum surfaces are visible without adding a field. **LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
-pension, and an explicit 50% pension split; editing two-person plans is not yet
-available.
+pension, and an explicit 50% pension split. **Couple retiring apart** shows the
+first retirement starting the household target while the second person keeps
+working and contributing. Editing two-person plans is not yet available.
 
 The header is the main navigation:
 

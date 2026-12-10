@@ -67,6 +67,11 @@ export const en = {
       description:
         "Two people, separate accounts, CPP and OAS, a DB pension, and an explicit 50% pension split; household results.",
     },
+    "couple-retiring-apart": {
+      name: "Couple retiring apart",
+      description:
+        "One person retires first while the other keeps working and contributing; household results start at the first retirement.",
+    },
     "first-home-purchase": {
       name: "First home purchase",
       description:
@@ -153,7 +158,7 @@ export const en = {
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Two-person editing, staggered retirement, survivor benefits, and estate planning are not modelled. The couple sample shows household results for people retiring in the same year.",
+      "Two-person editing, survivor benefits, and estate planning are not modelled. The couple samples show household results, including retirement at different times.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
@@ -429,8 +434,6 @@ export const en = {
       unknownOwner: (id: string) => `Unknown person id "${id}".`,
       unknownSplitPerson:
         "Pension splitting must reference two different people.",
-      staggeredRetirement:
-        "Both people must start drawdown in the same calendar year in this stage.",
       twoPersonsNotSupported:
         "Two-person editing is not available yet. Open the couple sample to view household results.",
       unknownAccount: (id: string) => `Unknown account id "${id}".`,

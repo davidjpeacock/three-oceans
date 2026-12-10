@@ -71,6 +71,53 @@ function householdScenario(
   };
 }
 
+function staggeredScenario(): Scenario {
+  const base = baseScenario({
+    birthDate: "1960-06-15",
+    planStartAge: 60,
+    planEndAge: 95,
+    desiredAfterTaxIncome: 55_000,
+    inflationRate: 0.02,
+  });
+  const first = base.household.persons[0]!;
+  const second = {
+    ...first,
+    id: "person_2",
+    birthDate: "1970-06-15",
+    planStartAge: 65,
+    cpp: { baseAt65: 9_000, startAge: 65 },
+    oas: { baseAt65: 7_000, startAge: 65 },
+  };
+  return {
+    ...base,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...first,
+          cpp: { baseAt65: 12_000, startAge: 65 },
+          oas: { baseAt65: 8_000, startAge: 65 },
+        },
+        second,
+      ],
+    },
+    accounts: [
+      account("a_1", "RRSP", {
+        owner: "person_1",
+        startBalance: 500_000,
+        monthlyContribution: 0,
+        annualReturn: 0.04,
+      }),
+      account("a_2", "RRSP", {
+        owner: "person_2",
+        startBalance: 250_000,
+        monthlyContribution: 1_000,
+        annualReturn: 0.05,
+      }),
+    ],
+  };
+}
+
 describe("household drawdown proof", () => {
   it("computes two owned accounts and meets the household target", () => {
     const model = buildModel(householdScenario());
@@ -86,6 +133,38 @@ describe("household drawdown proof", () => {
       expect(typeof target).toBe("number");
       expect(net as number).toBeGreaterThanOrEqual((target as number) - 0.5);
       expect(row.values["summary.tax"]).toBeGreaterThan(0);
+    }
+  });
+
+  it("starts at the first retirement and enters the second person later", () => {
+    const scenario = staggeredScenario();
+    const model = buildModel(scenario);
+    expect(model.drawdown.firstDrawdownCalendarYear).toBe(2027);
+    expect(model.drawdown.startAge).toBe(66);
+    const second = model.drawdown.accounts.find(
+      (entry) => entry.ownerId === "person_2",
+    );
+    expect(second?.entryYear).toBe(2036);
+
+    const before = model.drawdown.rows.find(
+      (row) => row.values["timeline.year"] === 2035,
+    );
+    expect(before).toBeDefined();
+    expect(before?.values["account.a_2.startBalance"]).toBeGreaterThan(0);
+    expect(before?.values["account.a_2.extraDraw"]).toBeUndefined();
+    const firstEnd = before?.values["account.a_1.endBalance"];
+    const secondEnd = before?.values["account.a_2.endBalance"];
+    expect(typeof firstEnd).toBe("number");
+    expect(typeof secondEnd).toBe("number");
+    expect(before?.values["summary.totalEndBalance"]).toBeCloseTo(
+      (firstEnd as number) + (secondEnd as number),
+      6,
+    );
+
+    for (const row of model.drawdown.rows) {
+      const net = row.values["series.netIncome"];
+      const target = row.values["series.targetNet"];
+      expect(net as number).toBeGreaterThanOrEqual((target as number) - 0.5);
     }
   });
 

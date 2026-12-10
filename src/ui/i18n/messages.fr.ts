@@ -62,6 +62,11 @@ export const fr: Messages = {
       description:
         "Deux personnes, des comptes distincts, le RPC et la SV, une rente PD et un fractionnement explicite de 50 % du revenu de pension ; résultats du ménage.",
     },
+    "couple-retiring-apart": {
+      name: "Couple prenant sa retraite à des moments différents",
+      description:
+        "Une personne prend sa retraite en premier pendant que l'autre continue de travailler et de cotiser ; les résultats du ménage commencent à la première retraite.",
+    },
     "first-home-purchase": {
       name: "Premier achat de propriété",
       description:
@@ -238,7 +243,7 @@ export const fr: Messages = {
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "La modification pour deux personnes, la retraite décalée, les prestations de survivant et la planification successorale ne sont pas modélisées. L'exemple pour un couple montre les résultats du ménage lorsque les deux personnes prennent leur retraite la même année.",
+      "La modification pour deux personnes, les prestations de survivant et la planification successorale ne sont pas modélisées. Les exemples pour un couple montrent les résultats du ménage, y compris lorsque les deux personnes prennent leur retraite à des moments différents.",
       "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
@@ -1326,8 +1331,6 @@ export const fr: Messages = {
         `Identifiant de personne inconnu « ${id} ».`,
       unknownSplitPerson:
         "Le fractionnement du revenu de pension doit viser deux personnes différentes.",
-      staggeredRetirement:
-        "Les deux personnes doivent commencer le décaissement la même année civile à cette étape.",
       twoPersonsNotSupported:
         "La modification d'un plan pour deux personnes n'est pas encore offerte. Ouvrez l'exemple pour voir les résultats du ménage.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
