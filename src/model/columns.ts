@@ -234,6 +234,7 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     section: "drawdown",
     format: "text",
     mobile: 3,
+    print: 0,
     defaultVisible: true,
   },
   {

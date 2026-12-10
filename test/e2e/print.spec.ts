@@ -5,6 +5,12 @@ const PAPER_CONTENT_WIDTH = {
   A4: 703,
 } as const;
 
+// Paper height less the 12mm top and bottom margins, at 96dpi.
+const PAPER_CONTENT_HEIGHT = {
+  Letter: 965.3,
+  A4: 1031.8,
+} as const;
+
 function chartCard(page: Page, title: string) {
   return page
     .locator("figure")
@@ -78,6 +84,12 @@ test("prints the report without screen chrome", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "One card per year" }),
   ).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: /every period, end to end/i }),
+  ).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Timeline", level: 2 }),
+  ).toHaveCount(1);
 });
 
 test("prints shortfall years with a legend and a text marker", async ({
@@ -158,6 +170,27 @@ test("arranges the printed chart cards for paper", async ({ page }) => {
   expect(interestBox.width).toBeLessThan(pageWidth * 0.6);
   expect(Math.abs(debtBox.y - interestBox.y)).toBeLessThan(4);
   expect(debtBox.x + debtBox.width).toBeLessThanOrEqual(interestBox.x + 1);
+});
+
+test("keeps the overview chart on the first printed page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /Public-sector pension/ }).click();
+  await page.emulateMedia({ media: "print" });
+
+  for (const [format, width] of Object.entries(PAPER_CONTENT_WIDTH)) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
+
+    const overview = chartCard(page, "Portfolio balance over time");
+    const box = await overview.boundingBox();
+    if (!box) throw new Error("missing overview chart box");
+
+    expect(box.y, format).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, format).toBeLessThanOrEqual(
+      PAPER_CONTENT_HEIGHT[format as keyof typeof PAPER_CONTENT_HEIGHT] + 0.5,
+    );
+  }
 });
 
 test("fills each printed chart card at a desktop viewport", async ({
@@ -435,6 +468,14 @@ test("keeps the drawdown print grid inside Letter and A4 widths", async ({
       .locator("..")
       .locator("table");
     await expect(table, format).toBeVisible();
+    await expect(
+      table.getByRole("columnheader", { name: "Year" }),
+      format,
+    ).toBeVisible();
+    await expect(
+      table.locator("thead tr").last().locator("th").first(),
+      format,
+    ).toHaveText("Year");
     await expect(
       table.getByRole("columnheader", { name: "Government benefits" }),
       format,

@@ -228,7 +228,7 @@ function IncomeChart({ view }: { readonly view: ScenarioView }) {
         rows: data,
       }}
     >
-      <ChartCanvas defaultHeight={310} printWidth={640}>
+      <ChartCanvas defaultHeight={310} printHeight={280} printWidth={640}>
         <ComposedChart
           data={data}
           accessibilityLayer={false}
