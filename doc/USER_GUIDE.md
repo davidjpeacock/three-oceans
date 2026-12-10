@@ -155,7 +155,7 @@ the sample name and description become the starting name and tagline.
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Horizon** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. A drawdown plan always runs to the drawdown start, so the horizon cannot shorten or lengthen it; it is ignored for an already-retired drawdown plan. |
-| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. |
+| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
 | **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
 | **OAS base at 65** | Annual OAS at age 65; adjusted for start age and the age-75 increase. |
@@ -347,8 +347,10 @@ and the payoff charts.
 - **Summary cards:** debt-free date, projected balance at retirement (or
   **Portfolio today** for an already-retired plan), target vs projected
   first-year after-tax income, and, when the plan ends differ, the **Survivor
-  transition** year with the survivor spending percentage. The first-year target
-  includes debt payments when a loan is still outstanding.
+  transition** year with the survivor spending percentage. When no after-tax
+  target is set, **Sustainable income** replaces the first-year income card and
+  names the plan end age. The first-year target includes debt payments when a
+  loan is still outstanding.
 - **Government benefits:** CPP/QPP, OAS, and GIS appear in the timeline,
   government totals, income chart, and export. GIS is omitted when it is zero.
 - **Income reality check:** in the Overview section, below the portfolio balance chart,
