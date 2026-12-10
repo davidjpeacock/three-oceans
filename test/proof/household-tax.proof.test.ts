@@ -44,6 +44,77 @@ describe("household tax proof: per-person returns", () => {
     assertProofClose(result.totalNetIncome, 80_000 - result.totalTax, "single person net");
   });
 
+  it("adds non-taxable GIS without changing tax", () => {
+    const persons = [
+      basePerson({
+        netWorldIncome: 20_000,
+        oasReceived: 8_000,
+        eligiblePensionIncome: 0,
+      }),
+      basePerson({
+        id: "person_2",
+        age: 68,
+        netWorldIncome: 15_000,
+        oasReceived: 7_000,
+        eligiblePensionIncome: 0,
+      }),
+    ];
+    const without = computeHouseholdTax({
+      persons,
+      inflationFactor: 1,
+      provinceCode: "ON",
+    });
+    const withGis = computeHouseholdTax({
+      persons,
+      inflationFactor: 1,
+      provinceCode: "ON",
+      includeGis: true,
+    });
+
+    expect(withGis.totalGis).toBeGreaterThan(0);
+    assertProofClose(withGis.totalTax, without.totalTax, "GIS does not add tax");
+    assertProofClose(
+      withGis.totalNetIncome - without.totalNetIncome,
+      withGis.totalGis,
+      "GIS adds to net income",
+    );
+    assertProofClose(
+      withGis.persons.reduce((sum, person) => sum + person.gis, 0),
+      withGis.totalGis,
+      "per-person GIS sums to the total",
+    );
+  });
+
+  it("pays GIS only to the OAS recipient in a one-OAS couple", () => {
+    const persons = [
+      basePerson({
+        age: 70,
+        netWorldIncome: 20_000,
+        oasReceived: 8_000,
+        eligiblePensionIncome: 0,
+      }),
+      basePerson({
+        id: "person_2",
+        age: 60,
+        netWorldIncome: 10_000,
+        oasReceived: 0,
+        eligiblePensionIncome: 0,
+      }),
+    ];
+    const result = computeHouseholdTax({
+      persons,
+      inflationFactor: 1,
+      provinceCode: "ON",
+      includeGis: true,
+    });
+    expect(
+      result.persons.find((person) => person.id === "person_1")?.gis,
+    ).toBeGreaterThan(0);
+    expect(
+      result.persons.find((person) => person.id === "person_2")?.gis,
+    ).toBe(0);
+  });
+
   it("sums two returns without splitting", () => {
     const first = basePerson();
     const second = basePerson({

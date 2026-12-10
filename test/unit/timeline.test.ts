@@ -185,6 +185,8 @@ describe("unified timeline", () => {
       craMinimumTableVersion: "2026",
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
+      gisYear: 2026,
+      gisVersion: "2026.1",
       engineVersion: ENGINE_VERSION,
       schemaVersion: 7,
     });

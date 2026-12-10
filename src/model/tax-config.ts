@@ -243,6 +243,31 @@ export const OAS_CLAWBACK_2026 = {
   rate: 0.15,
 } as const;
 
+/**
+ * 2026 federal Guaranteed Income Supplement parameters. The model uses the
+ * published maximum and income cutoff with a linear phase-out between them.
+ * The internal top-up component is folded into the maximum rather than modelled
+ * separately; the GIS earnings exemption, the Allowance, and provincial
+ * supplements are not modelled.
+ */
+export const GIS_2026 = {
+  year: 2026,
+  /** Bump when the GIS data changes within the same benefit year. */
+  version: "2026.1",
+  single: {
+    maxMonthly: 1138.9,
+    incomeCutoff: 23112,
+  },
+  coupleBothOas: {
+    maxMonthlyEach: 685.56,
+    combinedIncomeCutoff: 30528,
+  },
+  coupleOneOas: {
+    maxMonthly: 1138.9,
+    combinedIncomeCutoff: 55392,
+  },
+} as const;
+
 export const CRA_MINIMUM_TABLE_VERSION = "2026";
 
 export const CRA_MINIMUM_TABLE_2026: Readonly<Record<number, number>> = {

@@ -22,6 +22,10 @@ export function AssumptionsStamp({ view }: { readonly view: ScenarioView }) {
         assumptions.oasClawbackThreshold,
       )}`,
     },
+    {
+      label: copy.gis,
+      value: `${assumptions.gisYear} · ${assumptions.gisVersion}`,
+    },
     { label: copy.engine, value: assumptions.engineVersion },
     { label: copy.schema, value: `v${assumptions.schemaVersion}` },
     { label: copy.today, value: view.today },

@@ -29,7 +29,9 @@ rule, not by calling the engine:
 - `household-tax.proof.test.ts` — per-person returns and the explicit pension
   split, verified against the single-person tax function.
 - `household-drawdown.proof.test.ts` — two owned accounts, household target
-  conservation, and the pension-split path through drawdown.
+  conservation, the pension-split path, and the survivor transition.
+- `gis.proof.test.ts` — single and couple GIS, the income test, the survivor
+  reset, and the capacity solver.
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
   statutory anchors, LIRA unlock caps.
 - `reference/debt.ts` — independent monthly event simulation plus closed-form
@@ -95,6 +97,7 @@ cancellation is not held to an impossible absolute limit.
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
 | Conversion timing | Conversion-year zero minimum, following-year minimum | Conversion-timing mutant |
 | TFSA shield and overflow | Threshold stop, TFSA fill, registered overflow, clawback tax | Shield mutant |
+| GIS | Single, couple-both-OAS, and couple-one-OAS categories; OAS/GIS/TFSA exclusion; maximum and cutoff; survivor reset; non-taxable net | — (covered by GIS proof) |
 | DB pension indexing | Indexing-share closed form and bridge stop | Indexing mutant |
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
 | Debt-funded target phase | Indexed lifestyle target plus the payment made in each calendar year; mid-year payoff; no-step cases; 360-month carry | Full-year payment mutant |

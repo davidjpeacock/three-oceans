@@ -213,6 +213,8 @@ export function getCraMinimumRate(age: number): number {
  * Find the gross withdrawal needed to reach `targetNet`, including tax and the
  * OAS clawback. Forty bisection iterations match the documented solver.
  */
+export type NetAdjustment = (taxableIncome: number) => number;
+
 export function solveGrossNeededForNet(
   baseTaxable: number,
   oasReceived: number,
@@ -222,6 +224,7 @@ export function solveGrossNeededForNet(
   provinceCode: string,
   age: number,
   nonCashTaxableIncome = 0,
+  netAdjustment?: NetAdjustment,
 ): number {
   const baseTax = computeCanadianTaxAndClawback({
     netWorldIncome: baseTaxable,
@@ -231,11 +234,16 @@ export function solveGrossNeededForNet(
     age,
   });
   const currentTotalNet =
-    baseTaxable - nonCashTaxableIncome - baseTax + currentTaxFreeNet;
+    baseTaxable -
+    nonCashTaxableIncome -
+    baseTax +
+    currentTaxFreeNet +
+    (netAdjustment?.(baseTaxable) ?? 0);
   const netGap = targetNet - currentTotalNet;
   if (netGap <= 0.005) return 0;
 
   let low = 0;
+  // Three times the net gap covers the worst-case ~59% GIS phase-out plus tax.
   let high = netGap * 3 + 50000 * (inflationFactor || 1);
   for (let iteration = 0; iteration < 40; iteration += 1) {
     const mid = 0.5 * (low + high);
@@ -248,7 +256,11 @@ export function solveGrossNeededForNet(
       age,
     });
     const testNet =
-      testTaxable - nonCashTaxableIncome - testTax + currentTaxFreeNet;
+      testTaxable -
+      nonCashTaxableIncome -
+      testTax +
+      currentTaxFreeNet +
+      (netAdjustment?.(testTaxable) ?? 0);
     if (testNet < targetNet) {
       low = mid;
     } else {

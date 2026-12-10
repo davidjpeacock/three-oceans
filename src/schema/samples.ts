@@ -518,7 +518,8 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
       assumptions: {
         inflationRate: 0.021,
         horizon: { length: 20, unit: "Years" },
-        desiredAfterTaxIncome: 53000,
+        // GIS closes the original 53k gap; 54k keeps the intended shortfall.
+        desiredAfterTaxIncome: 54000,
       },
       accounts: [
         {

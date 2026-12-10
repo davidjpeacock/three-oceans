@@ -37,6 +37,7 @@ import {
   computeHouseholdTax,
   solveHouseholdGrossNeededForNet,
 } from "./household-tax";
+import { computeGis } from "./gis";
 
 export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
@@ -537,6 +538,7 @@ function buildHouseholdDrawdown(
     dbIncome: number;
     taxableWithdrawals: number;
     taxFreeWithdrawals: number;
+    readonly deceased: boolean;
   };
 
   for (let yearIndex = 0; yearIndex < drawdownYearCount; yearIndex += 1) {
@@ -628,6 +630,7 @@ function buildHouseholdDrawdown(
           dbIncome: 0,
           taxableWithdrawals: 0,
           taxFreeWithdrawals: 0,
+          deceased: isDeceased,
         };
       },
     );
@@ -722,13 +725,15 @@ function buildHouseholdDrawdown(
       0,
     );
     const taxPersons = () =>
-      personStates.map((state) => ({
-        id: state.person.id,
-        age: state.age,
-        netWorldIncome: state.taxableIncome,
-        oasReceived: state.oas,
-        eligiblePensionIncome: state.eligiblePensionIncome,
-      }));
+      personStates
+        .filter((state) => !state.deceased)
+        .map((state) => ({
+          id: state.person.id,
+          age: state.age,
+          netWorldIncome: state.taxableIncome,
+          oasReceived: state.oas,
+          eligiblePensionIncome: state.eligiblePensionIncome,
+        }));
 
     if (indexedTargetIncome > 0) {
       DRAW_GROUPS.forEach((targetGroup) => {
@@ -761,6 +766,7 @@ function buildHouseholdDrawdown(
             ...yearSplitOption,
             eligibleWithdrawal,
             nonCashTaxableIncome: homeTaxableIncome,
+            includeGis: true,
           });
           const withdrawalAmount = Math.min(
             availableRoom,
@@ -780,19 +786,16 @@ function buildHouseholdDrawdown(
     if (indexedTargetIncome > 0) {
       states.forEach((state) => {
         if (state.account.type !== "TFSA") return;
-        const currentTax = computeHouseholdTax({
+        const currentTaxResult = computeHouseholdTax({
           persons: taxPersons(),
           inflationFactor,
           provinceCode: householdProvince(scenario),
           ...yearSplitOption,
-        }).totalTax;
+          includeGis: true,
+        });
         const currentNet =
-          personStates.reduce(
-            (sum, entry) => sum + entry.taxableIncome,
-            0,
-          ) -
-          homeTaxableIncome -
-          currentTax +
+          currentTaxResult.totalNetIncome -
+          homeTaxableIncome +
           tfsaTotalWithdrawal;
         const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
         const withdrawalAmount = Math.min(
@@ -830,6 +833,7 @@ function buildHouseholdDrawdown(
             ...yearSplitOption,
             eligibleWithdrawal,
             nonCashTaxableIncome: homeTaxableIncome,
+            includeGis: true,
           });
           const withdrawalAmount = Math.min(availableOverflow, grossNeeded);
           state.overflowDraw = withdrawalAmount;
@@ -981,17 +985,24 @@ function buildHouseholdDrawdown(
       rrspDrawTotal +
       unlockedLiraDrawTotal +
       tfsaTotalWithdrawal;
-    const totalGross =
-      portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
     const taxResult = computeHouseholdTax({
       persons: taxPersons(),
       inflationFactor,
       provinceCode: householdProvince(scenario),
       ...yearSplitOption,
+      includeGis: true,
     });
+    const totalGis = taxResult.totalGis;
+    const totalGross =
+      portfolioWithdrawal +
+      totalGovernmentBenefits +
+      totalDbPension +
+      totalGis;
     const estimatedTax = taxResult.totalTax;
     const netIncome = totalGross - estimatedTax;
 
+    values["gov.gis"] = totalGis;
+    values["gov.total"] = totalGovernmentBenefits + totalGis;
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
     values["summary.totalGross"] = totalGross;
     values["summary.tax"] = estimatedTax;
@@ -1000,10 +1011,11 @@ function buildHouseholdDrawdown(
     if (personStates.length > 1) {
       values["timeline.age.person2"] = personStates[1]?.age ?? 0;
       personStates.forEach((state, index) => {
-        const personTax =
-          taxResult.persons.find(
-            (entry) => entry.id === state.person.id,
-          )?.tax ?? 0;
+        const personResult = taxResult.persons.find(
+          (entry) => entry.id === state.person.id,
+        );
+        const personTax = personResult?.tax ?? 0;
+        const personGis = personResult?.gis ?? 0;
         const personGross =
           state.cpp +
           state.oas +
@@ -1013,10 +1025,11 @@ function buildHouseholdDrawdown(
         values[`person.${index + 1}.cpp`] = state.cpp;
         values[`person.${index + 1}.oas`] = state.oas;
         values[`person.${index + 1}.tax`] = personTax;
-        values[`person.${index + 1}.netIncome`] = personGross - personTax;
+        values[`person.${index + 1}.netIncome`] =
+          personGross + personGis - personTax;
       });
     }
-    values["series.government"] = totalGovernmentBenefits;
+    values["series.government"] = totalGovernmentBenefits + totalGis;
     if (hasDbPensions) {
       values["series.dbPension"] = totalDbPension;
     }
@@ -1210,6 +1223,18 @@ export function buildDrawdown(
     const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
 
     const turnedAge = turnedAgeForYear(birthDate, age);
+    const gisAt = (taxable: number): number =>
+      computeGis(
+        [
+          {
+            id: person.id,
+            age,
+            oasReceived: oasBenefit,
+            netWorldIncome: taxable,
+          },
+        ],
+        inflationFactor,
+      ).total;
     const states = accounts.map((account, index) =>
       accountState(
         account,
@@ -1254,6 +1279,7 @@ export function buildDrawdown(
             householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
+            gisAt,
           );
           const withdrawalAmount = Math.min(
             availableRoom,
@@ -1281,7 +1307,8 @@ export function buildDrawdown(
           taxableIncome -
           homeTaxableIncome -
           currentTax +
-          tfsaTotalWithdrawal;
+          tfsaTotalWithdrawal +
+          gisAt(taxableIncome);
         const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
         const withdrawalAmount = Math.min(
           state.startingBalance,
@@ -1311,6 +1338,7 @@ export function buildDrawdown(
             householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
+            gisAt,
           );
           const withdrawalAmount = Math.min(
             availableOverflow,
@@ -1430,8 +1458,12 @@ export function buildDrawdown(
       rrspDrawTotal +
       unlockedLiraDrawTotal +
       tfsaTotalWithdrawal;
+    const gisBenefit = gisAt(taxableIncome);
     const totalGross =
-      portfolioWithdrawal + totalGovernmentBenefits + totalDbPension;
+      portfolioWithdrawal +
+      totalGovernmentBenefits +
+      totalDbPension +
+      gisBenefit;
     const estimatedTax = computeCanadianTaxAndClawback({
       netWorldIncome: taxableIncome,
       oasReceived: oasBenefit,
@@ -1441,13 +1473,15 @@ export function buildDrawdown(
     });
     const netIncome = totalGross - estimatedTax;
 
+    values["gov.gis"] = gisBenefit;
+    values["gov.total"] = totalGovernmentBenefits + gisBenefit;
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
     values["summary.totalGross"] = totalGross;
     values["summary.tax"] = estimatedTax;
     values["summary.netIncome"] = netIncome;
     values["summary.totalEndBalance"] = totalEndingBalance;
 
-    values["series.government"] = totalGovernmentBenefits;
+    values["series.government"] = totalGovernmentBenefits + gisBenefit;
     if (hasDbPensions) {
       values["series.dbPension"] = totalDbPension;
     }

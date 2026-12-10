@@ -1,3 +1,4 @@
+import { computeGis } from "./gis";
 import { computeCanadianTaxAndClawback } from "./tax";
 
 /**
@@ -25,12 +26,15 @@ export type HouseholdTaxInput = {
   readonly inflationFactor: number;
   readonly provinceCode: string;
   readonly split?: PensionSplit | null;
+  /** Include non-taxable GIS in each person's after-tax net income. */
+  readonly includeGis?: boolean;
 };
 
 export type HouseholdTaxPersonResult = {
   readonly id: string;
   readonly tax: number;
   readonly netIncome: number;
+  readonly gis: number;
   readonly splitReceived: number;
   readonly splitTransferred: number;
 };
@@ -39,6 +43,7 @@ export type HouseholdTaxResult = {
   readonly persons: readonly HouseholdTaxPersonResult[];
   readonly totalTax: number;
   readonly totalNetIncome: number;
+  readonly totalGis: number;
   readonly splitTransferred: number;
 };
 
@@ -62,6 +67,7 @@ export type HouseholdGrossUpInput = {
   readonly split?: PensionSplit | null;
   readonly eligibleWithdrawal: boolean;
   readonly nonCashTaxableIncome?: number;
+  readonly includeGis?: boolean;
 };
 
 /**
@@ -84,6 +90,7 @@ export function solveHouseholdGrossNeededForNet(
     split,
     eligibleWithdrawal,
     nonCashTaxableIncome = 0,
+    includeGis = false,
   } = input;
   const owner = persons.find((person) => person.id === ownerId);
   if (!owner) throw new Error("The withdrawal owner is not in the household.");
@@ -107,6 +114,7 @@ export function solveHouseholdGrossNeededForNet(
         inflationFactor,
         provinceCode,
         ...(split ? { split } : {}),
+        includeGis,
       }).totalNetIncome -
       nonCashTaxableIncome +
       taxFreeNet
@@ -131,7 +139,13 @@ export function solveHouseholdGrossNeededForNet(
 export function computeHouseholdTax(
   input: HouseholdTaxInput,
 ): HouseholdTaxResult {
-  const { persons, inflationFactor, provinceCode, split } = input;
+  const {
+    persons,
+    inflationFactor,
+    provinceCode,
+    split,
+    includeGis = false,
+  } = input;
   if (persons.length === 0) {
     throw new Error("A household must contain at least one person.");
   }
@@ -152,28 +166,53 @@ export function computeHouseholdTax(
     transfer = Math.max(0, from.eligiblePensionIncome) * split.percent;
   }
 
-  const results = persons.map((person) => {
+  const adjustedIncomes = persons.map((person) => {
     const splitTransferred =
       split && person.id === split.fromPersonId ? transfer : 0;
     const splitReceived =
       split && person.id === split.toPersonId ? transfer : 0;
-    const adjustedIncome = Math.max(
-      0,
-      person.netWorldIncome - splitTransferred + splitReceived,
-    );
-    const tax = computeCanadianTaxAndClawback({
-      netWorldIncome: adjustedIncome,
-      oasReceived: person.oasReceived,
-      inflationFactor,
-      provinceCode,
-      age: person.age,
-    });
     return {
-      id: person.id,
-      tax,
-      netIncome: adjustedIncome - tax,
+      person,
       splitReceived,
       splitTransferred,
+      adjustedIncome: Math.max(
+        0,
+        person.netWorldIncome - splitTransferred + splitReceived,
+      ),
+    };
+  });
+
+  const gisResult = includeGis
+    ? computeGis(
+        adjustedIncomes.map((entry) => ({
+          id: entry.person.id,
+          age: entry.person.age,
+          oasReceived: entry.person.oasReceived,
+          netWorldIncome: entry.adjustedIncome,
+        })),
+        inflationFactor,
+      )
+    : null;
+  const gisById = new Map(
+    gisResult?.persons.map((person) => [person.id, person.gis]) ?? [],
+  );
+
+  const results = adjustedIncomes.map((entry) => {
+    const tax = computeCanadianTaxAndClawback({
+      netWorldIncome: entry.adjustedIncome,
+      oasReceived: entry.person.oasReceived,
+      inflationFactor,
+      provinceCode,
+      age: entry.person.age,
+    });
+    const gis = gisById.get(entry.person.id) ?? 0;
+    return {
+      id: entry.person.id,
+      tax,
+      netIncome: entry.adjustedIncome - tax + gis,
+      gis,
+      splitReceived: entry.splitReceived,
+      splitTransferred: entry.splitTransferred,
     };
   });
 
@@ -181,6 +220,7 @@ export function computeHouseholdTax(
     persons: results,
     totalTax: results.reduce((sum, person) => sum + person.tax, 0),
     totalNetIncome: results.reduce((sum, person) => sum + person.netIncome, 0),
+    totalGis: results.reduce((sum, person) => sum + person.gis, 0),
     splitTransferred: transfer,
   };
 }
