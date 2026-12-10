@@ -14,6 +14,7 @@ const loanArbitrary = fc
       balance: fc.integer({ min: 1, max: 100000 }),
       minPayment: fc.integer({ min: 0, max: 2000 }),
       rate: fc.integer({ min: 0, max: 3000 }).map((value) => value / 10000),
+      recycleFreedPayment: fc.boolean(),
     }),
     { minLength: 1, maxLength: 4 },
   )
@@ -28,6 +29,7 @@ const loanArbitrary = fc
 
 const strategy = fc.constantFrom("Avalanche", "Snowball");
 const topUp = fc.integer({ min: 0, max: 2000 });
+const recycling = fc.boolean();
 const lumps = fc.array(
   fc.record({
     id: fc.string({ minLength: 1, maxLength: 8 }),
@@ -46,13 +48,15 @@ describe("debt property invariants", () => {
         strategy,
         topUp,
         lumps,
-        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             lumpSums,
             TODAY,
+            recycleFreedPayments,
           );
           const initialBalance = sum(loans.map((loan) => loan.balance));
           let previousRemaining = initialBalance;
@@ -104,13 +108,15 @@ describe("debt property invariants", () => {
         strategy,
         topUp,
         lumps,
-        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             lumpSums,
             TODAY,
+            recycleFreedPayments,
           );
           const cumulativeByLoan = new Map<string, number>();
 
@@ -148,7 +154,8 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        (loans, selectedStrategy, monthlyTopUp) => {
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
           const zeroRateLoans = loans.map((loan) => ({ ...loan, rate: 0 }));
           const result = simulateDebtPayoff(
             zeroRateLoans,
@@ -156,6 +163,7 @@ describe("debt property invariants", () => {
             monthlyTopUp,
             [],
             TODAY,
+            recycleFreedPayments,
           );
           return (
             result.totalInterestPaid === 0 &&
@@ -172,13 +180,15 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        (loans, selectedStrategy, monthlyTopUp) => {
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             [],
             TODAY,
+            recycleFreedPayments,
           );
           let previous = sum(loans.map((loan) => loan.balance));
           for (const row of result.rows) {
@@ -189,6 +199,110 @@ describe("debt property invariants", () => {
               return false;
             }
             previous = row.remainingDebt;
+          }
+          return true;
+        },
+      ),
+    );
+  });
+
+  it("never increases the monthly budget", () => {
+    runProperty(
+      fc.property(
+        loanArbitrary,
+        strategy,
+        topUp,
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+          const result = simulateDebtPayoff(
+            loans,
+            selectedStrategy,
+            monthlyTopUp,
+            [],
+            TODAY,
+            recycleFreedPayments,
+          );
+          let previous = result.rows[0]?.budget ?? 0;
+          for (const row of result.rows) {
+            if (row.budget > previous + 1e-9) return false;
+            previous = row.budget;
+          }
+          return result.finalBudget <= previous + 1e-9;
+        },
+      ),
+    );
+  });
+
+  it("never pays more than the month's budget and general lump sums", () => {
+    runProperty(
+      fc.property(
+        loanArbitrary,
+        strategy,
+        topUp,
+        lumps,
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
+          const result = simulateDebtPayoff(
+            loans,
+            selectedStrategy,
+            monthlyTopUp,
+            lumpSums,
+            TODAY,
+            recycleFreedPayments,
+          );
+          const windfallsByYm = new Map<string, number>();
+          for (const entry of lumpSums) {
+            const ym = entry.date.slice(0, 7);
+            windfallsByYm.set(
+              ym,
+              (windfallsByYm.get(ym) ?? 0) + Math.max(0, entry.amount),
+            );
+          }
+          return result.rows.every(
+            (row) =>
+              row.totalPayment <=
+              row.budget + (windfallsByYm.get(row.ym) ?? 0) + 1e-6,
+          );
+        },
+      ),
+    );
+  });
+
+  it("pays every active loan at least its capped minimum", () => {
+    runProperty(
+      fc.property(
+        loanArbitrary,
+        strategy,
+        topUp,
+        recycling,
+        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+          const result = simulateDebtPayoff(
+            loans,
+            selectedStrategy,
+            monthlyTopUp,
+            [],
+            TODAY,
+            recycleFreedPayments,
+          );
+          const balances = new Map(loans.map((loan) => [loan.id, loan.balance]));
+          const minimums = new Map(
+            loans.map((loan) => [loan.id, loan.minPayment]),
+          );
+
+          for (const row of result.rows) {
+            for (const payment of row.perLoan) {
+              const start = balances.get(payment.loanId) ?? 0;
+              if (start <= 0.005) continue;
+              const minimum = minimums.get(payment.loanId) ?? 0;
+              const due = Math.min(
+                start + payment.interestPaid,
+                minimum,
+              );
+              if (payment.paid < due - 1e-6) return false;
+            }
+            for (const payment of row.perLoan) {
+              balances.set(payment.loanId, payment.endBalance);
+            }
           }
           return true;
         },

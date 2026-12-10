@@ -101,6 +101,23 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       });
     };
 
+    const withDebtRecycling = (value: unknown): unknown => {
+      if (!isRecord(value)) return value;
+      return {
+        ...value,
+        ...(value["recycleFreedPayments"] === undefined
+          ? { recycleFreedPayments: true }
+          : {}),
+        loans: Array.isArray(value["loans"])
+          ? value["loans"].map((loan) =>
+              isRecord(loan) && loan["recycleFreedPayment"] === undefined
+                ? { ...loan, recycleFreedPayment: true }
+                : loan,
+            )
+          : value["loans"],
+      };
+    };
+
     const withPensionDefaults = (value: unknown): unknown => {
       if (!Array.isArray(value)) return value;
       return value.map((item) =>
@@ -142,6 +159,7 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       },
       assumptions: cleanedAssumptions,
       accounts: withOwner(input["accounts"]),
+      debts: withDebtRecycling(input["debts"]),
       pensions: withPensionDefaults(input["pensions"]),
     };
     delete next["you"];

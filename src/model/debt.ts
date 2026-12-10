@@ -20,6 +20,7 @@ export type DebtLoan = {
   balance: number;
   readonly minPayment: number;
   readonly rate: number;
+  readonly recycleFreedPayment: boolean;
   totalInterestPaid: number;
 };
 
@@ -33,6 +34,8 @@ export type DebtLoanPayment = {
 
 export type DebtSimulationRow = {
   readonly ym: string;
+  /** Budget available at the start of the month, before dated lump sums. */
+  readonly budget: number;
   readonly perLoan: readonly DebtLoanPayment[];
   readonly totalPayment: number;
   readonly totalPrincipal: number;
@@ -65,6 +68,8 @@ export type DebtSimulation = {
   readonly totalMin: number;
   readonly topUp: number;
   readonly effectiveBudget: number;
+  /** Budget for the month after the last simulated row. */
+  readonly finalBudget: number;
   readonly validEntries: readonly DebtValidEntry[];
   readonly unappliedEntries: readonly DebtUnappliedEntry[];
   readonly totalWindfallScheduled: number;
@@ -142,6 +147,7 @@ export function simulateDebtPayoff(
   monthlyTopUp: number,
   lumpSums: readonly DebtLumpSum[],
   today: string,
+  recycleFreedPayments: boolean,
 ): DebtSimulation {
   const loans = sortLoans(
     inputLoans
@@ -153,6 +159,7 @@ export function simulateDebtPayoff(
         balance: loan.balance,
         minPayment: loan.minPayment,
         rate: loan.rate,
+        recycleFreedPayment: loan.recycleFreedPayment,
         totalInterestPaid: 0,
       })),
     strategy,
@@ -161,6 +168,7 @@ export function simulateDebtPayoff(
   const totalMin = loans.reduce((sum, loan) => sum + loan.minPayment, 0);
   const topUp = Math.max(0, monthlyTopUp);
   const effectiveBudget = totalMin + topUp;
+  let budget = effectiveBudget;
 
   const lumpEntriesByYm = new Map<
     string,
@@ -214,9 +222,11 @@ export function simulateDebtPayoff(
       }
     });
 
-    let pool = effectiveBudget + generalWindfall;
+    let pool = budget + generalWindfall;
     const interest = new Array<number>(loans.length).fill(0);
     const payments = new Array<number>(loans.length).fill(0);
+    const monthBudget = budget;
+    const startBalances = balances.slice();
 
     for (let index = 0; index < loans.length; index += 1) {
       const loan = loans[index];
@@ -287,6 +297,21 @@ export function simulateDebtPayoff(
       firstPass = false;
     }
 
+    // An exempt loan leaves the budget from the following month. Recyclable
+    // loans keep it, and the default path never touches the accumulator, so
+    // existing plans keep their exact arithmetic.
+    for (let index = 0; index < loans.length; index += 1) {
+      const loan = loans[index];
+      if (
+        loan &&
+        (startBalances[index] ?? 0) > 0.005 &&
+        (balances[index] ?? 0) <= 0.005 &&
+        (!recycleFreedPayments || !loan.recycleFreedPayment)
+      ) {
+        budget = Math.max(0, budget - loan.minPayment);
+      }
+    }
+
     let monthPaymentSum = 0;
     let monthPrincipalSum = 0;
     let monthInterestSum = 0;
@@ -318,6 +343,7 @@ export function simulateDebtPayoff(
 
     rows.push({
       ym,
+      budget: monthBudget,
       perLoan,
       totalPayment: monthPaymentSum,
       totalPrincipal: monthPrincipalSum,
@@ -376,6 +402,7 @@ export function simulateDebtPayoff(
     totalMin,
     topUp,
     effectiveBudget,
+    finalBudget: budget,
     validEntries: entriesWithStatus,
     unappliedEntries,
     totalWindfallScheduled,
@@ -394,8 +421,8 @@ export function simulateDebtPayoff(
  * only the payments made in that calendar year.
  *
  * The simulation stops at 360 months. When debt remains at that cap, carry the
- * configured monthly budget forward so a long plan never shows a false step
- * down while the balance is still outstanding.
+ * current monthly budget forward so a long plan never shows a false step down
+ * while the balance is still outstanding.
  */
 export function annualDebtPayments(
   scenario: Scenario,
@@ -411,6 +438,7 @@ export function annualDebtPayments(
     Math.max(0, scenario.debts.monthlyTopUp),
     scenario.debts.lumpSums,
     today,
+    scenario.debts.recycleFreedPayments,
   );
 
   const add = (year: number, amount: number) => {
@@ -428,10 +456,10 @@ export function annualDebtPayments(
     const lastMonth = Number(lastRow.ym.slice(5, 7));
     const remainingMonths = 12 - lastMonth;
     if (remainingMonths > 0) {
-      add(lastYear, sim.effectiveBudget * remainingMonths);
+      add(lastYear, sim.finalBudget * remainingMonths);
     }
     for (let year = lastYear + 1; year <= endYear; year += 1) {
-      add(year, sim.effectiveBudget * 12);
+      add(year, sim.finalBudget * 12);
     }
   }
 
@@ -608,7 +636,7 @@ function buildRolloverPlan(
     return empty;
   }
 
-  const freedMonthlyPool = sim.totalMin + sim.topUp;
+  const freedMonthlyPool = sim.finalBudget;
   if (freedMonthlyPool <= 0 || sim.rows.length === 0) return empty;
 
   let paidOffMonthIdx = -1;
@@ -694,8 +722,16 @@ export function buildDebtModel(
     monthlyTopUp,
     lumpSums,
     today,
+    scenario.debts.recycleFreedPayments,
   );
-  const baselineSim = simulateDebtPayoff(loans, strategy, 0, [], today);
+  const baselineSim = simulateDebtPayoff(
+    loans,
+    strategy,
+    0,
+    [],
+    today,
+    scenario.debts.recycleFreedPayments,
+  );
   const rollover = buildRolloverPlan(scenario, today, sim, loans);
 
   const interestSaved = Math.max(
@@ -706,7 +742,7 @@ export function buildDebtModel(
     0,
     baselineSim.monthsToPayoff - sim.monthsToPayoff,
   );
-  const freedMonthlyPool = sim.totalMin + sim.topUp;
+  const freedMonthlyPool = sim.finalBudget;
 
   let paidOffMonthIdx = -1;
   for (let index = 0; index < sim.rows.length; index += 1) {

@@ -355,6 +355,7 @@ describe("ResultsView", () => {
             balance: 12000,
             minPayment: 250,
             rate: 0.1999,
+            recycleFreedPayment: true,
           },
         ],
       },
