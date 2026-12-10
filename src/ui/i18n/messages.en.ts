@@ -154,7 +154,7 @@ export const en = {
       "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
-      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, GIS, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
@@ -166,7 +166,7 @@ export const en = {
       "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, and per-account conversion settings are not modelled.",
       "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
       "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion. LIF maximum schedules and CRA factors use fixed tables; verify them against the applicable jurisdiction.",
-      "GIS, provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
+      "Provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. GIS uses one linear phase-out; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
       "Returns and inflation are fixed assumptions: one nominal annual return per account and one inflation rate. There is no market volatility, sequence-of-returns risk, account fee, variable rate, new borrowing, or change to minimum payments.",
       "The capacity report is deterministic and assumption-driven. It names no product, provider, or vehicle allocation, and it is not financial, tax, or legal advice.",
     ],
@@ -270,7 +270,7 @@ export const en = {
       {
         term: "GIS",
         definition:
-          "The Guaranteed Income Supplement for low-income seniors. It is not modelled; add any expected amount to the income target if you want to include it.",
+          "A non-taxable federal benefit for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income excluding OAS and GIS; TFSA withdrawals do not count.",
       },
       {
         term: "OAS clawback",
@@ -1032,6 +1032,7 @@ export const en = {
       taxRules: "Tax rules",
       craMinimums: "CRA minimums",
       oasClawback: "OAS clawback",
+      gis: "GIS",
       engine: "Engine",
       schema: "Schema",
       today: "Today",

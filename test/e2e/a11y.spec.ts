@@ -42,6 +42,17 @@ test("results view, chart tables, and expanded dialogs pass axe", async ({
   }
 });
 
+test("the GIS results pass axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /TFSA-only saver/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "TFSA-only saver" }),
+  ).toBeVisible();
+
+  await expectNoViolations(page);
+});
+
 test("the plan replacement confirmation passes axe", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();

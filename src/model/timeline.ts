@@ -10,6 +10,7 @@ import { parseLocalDate } from "./parse";
 import { ageOnJanuaryFirst } from "./dates";
 import {
   CRA_MINIMUM_TABLE_VERSION,
+  GIS_2026,
   OAS_CLAWBACK_2026,
   TAX_CONFIG_2026,
 } from "./tax-config";
@@ -70,6 +71,8 @@ export type TimelineAssumptions = {
   readonly craMinimumTableVersion: string;
   readonly oasClawbackThresholdYear: number;
   readonly oasClawbackThreshold: number;
+  readonly gisYear: number;
+  readonly gisVersion: string;
   readonly engineVersion: string;
   readonly schemaVersion: number;
 };
@@ -478,6 +481,8 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
       craMinimumTableVersion: CRA_MINIMUM_TABLE_VERSION,
       oasClawbackThresholdYear: OAS_CLAWBACK_2026.year,
       oasClawbackThreshold: OAS_CLAWBACK_2026.threshold,
+      gisYear: GIS_2026.year,
+      gisVersion: GIS_2026.version,
       engineVersion: ENGINE_VERSION,
       schemaVersion: scenario.schemaVersion,
     },

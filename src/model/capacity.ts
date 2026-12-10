@@ -244,9 +244,20 @@ function solveSustainableIncome(
     firstYear,
     drawdown.baseCalendarYear,
   );
+  // Benefits are highest at a zero target because GIS tapers with income.
+  // Using that benefit level keeps the upper bound infeasible when GIS is in
+  // the model.
+  const zeroTarget = drawdownAt(
+    scenario,
+    today,
+    projection,
+    0,
+    debtPayments,
+    home,
+  );
   const firstBenefits =
-    numeric(firstRow?.values["gov.total"]) +
-    numeric(firstRow?.values["pension.total"]);
+    numeric(zeroTarget.rows[0]?.values["gov.total"]) +
+    numeric(zeroTarget.rows[0]?.values["pension.total"]);
   const upper =
     (totalDrawdownBalance(drawdown) + firstBenefits) / firstFactor +
     CAPACITY_SOLVER.moneyPrecision;

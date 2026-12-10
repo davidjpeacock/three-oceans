@@ -117,6 +117,7 @@ export const fr: Messages = {
       "summary.totalEndBalance": "Portefeuille restant",
       "gov.cpp": "RPC/RRQ",
       "gov.oas": "SV",
+      "gov.gis": "SRG",
       "gov.total": "Prestations gouvernementales",
       "person.1.cpp": "Votre RPC/RRQ",
       "person.1.oas": "Votre SV",
@@ -249,7 +250,7 @@ export const fr: Messages = {
       "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
-      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension, SRG et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
@@ -261,7 +262,7 @@ export const fr: Messages = {
       "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits et les conversions par compte ne sont pas modélisés.",
       "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
       "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année. Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
-      "Le SRG, les suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
+      "Les suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Le SRG utilise une seule réduction linéaire ; la phase de supplément distincte, l'exonération de revenu d'emploi, l'Allocation et le test fondé sur le revenu de l'année précédente ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
       "Les rendements et l'inflation sont des hypothèses fixes : un rendement annuel nominal par compte et un taux d'inflation. Il n'y a ni volatilité des marchés, ni risque de séquence des rendements, ni frais de compte, ni taux variable, ni nouvel emprunt, ni changement des paiements minimums.",
       "Le rapport de capacité est déterministe et fondé sur des hypothèses. Il ne nomme aucun produit, fournisseur ni répartition de véhicules, et ne constitue pas un conseil financier, fiscal ou juridique.",
     ],
@@ -365,7 +366,7 @@ export const fr: Messages = {
       {
         term: "SRG",
         definition:
-          "Le Supplément de revenu garanti pour les personnes âgées à faible revenu. Il n'est pas modélisé ; ajoutez un montant prévu à la cible de revenu si vous voulez l'inclure.",
+          "Une prestation fédérale non imposable pour les personnes âgées à faible revenu qui reçoivent la SV. Modélisée aux taux pour une personne, pour un couple dont les deux reçoivent la SV et pour un couple dont une seule personne la reçoit, selon le revenu de l'année courante excluant la SV et le SRG ; les retraits CELI ne comptent pas.",
       },
       {
         term: "Récupération de la SV",
@@ -700,6 +701,7 @@ export const fr: Messages = {
       taxRules: "Règles d'imposition",
       craMinimums: "Minimums de l'ARC",
       oasClawback: "Récupération de la SV",
+      gis: "SRG",
       engine: "Moteur",
       schema: "Schéma",
       today: "Aujourd'hui",

@@ -278,7 +278,8 @@ describe("sample scenarios", () => {
     const report = buildCapacityReport(sample.scenario, TODAY);
     expect(report?.meetsTarget).toBe(false);
     expect(report?.shortfalls.length).toBeGreaterThan(0);
-    expect(report?.firstShortfall?.age).toBe(84);
+    // GIS delays the first shortfall from the pre-GIS age 84.
+    expect(report?.firstShortfall?.age).toBe(86);
   });
 
   it("opens the already-retired sample from today's balances", () => {

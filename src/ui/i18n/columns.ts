@@ -35,6 +35,7 @@ export const COLUMN_MESSAGES_EN = {
     "summary.totalEndBalance": "Remaining portfolio",
     "gov.cpp": "CPP/QPP",
     "gov.oas": "OAS",
+    "gov.gis": "GIS",
     "gov.total": "Government benefits",
     "person.1.cpp": "Your CPP/QPP",
     "person.1.oas": "Your OAS",

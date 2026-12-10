@@ -42,6 +42,7 @@ export type CoreColumnKey =
   | "summary.totalEndBalance"
   | "gov.cpp"
   | "gov.oas"
+  | "gov.gis"
   | "gov.total"
   | "person.1.cpp"
   | "person.1.oas"
@@ -354,6 +355,15 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
   },
   {
     id: "gov.oas",
+    group: "government",
+    section: "drawdown",
+    format: "money",
+    mobile: 2,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "gov.gis",
     group: "government",
     section: "drawdown",
     format: "money",

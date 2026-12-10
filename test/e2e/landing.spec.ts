@@ -683,6 +683,16 @@ test("shows the survivor transition for a couple with different plan ends", asyn
   ).toBeVisible();
 });
 
+test("shows GIS for a low-income sample", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /TFSA-only saver/ }).click();
+
+  await expect(
+    page.getByRole("columnheader", { name: "GIS", exact: true }).first(),
+  ).toBeVisible();
+});
+
 test("opens the staggered couple sample", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();
