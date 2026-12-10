@@ -500,6 +500,29 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("clears a spousal contributor when the partner is removed", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRSP" },
+    });
+    fireEvent.change(screen.getByLabelText("Contributor"), {
+      target: { value: "person_2" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove partner" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Remove the partner?",
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Remove partner" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+
+    expect(screen.getByLabelText("Contributor")).toHaveValue("");
+  });
+
   it("blocks removing a partner who owns an account", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);
     fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
