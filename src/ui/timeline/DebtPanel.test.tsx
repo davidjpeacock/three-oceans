@@ -34,8 +34,22 @@ function duplicateNameScenario(): Scenario {
     debts: {
       ...base.debts,
       loans: [
-        { id: "l_a", name: "Visa", balance: 4000, minPayment: 100, rate: 0.2 },
-        { id: "l_b", name: "Visa", balance: 800, minPayment: 50, rate: 0.05 },
+        {
+          id: "l_a",
+          name: "Visa",
+          balance: 4000,
+          minPayment: 100,
+          rate: 0.2,
+          recycleFreedPayment: true,
+        },
+        {
+          id: "l_b",
+          name: "Visa",
+          balance: 800,
+          minPayment: 50,
+          rate: 0.05,
+          recycleFreedPayment: true,
+        },
       ],
       monthlyTopUp: 300,
     },
@@ -60,6 +74,7 @@ function singleLoanScenario(): Scenario {
           balance: 6000,
           minPayment: 180,
           rate: 0.07,
+          recycleFreedPayment: true,
         },
       ],
       monthlyTopUp: 300,

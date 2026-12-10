@@ -35,6 +35,7 @@ function referencePaymentsByYear(
     scenario.debts.monthlyTopUp,
     scenario.debts.lumpSums,
     TODAY,
+    scenario.debts.recycleFreedPayments,
   );
   const byYear = new Map<number, number>();
   reference.rows.forEach((row) => {
