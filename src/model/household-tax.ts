@@ -66,6 +66,16 @@ export type HouseholdGrossUpInput = {
   readonly provinceCode: string;
   readonly split?: PensionSplit | null;
   readonly eligibleWithdrawal: boolean;
+  /**
+   * Optional spousal attribution: the first `room` dollars of the withdrawal
+   * are reported by the contributor instead of the owner. `eligible` applies
+   * to the attributed share only.
+   */
+  readonly attribution?: {
+    readonly contributorId: string;
+    readonly room: number;
+    readonly eligible: boolean;
+  };
   readonly nonCashTaxableIncome?: number;
   readonly includeGis?: boolean;
 };
@@ -74,7 +84,8 @@ export type HouseholdGrossUpInput = {
  * Find the gross withdrawal from one person's account that brings the household
  * after-tax income to `targetNet`, holding every other income fixed. The
  * withdrawal is added to the owner's income, and to eligible pension income
- * when the source qualifies for pension splitting.
+ * when the source qualifies for pension splitting. When an attribution block is
+ * supplied, the first `room` dollars go to the contributor's return instead.
  */
 export function solveHouseholdGrossNeededForNet(
   input: HouseholdGrossUpInput,
@@ -89,25 +100,46 @@ export function solveHouseholdGrossNeededForNet(
     provinceCode,
     split,
     eligibleWithdrawal,
+    attribution,
     nonCashTaxableIncome = 0,
     includeGis = false,
   } = input;
   const owner = persons.find((person) => person.id === ownerId);
   if (!owner) throw new Error("The withdrawal owner is not in the household.");
   if (availableRoom <= 0) return 0;
+  const attributedTo =
+    attribution && attribution.contributorId !== ownerId
+      ? attribution
+      : null;
+  if (
+    attributedTo &&
+    !persons.some((person) => person.id === attributedTo.contributorId)
+  ) {
+    throw new Error("The withdrawal contributor is not in the household.");
+  }
 
   const netAt = (withdrawal: number): number => {
-    const adjusted = persons.map((person) =>
-      person.id === ownerId
-        ? {
-            ...person,
-            netWorldIncome: person.netWorldIncome + withdrawal,
-            eligiblePensionIncome:
-              person.eligiblePensionIncome +
-              (eligibleWithdrawal ? withdrawal : 0),
-          }
-        : person,
-    );
+    const attributed = attributedTo
+      ? Math.min(Math.max(0, attributedTo.room), withdrawal)
+      : 0;
+    const own = withdrawal - attributed;
+    const adjusted = persons.map((person) => {
+      const ownShare = person.id === ownerId ? own : 0;
+      const attributedShare =
+        attributedTo && person.id === attributedTo.contributorId
+          ? attributed
+          : 0;
+      if (ownShare === 0 && attributedShare === 0) return person;
+      return {
+        ...person,
+        netWorldIncome:
+          person.netWorldIncome + ownShare + attributedShare,
+        eligiblePensionIncome:
+          person.eligiblePensionIncome +
+          (eligibleWithdrawal ? ownShare : 0) +
+          (attributedTo?.eligible ? attributedShare : 0),
+      };
+    });
     return (
       computeHouseholdTax({
         persons: adjusted,

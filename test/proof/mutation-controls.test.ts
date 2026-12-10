@@ -22,6 +22,10 @@ import { buildColumnRegistry } from "../../src/model/columns";
 import { buildTimeline } from "../../src/model/timeline";
 import { liraUnlockCapFor } from "../../src/model/tax-config";
 import {
+  consumeContribution,
+  contributionRoom,
+} from "../../src/model/spousal";
+import {
   bracketTax,
   referenceMarginalRate,
   referenceSolveGrossNeededForNet,
@@ -486,6 +490,88 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "spousal-owner-instead-of-contributor",
+    rule: "spousal attribution goes to the contributor",
+    check: (mutate) => {
+      const history = new Map([[2026, 100]]);
+      const actual = consumeContribution(history, 2026, 100);
+      assertProofClose(actual, mutate ? 0 : 100, "contributor routing");
+    },
+  },
+  {
+    id: "spousal-no-cap",
+    rule: "spousal attribution cap",
+    check: (mutate) => {
+      const history = new Map([[2026, 50]]);
+      const actual = consumeContribution(history, 2026, 100);
+      assertProofClose(actual, mutate ? 100 : 50, "attribution cap");
+    },
+  },
+  {
+    id: "spousal-window-off-by-one",
+    rule: "three-year attribution window",
+    check: (mutate) => {
+      const history = new Map([
+        [2024, 100],
+        [2025, 100],
+        [2026, 100],
+      ]);
+      const actual = contributionRoom(history, 2026);
+      assertProofClose(actual, mutate ? 200 : 300, "window membership");
+    },
+  },
+  {
+    id: "spousal-reset-on-conversion",
+    rule: "attribution ledger follows RRSP to RRIF conversion",
+    check: (mutate) => {
+      const base = baseScenario({
+        birthDate: "1970-06-15",
+        planStartAge: 64,
+        planEndAge: 70,
+        rrspConversionAge: 65,
+        desiredAfterTaxIncome: 0,
+        inflationRate: 0,
+        accounts: [
+          account("a_1", "RRSP", {
+            owner: "person_1",
+            contributor: "person_2",
+            startBalance: 500_000,
+            monthlyContribution: 0,
+            annualReturn: 0,
+          }),
+        ],
+        events: [
+          { id: "e_1", date: "2034-06-15", amount: 5_000, account: "a_1" },
+          { id: "e_2", date: "2035-01-05", amount: 6_000, account: "a_1" },
+        ],
+      });
+      const first = base.household.persons[0]!;
+      const scenario = {
+        ...base,
+        household: {
+          ...base.household,
+          survivor: {
+            spendingPercent: 0.7,
+            cppSurvivorPercent: 0.6,
+          },
+          persons: [
+            first,
+            {
+              ...first,
+              id: "person_2",
+              cpp: { baseAt65: 0, startAge: 65 },
+              oas: { baseAt65: 0, startAge: 65 },
+            },
+          ],
+        },
+      };
+      const projection = buildProjection(scenario, TODAY);
+      const drawdown = buildDrawdown(scenario, TODAY, projection);
+      const actual = drawdown.attributionByYear.get(2036)?.a_1 ?? 0;
+      assertProofClose(actual, mutate ? 0 : 11_000, "RRIF carry");
+    },
+  },
+  {
     id: "drawdown-cra-minimum",
     rule: "drawdown CRA minimum",
     check: (mutate) => {
@@ -736,6 +822,7 @@ describe("financial-rule negative controls", () => {
         "capacity",
         "timeline",
         "registry",
+        "spousal",
       ]),
     );
     expect(CONTROLS.length).toBeGreaterThanOrEqual(31);

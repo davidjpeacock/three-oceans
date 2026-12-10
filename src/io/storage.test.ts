@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SAMPLE_SCENARIO } from "../schema/samples";
+import { SAMPLE_SCENARIO, SAMPLE_SCENARIOS } from "../schema/samples";
 import {
   ORIENTATION_STORAGE_KEY,
   PLAN_STORAGE_KEY,
@@ -162,6 +162,45 @@ describe("scenario JSON", () => {
     expect(imported.ok).toBe(true);
     if (imported.ok) {
       expect(imported.scenario).toEqual(SAMPLE_SCENARIO);
+    }
+  });
+
+  it("preserves a spousal RRSP contributor and warns when it is unknown", async () => {
+    const { parseScenarioText, serializeScenario } = await import("./json");
+    const couple = SAMPLE_SCENARIOS.find(
+      (sample) => sample.id === "couple-retiring-together",
+    );
+    expect(couple).toBeDefined();
+    if (!couple) return;
+
+    const imported = parseScenarioText(
+      serializeScenario(couple.scenario),
+    );
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.scenario).toEqual(couple.scenario);
+    }
+
+    const damaged = JSON.parse(
+      serializeScenario(couple.scenario),
+    ) as typeof couple.scenario;
+    const account = damaged.accounts.find(
+      (entry) => entry.type === "RRSP",
+    );
+    expect(account).toBeDefined();
+    if (!account || account.type !== "RRSP") return;
+    account.contributor = "person_9";
+    const warning = parseScenarioText(JSON.stringify(damaged));
+    expect(warning.ok).toBe(true);
+    if (warning.ok) {
+      expect(warning.warnings).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: "accounts.0.contributor",
+            code: "unknownContributor",
+          }),
+        ]),
+      );
     }
   });
 

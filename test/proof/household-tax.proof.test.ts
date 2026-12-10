@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   computeHouseholdTax,
+  solveHouseholdGrossNeededForNet,
   type HouseholdTaxPerson,
 } from "../../src/model/household-tax";
 import { computeCanadianTaxAndClawback } from "../../src/model/tax";
@@ -138,6 +139,112 @@ describe("household tax proof: per-person returns", () => {
       result.totalNetIncome,
       first.netWorldIncome + second.netWorldIncome - result.totalTax,
       "unsplit household net",
+    );
+  });
+});
+
+describe("household tax proof: spousal attribution", () => {
+  it("routes the first attributed dollars to the contributor before the target check", () => {
+    const owner: HouseholdTaxPerson = {
+      id: "person_1",
+      age: 65,
+      netWorldIncome: 20_000,
+      oasReceived: 0,
+      eligiblePensionIncome: 0,
+    };
+    const contributor: HouseholdTaxPerson = {
+      id: "person_2",
+      age: 65,
+      netWorldIncome: 10_000,
+      oasReceived: 0,
+      eligiblePensionIncome: 0,
+    };
+    const targetNet = 50_000;
+    const withdrawal = solveHouseholdGrossNeededForNet({
+      persons: [owner, contributor],
+      targetNet,
+      taxFreeNet: 0,
+      ownerId: owner.id,
+      availableRoom: 100_000,
+      inflationFactor: 1,
+      provinceCode: "ON",
+      eligibleWithdrawal: false,
+      attribution: {
+        contributorId: contributor.id,
+        room: 5_000,
+        eligible: false,
+      },
+    });
+    const attributed = Math.min(withdrawal, 5_000);
+    const expected = computeHouseholdTax({
+      persons: [
+        { ...owner, netWorldIncome: owner.netWorldIncome + withdrawal - attributed },
+        {
+          ...contributor,
+          netWorldIncome: contributor.netWorldIncome + attributed,
+        },
+      ],
+      inflationFactor: 1,
+      provinceCode: "ON",
+    });
+
+    expect(attributed).toBe(5_000);
+    assertProofClose(
+      expected.totalNetIncome,
+      targetNet,
+      "attributed gross-up meets the target",
+      "bisectionNet",
+    );
+  });
+
+  it("does not attribute past the window and leaves the rest with the owner", () => {
+    const owner: HouseholdTaxPerson = {
+      id: "person_1",
+      age: 65,
+      netWorldIncome: 20_000,
+      oasReceived: 0,
+      eligiblePensionIncome: 0,
+    };
+    const contributor: HouseholdTaxPerson = {
+      id: "person_2",
+      age: 65,
+      netWorldIncome: 10_000,
+      oasReceived: 0,
+      eligiblePensionIncome: 0,
+    };
+    const targetNet = 50_000;
+    const withdrawal = solveHouseholdGrossNeededForNet({
+      persons: [owner, contributor],
+      targetNet,
+      taxFreeNet: 0,
+      ownerId: owner.id,
+      availableRoom: 100_000,
+      inflationFactor: 1,
+      provinceCode: "ON",
+      eligibleWithdrawal: false,
+      attribution: {
+        contributorId: contributor.id,
+        room: 0,
+        eligible: false,
+      },
+    });
+    const expected = computeHouseholdTax({
+      persons: [
+        {
+          ...owner,
+          netWorldIncome: owner.netWorldIncome + withdrawal,
+        },
+        contributor,
+      ],
+      inflationFactor: 1,
+      provinceCode: "ON",
+    });
+
+    assertProofClose(
+      expected.totalNetIncome,
+      targetNet,
+      "owner-only gross-up meets the target",
+      "bisectionNet",
     );
   });
 });
