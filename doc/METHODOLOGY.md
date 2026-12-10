@@ -89,9 +89,10 @@ timezone.
   contributions by calendar year: monthly contributions, positive dated
   amounts, debt-rollover allocations, and HBP repayments. Direct transfers are
   not contributions and do not enter the ledger; a negative dated amount is a
-  withdrawal and does not reduce it. Contributions stop at the account owner's
-  plan start. Contributions before the projection start are embedded in the
-  opening balance and are not recorded, so an already-retired plan has no
+  withdrawal and does not reduce it. Monthly, dated, and rollover contributions
+  stop at the account owner's plan start; HBP repayments continue on their
+  repayment schedule. Contributions before the projection start are embedded in
+  the opening balance and are not recorded, so an already-retired plan has no
   modelled contribution history. The ledger follows the source account through
   RRSP → RRIF conversion.
 - **Output:** balances are keyed by account id. Drawdown and the UI consume

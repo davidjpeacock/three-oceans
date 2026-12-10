@@ -158,7 +158,7 @@ export const en = {
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Spousal RRSP attribution is modelled for an RRSP with a named contributor: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Contributions before the plan start and contributions after the annuitant's plan start are not recorded. Joint accounts, general income attribution, and estate planning are not modelled. Add a partner to compute a two-person plan.",
+      "Spousal RRSP attribution is modelled for an RRSP with a named contributor: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Contributions before the plan start and monthly, dated, or rollover contributions after the annuitant's plan start are not recorded; HBP repayments continue on their schedule. Joint accounts, general income attribution, and estate planning are not modelled. Add a partner to compute a two-person plan.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
