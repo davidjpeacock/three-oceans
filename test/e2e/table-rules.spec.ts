@@ -49,10 +49,12 @@ async function readRules(region: Locator, portfolioLabel = "Portfolio balance") 
 
     return {
       paneLeft: rect(element).left,
+      paneBorderTopColor: style(element).borderTopColor,
       groupRowTop: rect(groupRow).top,
       groupRowBottom: rect(groupRow).bottom,
       columnRowTop: rect(columnRow).top,
       columnRowBottom: rect(columnRow).bottom,
+      columnBorderBottomColor: style(headerCells[0]!).borderBottomColor,
       lastBodyBottom: rect(lastBodyRow).bottom,
       firstGroup: {
         text: firstGroup.textContent?.trim() ?? "",
@@ -61,6 +63,7 @@ async function readRules(region: Locator, portfolioLabel = "Portfolio balance") 
         top: rect(firstGroup).top,
         borderRight: style(firstGroup).borderRightWidth,
         borderBottom: style(firstGroup).borderBottomWidth,
+        borderBottomColor: style(firstGroup).borderBottomColor,
         position: style(firstGroup).position,
         scrollWidth: firstGroup.scrollWidth,
         clientWidth: firstGroup.clientWidth,
@@ -133,6 +136,12 @@ function expectFullHeightRules(geometry: RuleGeometry, atRest = false) {
   expect(geometry.firstGroup.position).toBe("sticky");
   expect(geometry.firstGroup.borderRight).toBe("1px");
   expect(geometry.firstGroup.borderBottom).toBe("1px");
+  expect(geometry.paneBorderTopColor).toBe(
+    geometry.firstGroup.borderBottomColor,
+  );
+  expect(geometry.firstGroup.borderBottomColor).toBe(
+    geometry.columnBorderBottomColor,
+  );
   expect(geometry.firstGroup.scrollWidth).toBeLessThanOrEqual(
     geometry.firstGroup.clientWidth + 1,
   );

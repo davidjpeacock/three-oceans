@@ -18,7 +18,8 @@
 .scroll {
   max-height: min(70vh, 40rem);
   overflow: auto;
-  border-top: 1px solid var(--line);
+  /* This closes the header block, so it matches the header rules. */
+  border-top: 1px solid var(--line-strong);
   scrollbar-gutter: stable;
 }
 
