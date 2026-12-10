@@ -126,11 +126,17 @@ from the last released version; do not ship intermediate version numbers.
 - **Charts go through `ChartFrame` and `ChartCanvas`.** The canvas is
   `aria-hidden`; the data table is the accessible view. Keep the Recharts
   accessibility layer off.
-- **Print is a fixed contract.** Every chart passes a `printWidth` (640
-  full-width, 300 two-up). The grid keeps total columns and may drop component
-  columns through the registry's optional `print` priority. Printed text stays at
-  roughly 7pt or larger. If totals do not fit, split the grid into grouped
-  tables rather than hiding data.
+- **Print is a fixed contract.** Paper dimensions live in
+  `ui/timeline/printChart.ts`; every chart passes a `printSize` key, never raw
+  width or height. Fragmentation rules live only in `ui/print/print.css`:
+  `print-keep` for atomic surfaces, `print-clone` for long bordered surfaces,
+  and `print-with-next` for headings. Component styles may change print layout,
+  but must not add `break-*`, `page-break-*`, or `box-decoration-break`
+  declarations. `test/unit/print-contract.test.ts` enforces both rules. The grid
+  keeps total columns and may drop component columns through the registry's
+  optional `print` priority. Printed text stays at roughly 7pt or larger. If
+  totals do not fit, split the grid into grouped tables rather than hiding
+  data.
 - **No network.** No CDN, analytics, external font requests, or third-party
   requests at runtime. Fonts are self-hosted.
 - **CSS modules, no router, no state library.** View state lives in `App`.
