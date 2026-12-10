@@ -1079,7 +1079,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "couple-retiring-together",
     name: "Couple retiring together",
     description:
-      "Two people, separate accounts, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
+      "Two people, a spousal RRSP contributor, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
     scenario: scenarioSchema.parse({
       schemaVersion: 7,
       updatedAt: UPDATED_AT,

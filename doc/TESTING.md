@@ -64,6 +64,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   sums, and cascading overpayment;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
+- spousal RRSP attribution: the three-year window and year boundaries, the
+  contribution cap, the RRIF conversion year, and unchanged own-plan results;
 - home-purchase schedules: HBP start-year offsets, minimum/custom/none
   repayment, shortfalls, age-71 spreading, repeat participation, FHSA deadlines,
   and transfer conservation;
@@ -81,6 +83,10 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   zero interest at 0% APR.
 - **Drawdown:** net = gross − tax; total ending balance equals account endings;
   non-negative balances; TFSA withdrawals never exceed the starting balance.
+- **Spousal attribution:** non-negative and window-bounded attributed amounts;
+  attributed plus owner shares equal the withdrawal; household tax and net
+  conservation; GIS invariance for the same gross withdrawals; unchanged
+  balances when only minimums are drawn; deterministic output.
 - **Rollover:** non-negative allocations; pool conservation for valid targets;
   zero allocation for invalid targets; only matched accounts receive targeted
   funds.
@@ -118,6 +124,10 @@ changing an invariant.
 - **Drawdown:** single-account reference cases, CRA minimum and LIF cap
   boundaries, conversion timing, TFSA shielding and registered overflow, DB
   indexing, LIRA splits, and cash-flow/tax conservation.
+- **Spousal RRSP attribution:** an independent FIFO window-and-cap reference,
+  exhaustive small contribution histories, tax routing against the single-person
+  tax function, pension splitting after attribution, GIS invariance, RRIF carry,
+  and both survivor directions.
 - **Capacity:** an annuity-due closed form where tax and benefits are zero,
   bracket completeness at the solver's upper bound, terminal-balance
   monotonicity in the target, and shortfall flags derived from the documented
@@ -128,7 +138,7 @@ changing an invariant.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** thirty-one deliberate rule mutations, each with a detector
+- **Negative controls:** thirty-six deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see

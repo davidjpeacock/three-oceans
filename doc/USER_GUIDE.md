@@ -10,8 +10,8 @@ optional: **Add a partner** in the You section adds a partner identity, separate
 CPP/OAS, account and pension owners, an explicit pension split, and the
 survivor settings. The engine computes separate returns for a two-person plan,
 including when the two people retire in different years, and continues the plan
-for the survivor after the earlier plan end. Joint accounts and tax
-optimisation are not modelled.
+for the survivor after the earlier plan end. Joint accounts, general income
+attribution, and tax optimisation are not modelled.
 
 ## Language and formatting
 
@@ -170,11 +170,22 @@ each account also has an **Owner** selector. The vehicle is display metadata: it
 labels the portfolio composition series and is matched by an explicit
 debt-rollover target. It has no tax meaning and never replaces the legal type.
 
+An RRSP in a two-person plan also has a **Contributor** selector. **Same as
+owner** is a personal RRSP. Choosing the other person marks a spousal RRSP:
+withdrawals are reported on the contributor's return when the contributor made a
+contribution in the withdrawal year or either of the two preceding years, up to
+those contributions. Amounts beyond that window cap stay with the owner. The
+model records monthly contributions, positive dated amounts, debt-rollover
+inflows, and HBP repayments from the projection start; contributions before the
+plan start and after the annuitant's plan start are not recorded. Split mixed
+personal and spousal contributions into two accounts. A standalone RRIF has no
+contributor field.
+
 **Account type is required and is the account's legal identity:**
 
 | Type | Retirement question | Enters drawdown |
 | :--- | :--- | :--- |
-| `RRSP` | None; retirement by definition | Always |
+| `RRSP` | **Contributor** in a two-person plan; retirement by definition | Always |
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
@@ -211,7 +222,9 @@ The form labels these as **dated amounts**. They are stored as a calendar date
 contributions; negative amounts are withdrawals. The model applies the amount in
 the containing month; the day is stored for reference but does not change the
 monthly growth calculation. An amount dated before projection starts or after
-the accumulation phase is saved, shown as a warning, and not applied.
+the accumulation phase is saved, shown as a warning, and not applied. A positive
+amount to an RRSP also enters the spousal attribution ledger; a negative amount
+does not reduce it.
 
 ### Home purchases and transfers
 
@@ -479,6 +492,7 @@ rules.
 ## Glossary
 
 - **RRSP / RRIF:** A registered retirement savings plan, and the registered retirement income fund it can become. RRIF withdrawals have an annual CRA minimum.
+- **Spousal RRSP / contributor:** An RRSP whose contributor is the other partner. Withdrawals are reported on the contributor's return when the contributor contributed in the withdrawal year or either of the two preceding years, up to those contributions; the rest stays with the owner. Choose **Same as owner** for a personal RRSP and split mixed contributions into two accounts.
 - **LIRA / LIF:** A locked-in retirement account, and the life income fund it can become. LIF withdrawals have annual minimums and jurisdiction-specific maximums; the share unlocked at conversion follows RRSP treatment.
 - **DC pension:** A defined-contribution pension. Employee and employer contributions accumulate, then convert to a LIF or an unlocked RRSP path at drawdown start.
 - **DB pension:** A defined-benefit pension that pays a set annual benefit, with an optional bridge to 65 and CPI indexing.

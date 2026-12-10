@@ -60,7 +60,7 @@ export const fr: Messages = {
     "couple-retiring-together": {
       name: "Couple prenant sa retraite ensemble",
       description:
-        "Deux personnes, des comptes distincts, le RPC et la SV, une rente PD, un fractionnement explicite de 50 % du revenu de pension et une transition au survivant ; résultats du ménage.",
+        "Deux personnes, un cotisant à un REER de conjoint, le RPC et la SV, une rente PD, un fractionnement explicite de 50 % du revenu de pension et une transition au survivant ; résultats du ménage.",
     },
     "couple-retiring-apart": {
       name: "Couple prenant sa retraite à des moments différents",
@@ -247,14 +247,14 @@ export const fr: Messages = {
     modelsHeading: "Ce que le modèle couvre",
     models: [
       "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD, montants datés et transferts, et soldes d'ouverture.",
-      "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
+      "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, minimums et maximums du FERR et du FRV, et attribution du REER de conjoint lorsqu'un cotisant est nommé.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
       "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension, SRG et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "Les comptes conjoints, les règles d'attribution et la planification successorale ne sont pas modélisés. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
+      "L'attribution du REER de conjoint est modélisée pour un REER avec un cotisant nommé : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Les cotisations antérieures au début du plan et celles après le début du plan du rentier ne sont pas enregistrées. Les comptes conjoints, l'attribution générale du revenu et la planification successorale ne sont pas modélisés. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
       "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
@@ -272,6 +272,11 @@ export const fr: Messages = {
         term: "REER / FERR",
         definition:
           "Un régime enregistré d'épargne-retraite, et le fonds enregistré de revenu de retraite qu'il peut devenir. Les retraits d'un FERR sont assujettis à un minimum annuel de l'ARC, et les soldes REER se convertissent à l'âge de conversion du REER.",
+      },
+      {
+        term: "REER de conjoint / cotisant",
+        definition:
+          "Un REER dont le cotisant est l'autre partenaire. Les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Le reste demeure au titulaire. Choisissez Même que le titulaire pour un REER personnel ; séparez les cotisations mixtes en deux comptes.",
       },
       {
         term: "CRI / FRV",
