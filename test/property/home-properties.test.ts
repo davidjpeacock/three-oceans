@@ -322,6 +322,65 @@ describe("home-purchase property invariants", () => {
     expect(deadline.reason).toBe("age-71");
   });
 
+  it("keeps one HBP balance and FHSA deadline per owner", () => {
+    const scenario = householdScenario({
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 92,
+      accounts: [
+        account("p1_rrsp", "RRSP", {
+          owner: "person_1",
+          startBalance: 100_000,
+        }),
+        account("p2_rrsp", "RRSP", {
+          owner: "person_2",
+          startBalance: 100_000,
+        }),
+        account("p1_fhsa", "FHSA", {
+          owner: "person_1",
+          startBalance: 20_000,
+          openedOn: "2023-04",
+        }),
+        account("p2_fhsa", "FHSA", {
+          owner: "person_2",
+          startBalance: 20_000,
+          openedOn: "2024-05",
+        }),
+      ],
+      partner: {
+        birthDate: "1960-06-15",
+        planStartAge: 65,
+        planEndAge: 90,
+      },
+      survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+      homePurchases: [
+        {
+          id: "h1",
+          date: "2026-06-01",
+          program: "HBP",
+          account: "p1_rrsp",
+          amount: 10_000,
+          repayment: { mode: "minimum" },
+        },
+        {
+          id: "h2",
+          date: "2026-06-01",
+          program: "HBP",
+          account: "p2_rrsp",
+          amount: 10_000,
+          repayment: { mode: "minimum" },
+        },
+      ],
+    });
+    const model = buildHomeModel(scenario, TODAY);
+    expect(
+      model.hbp.participations.map((entry) => entry.ownerId).sort(),
+    ).toEqual(["person_1", "person_2"]);
+    expect(
+      model.fhsa.deadlines.map((entry) => entry.ownerId).sort(),
+    ).toEqual(["person_1", "person_2"]);
+  });
+
   it("uses the account owner's age for a partner-owned HBP", () => {
     const scenario = householdScenario({
       birthDate: "1970-06-15",
