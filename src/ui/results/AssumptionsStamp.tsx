@@ -33,7 +33,10 @@ export function AssumptionsStamp({ view }: { readonly view: ScenarioView }) {
   ];
 
   return (
-    <section className={styles.stamp} aria-labelledby="assumptions-heading">
+    <section
+      className={`${styles.stamp} print-keep`}
+      aria-labelledby="assumptions-heading"
+    >
       <header>
         <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h2 id="assumptions-heading">{copy.title}</h2>

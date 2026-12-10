@@ -70,8 +70,40 @@
 
 @media print {
   .stamp {
-    break-inside: avoid;
-    page-break-inside: avoid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 0.5rem 1.5rem;
+    padding-top: 0.6rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.2rem;
+    font-size: 7pt;
+  }
+
+  .stamp h2 {
+    font-size: 12pt;
+  }
+
+  .description {
+    margin-top: 0.3rem;
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+
+  .grid {
+    gap: 0.25rem 1rem;
+  }
+
+  .item {
+    padding-top: 0.1rem;
+  }
+
+  .item dt {
+    font-size: 7pt;
+  }
+
+  .item dd {
+    margin-top: 0.15rem;
+    font-size: 8pt;
   }
 }

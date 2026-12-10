@@ -86,9 +86,4 @@
   .mobileHidden {
     display: block;
   }
-
-  .card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
 }

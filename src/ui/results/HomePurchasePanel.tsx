@@ -387,7 +387,10 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
       ) : null}
 
       {home.hbp.participations.length > 0 ? (
-        <section className={styles.block} aria-labelledby="hbp-heading">
+        <section
+          className={`${styles.block} print-clone`}
+          aria-labelledby="hbp-heading"
+        >
           <h3 id="hbp-heading">{copy.hbpTitle}</h3>
           {home.hbp.participations.map((participation, index) => {
             const overlapRows =
@@ -528,7 +531,10 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
       ) : null}
 
       {fhsaAccounts.length > 0 || home.fhsa.withdrawals.length > 0 ? (
-        <section className={styles.block} aria-labelledby="fhsa-heading">
+        <section
+          className={`${styles.block} print-clone`}
+          aria-labelledby="fhsa-heading"
+        >
           <h3 id="fhsa-heading">{copy.fhsaTitle}</h3>
           {home.fhsa.withdrawals.length === 0 ? (
             <p className={styles.note}>{copy.noFhsa}</p>
@@ -620,7 +626,10 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
       ) : null}
 
       {home.transfers.length > 0 ? (
-        <section className={styles.block} aria-labelledby="transfers-heading">
+        <section
+          className={`${styles.block} print-clone`}
+          aria-labelledby="transfers-heading"
+        >
           <h3 id="transfers-heading">{copy.transfersTitle}</h3>
           <ol
             className={`${styles.cards} screen-only`}

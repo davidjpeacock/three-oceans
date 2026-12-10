@@ -183,7 +183,9 @@ export function ChartFrame({
   return (
     <>
       <figure
-        className={[styles.frame, className].filter(Boolean).join(" ")}
+        className={[styles.frame, "print-keep", className]
+          .filter(Boolean)
+          .join(" ")}
         aria-labelledby={titleId}
       >
         <header className={styles.header}>

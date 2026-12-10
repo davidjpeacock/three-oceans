@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 import "./fonts.css";
+import "./ui/print/print.css";
 
 const root = document.getElementById("root");
 
