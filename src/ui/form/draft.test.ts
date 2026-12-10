@@ -388,6 +388,44 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.accounts[0]?.contributor).toBe("");
     }
   });
+
+  it("round-trips the recycling switches and defaults them on", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.debts.recycleFreedPayments = false;
+    draft.debts.loans.push({
+      ...newLoanDraft("l_1"),
+      name: "Card",
+      balance: "1000",
+      minPayment: "100",
+      rate: "10",
+      recycleFreedPayment: false,
+    });
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.debts.recycleFreedPayments).toBe(false);
+    expect(
+      evaluation.scenario?.debts.loans[0]?.recycleFreedPayment,
+    ).toBe(false);
+
+    const roundTripped = draftFromScenario(evaluation.scenario!);
+    expect(roundTripped.debts.recycleFreedPayments).toBe(false);
+    expect(roundTripped.debts.loans[0]?.recycleFreedPayment).toBe(false);
+
+    const legacy = JSON.parse(JSON.stringify(draft)) as Record<string, unknown>;
+    const legacyDebts = legacy["debts"] as Record<string, unknown>;
+    delete legacyDebts["recycleFreedPayments"];
+    const legacyLoan = (legacyDebts["loans"] as Record<string, unknown>[])[0];
+    if (!legacyLoan) throw new Error("missing loan");
+    delete legacyLoan["recycleFreedPayment"];
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.draft.debts.recycleFreedPayments).toBe(true);
+      expect(parsed.draft.debts.loans[0]?.recycleFreedPayment).toBe(true);
+    }
+  });
 });
 
 describe("draft referential cleanup", () => {

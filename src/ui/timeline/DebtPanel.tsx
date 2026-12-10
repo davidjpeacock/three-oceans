@@ -690,9 +690,11 @@ export function DebtPanel({
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h2 id="debt-heading">{copy.title}</h2>
           <p className={styles.description}>
-            {view.scenario.debts.rollover.enabled
-              ? copy.descriptionRollover(view.scenario.debts.strategy)
-              : copy.description(view.scenario.debts.strategy)}
+            {copy.description(
+              view.scenario.debts.strategy,
+              view.scenario.debts.recycleFreedPayments,
+              view.scenario.debts.rollover.enabled,
+            )}
           </p>
         </div>
       </header>
