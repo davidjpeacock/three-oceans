@@ -280,22 +280,16 @@ export function buildProjection(
           contributionsByAccountYear.get(account.id) ??
           new Map<number, number>();
         contributionsByAccountYear.set(account.id, history);
-        const monthlyContribution = contributionsAllowed
-          ? account.monthlyContribution
+        const totalContribution = contributionsAllowed
+          ? account.monthlyContribution +
+            Math.max(0, rolloverAllocations[account.id] ?? 0) +
+            Math.max(0, lumpDelta) +
+            ((homeAllocations[account.id] ?? 0) > 0
+              ? (home.contributionsByYear?.get(month.year)?.[
+                  account.id
+                ] ?? 0)
+              : 0)
           : 0;
-        const rolloverContribution = Math.max(
-          0,
-          rolloverAllocations[account.id] ?? 0,
-        );
-        const hbpContribution =
-          (homeAllocations[account.id] ?? 0) > 0
-            ? (home.contributionsByYear?.get(month.year)?.[account.id] ?? 0)
-            : 0;
-        const totalContribution =
-          monthlyContribution +
-          rolloverContribution +
-          Math.max(0, lumpDelta) +
-          hbpContribution;
         if (totalContribution > 0) {
           addContribution(history, month.year, totalContribution);
         }

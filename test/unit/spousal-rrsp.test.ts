@@ -129,12 +129,19 @@ describe("spousal contribution ledger", () => {
           amount: -2_000,
           account: "a_1",
         },
+        {
+          id: "e_3",
+          date: "2037-06-15",
+          amount: 5_000,
+          account: "a_1",
+        },
       ],
     });
     const projection = buildProjection(withFlows, TODAY);
 
     expect(yearTotal(projection, "a_1", 2027)).toBe(1_200 + 5_000);
     expect(yearTotal(projection, "a_1", 2028)).toBe(1_200);
+    expect(yearTotal(projection, "a_1", 2037)).toBe(0);
   });
 
   it("adds debt-rollover allocations", () => {
