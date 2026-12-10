@@ -9,6 +9,7 @@ import {
   newAccountDraft,
   newEventDraft,
   newLoanDraft,
+  newPersonDraft,
   parsePlanDraft,
   removeAccountFromDraft,
   removeLoanFromDraft,
@@ -208,6 +209,44 @@ describe("form draft evaluation", () => {
     expect(rrsp.scenario?.accounts[0]).not.toHaveProperty("retirement");
   });
 
+  it("maps an RRSP contributor only when it differs from the owner", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.household.persons.push({
+      ...newPersonDraft("person_2"),
+      birthDate: "1975-01-01",
+      lifJurisdiction: "ON",
+    });
+    draft.household.survivor = {
+      spendingPercent: "70",
+      cppSurvivorPercent: "0",
+    };
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "Spousal RRSP",
+        startBalance: "1000",
+        annualReturn: "5",
+        contributor: "person_2",
+      },
+    ];
+
+    const spousal = evaluateDraft(draft);
+    expect(spousal.errors).toEqual([]);
+    expect(spousal.scenario?.accounts[0]).toMatchObject({
+      type: "RRSP",
+      owner: "person_1",
+      contributor: "person_2",
+    });
+
+    draft.accounts[0]!.contributor = "person_1";
+    const personal = evaluateDraft(draft);
+    expect(personal.scenario?.accounts[0]).not.toHaveProperty(
+      "contributor",
+    );
+  });
+
   it("parses a stored draft and rejects a malformed one", () => {
     const draft = createBlankDraft(NOW);
     expect(parsePlanDraft(draft)).toEqual({ ok: true, draft });
@@ -346,6 +385,7 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.accounts[0]?.openedOn).toBe("");
       expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");
       expect(parsed.draft.accounts[0]?.conversion).toBe("");
+      expect(parsed.draft.accounts[0]?.contributor).toBe("");
     }
   });
 });

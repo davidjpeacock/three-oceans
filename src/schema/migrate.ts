@@ -85,11 +85,18 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
 
     const withOwner = (value: unknown): unknown => {
       if (!Array.isArray(value)) return value;
-      return value.map((item) =>
-        isRecord(item) && item["owner"] === undefined
-          ? { ...item, owner: "person_1" }
-          : item,
-      );
+      return value.map((item) => {
+        if (!isRecord(item)) return item;
+        const owner =
+          typeof item["owner"] === "string" ? item["owner"] : "person_1";
+        return {
+          ...item,
+          owner,
+          ...(item["type"] === "RRSP" && item["contributor"] === undefined
+            ? { contributor: owner }
+            : {}),
+        };
+      });
     };
 
     const withPensionDefaults = (value: unknown): unknown => {

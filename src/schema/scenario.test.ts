@@ -93,6 +93,50 @@ describe("scenario schema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("accepts a contributor on an RRSP only", () => {
+    expect(
+      account({ type: "RRSP", contributor: "person_2" }),
+    ).toMatchObject({ type: "RRSP", contributor: "person_2" });
+
+    const base = {
+      id: "a_1",
+      owner: "person_1",
+      name: "Account",
+      startBalance: 1000,
+      monthlyContribution: 0,
+      annualReturn: 0.05,
+    };
+    for (const type of [
+      "RRIF",
+      "LIRA",
+      "LIF",
+      "TFSA",
+      "FHSA",
+      "Non-Registered",
+    ]) {
+      expect(
+        accountSchema.safeParse({ ...base, type, contributor: "person_2" })
+          .success,
+        type,
+      ).toBe(false);
+    }
+    expect(
+      accountSchema.safeParse({
+        ...base,
+        type: "DC",
+        employerMonthlyContribution: 0,
+        conversion: "LIF",
+        contributor: "person_2",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts an explicit contributor equal to the owner", () => {
+    expect(
+      account({ type: "RRSP", contributor: "person_1" }),
+    ).toMatchObject({ type: "RRSP", contributor: "person_1" });
+  });
+
   it("accepts a two-person plan", () => {
     const scenario = baseScenario();
     const person = scenario.household.persons[0]!;
@@ -272,6 +316,24 @@ describe("scenario schema", () => {
     expect(result.ok).toBe(true);
     expect(result.warnings.map((warning) => warning.code)).toEqual(
       expect.arrayContaining(["unknownOwner"]),
+    );
+  });
+
+  it("warns when an account contributor is unknown", () => {
+    const scenario = baseScenario();
+    scenario.accounts = [
+      account({ type: "RRSP", contributor: "person_9" }),
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: "accounts.0.contributor",
+          code: "unknownContributor",
+          params: { id: "person_9" },
+        }),
+      ]),
     );
   });
 
@@ -636,6 +698,10 @@ describe("migration chain", () => {
     expect(scenario.household.survivor).toBeNull();
     expect(scenario.household.persons[0]?.birthDate).toBe("1978-05-15");
     expect(scenario.accounts[0]?.owner).toBe("person_1");
+    expect(scenario.accounts[0]).toMatchObject({
+      type: "RRSP",
+      contributor: "person_1",
+    });
     expect(scenario.pensions[0]?.owner).toBe("person_1");
     expect(scenario.pensions[0]?.survivorPercent).toBe(1);
   });

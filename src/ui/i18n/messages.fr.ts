@@ -814,6 +814,7 @@ export const fr: Messages = {
       planTagline: "Sous-titre (facultatif)",
       birthDate: "Date de naissance",
       owner: "Titulaire",
+      contributor: "Cotisant",
       pensionSplit: "Fractionner le revenu de pension admissible",
       pensionSplitTitle: "Fractionnement du revenu de pension",
       pensionSplitPercent: "Part du revenu de pension admissible (%)",
@@ -922,6 +923,8 @@ export const fr: Messages = {
         "Utilisé pour les plans de projection seulement; un plan avec décaissement va jusqu'au début du décaissement.",
       vehicle:
         "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
+      contributor:
+        "Même que le titulaire pour un REER personnel. Un cotisant différent indique un REER de conjoint : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Séparez les cotisations personnelles et de conjoint en deux comptes.",
       monthlyContribution:
         "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
       employerContribution:
@@ -977,6 +980,7 @@ export const fr: Messages = {
       custom: "Montant annuel personnalisé",
       none: "Ne rien rembourser",
       sameAsSource: "Même compte que la source",
+      sameAsOwner: "Même que le titulaire",
     },
     buttons: {
       addPartner: "Ajouter un partenaire",
@@ -1017,7 +1021,7 @@ export const fr: Messages = {
     accountLegalHint:
       "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
     accountTypeHints: {
-      RRSP: "Régime enregistré d'épargne-retraite.",
+      RRSP: "Régime enregistré d'épargne-retraite. Un plan pour deux personnes peut nommer un cotisant pour l'attribution au conjoint.",
       RRIF: "Fonds enregistré de revenu de retraite.",
       LIRA: "Compte de retraite immobilisé.",
       LIF: "Fonds de revenu viager.",
@@ -1391,6 +1395,8 @@ export const fr: Messages = {
       duplicateId: (id: string) => `Identifiant en double « ${id} ».`,
       unknownOwner: (id: string) =>
         `Identifiant de personne inconnu « ${id} ».`,
+      unknownContributor: (id: string) =>
+        `Identifiant de personne inconnu « ${id} ».`,
       unknownSplitPerson:
         "Le fractionnement du revenu de pension doit viser deux personnes différentes.",
       survivorRequired:
@@ -1508,6 +1514,7 @@ export const fr: Messages = {
       conversion: "Conversion à la retraite",
       annualReturn: "Rendement annuel",
       retirement: "Intention de retraite",
+      contributor: "Cotisant",
     },
     loan: {
       name: "Nom du prêt",

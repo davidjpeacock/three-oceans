@@ -22,6 +22,8 @@ export function problemDetail(
       return copy.duplicateId(param(problem, "id"));
     case "unknownOwner":
       return copy.unknownOwner(param(problem, "id"));
+    case "unknownContributor":
+      return copy.unknownContributor(param(problem, "id"));
     case "unknownSplitPerson":
       return copy.unknownSplitPerson;
     case "survivorRequired":

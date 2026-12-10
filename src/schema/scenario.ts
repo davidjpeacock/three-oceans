@@ -151,7 +151,12 @@ const accountBaseShape = {
 };
 
 const rrspAccountSchema = z
-  .object({ ...accountBaseShape, type: z.literal("RRSP") })
+  .object({
+    ...accountBaseShape,
+    type: z.literal("RRSP"),
+    /** The person who contributed; absent means the owner is the contributor. */
+    contributor: idSchema.optional(),
+  })
   .strict();
 
 const rrifAccountSchema = z
@@ -370,6 +375,7 @@ export type ScenarioInput = z.input<typeof scenarioSchema>;
 export type ValidationProblemCode =
   | "duplicateId"
   | "unknownOwner"
+  | "unknownContributor"
   | "unknownSplitPerson"
   | "survivorRequired"
   | "survivorWithoutPartner"
@@ -480,6 +486,18 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
         message: `Unknown person id "${account.owner}".`,
         code: "unknownOwner",
         params: { id: account.owner },
+      });
+    }
+    if (
+      account.type === "RRSP" &&
+      account.contributor !== undefined &&
+      !personIds.has(account.contributor)
+    ) {
+      warnings.push({
+        path: `accounts.${index}.contributor`,
+        message: `Unknown person id "${account.contributor}".`,
+        code: "unknownContributor",
+        params: { id: account.contributor },
       });
     }
   });

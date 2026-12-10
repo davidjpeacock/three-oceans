@@ -20,6 +20,7 @@ import { en, type Messages } from "../i18n/messages";
 export type AccountDraft = {
   id: string;
   owner: string;
+  contributor: string;
   type: AccountType | "";
   name: string;
   vehicle: string;
@@ -184,6 +185,7 @@ const accountDraftShape = {
   conversion: z
     .union([z.literal("LIF"), z.literal("RRSP"), z.literal("")])
     .default(""),
+  contributor: text.default(""),
 };
 
 const accountDraftV1Schema = z.object(accountDraftShape).strict();
@@ -532,6 +534,8 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
     accounts: scenario.accounts.map((account) => ({
       id: account.id,
       owner: account.owner,
+      contributor:
+        account.type === "RRSP" ? (account.contributor ?? "") : "",
       type: account.type,
       name: account.name,
       vehicle: trimOrEmpty(account.vehicle),
@@ -701,6 +705,17 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
       ...base,
       type: "FHSA",
       ...(openedOn ? { openedOn } : {}),
+    };
+  }
+
+  if (account.type === "RRSP") {
+    const contributor = account.contributor.trim();
+    return {
+      ...base,
+      type: "RRSP",
+      ...(contributor && contributor !== account.owner
+        ? { contributor }
+        : {}),
     };
   }
 
@@ -1281,6 +1296,7 @@ export function newAccountDraft(
   return {
     id,
     owner,
+    contributor: "",
     type: "",
     name: "",
     vehicle: "",

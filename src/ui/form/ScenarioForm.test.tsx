@@ -407,6 +407,41 @@ describe("ScenarioForm", () => {
     expect(screen.getByLabelText("Owner")).toHaveValue("person_2");
   });
 
+  it("shows the contributor selector only for an RRSP with a partner", () => {
+    const draft = blankWithIdentity();
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add account" }));
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRSP" },
+    });
+    expect(
+      screen.queryByLabelText("Contributor"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    const contributor = screen.getByLabelText("Contributor");
+    expect(contributor).toHaveValue("");
+    expect(contributor).toHaveAccessibleDescription(
+      expect.stringContaining("two preceding years"),
+    );
+
+    fireEvent.change(contributor, { target: { value: "person_2" } });
+    expect(screen.getByLabelText("Contributor")).toHaveValue("person_2");
+
+    fireEvent.change(screen.getByLabelText("Owner"), {
+      target: { value: "person_2" },
+    });
+    expect(screen.getByLabelText("Contributor")).toHaveValue("");
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "TFSA" },
+    });
+    expect(
+      screen.queryByLabelText("Contributor"),
+    ).not.toBeInTheDocument();
+  });
+
 
   it("shows survivor settings only when a partner exists", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);
