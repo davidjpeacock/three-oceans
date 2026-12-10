@@ -159,7 +159,7 @@ describe("spousal contribution ledger", () => {
     const home: ProjectionHomePlan = {
       flowsByYm: { "2027-01": { a_1: 1_000 } },
       accounts: new Set(["a_1"]),
-      contributionsByYear: new Map([[2027, { a_1: 1_000 }]]),
+      hbpContributionsByYm: { "2027-01": { a_1: 1_000 } },
     };
     const projection = buildProjection(scenario(), TODAY, undefined, home);
 

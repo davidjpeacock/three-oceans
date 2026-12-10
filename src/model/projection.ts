@@ -35,10 +35,9 @@ export type ProjectionHomePlan = {
     Record<string, Readonly<Record<string, number>>>
   >;
   readonly accounts: ReadonlySet<string>;
-  /** HBP repayments by calendar year and account id. */
-  readonly contributionsByYear?: ReadonlyMap<
-    number,
-    Readonly<Record<string, number>>
+  /** HBP repayments keyed by the January month and account id. */
+  readonly hbpContributionsByYm?: Readonly<
+    Record<string, Readonly<Record<string, number>>>
   >;
 };
 
@@ -284,11 +283,7 @@ export function buildProjection(
           ? account.monthlyContribution +
             Math.max(0, rolloverAllocations[account.id] ?? 0) +
             Math.max(0, lumpDelta) +
-            ((homeAllocations[account.id] ?? 0) > 0
-              ? (home.contributionsByYear?.get(month.year)?.[
-                  account.id
-                ] ?? 0)
-              : 0)
+            (home.hbpContributionsByYm?.[ym]?.[account.id] ?? 0)
           : 0;
         if (totalContribution > 0) {
           addContribution(history, month.year, totalContribution);

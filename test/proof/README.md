@@ -30,6 +30,9 @@ rule, not by calling the engine:
   split, verified against the single-person tax function.
 - `household-drawdown.proof.test.ts` — two owned accounts, household target
   conservation, the pension-split path, and the survivor transition.
+- `spousal-rrsp.proof.test.ts` — the ITA 146(8.3) window and cap against an
+  independent FIFO reference, drawdown tax routing, pension splitting after
+  attribution, GIS invariance, RRIF carry, and both survivor directions.
 - `gis.proof.test.ts` — single and couple GIS, the income test, the survivor
   reset, and the capacity solver.
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
@@ -43,6 +46,8 @@ rule, not by calling the engine:
   and LIF references.
 - `reference/capacity.ts` — the annuity-due closed form for a tax-free,
   benefit-free constant income that exhausts the opening balance.
+- `reference/spousal.ts` — the three-year window, FIFO consumption, and cap,
+  written independently of `src/model/spousal.ts`.
 
 The home-purchase proof derives the HBP start-year offset, the minimum
 repayment recurrence, and the FHSA deadline identity directly from the
@@ -95,6 +100,7 @@ cancellation is not held to an impossible absolute limit.
 | Projection growth and timing | Compound growth, annuity due, start-of-month flows, zero floor | Monthly-rate, timing, and floor mutants |
 | Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
+| Spousal RRSP attribution | Independent FIFO window/cap reference, exhaustive histories, tax routing, GIS invariance, RRIF carry, survivor directions | Contributor-routing, cap, window, and conversion-reset mutants |
 | Conversion timing | Conversion-year zero minimum, following-year minimum | Conversion-timing mutant |
 | TFSA shield and overflow | Threshold stop, TFSA fill, registered overflow, clawback tax | Shield mutant |
 | GIS | Single, couple-both-OAS, and couple-one-OAS categories; OAS/GIS/TFSA exclusion; maximum and cutoff; survivor reset; non-taxable net | — (covered by GIS proof) |
@@ -112,7 +118,7 @@ cancellation is not held to an impossible absolute limit.
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains thirty-two controls. Each control runs the same
+`mutation-controls.test.ts` contains thirty-six controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records

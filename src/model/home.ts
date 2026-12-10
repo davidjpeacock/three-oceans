@@ -91,6 +91,10 @@ export type HomePurchaseModel = {
     number,
     Readonly<Record<string, number>>
   >;
+  /** HBP contributions keyed by the January month and account id. */
+  readonly hbpContributionsByYm: Readonly<
+    Record<string, Readonly<Record<string, number>>>
+  >;
   /** HBP shortfall and age-71 deemed income by calendar year. */
   readonly taxableIncomeByYear: ReadonlyMap<number, number>;
   /** Scenario-level problems that need no projection. */
@@ -368,6 +372,7 @@ export function buildHomeModel(
   );
 
   const flows = new Map<string, Map<string, number>>();
+  const hbpFlows = new Map<string, Map<string, number>>();
   const accounts = new Set<string>();
   const paymentsByYear = new Map<number, number>();
   const contributionsByYear = new Map<number, Record<string, number>>();
@@ -416,6 +421,12 @@ export function buildHomeModel(
       if (row.designated > 0) {
         addFlow(
           flows,
+          `${row.year}-01`,
+          participation.repaymentAccount,
+          row.designated,
+        );
+        addFlow(
+          hbpFlows,
           `${row.year}-01`,
           participation.repaymentAccount,
           row.designated,
@@ -535,6 +546,14 @@ export function buildHomeModel(
         [...month.entries()].sort(([a], [b]) => a.localeCompare(b)),
       );
     });
+  const hbpContributionsByYm: Record<string, Record<string, number>> = {};
+  [...hbpFlows.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .forEach(([ym, month]) => {
+      hbpContributionsByYm[ym] = Object.fromEntries(
+        [...month.entries()].sort(([a], [b]) => a.localeCompare(b)),
+      );
+    });
 
   return {
     hbp: {
@@ -565,6 +584,7 @@ export function buildHomeModel(
     accounts,
     paymentsByYear,
     contributionsByYear,
+    hbpContributionsByYm,
     taxableIncomeByYear,
     problems,
   };
