@@ -331,7 +331,8 @@ assumptions in the plan, not facts the app can know.
   retirement. A transfer from an FHSA is never treated as an HBP repayment.
 - After the year the person turns 71, no further RRSP contribution is possible.
   The model spreads the remaining balance over the remaining years of the
-  repayment period as taxable income. Other age-71 choices are not modelled.
+  repayment period as taxable income. The account owner's age sets that year.
+  Other age-71 choices are not modelled.
   The deemed amount is taxable income but not spendable cash, so the drawdown
   solver withdraws enough to cover the resulting tax and still meet the
   after-tax target.
@@ -345,7 +346,8 @@ assumptions in the plan, not facts the app can know.
   holding period. It reduces the FHSA and starts the close/rollover clock.
 - The participation period ends on December 31 of the earliest of: the year
   after the first qualifying withdrawal, the 15th year after the first FHSA was
-  opened, or the year the person turns 71. The panel shows the earliest trigger.
+  opened, or the year the person turns 71. The panel shows the earliest trigger
+  for each person, using the account owner's age.
 - The FHSA is projection-only. The user must schedule an explicit transfer or
   withdrawal before drawdown; a remaining FHSA balance at drawdown is reported
   as an input problem. The model does not automatically roll the account over.
