@@ -18,6 +18,7 @@ npm test
 | `npm run test:property` | Generated-input invariants with fast-check |
 | `npm run test:proof` | The proof suite alone; the numeric gate |
 | `npm run test:e2e` | Playwright against the built site; install browsers first |
+| `npm run audit:print` | Generate representative print PDFs for visual review; add `--all` for every sample |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run version:check` | Version files match `package.json` |
@@ -227,6 +228,8 @@ Component tests live beside the UI:
   no-drawdown states plus the print copy of the expanded detail;
 - `test/unit/timeline.test.ts` covers the print column priority (totals kept,
   component columns dropped);
+- `test/unit/print-contract.test.ts` keeps fragmentation declarations in
+  `ui/print/print.css` and raw paper dimensions out of chart components;
 - `src/ui/app/SiteFooter.test.tsx` covers base-path link resolution, the
   disclaimer link, the model-scope action, version and copyright text, the print
   source line, and the withheld source link;
@@ -289,15 +292,27 @@ they cover.
 - the results chart layout: income full width, tax/composition side by side on
   desktop, and stacked detail charts on mobile;
 - the printed report at Letter and A4: visible report surfaces, white print
-  surfaces, hidden screen chrome and chart disclosures, the print-grid width and
-  7pt floor, a fixed-size print copy for every chart card, full-width chart fill
-  from desktop and mobile viewports, and generated Letter/A4 PDFs;
+  surfaces, hidden screen chrome and chart disclosures, the shared fragmentation
+  contract, the print-grid width and 7pt floor, a fixed-size print copy for every
+  chart card, full-width chart fill from desktop and mobile viewports, and
+  generated Letter/A4 PDFs;
 - the shared footer on every view, every legal page, the model-scope dialog and
   its screen-only boundary, unchanged canonical legal file copies, and no
   third-party requests.
 
 Install browsers locally with `npx playwright install chromium` before running
 e2e tests.
+
+### Print audit
+
+`npm run audit:print` starts from the running dev server and writes PDFs to
+`test-results/print-audit/` for the representative print samples in English and
+French at Letter and A4. Add `--all` to cover every sample. With
+`poppler-utils` installed, the script also writes page PNGs and reports the page
+count. Review for split bordered surfaces, orphaned headings, footer-only pages,
+and unexplained page gaps. This is a maintainer review tool; the automated print
+contract lives in `test/e2e/print.spec.ts` and
+`test/unit/print-contract.test.ts`.
 
 ## Model purity and time
 

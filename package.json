@@ -21,6 +21,7 @@
     "test:property": "vitest run test/property",
     "test:proof": "vitest run test/proof",
     "test:e2e": "playwright test",
+    "audit:print": "node scripts/audit-print.mjs",
     "version:bump": "node scripts/version.ts bump",
     "version:check": "node scripts/version.ts check",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
