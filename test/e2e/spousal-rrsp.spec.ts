@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+import { ENGINE_VERSION } from "../../src/model/version";
+
 test("builds a spousal RRSP, routes tax to the contributor, and round-trips it", async ({
   page,
 }) => {
@@ -52,6 +54,9 @@ test("builds a spousal RRSP, routes tax to the contributor, and round-trips it",
   expect(path).not.toBeNull();
   const text = await readFile(path!, "utf8");
   expect(text).toContain('"contributor": "person_2"');
+  expect(
+    (JSON.parse(text) as { engineVersion?: string }).engineVersion,
+  ).toBe(ENGINE_VERSION);
 
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /Browse all samples/ }).click();

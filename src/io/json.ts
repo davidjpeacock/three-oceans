@@ -1,5 +1,6 @@
 import { ZodError } from "zod";
 
+import { ENGINE_VERSION } from "../model/version";
 import {
   migrate,
   ScenarioMigrationError,
@@ -38,6 +39,20 @@ function zodProblems(error: ZodError): ValidationProblem[] {
 }
 
 /**
+ * The engine version is file provenance, not a scenario input. Remove it before
+ * migration and validation so an unknown or malformed value can never block an
+ * otherwise valid plan.
+ */
+function withoutProvenance(input: unknown): unknown {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return input;
+  }
+  const scenario = { ...input } as Record<string, unknown>;
+  delete scenario["engineVersion"];
+  return scenario;
+}
+
+/**
  * Turn a downloaded scenario file back into a canonical scenario. Migration
  * problems and schema problems are reported separately so the UI can explain
  * whether the file is malformed, too new, or simply needs field fixes.
@@ -57,7 +72,7 @@ export function parseScenarioText(text: string): ImportResult {
 
   let scenario: Scenario;
   try {
-    scenario = migrate(parsed);
+    scenario = migrate(withoutProvenance(parsed));
   } catch (error) {
     if (error instanceof ScenarioMigrationError) {
       return {
@@ -105,7 +120,9 @@ export function parseScenarioText(text: string): ImportResult {
 }
 
 export function serializeScenario(scenario: Scenario): string {
-  return `${JSON.stringify(scenario, null, 2)}\n`;
+  const { schemaVersion, ...inputs } = scenario;
+  const file = { schemaVersion, engineVersion: ENGINE_VERSION, ...inputs };
+  return `${JSON.stringify(file, null, 2)}\n`;
 }
 
 export function scenarioFileName(scenario: Scenario): string {
@@ -114,8 +131,8 @@ export function scenarioFileName(scenario: Scenario): string {
 }
 
 /**
- * Browser-only download helper. The file is the durable save; the JSON is
- * inputs only and never carries derived results.
+ * Browser-only download helper. The file is the durable save; the JSON carries
+ * scenario inputs and the writing engine's version, never derived results.
  */
 export function downloadScenarioFile(scenario: Scenario): string {
   const fileName = scenarioFileName(scenario);
