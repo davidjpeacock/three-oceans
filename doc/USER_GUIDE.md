@@ -177,9 +177,10 @@ contribution in the withdrawal year or either of the two preceding years, up to
 those contributions. Amounts beyond that window cap stay with the owner. The
 model records monthly contributions, positive dated amounts, debt-rollover
 inflows, and HBP repayments from the projection start; contributions before the
-plan start and after the annuitant's plan start are not recorded. Split mixed
-personal and spousal contributions into two accounts. A standalone RRIF has no
-contributor field.
+plan start and monthly, dated, or rollover contributions after the annuitant's
+plan start are not recorded. HBP repayments continue on their repayment
+schedule. Split mixed personal and spousal contributions into two accounts. A
+standalone RRIF has no contributor field.
 
 **Account type is required and is the account's legal identity:**
 
