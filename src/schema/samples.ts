@@ -1152,6 +1152,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
         {
           id: "a_rrsp_2",
           owner: "person_2",
+          contributor: "person_1",
           name: "Spouse RRSP",
           type: "RRSP",
           vehicle: "VGRO",

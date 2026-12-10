@@ -534,6 +534,11 @@ export function ScenarioForm({
             survivor: null,
             persons: [draft.household.persons[0]!],
           },
+          accounts: draft.accounts.map((account) =>
+            account.contributor === partner.id
+              ? { ...account, contributor: "" }
+              : account,
+          ),
         });
         setTouched(new Set());
       },
@@ -1792,6 +1797,8 @@ export function ScenarioForm({
                             type === "TFSA" ? true : account.retirement,
                           conversion:
                             type === "DC" ? account.conversion : "",
+                          contributor:
+                            type === "RRSP" ? account.contributor : "",
                         });
                       }}
                       onBlur={() => markTouched(`accounts.${index}.type`)}
@@ -1816,20 +1823,54 @@ export function ScenarioForm({
                   </div>
 
                   {hasPartner ? (
-                    <div className={`${styles.row} ${styles.rowSingle}`}>
+                    <div
+                      className={`${styles.row} ${
+                        account.type === "RRSP" ? "" : styles.rowSingle
+                      }`}
+                    >
                       <SelectField
                         path={`accounts.${index}.owner`}
                         label={copy.fields.owner}
                         value={account.owner}
                         options={personOptions}
                         onChange={(value) =>
-                          updateAccount(index, { owner: value })
+                          updateAccount(index, {
+                            owner: value,
+                            contributor:
+                              account.contributor === value
+                                ? ""
+                                : account.contributor,
+                          })
                         }
                         onBlur={() =>
                           markTouched(`accounts.${index}.owner`)
                         }
                         error={errorFor(`accounts.${index}.owner`)}
                       />
+                      {account.type === "RRSP" ? (
+                        <SelectField
+                          path={`accounts.${index}.contributor`}
+                          label={copy.fields.contributor}
+                          value={account.contributor}
+                          options={[
+                            {
+                              value: "",
+                              label: copy.options.sameAsOwner,
+                            },
+                            ...personOptions,
+                          ]}
+                          onChange={(value) =>
+                            updateAccount(index, { contributor: value })
+                          }
+                          onBlur={() =>
+                            markTouched(`accounts.${index}.contributor`)
+                          }
+                          error={errorFor(
+                            `accounts.${index}.contributor`,
+                          )}
+                          hint={copy.hints.contributor}
+                        />
+                      ) : null}
                     </div>
                   ) : null}
 

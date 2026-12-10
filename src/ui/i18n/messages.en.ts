@@ -434,6 +434,7 @@ export const en = {
     problems: {
       duplicateId: (id: string) => `Duplicate id "${id}".`,
       unknownOwner: (id: string) => `Unknown person id "${id}".`,
+      unknownContributor: (id: string) => `Unknown person id "${id}".`,
       unknownSplitPerson:
         "Pension splitting must reference two different people.",
       survivorRequired: "A two-person plan needs survivor settings.",
@@ -551,6 +552,7 @@ export const en = {
       conversion: "Retirement conversion",
       annualReturn: "Annual return",
       retirement: "Retirement intent",
+      contributor: "Contributor",
     },
     loan: {
       name: "Loan name",
@@ -1143,6 +1145,7 @@ export const en = {
       planName: "Plan name (optional)",
       planTagline: "Tagline (optional)",
       owner: "Owner",
+      contributor: "Contributor",
       pensionSplit: "Split eligible pension income",
       pensionSplitTitle: "Pension income splitting",
       pensionSplitPercent: "Share of eligible pension income (%)",
@@ -1251,6 +1254,8 @@ export const en = {
         "Used for projection-only plans; a drawdown plan runs to the drawdown start.",
       vehicle:
         "For display and debt-rollover matching; no tax meaning.",
+      contributor:
+        "Same as owner for a personal RRSP. A different contributor marks a spousal RRSP: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Split mixed own and spousal contributions into two accounts.",
       monthlyContribution:
         "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
       employerContribution:
@@ -1303,6 +1308,7 @@ export const en = {
       custom: "Custom annual amount",
       none: "Repay nothing",
       sameAsSource: "Same as source account",
+      sameAsOwner: "Same as owner",
     },
     buttons: {
       addPartner: "Add a partner",
@@ -1338,7 +1344,7 @@ export const en = {
       "No accounts yet. Add an RRSP, TFSA, FHSA, LIRA, LIF, DC pension, RRIF, or taxable account to start the projection.",
     accountLegalHint: "This is the account's legal identity, not a label.",
     accountTypeHints: {
-      RRSP: "Registered retirement savings plan.",
+      RRSP: "Registered retirement savings plan. A two-person plan can name a contributor for spousal attribution.",
       RRIF: "Registered retirement income fund.",
       LIRA: "Locked-in retirement account.",
       LIF: "Life income fund.",
