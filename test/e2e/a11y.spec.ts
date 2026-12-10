@@ -87,6 +87,36 @@ test("the DC pension form passes axe", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("the two-person results pass axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Couple retiring together" }),
+  ).toBeVisible();
+
+  await expectNoViolations(page);
+});
+
+test("the two-person plan form passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+  await page.getByRole("button", { name: /Make it yours/i }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "You & partner" }),
+  ).toBeVisible();
+
+  await expectNoViolations(page);
+});
+
 test("the validation summary passes axe", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();

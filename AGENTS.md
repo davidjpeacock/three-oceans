@@ -68,9 +68,9 @@ is a design change, not a refactor.
   optimiser.
 - **Household shape is explicit.** The schema stores `household.persons`, and
   every account and pension has an `owner`. The engine supports one or two
-  people, including staggered retirement starts; the editor writes one.
-  `primaryPerson()` is the single-person shortcut; household drawdown reads the
-  full persons array.
+  people, including staggered retirement starts; the editor starts with one and
+  can add a partner. `primaryPerson()` is the single-person shortcut; household
+  drawdown reads the full persons array.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
@@ -91,12 +91,20 @@ touches the schema, defaults, `migrate()`, validation, the samples, and
 always recomputed. Version rules live in `doc/RELEASING.md` and
 `src/model/version.ts`; migration rules live in `src/schema/migrate.ts`.
 
+`schemaVersion` changes only when a released format changes. While a format
+change is unreleased, extend the target version in place and keep one migration
+from the last released version; do not ship intermediate version numbers.
+
 ## 4. UI, print, and accessibility
 
 - **Column registry is the single source.** `model/columns.ts` owns ids,
   stable group keys, formats, sections, mobile priority, and chart type;
   `ui/i18n/columns.ts` owns the label text. Desktop tables, mobile cards, and
   print all read it. Do not hand-write a column list.
+- **A one-person plan is an individual.** The form and results say “You”, not
+  “household”. Partner language, owner selectors, pension splitting, and
+  per-person columns appear only after the user adds a second person. Do not
+  render an empty partner slot or a dominant household framing.
 - **Language is a device preference.** The shell switch persists
   `three-oceans.locale.v1`, the first visit follows `navigator.languages`, and
   the choice never enters the scenario or exported JSON. Every screen, including

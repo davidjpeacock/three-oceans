@@ -4,11 +4,13 @@ This is the reference for the scenario fields, the plan builder, and the results
 view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
-The editor is single-person: one birthdate, one province, and one set of
-accounts, debts, and pensions. The engine and the couple samples compute a
-two-person household with separate returns and an explicit pension split,
-including when the two people retire in different years. Two-person editing,
-survivor benefits, and joint accounts are not yet available.
+The editor starts with one person. An individual plan has one birthdate, one
+province, and one set of accounts, debts, and pensions. A second person is
+optional: **Add a partner** in the You section adds a partner identity, separate
+CPP/OAS, account and pension owners, and an explicit pension split. The engine
+computes separate returns for a two-person plan, including when the two people
+retire in different years. Survivor benefits and joint accounts are not yet
+available.
 
 ## Language and formatting
 
@@ -48,7 +50,27 @@ retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
 pension, and an explicit 50% pension split. **Couple retiring apart** shows the
 first retirement starting the household target while the second person keeps
-working and contributing. Editing two-person plans is not yet available.
+working and contributing. Use **Edit plan** to change either person.
+
+## One person or a partner
+
+A plan starts as an individual. The You section holds one person, and the
+results use one age and the usual household totals. Nothing in the form or
+results calls the plan a household.
+
+Choose **Add a partner** at the bottom of You to add a second person. The section
+becomes **You & partner**; each person gets a birthdate, LIF jurisdiction, plan
+start and end ages, conversion ages, and CPP/OAS. Accounts and pensions gain an
+owner selector. Pension splitting is available as an explicit direction and a
+0–50% share of eligible pension income; the model does not choose it for you.
+
+Remove an empty partner from the partner card. A partner who owns an account or
+pension must have those items reassigned or removed first.
+
+Two-person results add **Your** and **Partner** CPP/QPP, OAS, tax, and after-tax
+income columns, plus a partner age. They are desktop columns, available in the
+mobile card details, and the partner age also prints; the per-person amounts are
+omitted from print in favour of the household totals.
 
 The header is the main navigation:
 
@@ -106,6 +128,11 @@ missing field in the plan status strip. It is not a separate wizard.
 | **LIRA conversion age** | Age at which LIRAs mature into LIF/RRSP treatment. |
 | **LIRA unlock %** | Optional one-time unlock at conversion, capped by jurisdiction. |
 
+With a partner, the birthdate, LIF jurisdiction, plan ages, conversion ages, and
+LIRA unlock are repeated for each person. The province is shared across the
+household. The CPP/QPP and OAS fields remain in Assumptions and are repeated for
+each person.
+
 Invalid dates, missing identity fields, and inconsistent ages are validation
 errors, not silent defaults. The plan name and tagline are optional user data:
 they are stored in the scenario and do not change with the interface language.
@@ -128,10 +155,10 @@ the sample name and description become the starting name and tagline.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return. A DC pension account also
-has an employer monthly contribution and a conversion target. The vehicle is
-display metadata: it labels the portfolio composition series and is matched by
-an explicit debt-rollover target. It has no tax meaning and never replaces the
-legal type.
+has an employer monthly contribution and a conversion target. With a partner,
+each account also has an **Owner** selector. The vehicle is display metadata: it
+labels the portfolio composition series and is matched by an explicit
+debt-rollover target. It has no tax meaning and never replaces the legal type.
 
 **Account type is required and is the account's legal identity:**
 
@@ -232,8 +259,8 @@ they have nothing to compare.
 ## Pensions
 
 Defined benefit pensions have a start age, annual benefit, optional bridge
-benefit to 65, and a `% of CPI` indexing share. DB income is taxable and appears
-in the drawdown summary.
+benefit to 65, and a `% of CPI` indexing share. With a partner, each pension has
+an **Owner** selector. DB income is taxable and appears in the drawdown summary.
 
 A DC pension is not a pension entry; it is an account, because it has a balance
 and contributions. Use the `DC` account type for a plan in accumulation. Use a
