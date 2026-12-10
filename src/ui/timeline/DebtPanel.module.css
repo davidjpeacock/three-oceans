@@ -39,19 +39,32 @@
 }
 
 .metrics {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
-  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
 }
 
 /*
  * Each metric draws its own top and left rule. Negative margins overlap those
- * rules and the container border, so a partly filled last row grows to the full
- * width instead of exposing the old grid-line background as a grey block.
+ * rules, so a partly filled last row grows to the full width instead of
+ * exposing the old grid-line background as a grey block.
+ *
+ * The overlay draws the outer surround above the metric backgrounds. A plain
+ * container border is hidden by the first and last metric backgrounds in print,
+ * which leaves the sides and rounded corners but no top or bottom line.
  */
+.metrics::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 .metric {
   flex: 1 1 150px;
   margin: -1px 0 0 -1px;
