@@ -534,8 +534,11 @@ rules.
 
 ## Saving and sharing
 
-- **JSON is canonical.** Inputs only; results are recomputed. The file is
-  re-importable and version-stamped.
+- **JSON is canonical.** The file stores the scenario inputs plus the engine and
+  schema versions that wrote it; results are recomputed. The engine version
+  identifies the code that produced the file for support. It is re-importable,
+  but a file written by a newer release may not open in an older one. A saved
+  plan can contain personal financial information, so share it carefully.
 - **Print** is a report, not a portable save format.
 - **Local autosave** is a convenience cache, not a backup. The status strip shows
   when the draft was last autosaved and when it was last saved to a file.

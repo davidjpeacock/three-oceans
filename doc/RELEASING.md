@@ -19,6 +19,10 @@ intermediate version number for each staged pull request. `scenarioSchema`,
 must agree. At release, `migrate()` contains one path from the last released
 version to the new one.
 
+`engineVersion` is written into exported files from `src/model/version.ts`. It is
+provenance, not part of `scenarioSchema`; changing it needs no migration and does
+not change `schemaVersion`.
+
 ## Release
 
 ### 1. Bump the version on a branch
