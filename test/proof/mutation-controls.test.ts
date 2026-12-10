@@ -9,6 +9,9 @@ import {
 import { buildCapacityReport } from "../../src/model/capacity";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { addMonths, yearMonth } from "../../src/model/dates";
+import { computeGis } from "../../src/model/gis";
+import { computeHouseholdTax } from "../../src/model/household-tax";
+import { GIS_2026 } from "../../src/model/tax-config";
 import { buildProjection } from "../../src/model/projection";
 import {
   applyBrackets,
@@ -38,6 +41,7 @@ import {
   TODAY,
   account,
   baseScenario,
+  householdScenario,
   loan,
   pension,
 } from "../fixtures/scenarios";
@@ -99,6 +103,41 @@ function oneYearDrawdown(
   });
   const projection = buildProjection(scenario, TODAY);
   return buildDrawdown(scenario, TODAY, projection).rows[0];
+}
+
+function survivorModel() {
+  const scenario = householdScenario({
+    birthDate: "1970-06-15",
+    planStartAge: 65,
+    planEndAge: 90,
+    desiredAfterTaxIncome: 60_000,
+    inflationRate: 0,
+    accounts: [
+      account("p1_rrsp", "RRSP", {
+        owner: "person_1",
+        startBalance: 400_000,
+        monthlyContribution: 0,
+        annualReturn: 0,
+      }),
+      account("p2_rrsp", "RRSP", {
+        owner: "person_2",
+        startBalance: 300_000,
+        monthlyContribution: 0,
+        annualReturn: 0,
+      }),
+    ],
+    partner: {
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 85,
+    },
+    survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+  });
+  const projection = buildProjection(scenario, TODAY);
+  return {
+    scenario,
+    drawdown: buildDrawdown(scenario, TODAY, projection),
+  };
 }
 
 function valueOf(
@@ -804,6 +843,147 @@ const CONTROLS: MutationControl[] = [
       expect(outputIds.filter((id) => !registryIds.has(id))).toEqual([]);
     },
   },
+  {
+    id: "gis-category",
+    rule: "GIS single-person category maximum",
+    check: (mutate) => {
+      const actual = computeGis(
+        [{ id: "p1", age: 70, oasReceived: 9_000, netWorldIncome: 9_000 }],
+        1,
+      ).total;
+      const expected = GIS_2026.single.maxMonthly * 12;
+      assertProofClose(
+        actual,
+        mutate ? GIS_2026.coupleBothOas.maxMonthlyEach * 12 * 2 : expected,
+        "GIS category",
+      );
+    },
+  },
+  {
+    id: "gis-cutoff",
+    rule: "GIS income cutoff",
+    check: (mutate) => {
+      const actual = computeGis(
+        [
+          {
+            id: "p1",
+            age: 70,
+            oasReceived: 9_000,
+            netWorldIncome: 9_000 + GIS_2026.single.incomeCutoff,
+          },
+        ],
+        1,
+      ).total;
+      assertProofClose(actual, mutate ? 100 : 0, "GIS cutoff");
+    },
+  },
+  {
+    id: "gis-oas-exclusion",
+    rule: "GIS excludes OAS from the income test",
+    check: (mutate) => {
+      const base = computeGis(
+        [{ id: "p1", age: 70, oasReceived: 9_000, netWorldIncome: 14_000 }],
+        1,
+      ).total;
+      const shifted = computeGis(
+        [{ id: "p1", age: 70, oasReceived: 10_000, netWorldIncome: 15_000 }],
+        1,
+      ).total;
+      assertProofClose(shifted, mutate ? base + 100 : base, "GIS OAS exclusion");
+    },
+  },
+  {
+    id: "household-split-conservation",
+    rule: "pension split conservation",
+    check: (mutate) => {
+      const result = computeHouseholdTax({
+        persons: [
+          {
+            id: "p1",
+            age: 70,
+            netWorldIncome: 60_000,
+            oasReceived: 9_000,
+            eligiblePensionIncome: 40_000,
+          },
+          {
+            id: "p2",
+            age: 68,
+            netWorldIncome: 20_000,
+            oasReceived: 6_000,
+            eligiblePensionIncome: 0,
+          },
+        ],
+        inflationFactor: 1,
+        provinceCode: "ON",
+        split: { fromPersonId: "p1", toPersonId: "p2", percent: 0.5 },
+      });
+      const received = result.persons.reduce(
+        (sum, person) => sum + person.splitReceived,
+        0,
+      );
+      assertProofClose(
+        received,
+        mutate ? result.splitTransferred - 100 : result.splitTransferred,
+        "split conservation",
+      );
+    },
+  },
+  {
+    id: "survivor-rollover",
+    rule: "survivor rollover continuity",
+    check: (mutate) => {
+      const { drawdown } = survivorModel();
+      const transitionIndex = drawdown.rows.findIndex(
+        (row) =>
+          valueOf(row, "timeline.year") ===
+          drawdown.survivorStartCalendarYear,
+      );
+      const prior = drawdown.rows[transitionIndex - 1];
+      const current = drawdown.rows[transitionIndex];
+      if (!prior || !current) throw new Error("missing survivor rows");
+      const priorYear = valueOf(prior, "timeline.year");
+      const active = drawdown.accounts.filter(
+        (entry) => entry.entryYear <= priorYear,
+      );
+      const priorEnd = active.reduce(
+        (sum, entry) =>
+          sum + valueOf(prior, `account.${entry.key}.endBalance`),
+        0,
+      );
+      const currentStart = active.reduce(
+        (sum, entry) =>
+          sum + valueOf(current, `account.${entry.key}.startBalance`),
+        0,
+      );
+      assertProofClose(
+        currentStart,
+        mutate ? priorEnd - 1_000 : priorEnd,
+        "survivor rollover",
+      );
+    },
+  },
+  {
+    id: "survivor-zeroing",
+    rule: "deceased survivor-year return",
+    check: (mutate) => {
+      const { scenario, drawdown } = survivorModel();
+      const survivorIndex = scenario.household.persons.findIndex(
+        (person) => person.id === drawdown.survivorPersonId,
+      );
+      const deceasedIndex = survivorIndex === 0 ? 1 : 0;
+      const row = drawdown.rows.find(
+        (entry) =>
+          valueOf(entry, "timeline.year") ===
+          drawdown.survivorStartCalendarYear,
+      );
+      if (!row) throw new Error("missing survivor row");
+      assertProofClose(
+        valueOf(row, `person.${deceasedIndex + 1}.tax`),
+        mutate ? 1 : 0,
+        "survivor zeroing",
+      );
+    },
+  },
 ];
 
 describe("financial-rule negative controls", () => {
@@ -823,6 +1003,9 @@ describe("financial-rule negative controls", () => {
         "timeline",
         "registry",
         "spousal",
+        "gis",
+        "household",
+        "survivor",
       ]),
     );
     expect(CONTROLS.length).toBeGreaterThanOrEqual(31);
