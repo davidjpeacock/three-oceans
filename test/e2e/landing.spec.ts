@@ -52,6 +52,12 @@ test("lands on the default sample results and switches samples", async ({
     page.getByRole("heading", { name: /every period, end to end/i }),
   ).toBeVisible();
   await expect(
+    page.getByRole("columnheader", { name: "Partner age" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("columnheader", { name: "Partner tax" }),
+  ).toHaveCount(0);
+  await expect(
     page.getByRole("heading", { name: /inside the drawdown/i }),
   ).toBeVisible();
   await expect(
@@ -631,6 +637,24 @@ test("customizes the couple sample with editable partner fields", async ({
   await expect(
     page.getByLabel("Split eligible pension income"),
   ).toBeChecked();
+});
+
+test("shows per-person columns for a couple", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+
+  await expect(
+    page.getByRole("columnheader", { name: "Partner age" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Partner tax" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Your after-tax income" }),
+  ).toBeVisible();
 });
 
 test("opens the staggered couple sample", async ({ page }) => {

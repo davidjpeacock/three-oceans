@@ -7,8 +7,8 @@ import { parseLocalDate } from "./parse";
 import type { Person, Scenario } from "../schema/scenario";
 
 /**
- * The stage-1 model stores one person. Stage 2 will use the full persons array
- * and this accessor becomes the person-one shortcut for single-person paths.
+ * The first person in the household. Single-person paths use this shortcut;
+ * household drawdown reads the full persons array.
  */
 export function primaryPerson(scenario: Scenario): Person {
   const person = scenario.household.persons[0];

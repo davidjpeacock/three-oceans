@@ -7,6 +7,18 @@ Already configured, do not change without a reason: the repository is public;
 Pages builds from GitHub Actions; the `github-pages` environment allows `main`
 and `v*`; the `v*` tag ruleset blocks updates and deletions.
 
+## Schema versions
+
+`schemaVersion` identifies the persisted scenario format that shipped. Bump it
+only when a released format changes.
+
+While a format change is unreleased, extend the current target version in place
+and keep one migration from the last released version. Do not add an
+intermediate version number for each staged pull request. `scenarioSchema`,
+`SCHEMA_VERSION`, defaults, samples, draft candidates, and the assumptions stamp
+must agree. At release, `migrate()` contains one path from the last released
+version to the new one.
+
 ## Release
 
 ### 1. Bump the version on a branch

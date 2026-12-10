@@ -133,8 +133,9 @@ receiving contributions until then, and their balances are included in the
 household total but are not available for withdrawals. The engine computes a
 return for each person, applies the explicit pension split, and checks the
 household after-tax target against the combined net. Both returns continue
-through the later plan end. Survivor benefits and per-person result columns are
-not modelled yet.
+through the later plan end. Per-person tax, net income, CPP/QPP, OAS, and age
+are reported alongside the household totals; the two net incomes sum to the
+household net. Survivor benefits are not modelled yet.
 
 ### DC pensions
 
@@ -331,17 +332,17 @@ rule version (`2026.1`):
 `src/model/household-tax.ts` computes one return per person and a household
 total for a supplied set of incomes. Pension splitting is an explicit direction
 and a 0–50% share of eligible pension income; the caller supplies the eligible
-amount after the age rules. The engine is wired into drawdown for two-person
-scenarios that retire in the same calendar year. The editor and JSON import
-still require one person until the household form lands; staggered retirement
-is the next engine stage.
+amount after the age rules. The engine is wired into drawdown for one- and
+two-person scenarios, including staggered retirement starts. The editor and
+JSON import accept one or two people. Pension splitting is always an explicit
+input; the engine never chooses the direction or percentage.
 
 ## 6. Validation and identity
 
 - A scenario stores a household. The engine supports one or two people; the
-  editor currently writes one. Every account and pension carries an `owner` that
-  must reference a stored person. Two-person results allow staggered retirement
-  starts.
+  editor starts with one and can add a partner. Every account and pension
+  carries an `owner` that must reference a stored person. Two-person results
+  allow staggered retirement starts.
 - Account `type` is a required legal enum; the engine never inspects a name.
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
@@ -387,9 +388,9 @@ A rule that fails any condition is recorded in the list below, not implemented.
 The user-facing scope list must say so; the model never claims completeness it
 does not have.
 
-- Single-person editor; two-person household results are supported, including
-  staggered retirement starts. Survivor benefits and per-person columns are not
-  yet modelled.
+- The editor starts with one person and can add a partner. Two-person results
+  are supported, including staggered retirement starts. Survivor benefits are
+  not yet modelled.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.

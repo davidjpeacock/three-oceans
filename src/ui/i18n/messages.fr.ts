@@ -239,7 +239,7 @@ export const fr: Messages = {
     summary:
       "Un modèle canadien de retraite et de remboursement de dettes qui s'exécute dans votre navigateur. Modélisation pédagogique, et non un conseil financier, fiscal ou juridique.",
     intro: [
-      "Three Oceans est un modèle canadien de retraite et de remboursement de dettes pour une seule personne.",
+      "Three Oceans est un modèle canadien de retraite et de remboursement de dettes pour une ou deux personnes.",
       "Il calcule dans votre navigateur, ne stocke rien sur un serveur et n'effectue aucune requête réseau.",
       "Ce dialogue décrit ce que le modèle couvre, ce qu'il laisse de côté et ce que signifient les mots à l'écran des résultats.",
     ],
@@ -249,11 +249,11 @@ export const fr: Messages = {
       "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
-      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations du ménage et fractionnement du revenu de pension pour deux personnes, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes et fractionnement du revenu de pension lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "La modification pour deux personnes, les prestations de survivant et la planification successorale ne sont pas modélisées. Les exemples pour un couple montrent les résultats du ménage, y compris lorsque les deux personnes prennent leur retraite à des moments différents.",
+      "Les prestations de survivant et la planification successorale ne sont pas modélisées. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
       "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",

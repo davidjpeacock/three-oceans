@@ -44,7 +44,9 @@ describe("AboutDialog", () => {
     expect(
       screen.getByRole("heading", { name: "Words on the results screen" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Two-person editing/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Add a partner to compute a two-person plan/),
+    ).toBeInTheDocument();
     expect(screen.getByText("OAS clawback")).toBeInTheDocument();
     expect(screen.getByText("GIS")).toBeInTheDocument();
     expect(within(dialog).getAllByRole("button")).toHaveLength(1);

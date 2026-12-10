@@ -12,8 +12,8 @@ const UPDATED_AT = "2026-12-09T12:00:00-05:00";
 /**
  * Gallery samples are synthetic starting points, not regression fixtures. Every
  * entry is parsed through the canonical schema at module load so a bad sample
- * fails immediately. The model is single-person in v1: there are no couples,
- * joint accounts, or second birthdates to model.
+ * fails immediately. Samples include single-person plans and two-person plans;
+ * joint accounts are not modelled.
  */
 export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
   {

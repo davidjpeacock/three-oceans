@@ -144,7 +144,7 @@ export const en = {
     summary:
       "A Canadian retirement and debt-payoff model that runs in your browser. Educational modelling, not financial, tax, or legal advice.",
     intro: [
-      "Three Oceans is a single-person Canadian retirement and debt-payoff model.",
+      "Three Oceans is a Canadian retirement and debt-payoff model for one or two people.",
       "It computes in your browser, stores nothing on a server, and makes no network request.",
       "This dialog lists what the model covers, what it leaves out, and what the words on the results screen mean.",
     ],
@@ -154,11 +154,11 @@ export const en = {
       "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, and RRIF/LIF minimums and maximums.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
-      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, household returns and pension splitting for two-person results, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns and pension splitting when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
-      "Two-person editing, survivor benefits, and estate planning are not modelled. The couple samples show household results, including retirement at different times.",
+      "Survivor benefits and estate planning are not modelled. Add a partner to compute a two-person plan.",
       "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
