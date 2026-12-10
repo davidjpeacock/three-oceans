@@ -147,11 +147,11 @@ export function ResultsView({
           messages.results.modeledFromAge(
             view.timeline.markers.retirement.age,
           ),
-          messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
+          messages.results.planToAge(view.timeline.markers.planEnd.age),
         ].join(" · ")
       : [
           messages.results.retirementAt(primaryPerson(view.scenario).planStartAge),
-          messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
+          messages.results.planToAge(view.timeline.markers.planEnd.age),
         ].join(" · ");
 
   const eyebrowParts: string[] = [householdProvince(view.scenario)];
@@ -169,7 +169,7 @@ export function ResultsView({
       );
     }
     eyebrowParts.push(
-      messages.results.planToAge(primaryPerson(view.scenario).planEndAge),
+      messages.results.planToAge(view.timeline.markers.planEnd.age),
     );
     if (wideFacts) {
       eyebrowParts.push(

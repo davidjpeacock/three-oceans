@@ -168,6 +168,56 @@ describe("household drawdown proof", () => {
     }
   });
 
+  it("sums per-person tax and net income to the household totals", () => {
+    const model = buildModel(householdScenario({ withPension: true }));
+    for (const row of model.drawdown.rows) {
+      const firstTax = row.values["person.1.tax"];
+      const secondTax = row.values["person.2.tax"];
+      const firstNet = row.values["person.1.netIncome"];
+      const secondNet = row.values["person.2.netIncome"];
+      expect(typeof firstTax).toBe("number");
+      expect(typeof secondTax).toBe("number");
+      expect(typeof firstNet).toBe("number");
+      expect(typeof secondNet).toBe("number");
+      expect((firstTax as number) + (secondTax as number)).toBeCloseTo(
+        row.values["summary.tax"] as number,
+        6,
+      );
+      expect((firstNet as number) + (secondNet as number)).toBeCloseTo(
+        row.values["series.netIncome"] as number,
+        6,
+      );
+      expect(row.values["timeline.age.person2"]).toBeGreaterThan(0);
+    }
+  });
+
+  it("shifts tax between the two people under an explicit split", () => {
+    const unsplit = buildModel(householdScenario({ withPension: true }));
+    const split = buildModel(
+      householdScenario({
+        withPension: true,
+        split: {
+          fromPersonId: "person_1",
+          toPersonId: "person_2",
+          percent: 0.5,
+        },
+      }),
+    );
+
+    const unsplitRow = unsplit.drawdown.rows[0]!;
+    const splitRow = split.drawdown.rows[0]!;
+    expect(splitRow.values["person.1.tax"]).toBeLessThan(
+      unsplitRow.values["person.1.tax"] as number,
+    );
+    expect(splitRow.values["person.2.tax"]).toBeGreaterThan(
+      unsplitRow.values["person.2.tax"] as number,
+    );
+    expect(
+      (splitRow.values["person.1.tax"] as number) +
+        (splitRow.values["person.2.tax"] as number),
+    ).toBeCloseTo(splitRow.values["summary.tax"] as number, 6);
+  });
+
   it("applies an explicit pension split and keeps the target met", () => {
     const unsplit = buildModel(householdScenario({ withPension: true }));
     const split = buildModel(

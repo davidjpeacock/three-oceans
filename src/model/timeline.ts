@@ -436,6 +436,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
   const columns = buildColumnRegistry({
     accounts: scenario.accounts,
     drawdownAccounts: drawdown.accounts,
+    persons: scenario.household.persons,
     loans: debt.sim.loans,
     hasDbPensions: drawdown.hasDbPensions,
   });
