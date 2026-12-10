@@ -48,8 +48,8 @@ export type HouseholdTaxResult = {
  * pension income and the transferee reports it. The model never chooses the
  * direction or percentage.
  *
- * This is the stage-2 tax foundation. It is not yet wired into drawdown or the
- * form; stage 2b supplies the per-person incomes and eligible pension amounts.
+ * The drawdown supplies each person's income and eligible pension amounts;
+ * survivor years pass a zero return for the deceased and no split.
  */
 export type HouseholdGrossUpInput = {
   readonly persons: readonly HouseholdTaxPerson[];

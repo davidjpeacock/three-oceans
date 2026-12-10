@@ -148,6 +148,7 @@ export function pension(id: string, overrides: Partial<Pension> = {}): Pension {
     annualBenefit: 30000,
     bridgeTo65: 0,
     indexingShare: 1,
+    survivorPercent: 1,
     ...overrides,
   };
 }

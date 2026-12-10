@@ -69,9 +69,9 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...input,
     schemaVersion: 6,
   }),
-  // Version 7 makes the scenario a household with one stored person. The
-  // existing single person becomes person one and owns every account and
-  // pension. Two-person plans are rejected by stage 1 validation.
+  // Version 7 makes the scenario a household. Existing data becomes person
+  // one and owns every account and pension. Survivor settings stay empty until
+  // a partner is added.
   6: (input) => {
     const you = isRecord(input["you"]) ? input["you"] : {};
     const assumptions = isRecord(input["assumptions"])
@@ -92,12 +92,30 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       );
     };
 
+    const withPensionDefaults = (value: unknown): unknown => {
+      if (!Array.isArray(value)) return value;
+      return value.map((item) =>
+        isRecord(item)
+          ? {
+              ...item,
+              ...(item["owner"] === undefined
+                ? { owner: "person_1" }
+                : {}),
+              ...(item["survivorPercent"] === undefined
+                ? { survivorPercent: 1 }
+                : {}),
+            }
+          : item,
+      );
+    };
+
     const next: Record<string, unknown> = {
       ...input,
       schemaVersion: 7,
       household: {
         province: you["province"],
         pensionSplit: null,
+        survivor: null,
         persons: [
           {
             id: "person_1",
@@ -115,7 +133,7 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       },
       assumptions: cleanedAssumptions,
       accounts: withOwner(input["accounts"]),
-      pensions: withOwner(input["pensions"]),
+      pensions: withPensionDefaults(input["pensions"]),
     };
     delete next["you"];
     return next;

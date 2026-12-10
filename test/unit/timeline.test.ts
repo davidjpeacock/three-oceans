@@ -551,6 +551,10 @@ describe("column registry", () => {
       ...base,
       household: {
         ...base.household,
+        survivor: {
+          spendingPercent: 1,
+          cppSurvivorPercent: 0,
+        },
         persons: [
           person,
           {

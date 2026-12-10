@@ -49,6 +49,7 @@ export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
     household: {
       province: identity.province,
       pensionSplit: null,
+      survivor: null,
       persons: [
         {
           ...DEFAULT_PERSON,

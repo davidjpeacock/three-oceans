@@ -407,6 +407,44 @@ describe("ScenarioForm", () => {
     expect(screen.getByLabelText("Owner")).toHaveValue("person_2");
   });
 
+
+  it("shows survivor settings only when a partner exists", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+
+    expect(
+      screen.queryByLabelText("Survivor spending (%)"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Survivor" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Survivor spending (%)")).toHaveValue(
+      "70",
+    );
+    expect(screen.getByLabelText("CPP/QPP survivor (%)")).toHaveValue(
+      "0",
+    );
+  });
+
+  it("shows the pension survivor benefit only with a partner", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add defined-benefit pension",
+      }),
+    );
+    expect(
+      screen.queryByLabelText("Survivor benefit (%)"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    expect(screen.getByLabelText("Survivor benefit (%)")).toHaveValue(
+      "100",
+    );
+  });
+
   it("removes an empty partner after confirmation", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);
     fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));

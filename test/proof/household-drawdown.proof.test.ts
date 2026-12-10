@@ -34,6 +34,10 @@ function householdScenario(
     household: {
       ...base.household,
       pensionSplit: overrides.split ?? null,
+      survivor: {
+        spendingPercent: 0.7,
+        cppSurvivorPercent: 0.6,
+      },
       persons: [
         {
           ...first,
@@ -92,6 +96,10 @@ function staggeredScenario(): Scenario {
     ...base,
     household: {
       ...base.household,
+      survivor: {
+        spendingPercent: 0.7,
+        cppSurvivorPercent: 0.6,
+      },
       persons: [
         {
           ...first,
@@ -113,6 +121,69 @@ function staggeredScenario(): Scenario {
         startBalance: 250_000,
         monthlyContribution: 1_000,
         annualReturn: 0.05,
+      }),
+    ],
+  };
+}
+
+
+function survivorScenario(): Scenario {
+  const base = baseScenario({
+    birthDate: "1960-06-15",
+    planStartAge: 65,
+    planEndAge: 80,
+    desiredAfterTaxIncome: 60_000,
+    inflationRate: 0.02,
+  });
+  const first = base.household.persons[0]!;
+  const second = {
+    ...first,
+    id: "person_2",
+    birthDate: "1965-06-15",
+    planStartAge: 65,
+    planEndAge: 95,
+    cpp: { baseAt65: 9_000, startAge: 65 },
+    oas: { baseAt65: 7_000, startAge: 65 },
+  };
+  return {
+    ...base,
+    household: {
+      ...base.household,
+      survivor: {
+        spendingPercent: 0.7,
+        cppSurvivorPercent: 0.6,
+      },
+      persons: [
+        {
+          ...first,
+          cpp: { baseAt65: 12_000, startAge: 65 },
+          oas: { baseAt65: 8_000, startAge: 65 },
+        },
+        second,
+      ],
+    },
+    accounts: [
+      account("a_1", "RRSP", {
+        owner: "person_1",
+        startBalance: 800_000,
+        monthlyContribution: 0,
+        annualReturn: 0.04,
+      }),
+      account("a_2", "RRSP", {
+        owner: "person_2",
+        startBalance: 400_000,
+        monthlyContribution: 0,
+        annualReturn: 0.04,
+      }),
+    ],
+    pensions: [
+      pension("p_1", {
+        owner: "person_1",
+        startAge: 65,
+        annualBenefit: 24_000,
+        bridgeTo65: 0,
+        indexingShare: 1,
+        survivorPercent: 1,
       }),
     ],
   };
@@ -161,7 +232,15 @@ describe("household drawdown proof", () => {
       6,
     );
 
+    const firstDeath = model.drawdown.firstDeathCalendarYear;
+    expect(firstDeath).not.toBeNull();
     for (const row of model.drawdown.rows) {
+      if (
+        firstDeath !== null &&
+        (row.values["timeline.year"] as number) > firstDeath
+      ) {
+        continue;
+      }
       const net = row.values["series.netIncome"];
       const target = row.values["series.targetNet"];
       expect(net as number).toBeGreaterThanOrEqual((target as number) - 0.5);
@@ -235,6 +314,90 @@ describe("household drawdown proof", () => {
     const splitTax = split.drawdown.rows[0]?.values["summary.tax"];
     expect(splitTax).not.toBe(unsplitTax);
     for (const row of split.drawdown.rows) {
+      const net = row.values["series.netIncome"];
+      const target = row.values["series.targetNet"];
+      expect(net as number).toBeGreaterThanOrEqual((target as number) - 0.5);
+    }
+  });
+
+  it("starts the survivor transition after the earlier plan end", () => {
+    const model = buildModel(survivorScenario());
+    const {
+      firstDeathCalendarYear,
+      survivorStartCalendarYear,
+      survivorPersonId,
+    } = model.drawdown;
+    expect(firstDeathCalendarYear).not.toBeNull();
+    expect(survivorPersonId).toBe("person_2");
+    expect(survivorStartCalendarYear).toBe(
+      (firstDeathCalendarYear ?? 0) + 1,
+    );
+
+    const firstDeathRow = model.drawdown.rows.find(
+      (row) => row.values["timeline.year"] === firstDeathCalendarYear,
+    );
+    const survivorRow = model.drawdown.rows.find(
+      (row) => row.values["timeline.year"] === survivorStartCalendarYear,
+    );
+    expect(firstDeathRow).toBeDefined();
+    expect(survivorRow).toBeDefined();
+    if (!firstDeathRow || !survivorRow) return;
+
+    expect(survivorRow.values["person.1.cpp"]).toBe(0);
+    expect(survivorRow.values["person.1.oas"]).toBe(0);
+    expect(survivorRow.values["person.1.tax"]).toBe(0);
+    expect(survivorRow.values["person.1.netIncome"]).toBe(0);
+    expect(
+      survivorRow.values["person.2.cpp"],
+    ).toBeGreaterThan(firstDeathRow.values["person.2.cpp"] as number);
+    expect(
+      survivorRow.values["person.2.netIncome"],
+    ).toBeGreaterThan(0);
+    expect(
+      (survivorRow.values["person.1.tax"] as number) +
+        (survivorRow.values["person.2.tax"] as number),
+    ).toBeCloseTo(survivorRow.values["summary.tax"] as number, 6);
+    expect(
+      (survivorRow.values["person.1.netIncome"] as number) +
+        (survivorRow.values["person.2.netIncome"] as number),
+    ).toBeCloseTo(survivorRow.values["series.netIncome"] as number, 6);
+
+    const priorTarget = firstDeathRow.values["series.targetNet"] as number;
+    const survivorTarget = survivorRow.values["series.targetNet"] as number;
+    expect(survivorTarget).toBeCloseTo(priorTarget * 0.7 * 1.02, 6);
+  });
+
+  it("rolls the portfolio to the survivor and keeps the target met", () => {
+    const model = buildModel(survivorScenario());
+    const death = model.drawdown.firstDeathCalendarYear;
+    const start = model.drawdown.survivorStartCalendarYear;
+    expect(death).not.toBeNull();
+    expect(start).not.toBeNull();
+    if (death === null || start === null) return;
+
+    const prior = model.drawdown.rows.find(
+      (row) => row.values["timeline.year"] === death,
+    );
+    const survivor = model.drawdown.rows.find(
+      (row) => row.values["timeline.year"] === start,
+    );
+    expect(prior).toBeDefined();
+    expect(survivor).toBeDefined();
+    if (!prior || !survivor) return;
+
+    const accountStartTotal = model.drawdown.accounts.reduce(
+      (sum, account) => {
+        const value = survivor.values[`account.${account.key}.startBalance`];
+        return sum + (typeof value === "number" ? value : 0);
+      },
+      0,
+    );
+    expect(accountStartTotal).toBeCloseTo(
+      prior.values["summary.totalEndBalance"] as number,
+      6,
+    );
+
+    for (const row of model.drawdown.rows) {
       const net = row.values["series.netIncome"];
       const target = row.values["series.targetNet"];
       expect(net as number).toBeGreaterThanOrEqual((target as number) - 0.5);

@@ -109,11 +109,19 @@ const pensionSplitSchema = z
   })
   .strict();
 
+const survivorSchema = z
+  .object({
+    spendingPercent: z.number().min(0).max(1),
+    cppSurvivorPercent: z.number().min(0).max(1),
+  })
+  .strict();
+
 const householdSchema = z
   .object({
     persons: z.array(personSchema).min(1).max(2),
     province: z.enum(PROVINCE_CODES),
     pensionSplit: pensionSplitSchema.nullable(),
+    survivor: survivorSchema.nullable(),
   })
   .strict();
 
@@ -252,6 +260,7 @@ const pensionSchema = z
     annualBenefit: z.number().nonnegative(),
     bridgeTo65: z.number().nonnegative(),
     indexingShare: z.number().min(0).max(1),
+    survivorPercent: z.number().min(0).max(1),
   })
   .strict();
 
@@ -362,6 +371,9 @@ export type ValidationProblemCode =
   | "duplicateId"
   | "unknownOwner"
   | "unknownSplitPerson"
+  | "survivorRequired"
+  | "survivorWithoutPartner"
+  | "survivorPercentReview"
   | "unknownAccount"
   | "unknownLoan"
   | "planEnd"
@@ -482,6 +494,34 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
       });
     }
   });
+
+  if (persons.length === 1 && scenario.household.survivor) {
+    warnings.push({
+      path: "household.survivor",
+      message: "Survivor settings have no effect without a partner.",
+      code: "survivorWithoutPartner",
+    });
+  }
+
+  const endYears = persons.map((person) => {
+    const birthDate = parseLocalDate(person.birthDate);
+    return birthDate ? birthDate.year + person.planEndAge : null;
+  });
+  const hasSurvivorYears =
+    endYears.every((year) => year !== null) &&
+    new Set(endYears).size > 1;
+  if (persons.length > 1 && hasSurvivorYears) {
+    scenario.pensions.forEach((pension, index) => {
+      if (pension.survivorPercent > 0.999) {
+        warnings.push({
+          path: `pensions.${index}.survivorPercent`,
+          message:
+            "Review the 100% survivor benefit for this pension.",
+          code: "survivorPercentReview",
+        });
+      }
+    });
+  }
 
   scenario.events.forEach((event, index) => {
     if (!accountIds.has(event.account)) {
@@ -852,6 +892,24 @@ export function validateScenario(input: unknown): ValidationResult {
         warnings: [],
       };
     }
+  }
+
+  if (
+    parsed.data.household.persons.length > 1 &&
+    parsed.data.household.survivor === null
+  ) {
+    return {
+      ok: false,
+      data: null,
+      errors: [
+        {
+          path: "household.survivor",
+          message: "A two-person plan needs survivor settings.",
+          code: "survivorRequired",
+        },
+      ],
+      warnings: [],
+    };
   }
 
   return {

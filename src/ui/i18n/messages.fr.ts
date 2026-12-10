@@ -60,7 +60,7 @@ export const fr: Messages = {
     "couple-retiring-together": {
       name: "Couple prenant sa retraite ensemble",
       description:
-        "Deux personnes, des comptes distincts, le RPC et la SV, une rente PD et un fractionnement explicite de 50 % du revenu de pension ; résultats du ménage.",
+        "Deux personnes, des comptes distincts, le RPC et la SV, une rente PD, un fractionnement explicite de 50 % du revenu de pension et une transition au survivant ; résultats du ménage.",
     },
     "couple-retiring-apart": {
       name: "Couple prenant sa retraite à des moments différents",
@@ -249,11 +249,11 @@ export const fr: Messages = {
       "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, et minimums et maximums du FERR et du FRV.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
-      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes et fractionnement du revenu de pension lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
-      "Les prestations de survivant et la planification successorale ne sont pas modélisées. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
+      "Les comptes conjoints, les règles d'attribution et la planification successorale ne sont pas modélisés. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
       "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
@@ -812,6 +812,10 @@ export const fr: Messages = {
       pensionSplitPercent: "Part du revenu de pension admissible (%)",
       pensionSplitFrom: "Fractionnement depuis",
       pensionSplitTo: "Fractionnement vers",
+      survivorTitle: "Survivant",
+      survivorSpending: "Dépenses du survivant (%)",
+      cppSurvivor: "RPC/RRQ du survivant (%)",
+      survivorPercent: "Prestation du survivant (%)",
       province: "Province de résidence",
       lifJurisdiction: "Juridiction du FRV",
       liraUnlock: "Déblocage du CRI à la conversion (%)",
@@ -886,6 +890,12 @@ export const fr: Messages = {
       },
       pensionSplit:
         "Seul le revenu de pension admissible est fractionné. Choisissez la direction et le pourcentage ; le modèle n'optimise jamais le fractionnement.",
+      survivor:
+        "L'âge de fin de plan le plus rapproché est traité comme le premier décès ; l'âge le plus éloigné fixe l'horizon du ménage. Les dépenses du survivant s'appliquent à la cible de style de vie ; les dettes, les remboursements du RAP et les dépenses ponctuelles gardent leurs propres règles.",
+      survivorPercent:
+        "Part de la rente viagère versée au survivant. La prestation de raccordement cesse à 65 ans ou au premier décès.",
+      planEndAge:
+        "L'âge de fin de plan le plus rapproché est traité comme le premier décès ; l'âge le plus éloigné fixe l'horizon du ménage.",
       birthDate:
         "AAAA-MM-JJ. Détermine les changements d'âge, le début du décaissement et les minimums de l'ARC.",
       province: "Détermine les règles fiscales.",
@@ -1156,6 +1166,9 @@ export const fr: Messages = {
     rolloverEnabled: "Réaffectation activée",
     rolloverOff: "Réaffectation désactivée",
     planHorizon: "Horizon du plan",
+    survivorTransition: "Transition au survivant",
+    survivorSpending: (percent: number) =>
+      `${percent} % de la cible de style de vie`,
     horizon: (start: number, end: number) => `De ${start} à ${end} ans`,
     drawdownRetired: "Décaissement annuel à partir des soldes d'aujourd'hui",
     drawdown: "Mensuel avant la retraite, annuel pendant le décaissement",
@@ -1373,6 +1386,12 @@ export const fr: Messages = {
         `Identifiant de personne inconnu « ${id} ».`,
       unknownSplitPerson:
         "Le fractionnement du revenu de pension doit viser deux personnes différentes.",
+      survivorRequired:
+        "Un plan pour deux personnes doit avoir des paramètres de survivant.",
+      survivorWithoutPartner:
+        "Les paramètres du survivant n'ont aucun effet sans partenaire.",
+      survivorPercentReview:
+        "Vérifiez la prestation de 100 % du survivant pour cette rente.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>
@@ -1447,6 +1466,9 @@ export const fr: Messages = {
       pensionSplitPercent: "Part du revenu de pension admissible",
       pensionSplitFrom: "Fractionnement depuis",
       pensionSplitTo: "Fractionnement vers",
+      survivor: "Paramètres du survivant",
+      survivorSpending: "Dépenses du survivant",
+      cppSurvivor: "Pourcentage du RPC/RRQ du survivant",
       date: "Date",
       province: "Province",
       lifJurisdiction: "Juridiction du FRV",
@@ -1497,6 +1519,7 @@ export const fr: Messages = {
       annualBenefit: "Prestation annuelle",
       bridgeTo65: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation",
+      survivorPercent: "Prestation du survivant",
     },
     event: {
       date: "Date de l'événement",

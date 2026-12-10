@@ -69,6 +69,33 @@ describe("sample scenarios", () => {
     }
   });
 
+  it("models the survivor transition in the couple sample", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "couple-retiring-together",
+    );
+    if (!sample) throw new Error("missing couple-retiring-together sample");
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+
+    expect(drawdown.firstDeathCalendarYear).not.toBeNull();
+    expect(drawdown.survivorPersonId).toBe("person_2");
+    const survivorStart = drawdown.survivorStartCalendarYear;
+    expect(survivorStart).not.toBeNull();
+    const row = drawdown.rows.find(
+      (entry) => entry.values["timeline.year"] === survivorStart,
+    );
+    expect(row).toBeDefined();
+    expect(row?.values["person.1.netIncome"]).toBe(0);
+    expect(row?.values["person.2.cpp"]).toBeGreaterThan(0);
+    expect(row?.values["person.2.netIncome"]).toBeGreaterThan(0);
+  });
+
   it("models a modest-income renter that meets a frugal target", () => {
     const sample = SAMPLE_SCENARIOS.find(
       (entry) => entry.id === "modest-income-renter",

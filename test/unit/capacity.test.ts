@@ -240,6 +240,7 @@ describe("capacity report", () => {
             annualBenefit: 24_000,
             bridgeTo65: 0,
             indexingShare: 1,
+            survivorPercent: 1,
           },
         ],
       }),

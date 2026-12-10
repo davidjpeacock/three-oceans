@@ -504,6 +504,10 @@ export function ScenarioForm({
         fromPersonId: "person_1",
         toPersonId: partner.id,
       },
+      survivor: {
+        spendingPercent: "70",
+        cppSurvivorPercent: "0",
+      },
       persons: [...draft.household.persons, partner],
     });
     setOpen((previous) => ({ ...previous, identity: true }));
@@ -527,6 +531,7 @@ export function ScenarioForm({
               fromPersonId: "person_1",
               toPersonId: "person_2",
             },
+            survivor: null,
             persons: [draft.household.persons[0]!],
           },
         });
@@ -878,6 +883,10 @@ export function ScenarioForm({
     value: person.id,
     label: index === 0 ? copy.people.you : copy.people.partner,
   }));
+  const survivorDraft = draft.household.survivor ?? {
+    spendingPercent: "70",
+    cppSurvivorPercent: "0",
+  };
 
   function renderPersonFields(
     person: PersonDraft,
@@ -1011,6 +1020,7 @@ export function ScenarioForm({
             onChange={(value) => updatePerson(index, { planEndAge: value })}
             onBlur={() => markTouched(path("planEndAge"))}
             error={errorFor(path("planEndAge"))}
+            hint={copy.hints.planEndAge}
           />
         </div>
 
@@ -1509,6 +1519,65 @@ export function ScenarioForm({
                     </div>
                   </>
                 ) : null}
+              </div>
+
+              <div className={styles.item}>
+                <header className={styles.itemHeader}>
+                  <div className={styles.itemTitle}>
+                    <h3>{copy.fields.survivorTitle}</h3>
+                  </div>
+                </header>
+                <div className={styles.row}>
+                  <TextField
+                    path="household.survivor.spendingPercent"
+                    label={copy.fields.survivorSpending}
+                    required
+                    value={survivorDraft.spendingPercent}
+                    inputMode="decimal"
+                    onChange={(value) =>
+                      updateHousehold({
+                        survivor: {
+                          ...survivorDraft,
+                          spendingPercent: value,
+                        },
+                      })
+                    }
+                    onBlur={() =>
+                      markTouched(
+                        "household.survivor.spendingPercent",
+                      )
+                    }
+                    error={errorFor(
+                      "household.survivor.spendingPercent",
+                    )}
+                  />
+                  <TextField
+                    path="household.survivor.cppSurvivorPercent"
+                    label={copy.fields.cppSurvivor}
+                    required
+                    value={survivorDraft.cppSurvivorPercent}
+                    inputMode="decimal"
+                    onChange={(value) =>
+                      updateHousehold({
+                        survivor: {
+                          ...survivorDraft,
+                          cppSurvivorPercent: value,
+                        },
+                      })
+                    }
+                    onBlur={() =>
+                      markTouched(
+                        "household.survivor.cppSurvivorPercent",
+                      )
+                    }
+                    error={errorFor(
+                      "household.survivor.cppSurvivorPercent",
+                    )}
+                  />
+                </div>
+                <p className={styles.inlineNote}>
+                  {copy.hints.survivor}
+                </p>
               </div>
             </>
           ) : (
@@ -2396,20 +2465,51 @@ export function ScenarioForm({
                         error={errorFor(`pensions.${index}.bridgeTo65`)}
                       />
                     </div>
-                    <TextField
-                      path={`pensions.${index}.indexingShare`}
-                      label={copy.fields.indexingShare}
-                      required
-                      value={pension.indexingShare}
-                      inputMode="decimal"
-                      onChange={(value) =>
-                        updatePension(index, { indexingShare: value })
+                    <div
+                      className={
+                        hasPartner
+                          ? styles.row
+                          : `${styles.row} ${styles.rowSingle}`
                       }
-                      onBlur={() =>
-                        markTouched(`pensions.${index}.indexingShare`)
-                      }
-                      error={errorFor(`pensions.${index}.indexingShare`)}
-                    />
+                    >
+                      <TextField
+                        path={`pensions.${index}.indexingShare`}
+                        label={copy.fields.indexingShare}
+                        required
+                        value={pension.indexingShare}
+                        inputMode="decimal"
+                        onChange={(value) =>
+                          updatePension(index, { indexingShare: value })
+                        }
+                        onBlur={() =>
+                          markTouched(`pensions.${index}.indexingShare`)
+                        }
+                        error={errorFor(`pensions.${index}.indexingShare`)}
+                      />
+                      {hasPartner ? (
+                        <TextField
+                          path={`pensions.${index}.survivorPercent`}
+                          label={copy.fields.survivorPercent}
+                          required
+                          value={pension.survivorPercent}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updatePension(index, {
+                              survivorPercent: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `pensions.${index}.survivorPercent`,
+                            )
+                          }
+                          error={errorFor(
+                            `pensions.${index}.survivorPercent`,
+                          )}
+                          hint={copy.hints.survivorPercent}
+                        />
+                      ) : null}
+                    </div>
                   </article>
                 );
               })}
