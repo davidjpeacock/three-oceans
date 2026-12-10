@@ -74,6 +74,17 @@ describe("message catalogues", () => {
     expect(
       problemDetail(
         {
+          path: "accounts.0.contributor",
+          message: 'Unknown person id "person_9".',
+          code: "unknownContributor",
+          params: { id: "person_9" },
+        },
+        messages,
+      ),
+    ).toBe("Identifiant de personne inconnu « person_9 ».");
+    expect(
+      problemDetail(
+        {
           path: "you.planStartAge",
           message: "Too small",
           code: "tooSmall",

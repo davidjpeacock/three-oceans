@@ -38,6 +38,12 @@ import {
   solveHouseholdGrossNeededForNet,
 } from "./household-tax";
 import { computeGis } from "./gis";
+import {
+  addContribution,
+  consumeContribution,
+  contributionRoom,
+  spousalContributor,
+} from "./spousal";
 
 export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
@@ -47,6 +53,11 @@ export type DrawdownAccount = {
   readonly key: string;
   /** The person who owns the source account. */
   readonly ownerId: string;
+  /**
+   * The person who reports attributed spousal withdrawals. Resolves to the
+   * owner for a personal RRSP; null when the account has no contributor rule.
+   */
+  readonly contributorId: string | null;
   /** The legal account that supplied this balance. */
   readonly sourceAccountId: string;
   /** The legal account type; `type` is the drawdown behaviour. */
@@ -114,6 +125,11 @@ export type DrawdownResult = {
   readonly survivorStartCalendarYear: number | null;
   /** Person id of the survivor, or null. */
   readonly survivorPersonId: string | null;
+  /** Attributed spousal RRSP income by calendar year and source account id. */
+  readonly attributionByYear: ReadonlyMap<
+    number,
+    Readonly<Record<string, number>>
+  >;
 };
 
 type DrawGroup = "LIF" | "RRIF" | "RRSP";
@@ -135,6 +151,7 @@ type AccountState = {
   withdrawal: number;
   extraDraw: number;
   overflowDraw: number;
+  attributedWithdrawal: number;
   endingBalance: number;
 };
 
@@ -167,6 +184,7 @@ function splitLockedBalance(
     accounts.push({
       key: `${account.id}.locked`,
       ownerId,
+      contributorId: null,
       sourceAccountId: account.id,
       sourceType: account.type,
       qualifier: qualifiers.locked,
@@ -183,6 +201,7 @@ function splitLockedBalance(
   accounts.push({
     key: `${account.id}.unlocked`,
     ownerId,
+    contributorId: null,
     sourceAccountId: account.id,
     sourceType: account.type,
     qualifier: qualifiers.unlocked,
@@ -278,6 +297,7 @@ function accountState(
     withdrawal: 0,
     extraDraw: 0,
     overflowDraw: 0,
+    attributedWithdrawal: 0,
     endingBalance: 0,
   };
 }
@@ -299,6 +319,7 @@ function buildDrawdownAccounts(
   scenario.accounts.forEach((account) => {
     if (!entersDrawdown(account)) return;
     const owner = personsById.get(account.owner) ?? fallback;
+    const contributorId = spousalContributor(account);
     const ownerSchedule = scheduleById.get(owner.id);
     const entryYear = ownerSchedule?.firstYear ?? schedule.firstYear;
     const birthDate = parseLocalDate(owner.birthDate);
@@ -361,6 +382,7 @@ function buildDrawdownAccounts(
         accounts.push({
           key: account.id,
           ownerId: owner.id,
+          contributorId,
           sourceAccountId: account.id,
           sourceType: account.type,
           qualifier: null,
@@ -379,6 +401,7 @@ function buildDrawdownAccounts(
       accounts.push({
         key: account.id,
         ownerId: owner.id,
+        contributorId,
         sourceAccountId: account.id,
         sourceType: account.type,
         qualifier: null,
@@ -410,6 +433,7 @@ function buildDrawdownAccounts(
     accounts.push({
       key: account.id,
       ownerId: owner.id,
+      contributorId,
       sourceAccountId: account.id,
       sourceType: account.type,
       qualifier: null,
@@ -500,6 +524,7 @@ function buildHouseholdDrawdown(
       firstDeathCalendarYear: survivorInfo?.firstDeathYear ?? null,
       survivorStartCalendarYear: survivorInfo?.survivorStartYear ?? null,
       survivorPersonId: survivorInfo?.survivorId ?? null,
+      attributionByYear: new Map(),
     };
   }
 
@@ -525,6 +550,19 @@ function buildHouseholdDrawdown(
   const runningBalances = accounts.map((account) => account.initialBalance);
   const previousLifStartingBalances = accounts.map(() => 0);
   const previousLifTotalDraws = accounts.map(() => 0);
+  const contributionHistories = accounts.map((account) => {
+    if (
+      account.sourceType !== "RRSP" ||
+      account.key !== account.sourceAccountId
+    ) {
+      return null;
+    }
+    const history = projection.contributionsByAccountYear.get(
+      account.sourceAccountId,
+    );
+    return history ? new Map(history) : new Map<number, number>();
+  });
+  const attributionByYear = new Map<number, Record<string, number>>();
   const rows: AnnualOutputRow[] = [];
 
   type PersonState = {
@@ -640,6 +678,16 @@ function buildHouseholdDrawdown(
           (state) => state.person.id === survivorInfo.survivorId,
         )
       : undefined;
+
+    accounts.forEach((account, index) => {
+      const history = contributionHistories[index];
+      if (!history) return;
+      const amount =
+        home.contributionsByYear.get(calendarYear)?.[
+          account.sourceAccountId
+        ] ?? 0;
+      if (amount > 0) addContribution(history, calendarYear, amount);
+    });
     let dbLifetimeTotal = 0;
     let dbBridgeTotal = 0;
     scenario.pensions.forEach((pension) => {
@@ -689,14 +737,85 @@ function buildHouseholdDrawdown(
       homeState.taxableIncome += homeTaxableIncome;
     }
 
+    const ownerStateFor = (index: number): PersonState =>
+      personStates.find(
+        (state) => state.person.id === accountOwnerIds[index],
+      ) ?? personStates[0]!;
+
+    const livingContributorFor = (index: number): PersonState | null => {
+      const account = accounts[index];
+      if (!account || account.contributorId === null) return null;
+      if (account.contributorId === accountOwnerIds[index]) return null;
+      const contributor = personStates.find(
+        (state) => state.person.id === account.contributorId,
+      );
+      return contributor && !contributor.deceased ? contributor : null;
+    };
+
+    const remainingAttributionFor = (index: number): number =>
+      contributionRoom(
+        contributionHistories[index] ?? undefined,
+        calendarYear,
+      );
+
+    const applyWithdrawal = (
+      index: number,
+      amount: number,
+      eligibleSource: boolean,
+    ): number => {
+      if (amount <= 0) return 0;
+      const owner = ownerStateFor(index);
+      const contributor = livingContributorFor(index);
+      const attributed = contributor
+        ? consumeContribution(
+            contributionHistories[index]!,
+            calendarYear,
+            amount,
+          )
+        : 0;
+      const own = amount - attributed;
+      owner.taxableIncome += own;
+      if (eligibleSource && owner.turnedAge >= 65) {
+        owner.eligiblePensionIncome += own;
+      }
+      if (contributor && attributed > 0) {
+        contributor.taxableIncome += attributed;
+        if (eligibleSource && contributor.turnedAge >= 65) {
+          contributor.eligiblePensionIncome += attributed;
+        }
+        const account = accounts[index]!;
+        const yearRecord = attributionByYear.get(calendarYear) ?? {};
+        yearRecord[account.sourceAccountId] =
+          (yearRecord[account.sourceAccountId] ?? 0) + attributed;
+        attributionByYear.set(calendarYear, yearRecord);
+      }
+      return attributed;
+    };
+
+    const clawbackRoomFor = (
+      index: number,
+      threshold: number,
+    ): number => {
+      const owner = ownerStateFor(index);
+      const ownerRoom =
+        owner.oas > 0
+          ? Math.max(0, threshold - owner.taxableIncome)
+          : Infinity;
+      const contributor = livingContributorFor(index);
+      if (!contributor) return ownerRoom;
+      const room = remainingAttributionFor(index);
+      const contributorRoom =
+        contributor.oas > 0
+          ? Math.max(0, threshold - contributor.taxableIncome)
+          : Infinity;
+      if (contributorRoom < room) return contributorRoom;
+      return Number.isFinite(ownerRoom) ? room + ownerRoom : Infinity;
+    };
+
     const states = accounts.map((account, index) => {
       const annuitant =
         personStates.find((state) => state.person.id === account.ownerId) ??
         personStates[0]!;
-      const owner =
-        personStates.find(
-          (state) => state.person.id === accountOwnerIds[index],
-        ) ?? annuitant;
       const pending = account.entryYear > calendarYear;
       const state = accountState(
         account,
@@ -709,13 +828,11 @@ function buildHouseholdDrawdown(
         previousLifTotalDraws[index] ?? 0,
       );
       if (!pending) {
-        owner.taxableIncome += state.minimumDraw;
-        if (
-          (state.isRrifIncome || state.isLif) &&
-          owner.turnedAge >= 65
-        ) {
-          owner.eligiblePensionIncome += state.minimumDraw;
-        }
+        state.attributedWithdrawal = applyWithdrawal(
+          index,
+          state.minimumDraw,
+          state.isRrifIncome || state.isLif,
+        );
       }
       return state;
     });
@@ -739,22 +856,21 @@ function buildHouseholdDrawdown(
       DRAW_GROUPS.forEach((targetGroup) => {
         states.forEach((state, index) => {
           if (state.drawGroup !== targetGroup) return;
-          const owner =
-            personStates.find(
-              (entry) => entry.person.id === accountOwnerIds[index],
-            ) ?? personStates[0]!;
+          const owner = ownerStateFor(index);
           const availableRoom = Math.max(
             0,
             state.availableRoom - state.extraDraw,
           );
           if (availableRoom <= 0) return;
-          const clawbackRoom =
-            owner.oas > 0
-              ? Math.max(0, indexedClawbackThreshold - owner.taxableIncome)
-              : availableRoom;
+          const clawbackRoom = clawbackRoomFor(
+            index,
+            indexedClawbackThreshold,
+          );
           if (clawbackRoom <= 0) return;
+          const eligibleSource = state.isRrifIncome || state.isLif;
           const eligibleWithdrawal =
-            (state.isRrifIncome || state.isLif) && owner.turnedAge >= 65;
+            eligibleSource && owner.turnedAge >= 65;
+          const contributor = livingContributorFor(index);
           const grossNeeded = solveHouseholdGrossNeededForNet({
             persons: taxPersons(),
             targetNet: indexedTargetIncome,
@@ -765,6 +881,16 @@ function buildHouseholdDrawdown(
             provinceCode: householdProvince(scenario),
             ...yearSplitOption,
             eligibleWithdrawal,
+            ...(contributor
+              ? {
+                  attribution: {
+                    contributorId: contributor.person.id,
+                    room: remainingAttributionFor(index),
+                    eligible:
+                      eligibleSource && contributor.turnedAge >= 65,
+                  },
+                }
+              : {}),
             nonCashTaxableIncome: homeTaxableIncome,
             includeGis: true,
           });
@@ -774,10 +900,11 @@ function buildHouseholdDrawdown(
             grossNeeded,
           );
           state.extraDraw = withdrawalAmount;
-          owner.taxableIncome += withdrawalAmount;
-          if (eligibleWithdrawal) {
-            owner.eligiblePensionIncome += withdrawalAmount;
-          }
+          state.attributedWithdrawal += applyWithdrawal(
+            index,
+            withdrawalAmount,
+            eligibleSource,
+          );
         });
       });
     }
@@ -811,17 +938,16 @@ function buildHouseholdDrawdown(
       DRAW_GROUPS.forEach((targetGroup) => {
         states.forEach((state, index) => {
           if (state.drawGroup !== targetGroup) return;
-          const owner =
-            personStates.find(
-              (entry) => entry.person.id === accountOwnerIds[index],
-            ) ?? personStates[0]!;
+          const owner = ownerStateFor(index);
           const availableOverflow = Math.max(
             0,
             state.availableRoom - state.extraDraw - state.overflowDraw,
           );
           if (availableOverflow <= 0) return;
+          const eligibleSource = state.isRrifIncome || state.isLif;
           const eligibleWithdrawal =
-            (state.isRrifIncome || state.isLif) && owner.turnedAge >= 65;
+            eligibleSource && owner.turnedAge >= 65;
+          const contributor = livingContributorFor(index);
           const grossNeeded = solveHouseholdGrossNeededForNet({
             persons: taxPersons(),
             targetNet: indexedTargetIncome,
@@ -832,15 +958,26 @@ function buildHouseholdDrawdown(
             provinceCode: householdProvince(scenario),
             ...yearSplitOption,
             eligibleWithdrawal,
+            ...(contributor
+              ? {
+                  attribution: {
+                    contributorId: contributor.person.id,
+                    room: remainingAttributionFor(index),
+                    eligible:
+                      eligibleSource && contributor.turnedAge >= 65,
+                  },
+                }
+              : {}),
             nonCashTaxableIncome: homeTaxableIncome,
             includeGis: true,
           });
           const withdrawalAmount = Math.min(availableOverflow, grossNeeded);
           state.overflowDraw = withdrawalAmount;
-          owner.taxableIncome += withdrawalAmount;
-          if (eligibleWithdrawal) {
-            owner.eligiblePensionIncome += withdrawalAmount;
-          }
+          state.attributedWithdrawal += applyWithdrawal(
+            index,
+            withdrawalAmount,
+            eligibleSource,
+          );
         });
       });
     }
@@ -900,14 +1037,16 @@ function buildHouseholdDrawdown(
       }
       const totalWithdrawal =
         state.minimumDraw + state.extraDraw + state.overflowDraw;
-      const owner =
-        personStates.find(
-          (entry) => entry.person.id === accountOwnerIds[index],
-        ) ?? personStates[0]!;
+      const owner = ownerStateFor(index);
       if (state.account.type === "TFSA") {
         owner.taxFreeWithdrawals += state.withdrawal;
       } else {
-        owner.taxableWithdrawals += totalWithdrawal;
+        owner.taxableWithdrawals +=
+          totalWithdrawal - state.attributedWithdrawal;
+        const contributor = livingContributorFor(index);
+        if (contributor && state.attributedWithdrawal > 0) {
+          contributor.taxableWithdrawals += state.attributedWithdrawal;
+        }
       }
       const homeContribution =
         state.account.sourceType === "RRSP" &&
@@ -1080,6 +1219,7 @@ function buildHouseholdDrawdown(
     firstDeathCalendarYear: survivorInfo?.firstDeathYear ?? null,
     survivorStartCalendarYear: survivorInfo?.survivorStartYear ?? null,
     survivorPersonId: survivorInfo?.survivorId ?? null,
+    attributionByYear,
   };
 }
 
@@ -1136,6 +1276,7 @@ export function buildDrawdown(
       firstDeathCalendarYear: null,
       survivorStartCalendarYear: null,
       survivorPersonId: null,
+      attributionByYear: new Map(),
     };
   }
 
@@ -1533,5 +1674,6 @@ export function buildDrawdown(
     firstDeathCalendarYear: null,
     survivorStartCalendarYear: null,
     survivorPersonId: null,
+    attributionByYear: new Map(),
   };
 }
