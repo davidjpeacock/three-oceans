@@ -100,10 +100,12 @@ cancellation is not held to an impossible absolute limit.
 | Projection growth and timing | Compound growth, annuity due, start-of-month flows, zero floor | Monthly-rate, timing, and floor mutants |
 | Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
+| Household tax and pension split | Per-person returns, split conservation, net identity | Split-conservation mutant |
 | Spousal RRSP attribution | Independent FIFO window/cap reference, exhaustive histories, tax routing, GIS invariance, RRIF carry, survivor directions | Contributor-routing, cap, window, and conversion-reset mutants |
+| Survivor transition | Deceased zeroing, active-account rollover continuity, single-person GIS | Survivor-zeroing and rollover mutants |
 | Conversion timing | Conversion-year zero minimum, following-year minimum | Conversion-timing mutant |
 | TFSA shield and overflow | Threshold stop, TFSA fill, registered overflow, clawback tax | Shield mutant |
-| GIS | Single, couple-both-OAS, and couple-one-OAS categories; OAS/GIS/TFSA exclusion; maximum and cutoff; survivor reset; non-taxable net | — (covered by GIS proof) |
+| GIS | Single, couple-both-OAS, and couple-one-OAS categories; OAS/GIS/TFSA exclusion; maximum and cutoff; survivor reset; non-taxable net | Category, cutoff, and OAS-exclusion mutants |
 | DB pension indexing | Indexing-share closed form and bridge stop | Indexing mutant |
 | Drawdown conservation | Gross = withdrawals + benefits, net = gross − tax, account continuity, tax recomputation | — (covered by conservation proof and tax controls) |
 | Debt-funded target phase | Indexed lifestyle target plus the payment made in each calendar year; mid-year payoff; no-step cases; 360-month carry | Full-year payment mutant |
@@ -112,13 +114,13 @@ cancellation is not held to an impossible absolute limit.
 | Income capacity and shortfall flags | Annuity-due closed form, infeasible upper bound, terminal-balance monotonicity, flag identity | Upper-bound mutant |
 | Timeline coverage and ages | Contiguous periods, retired plan starts in drawdown, no overlap, age monotonicity, markers | Period-coverage mutant |
 | Timeline source conservation | Opening balances, annual balance source, debt alignment, assumptions | — (covered by conservation proof) |
-| HBP repayment schedule | Statutory start-year domain, minimum recurrence, row continuity, full recovery | — (covered by specification and property) |
-| FHSA deadline and transfers | Earliest-trigger identity, transfer conservation, no income | — (covered by specification and property) |
+| HBP repayment schedule | Statutory start-year domain, minimum recurrence, row continuity, full recovery, owner age | — (covered by specification and property) |
+| FHSA deadline and transfers | Earliest-trigger identity, owner age, transfer conservation, no income | — (covered by specification and property) |
 | Registry completeness | Every output id has a column; every column is exercised; hidden month column stays hidden | Registry-gap mutant |
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains thirty-six controls. Each control runs the same
+`mutation-controls.test.ts` contains forty-two controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records

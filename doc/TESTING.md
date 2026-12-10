@@ -77,12 +77,24 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 
 - **Tax:** finite, non-negative, no greater than income, monotonic, and clawback
   no greater than OAS received.
-- **Projection:** per-account and combined balance/flow/growth conservation;
-  non-negative balances.
+- **Household tax:** totals equal the sum of person returns; the person net
+  identity holds; pension splits conserve income and are bounded by the elected
+  share; no-split totals are unchanged.
+- **GIS:** finite and non-negative; bounded by the active category maximum;
+  non-increasing with countable income; zero before 65, without OAS, and at the
+  cutoff; OAS excluded; linear phase-out; non-taxable in the household return.
+- **Projection:** all eight account types; per-account and combined
+  balance/flow/growth conservation; non-negative balances; two-person
+  contribution stops at the owner's drawdown start; opening balances match the
+  drawdown January or the horizon end.
 - **Debt:** remaining-balance identity, cumulative interest, 360-month cap, and
-  zero interest at 0% APR.
-- **Drawdown:** net = gross − tax; total ending balance equals account endings;
-  non-negative balances; TFSA withdrawals never exceed the starting balance.
+  zero interest at 0% APR; the debt-funded target phase.
+- **Drawdown:** all account types and a DB pension; derived row counts;
+  net = gross − tax; total ending balance equals account endings; non-negative
+  balances; withdrawal caps and account continuity; `entersDrawdown` membership.
+- **Household drawdown and survivor:** two-person and staggered plans; household
+  conservation; deceased zeros; target step-down; rollover continuity; the
+  survivor tested as a single person for GIS.
 - **Spousal attribution:** non-negative and window-bounded attributed amounts;
   attributed plus owner shares equal the withdrawal; household tax and net
   conservation; GIS invariance for the same gross withdrawals; unchanged
@@ -91,16 +103,51 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   zero allocation for invalid targets; only matched accounts receive targeted
   funds.
 - **Capacity:** finite non-negative figures; target state matches the shortfall
-  list; sorted shortfall years; solve caps respected; deterministic output; and
-  capacity never falls as contributions rise.
+  list; sorted shortfall years; solve caps respected; deterministic output;
+  capacity never falls as contributions rise; the household sustainable-income
+  boundary is feasible with GIS.
 - **Home purchases:** non-negative schedule values, row continuity, full recovery
-  through repayments plus shortfalls, and transfer conservation with no income.
+  through repayments plus shortfalls, the FHSA earliest-trigger deadline, and
+  transfer conservation with no income; partner-owned HBP and FHSA age rules use
+  the account owner.
+- **Timeline and registry:** contiguous monthly/annual rows; finite values; age
+  monotonicity; overview alignment; marker and debt-series continuity; unique
+  ids; structural validity; section and surface filters; every registry column
+  exercised.
+
+**Module coverage.**
+
+| Model module | Property coverage | Proof coverage | Other layer |
+| :--- | :--- | :--- | :--- |
+| `tax.ts` | `tax-properties` | `tax.proof` | tax specification |
+| `household-tax.ts` | `household-tax-properties`, `gis-properties` | `household-tax.proof`, `gis.proof` | household tax specification |
+| `gis.ts` | `gis-properties` | `gis.proof` | `gis.test` |
+| `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test` |
+| `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
+| `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
+| `capacity.ts` | `capacity-properties` | `capacity.proof` | `capacity.test` |
+| `home.ts` | `home-properties` | `home.proof` | home-purchase specification |
+| `spousal.ts` | `spousal-rrsp-properties` | `spousal-rrsp.proof` | spousal specification |
+| `timeline.ts` | `timeline-properties` | `timeline.proof` | `timeline.test` |
+| `columns.ts` | `registry-properties` | `timeline.proof` registry coverage | `columns.test` |
+| `inclusion.ts` | `drawdown-properties` membership | `timeline.proof` registry coverage | `scenario.test` truth table |
+| `household.ts` | `household-drawdown-properties` | `household-drawdown.proof` | `household.test` |
+
+`dates.ts`, `parse.ts`, `output.ts`, `version.ts`, `tax-config.ts`, and
+`home-config.ts` carry no accounting identity; they are covered by
+specification, unit, and data tests. `schedule.ts` feeds timeline and drawdown
+and is covered by their property and proof suites. `dated-flows.ts` is exercised
+through the projection and home-flow properties.
 
 Runs default to seed `20261130`. Override with:
 
 ```bash
 PROPERTY_SEED=424242 PROPERTY_RUNS=200 npm run test:property
 ```
+
+Most properties use 100 runs. The capacity solver uses 20–40 runs, and the
+all-types drawdown and survivor GIS checks use 40–50, because each rebuilds
+several models. These are the only deliberate overrides.
 
 A failing run prints the seed, path, and shrunk counterexample. Record it before
 changing an invariant.
@@ -113,6 +160,8 @@ changing an invariant.
 - **Tax:** closed-form bracket integration, continuity and marginal rates, BPA
   phaseouts, surtax, abatement, health premium, OAS clawback, and the gross-up
   solver across province, income, inflation, and OAS domains.
+- **Household tax and GIS:** per-person returns and split conservation; GIS
+  category maximums, OAS exclusion, cutoff, phase-out, and the survivor reset.
 - **LIF/CRA:** full age and jurisdiction domains, statutory anchors, the CRA
   reciprocal/table rule, and LIRA unlock caps.
 - **Debt:** amortization and zero-rate closed forms, ordering, lump-sum and
@@ -138,7 +187,7 @@ changing an invariant.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** thirty-six deliberate rule mutations, each with a detector
+- **Negative controls:** forty-two deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see
