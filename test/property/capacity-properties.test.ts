@@ -8,6 +8,7 @@ import {
 } from "../../src/model/capacity";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import type { Scenario } from "../../src/schema/scenario";
+import { account, householdScenario } from "../fixtures/scenarios";
 import { runProperty } from "./property-helpers";
 
 const TODAY = "2026-01-15";
@@ -73,11 +74,64 @@ function scenarioFor(input: CapacityInput): Scenario {
   };
 }
 
+type HouseholdCapacityInput = {
+  primaryRrsp: number;
+  primaryTfsa: number;
+  partnerRrsp: number;
+  partnerTfsa: number;
+  primaryOas: number;
+  partnerOas: number;
+  target: number;
+  inflation: number;
+  years: number;
+};
+
+function householdScenarioFor(input: HouseholdCapacityInput): Scenario {
+  const endAge = 65 + input.years;
+  return householdScenario({
+    birthDate: "1970-06-15",
+    planStartAge: 65,
+    planEndAge: endAge,
+    desiredAfterTaxIncome: input.target,
+    inflationRate: input.inflation,
+    oas: { baseAt65: input.primaryOas, startAge: 65 },
+    accounts: [
+      account("a_primary_rrsp", "RRSP", {
+        owner: "person_1",
+        startBalance: input.primaryRrsp,
+        annualReturn: 0.04,
+      }),
+      account("a_primary_tfsa", "TFSA", {
+        owner: "person_1",
+        startBalance: input.primaryTfsa,
+        annualReturn: 0.04,
+      }),
+      account("a_partner_rrsp", "RRSP", {
+        owner: "person_2",
+        startBalance: input.partnerRrsp,
+        annualReturn: 0.04,
+      }),
+      account("a_partner_tfsa", "TFSA", {
+        owner: "person_2",
+        startBalance: input.partnerTfsa,
+        annualReturn: 0.04,
+      }),
+    ],
+    partner: {
+      planStartAge: 65,
+      planEndAge: endAge - 1,
+      oas: { baseAt65: input.partnerOas, startAge: 65 },
+    },
+    survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+    pensionSplit: null,
+  });
+}
+
 const finite = (value: number): boolean => Number.isFinite(value);
 
 function assertReportInvariants(
   report: CapacityReport,
-  input: CapacityInput,
+  target: number,
 ): void {
   const values = [
     report.sustainableIncome,
@@ -92,9 +146,13 @@ function assertReportInvariants(
 
   expect(report.sustainableIncome).toBeGreaterThanOrEqual(0);
   expect(report.endingBalance).toBeGreaterThanOrEqual(0);
-  expect(report.hasTarget).toBe(input.target > 0);
+  expect(report.hasTarget).toBe(target > 0);
   expect(report.meetsTarget).toBe(report.shortfalls.length === 0);
   expect(report.firstShortfall).toEqual(report.shortfalls[0] ?? null);
+  expect(report.targetGap).toBeCloseTo(
+    report.hasTarget ? target - report.sustainableIncome : 0,
+    6,
+  );
   expect(report.contributions.extraMonthly).toBeGreaterThanOrEqual(0);
   expect(report.contributions.requiredMonthly).toBeGreaterThanOrEqual(0);
   expect(report.returns.requiredDelta).toBeGreaterThanOrEqual(0);
@@ -177,12 +235,93 @@ describe("capacity properties", () => {
         expect(report).not.toBeNull();
         if (!report) throw new Error("missing report");
 
-        assertReportInvariants(report, generated);
+        assertReportInvariants(report, generated.target);
 
         const second = buildCapacityReport(scenario, TODAY);
         expect(second).toEqual(report);
       }),
       { numRuns: 40 },
+    );
+  });
+
+  const householdInput = fc.record({
+    primaryRrsp: fc.double({
+      min: 0,
+      max: 1_500_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    primaryTfsa: fc.double({
+      min: 0,
+      max: 800_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    partnerRrsp: fc.double({
+      min: 0,
+      max: 1_000_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    partnerTfsa: fc.double({
+      min: 0,
+      max: 600_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    primaryOas: fc.double({
+      min: 0,
+      max: 12_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    partnerOas: fc.double({
+      min: 0,
+      max: 12_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    target: fc.double({
+      min: 10_000,
+      max: 150_000,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    inflation: fc.double({
+      min: -0.02,
+      max: 0.06,
+      noNaN: true,
+      noDefaultInfinity: true,
+    }),
+    years: fc.integer({ min: 10, max: 30 }),
+  });
+
+  it("keeps the household sustainable income feasible with GIS", () => {
+    runProperty(
+      fc.property(householdInput, (generated) => {
+        const scenario = householdScenarioFor(generated);
+        const report = buildCapacityReport(scenario, TODAY);
+        expect(report).not.toBeNull();
+        if (!report) throw new Error("missing household report");
+        assertReportInvariants(report, generated.target);
+        if (report.sustainableIncome <= 0) return;
+
+        const boundary = buildCapacityReport(
+          {
+            ...scenario,
+            assumptions: {
+              ...scenario.assumptions,
+              desiredAfterTaxIncome: report.sustainableIncome,
+            },
+          },
+          TODAY,
+        );
+        expect(boundary).not.toBeNull();
+        if (!boundary) throw new Error("missing boundary report");
+        assertReportInvariants(boundary, report.sustainableIncome);
+        expect(boundary.meetsTarget).toBe(true);
+      }),
+      { numRuns: 20 },
     );
   });
 
