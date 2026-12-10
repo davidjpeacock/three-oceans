@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createEmptyScenario } from "../../src/schema/defaults";
-import {
-  householdSchedule,
-  householdScheduleProblem,
-} from "../../src/model/household";
+import { householdSchedule } from "../../src/model/household";
 
 const TODAY = "2026-01-15";
 
@@ -36,7 +33,6 @@ describe("household schedule", () => {
     };
     const schedule = householdSchedule(withCouple, TODAY);
     expect(schedule.staggered).toBe(false);
-    expect(householdScheduleProblem(withCouple, TODAY)).toBeNull();
   });
 
   it("reports staggered first drawdown years", () => {
@@ -51,10 +47,6 @@ describe("household schedule", () => {
       ...base,
       household: { ...base.household, persons: [first, second] },
     };
-    const schedule = householdSchedule(withCouple, TODAY);
-    expect(schedule.staggered).toBe(true);
-    expect(householdScheduleProblem(withCouple, TODAY)).toMatchObject({
-      code: "staggeredRetirement",
-    });
+    expect(householdSchedule(withCouple, TODAY).staggered).toBe(true);
   });
 });

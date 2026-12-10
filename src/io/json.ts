@@ -11,7 +11,6 @@ import {
   type Scenario,
   type ValidationProblem,
 } from "../schema/scenario";
-import { householdScheduleProblem } from "../model/household";
 
 export type ImportFailureKind = "json" | "migration" | "validation" | "read";
 
@@ -43,10 +42,7 @@ function zodProblems(error: ZodError): ValidationProblem[] {
  * problems and schema problems are reported separately so the UI can explain
  * whether the file is malformed, too new, or simply needs field fixes.
  */
-export function parseScenarioText(
-  text: string,
-  today?: string,
-): ImportResult {
+export function parseScenarioText(text: string): ImportResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -103,18 +99,6 @@ export function parseScenarioText(
       message: "This scenario has fields that need attention.",
       problems: validation.errors,
     };
-  }
-
-  if (today) {
-    const scheduleProblem = householdScheduleProblem(scenario, today);
-    if (scheduleProblem) {
-      return {
-        ok: false,
-        kind: "validation",
-        message: "This scenario has fields that need attention.",
-        problems: [scheduleProblem],
-      };
-    }
   }
 
   return { ok: true, scenario, warnings: validation.warnings };

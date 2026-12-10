@@ -240,6 +240,21 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
 
   const drawdownStartYm = `${drawdown.firstDrawdownCalendarYear}-01`;
   const hasDebt = debt.sim.loans.length > 0;
+  const firstDrawdownRow = drawdown.rows[0];
+  const retirementBalance =
+    scenario.household.persons.length > 1 && firstDrawdownRow
+      ? drawdown.accounts.reduce(
+          (sum, account) =>
+            sum +
+            integerValue(
+              firstDrawdownRow.values[`account.${account.key}.startBalance`],
+            ),
+          0,
+        )
+      : Object.values(projection.openingBalances).reduce(
+          (sum, value) => sum + value,
+          0,
+        );
   const rows: TimelineRow[] = [];
   const overviewSeries: TimelineChartPoint[] = [];
 
@@ -275,10 +290,6 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     });
 
   if (!drawdown.empty) {
-    const retirementBalance = Object.values(projection.openingBalances).reduce(
-      (sum, value) => sum + value,
-      0,
-    );
     overviewSeries.push({
       year: drawdown.firstDrawdownCalendarYear,
       age: drawdown.startAge,
@@ -438,10 +449,7 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     markers: { retirement, debtFree, planEnd },
     summary: {
       debtFree,
-      retirementBalance: Object.values(projection.openingBalances).reduce(
-        (sum, value) => sum + value,
-        0,
-      ),
+      retirementBalance,
       firstDrawdownTargetIncome: firstDrawdown
         ? integerValue(firstDrawdown["series.targetNet"])
         : null,

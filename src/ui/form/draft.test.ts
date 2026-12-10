@@ -240,7 +240,7 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(8);
+      expect(parsed.draft.schemaVersion).toBe(7);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);

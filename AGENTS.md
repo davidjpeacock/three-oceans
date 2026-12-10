@@ -68,9 +68,9 @@ is a design change, not a refactor.
   optimiser.
 - **Household shape is explicit.** The schema stores `household.persons`, and
   every account and pension has an `owner`. The engine supports one or two
-  people; the editor writes one. Two-person results require the same first
-  drawdown year until staggered retirement lands. `primaryPerson()` is the
-  single-person shortcut; household drawdown reads the full persons array.
+  people, including staggered retirement starts; the editor writes one.
+  `primaryPerson()` is the single-person shortcut; household drawdown reads the
+  full persons array.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.

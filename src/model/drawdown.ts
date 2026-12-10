@@ -22,11 +22,15 @@ import {
   getLifMaxRateByJurisdiction,
   solveGrossNeededForNet,
 } from "./tax";
-import type { ProjectionResult } from "./projection";
+import {
+  projectionBalanceAt,
+  type ProjectionResult,
+} from "./projection";
 import {
   householdProvince,
   householdSchedule,
   primaryPerson,
+  type HouseholdSchedule,
 } from "./household";
 import { annualDebtPayments } from "./debt";
 import {
@@ -53,6 +57,8 @@ export type DrawdownAccount = {
   readonly vehicle?: string | undefined;
   readonly annualReturn: number;
   readonly initialBalance: number;
+  /** First calendar year the account is available to the household. */
+  readonly entryYear: number;
   readonly conversionTurnAge: number | null;
   readonly availableFromTurnAge: number;
 };
@@ -141,6 +147,7 @@ function splitLockedBalance(
   account: Account,
   ownerId: string,
   startingBalance: number,
+  entryYear: number,
   unlockShare: number,
   availableFromTurnAge: number,
   lockedConversionTurnAge: number,
@@ -161,6 +168,7 @@ function splitLockedBalance(
       vehicle: account.vehicle,
       annualReturn: account.annualReturn,
       initialBalance: startingBalance * lockedShare,
+      entryYear,
       conversionTurnAge: lockedConversionTurnAge,
       availableFromTurnAge,
     });
@@ -176,6 +184,7 @@ function splitLockedBalance(
     vehicle: account.vehicle,
     annualReturn: account.annualReturn,
     initialBalance: startingBalance * unlockShare,
+    entryYear,
     conversionTurnAge: unlockedConversionTurnAge,
     availableFromTurnAge,
   });
@@ -269,10 +278,13 @@ function accountState(
 function buildDrawdownAccounts(
   scenario: Scenario,
   projection: ProjectionResult,
-  firstYear: number,
+  schedule: HouseholdSchedule,
 ): DrawdownAccount[] {
   const personsById = new Map(
     scenario.household.persons.map((person) => [person.id, person]),
+  );
+  const scheduleById = new Map(
+    schedule.persons.map((entry) => [entry.person.id, entry]),
   );
   const fallback = primaryPerson(scenario);
   const accounts: DrawdownAccount[] = [];
@@ -280,11 +292,13 @@ function buildDrawdownAccounts(
   scenario.accounts.forEach((account) => {
     if (!entersDrawdown(account)) return;
     const owner = personsById.get(account.owner) ?? fallback;
+    const ownerSchedule = scheduleById.get(owner.id);
+    const entryYear = ownerSchedule?.firstYear ?? schedule.firstYear;
     const birthDate = parseLocalDate(owner.birthDate);
     if (!birthDate) {
       throw new Error(`Invalid birthDate: ${owner.birthDate}`);
     }
-    const ownerStartAge = ageOnJanuaryFirst(birthDate, firstYear);
+    const ownerStartAge = ageOnJanuaryFirst(birthDate, entryYear);
     const ownerFirstTurnedAge = turnedAgeForYear(birthDate, ownerStartAge);
     const rrspConversionAge = owner.rrspConversionAge;
     const liraConversionAge = owner.liraConversionAge;
@@ -293,7 +307,10 @@ function buildDrawdownAccounts(
       rawUnlock,
       liraUnlockCapFor(owner.lifJurisdiction, liraConversionAge),
     );
-    const startingBalance = projection.openingBalances[account.id] ?? 0;
+    const startingBalance =
+      projectionBalanceAt(projection, account.id, `${entryYear}-01`) ??
+      projection.openingBalances[account.id] ??
+      account.startBalance;
 
     if (account.type === "LIRA" && liraUnlock > 0) {
       accounts.push(
@@ -301,8 +318,9 @@ function buildDrawdownAccounts(
           account,
           owner.id,
           startingBalance,
+          entryYear,
           liraUnlock,
-          liraConversionAge,
+          Math.max(ownerFirstTurnedAge, liraConversionAge),
           liraConversionAge,
           rrspConversionAge,
           { locked: "locked", unlocked: "unlocked" },
@@ -323,6 +341,7 @@ function buildDrawdownAccounts(
               account,
               owner.id,
               startingBalance,
+              entryYear,
               dcUnlock,
               ownerFirstTurnedAge,
               ownerFirstTurnedAge,
@@ -343,6 +362,7 @@ function buildDrawdownAccounts(
           vehicle: account.vehicle,
           annualReturn: account.annualReturn,
           initialBalance: startingBalance,
+          entryYear,
           conversionTurnAge: ownerFirstTurnedAge,
           availableFromTurnAge: ownerFirstTurnedAge,
         });
@@ -360,6 +380,7 @@ function buildDrawdownAccounts(
         vehicle: account.vehicle,
         annualReturn: account.annualReturn,
         initialBalance: startingBalance,
+        entryYear,
         conversionTurnAge: rrspConversionAge,
         availableFromTurnAge: ownerFirstTurnedAge,
       });
@@ -374,7 +395,10 @@ function buildDrawdownAccounts(
         : type === "LIRA"
           ? liraConversionAge
           : null;
-    const availableFromTurnAge = type === "LIRA" ? liraConversionAge : 0;
+    const availableFromTurnAge =
+      type === "LIRA"
+        ? Math.max(ownerFirstTurnedAge, liraConversionAge)
+        : ownerFirstTurnedAge;
 
     accounts.push({
       key: account.id,
@@ -387,6 +411,7 @@ function buildDrawdownAccounts(
       vehicle: account.vehicle,
       annualReturn: account.annualReturn,
       initialBalance: startingBalance,
+      entryYear,
       conversionTurnAge,
       availableFromTurnAge,
     });
@@ -394,6 +419,7 @@ function buildDrawdownAccounts(
 
   return accounts;
 }
+
 
 
 /**
@@ -410,12 +436,7 @@ function buildHouseholdDrawdown(
 ): DrawdownResult {
   const baseCalendarYear = todayYearMonth(today).year;
   const household = householdSchedule(scenario, today);
-  if (household.staggered) {
-    throw new Error(
-      "Staggered retirement is not modelled until the next household stage.",
-    );
-  }
-  const firstYear = Math.max(
+  const firstYear = Math.min(
     ...household.persons.map((entry) => entry.firstYear),
   );
   const lastDrawdownYear = household.endYear;
@@ -427,7 +448,7 @@ function buildHouseholdDrawdown(
   }
   const startAge = ageOnJanuaryFirst(primaryBirthDate, firstYear);
   const endAge = ageOnJanuaryFirst(primaryBirthDate, lastDrawdownYear);
-  const accounts = buildDrawdownAccounts(scenario, projection, firstYear);
+  const accounts = buildDrawdownAccounts(scenario, projection, household);
   const hasUnlockedLira = accounts.some(
     (account) => account.qualifier === "unlocked",
   );
@@ -573,9 +594,10 @@ function buildHouseholdDrawdown(
       const owner =
         personStates.find((state) => state.person.id === account.ownerId) ??
         personStates[0]!;
+      const pending = account.entryYear > calendarYear;
       const state = accountState(
         account,
-        runningBalances[index] ?? 0,
+        pending ? 0 : (runningBalances[index] ?? 0),
         owner.age,
         yearIndex,
         owner.turnedAge,
@@ -583,12 +605,14 @@ function buildHouseholdDrawdown(
         previousLifStartingBalances[index] ?? 0,
         previousLifTotalDraws[index] ?? 0,
       );
-      owner.taxableIncome += state.minimumDraw;
-      if (
-        (state.isRrifIncome || state.isLif) &&
-        owner.turnedAge >= 65
-      ) {
-        owner.eligiblePensionIncome += state.minimumDraw;
+      if (!pending) {
+        owner.taxableIncome += state.minimumDraw;
+        if (
+          (state.isRrifIncome || state.isLif) &&
+          owner.turnedAge >= 65
+        ) {
+          owner.eligiblePensionIncome += state.minimumDraw;
+        }
       }
       return state;
     });
@@ -743,8 +767,33 @@ function buildHouseholdDrawdown(
       values["pension.total"] = totalDbPension;
     }
 
+    const pendingSeen = new Set<string>();
     states.forEach((state, index) => {
       const base = `account.${state.account.key}`;
+      if (state.account.entryYear > calendarYear) {
+        if (!pendingSeen.has(state.account.sourceAccountId)) {
+          pendingSeen.add(state.account.sourceAccountId);
+          const startBalance =
+            projectionBalanceAt(
+              projection,
+              state.account.sourceAccountId,
+              `${calendarYear}-01`,
+            ) ?? 0;
+          const endBalance =
+            projectionBalanceAt(
+              projection,
+              state.account.sourceAccountId,
+              `${calendarYear}-12`,
+            ) ?? startBalance;
+          values[`${base}.startBalance`] = startBalance;
+          values[`${base}.endBalance`] = endBalance;
+          totalEndingBalance += endBalance;
+        } else {
+          values[`${base}.startBalance`] = 0;
+          values[`${base}.endBalance`] = 0;
+        }
+        return;
+      }
       const totalWithdrawal =
         state.minimumDraw + state.extraDraw + state.overflowDraw;
       const homeContribution =
@@ -918,7 +967,7 @@ export function buildDrawdown(
   const drawdownYearCount = lastDrawdownYear - firstYear + 1;
   const startAge = ageOnJanuaryFirst(birthDate, firstYear);
   const endAge = ageOnJanuaryFirst(birthDate, lastDrawdownYear);
-  const accounts = buildDrawdownAccounts(scenario, projection, firstYear);
+  const accounts = buildDrawdownAccounts(scenario, projection, household);
   const hasUnlockedLira = accounts.some(
     (account) => account.qualifier === "unlocked",
   );

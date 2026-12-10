@@ -186,7 +186,7 @@ describe("unified timeline", () => {
       oasClawbackThresholdYear: 2026,
       oasClawbackThreshold: 95323,
       engineVersion: ENGINE_VERSION,
-      schemaVersion: 8,
+      schemaVersion: 7,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
     expect(

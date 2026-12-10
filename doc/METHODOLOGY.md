@@ -127,12 +127,14 @@ inflation-indexed after-tax target.
 
 ### Household drawdown
 
-A two-person scenario where both people reach drawdown in the same calendar
-year uses one set of accounts per owner. The engine computes a return for each
-person, applies the explicit pension split, and checks the household after-tax
-target against the combined net. Pension splitting is limited to the eligible
-pension income supplied for the year. Staggered retirement, survivor benefits,
-and per-person result columns are not modelled yet.
+A two-person household starts at the first retirement. Each person’s accounts
+enter at their own start year; the second person’s accounts keep growing and
+receiving contributions until then, and their balances are included in the
+household total but are not available for withdrawals. The engine computes a
+return for each person, applies the explicit pension split, and checks the
+household after-tax target against the combined net. Both returns continue
+through the later plan end. Survivor benefits and per-person result columns are
+not modelled yet.
 
 ### DC pensions
 
@@ -338,8 +340,8 @@ is the next engine stage.
 
 - A scenario stores a household. The engine supports one or two people; the
   editor currently writes one. Every account and pension carries an `owner` that
-  must reference a stored person. Two-person results require the same first
-  drawdown year until staggered retirement lands.
+  must reference a stored person. Two-person results allow staggered retirement
+  starts.
 - Account `type` is a required legal enum; the engine never inspects a name.
 - `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
   TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
@@ -385,9 +387,9 @@ A rule that fails any condition is recorded in the list below, not implemented.
 The user-facing scope list must say so; the model never claims completeness it
 does not have.
 
-- Single-person editor; two-person household results are supported for people
-  who retire in the same calendar year. Staggered retirement, survivor benefits,
-  and per-person columns are not yet modelled.
+- Single-person editor; two-person household results are supported, including
+  staggered retirement starts. Survivor benefits and per-person columns are not
+  yet modelled.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.

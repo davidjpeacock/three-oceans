@@ -48,7 +48,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -469,12 +469,12 @@ function legacyV6(): Record<string, unknown> {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
   });
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 9 }),
+      migrate({ ...baseScenario(), schemaVersion: 8 }),
     ).toThrow(ScenarioMigrationError);
   });
 
@@ -502,24 +502,12 @@ describe("migration chain", () => {
     ];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.household.province).toBe("ON");
+    expect(scenario.household.pensionSplit).toBeNull();
     expect(scenario.household.persons[0]?.birthDate).toBe("1978-05-15");
     expect(scenario.accounts[0]?.owner).toBe("person_1");
     expect(scenario.pensions[0]?.owner).toBe("person_1");
-  });
-
-  it("migrates version 7 by adding the empty pension split", () => {
-    const legacy = JSON.parse(
-      JSON.stringify(baseScenario()),
-    ) as Record<string, unknown>;
-    legacy["schemaVersion"] = 7;
-    const household = legacy["household"] as Record<string, unknown>;
-    delete household["pensionSplit"];
-
-    const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
-    expect(scenario.household.pensionSplit).toBeNull();
   });
 
   it("migrates version 2 by adding the empty home arrays", () => {
@@ -529,7 +517,7 @@ describe("migration chain", () => {
     delete legacy["homePurchases"];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.transfers).toEqual([]);
     expect(scenario.homePurchases).toEqual([]);
   });
@@ -539,7 +527,7 @@ describe("migration chain", () => {
     legacy["schemaVersion"] = 3;
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.oneOffExpenses).toEqual([]);
   });
@@ -576,7 +564,7 @@ describe("migration chain", () => {
     ];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.events[0]?.date).toBe("2027-03-01");
     expect(scenario.debts.lumpSums[0]?.date).toBe("2027-04-01");
     expect(scenario.transfers[0]?.date).toBe("2027-05-01");
@@ -590,7 +578,7 @@ describe("migration chain", () => {
       schemaVersion: 5,
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.name).toBeUndefined();
     expect(scenario.tagline).toBeUndefined();
   });
@@ -602,7 +590,7 @@ describe("migration chain", () => {
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.schemaVersion).toBe(7);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 

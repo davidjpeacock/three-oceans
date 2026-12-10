@@ -4,11 +4,7 @@ import {
   firstDrawdownYear,
 } from "./dates";
 import { parseLocalDate } from "./parse";
-import type {
-  Person,
-  Scenario,
-  ValidationProblem,
-} from "../schema/scenario";
+import type { Person, Scenario } from "../schema/scenario";
 
 /**
  * The stage-1 model stores one person. Stage 2 will use the full persons array
@@ -80,18 +76,5 @@ export function householdSchedule(
     endYear,
     staggered: new Set(persons.map((entry) => entry.firstYear)).size > 1,
     retired: persons.every((entry) => entry.retired),
-  };
-}
-
-export function householdScheduleProblem(
-  scenario: Scenario,
-  today: string,
-): ValidationProblem | null {
-  if (!householdSchedule(scenario, today).staggered) return null;
-  return {
-    path: "household.persons",
-    message:
-      "Both people must start drawdown in the same calendar year in this stage.",
-    code: "staggeredRetirement",
   };
 }

@@ -40,6 +40,7 @@ describe("sample scenarios", () => {
     "retiring-with-mortgage": true,
     "already-retired": true,
     "couple-retiring-together": true,
+    "couple-retiring-apart": true,
     "first-home-purchase": true,
     "first-home-near-retirement": false,
     "workplace-dc-pension": true,
@@ -51,7 +52,7 @@ describe("sample scenarios", () => {
         JSON.parse(JSON.stringify(sample.scenario)),
       );
       expect(roundTripped).toEqual(sample.scenario);
-      expect(sample.scenario.schemaVersion).toBe(8);
+      expect(sample.scenario.schemaVersion).toBe(7);
     }
   });
 
