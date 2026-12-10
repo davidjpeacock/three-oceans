@@ -604,7 +604,7 @@ test.describe("mobile", () => {
   });
 });
 
-test("opens the couple sample and blocks two-person editing", async ({
+test("customizes the couple sample with editable partner fields", async ({
   page,
 }) => {
   await page.goto("/");
@@ -622,8 +622,15 @@ test("opens the couple sample and blocks two-person editing", async ({
 
   await page.getByRole("button", { name: /Make it yours/i }).click();
   await expect(
-    page.getByText("Two-person planning is coming next"),
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "You & partner" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Partner · Birth date")).toBeVisible();
+  await expect(
+    page.getByLabel("Split eligible pension income"),
+  ).toBeChecked();
 });
 
 test("opens the staggered couple sample", async ({ page }) => {

@@ -93,7 +93,7 @@ describe("scenario schema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects two-person plans in the editor until the UI lands", () => {
+  it("accepts a two-person plan", () => {
     const scenario = baseScenario();
     const person = scenario.household.persons[0]!;
     scenario.household.persons = [
@@ -101,16 +101,45 @@ describe("scenario schema", () => {
       { ...person, id: "person_2" },
     ];
     const result = validateScenario(scenario);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.errors[0]).toMatchObject({
-        path: "household.persons",
-        code: "twoPersonsNotSupported",
-      });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.errors).toEqual([]);
+      expect(result.warnings.map((warning) => warning.code)).not.toContain(
+        "unknownSplitPerson",
+      );
     }
   });
 
-  it("warns when pension splitting references an unknown person", () => {
+  it("checks the partner's plan end and LIRA warnings", () => {
+    const scenario = baseScenario();
+    const person = scenario.household.persons[0]!;
+    scenario.household.persons = [
+      person,
+      {
+        ...person,
+        id: "person_2",
+        planEndAge: person.planStartAge,
+        liraUnlockPercent: 0.5,
+      },
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warnings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: "household.persons.1.planEndAge",
+          code: "planEnd",
+        }),
+        expect.objectContaining({
+          path: "household.persons.1.liraUnlockPercent",
+          code: "liraUnlockNoAccount",
+        }),
+      ]),
+    );
+  });
+
+  it("rejects pension splitting with an unknown person", () => {
     const scenario = baseScenario();
     scenario.household.pensionSplit = {
       fromPersonId: "person_1",
@@ -118,10 +147,24 @@ describe("scenario schema", () => {
       percent: 0.5,
     };
     const result = validateScenario(scenario);
-    expect(result.ok).toBe(true);
-    expect(result.warnings.map((warning) => warning.code)).toContain(
-      "unknownSplitPerson",
-    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors[0]).toMatchObject({
+        path: "household.pensionSplit",
+        code: "unknownSplitPerson",
+      });
+    }
+  });
+
+  it("rejects pension splitting to the same person", () => {
+    const scenario = baseScenario();
+    scenario.household.pensionSplit = {
+      fromPersonId: "person_1",
+      toPersonId: "person_1",
+      percent: 0.5,
+    };
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(false);
   });
 
   it("warns when an account or pension owner is unknown", () => {

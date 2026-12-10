@@ -463,9 +463,6 @@ export const fr: Messages = {
     sampleCopiedTitle: "Exemple copié dans votre plan",
     sampleCopied: (name: string) =>
       `Vous travaillez maintenant avec une copie de « ${name} ». Modifiez les champs ou téléchargez le JSON quand vous êtes prêt.`,
-    twoPersonTitle: "La planification pour deux personnes arrive",
-    twoPersonMessage:
-      "Les résultats du ménage sont disponibles dans l'exemple pour un couple. La modification des plans pour deux personnes arrivera avec le formulaire du ménage.",
     emptyStartedTitle: "Plan vide créé",
     emptyStarted:
       "Commencez par votre date de naissance et votre province. Ajoutez des comptes, des dettes, des rentes et des événements seulement s'ils s'appliquent.",
@@ -710,6 +707,10 @@ export const fr: Messages = {
       `${count} ${count === 1 ? "compte" : "comptes"}`,
     backToSamples: "Retour aux exemples",
     navLabel: "Sections du formulaire",
+    people: {
+      you: "Vous",
+      partner: "Partenaire",
+    },
     errorsHeading: (count: number) =>
       `Corrigez ${count} ${count === 1 ? "champ" : "champs"} avant de voir les résultats`,
     warningsHeading: (count: number) => `Avertissements (${count})`,
@@ -717,6 +718,7 @@ export const fr: Messages = {
       "Ils ne bloquent pas la projection, mais examinez-les avant de vous fier aux résultats.",
     nav: {
       you: "Vous",
+      youPartner: "Vous et votre partenaire",
       assumptions: "Hypothèses",
       accounts: "Comptes",
       debts: "Dettes",
@@ -728,8 +730,11 @@ export const fr: Messages = {
     sections: {
       identity: {
         title: "Vous",
+        titlePartner: "Vous et votre partenaire",
         description:
           "Un nom et un sous-titre pour le plan, puis la date de naissance, la province et les âges qui en déterminent la forme. Il n'y a pas de date de naissance ni de province par défaut.",
+        descriptionPartner:
+          "Un nom et un sous-titre pour le plan, puis la province commune et, pour chaque personne, la date de naissance, les âges et les paramètres de retraite immobilisée. Le partenaire est facultatif.",
         summary: (province: string, age: string) =>
           `${province} · retraite à ${age} ans`,
       },
@@ -792,6 +797,11 @@ export const fr: Messages = {
       planTagline: "Sous-titre (facultatif)",
       birthDate: "Date de naissance",
       owner: "Titulaire",
+      pensionSplit: "Fractionner le revenu de pension admissible",
+      pensionSplitTitle: "Fractionnement du revenu de pension",
+      pensionSplitPercent: "Part du revenu de pension admissible (%)",
+      pensionSplitFrom: "Fractionnement depuis",
+      pensionSplitTo: "Fractionnement vers",
       province: "Province de résidence",
       lifJurisdiction: "Juridiction du FRV",
       liraUnlock: "Déblocage du CRI à la conversion (%)",
@@ -851,6 +861,21 @@ export const fr: Messages = {
         "Affiché comme titre dans les résultats et pour le plan enregistré. Laissez vide pour conserver le titre générique.",
       planTagline:
         "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan.",
+      addPartner:
+        "Facultatif. Ajoutez une deuxième personne pour modéliser un couple ; laissez vide pour un plan individuel.",
+      partnerOwnsAssets: (accounts: number, pensions: number) => {
+        const parts = [
+          accounts > 0
+            ? `${accounts} ${accounts === 1 ? "compte" : "comptes"}`
+            : "",
+          pensions > 0
+            ? `${pensions} ${pensions === 1 ? "rente" : "rentes"}`
+            : "",
+        ].filter(Boolean);
+        return `Ce partenaire possède ${parts.join(" et ")}. Réaffectez-les ou supprimez-les avant de retirer le partenaire.`;
+      },
+      pensionSplit:
+        "Seul le revenu de pension admissible est fractionné. Choisissez la direction et le pourcentage ; le modèle n'optimise jamais le fractionnement.",
       birthDate:
         "AAAA-MM-JJ. Détermine les changements d'âge, le début du décaissement et les minimums de l'ARC.",
       province: "Détermine les règles fiscales.",
@@ -927,6 +952,8 @@ export const fr: Messages = {
       sameAsSource: "Même compte que la source",
     },
     buttons: {
+      addPartner: "Ajouter un partenaire",
+      removePartner: "Retirer le partenaire",
       addAccount: "Ajouter un compte",
       addLoan: "Ajouter un prêt",
       addLumpSum: "Ajouter une somme forfaitaire",
@@ -987,14 +1014,18 @@ export const fr: Messages = {
     unknownLoan: (id: string) => `Prêt inconnu (${id})`,
     removeAccountTitle: "Supprimer ce compte?",
     removeLoanTitle: "Supprimer ce prêt?",
+    removePartnerTitle: "Retirer le partenaire?",
     removeAccountAction: "Supprimer le compte",
     removeLoanAction: "Supprimer le prêt",
+    removePartnerAction: "Retirer le partenaire",
     removeAccountConfirm: (linked: string) =>
       `Supprimer ce compte supprime aussi ${linked}. Continuer?`,
     removeLoanConfirm: (targets: number) =>
       `Supprimer ce prêt efface ${targets} ${
         targets === 1 ? "cible de somme forfaitaire" : "cibles de sommes forfaitaires"
       }. Continuer?`,
+    removePartnerConfirm:
+      "Cela retire la date de naissance, les âges, les paramètres de retraite immobilisée et le RPC/SV du partenaire.",
     linkedDated: (count: number) =>
       `${count} ${count === 1 ? "montant daté lié" : "montants datés liés"}`,
     rolloverTarget: "la cible de réaffectation de la dette",
@@ -1008,6 +1039,7 @@ export const fr: Messages = {
       datedAmount: (index: number) => `Montant daté ${index}`,
       homePurchase: (index: number) => `Achat de propriété ${index}`,
       transfer: (index: number) => `Transfert ${index}`,
+      partner: "Partenaire",
       field: "Champ",
       plan: "Plan",
     },
@@ -1331,8 +1363,6 @@ export const fr: Messages = {
         `Identifiant de personne inconnu « ${id} ».`,
       unknownSplitPerson:
         "Le fractionnement du revenu de pension doit viser deux personnes différentes.",
-      twoPersonsNotSupported:
-        "La modification d'un plan pour deux personnes n'est pas encore offerte. Ouvrez l'exemple pour voir les résultats du ménage.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>
@@ -1403,6 +1433,10 @@ export const fr: Messages = {
       tagline: "Sous-titre",
       birthDate: "Date de naissance",
       owner: "Titulaire",
+      pensionSplit: "Fractionnement du revenu de pension",
+      pensionSplitPercent: "Part du revenu de pension admissible",
+      pensionSplitFrom: "Fractionnement depuis",
+      pensionSplitTo: "Fractionnement vers",
       date: "Date",
       province: "Province",
       lifJurisdiction: "Juridiction du FRV",
