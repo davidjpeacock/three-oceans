@@ -1,24 +1,53 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 
+import { firstDrawdownYear } from "../../src/model/dates";
+import { parseLocalDate } from "../../src/model/parse";
 import { buildProjection } from "../../src/model/projection";
-import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Scenario } from "../../src/schema/scenario";
-import { account } from "../fixtures/scenarios";
+import { ACCOUNT_TYPES, type Account, type Scenario } from "../../src/schema/scenario";
+import {
+  TODAY,
+  account,
+  baseScenario,
+  householdScenario,
+} from "../fixtures/scenarios";
 import { assertClose, runProperty } from "./property-helpers";
 
-const TODAY = "2026-01-15";
+const money = fc.double({
+  min: 0,
+  max: 1_000_000,
+  noNaN: true,
+  noDefaultInfinity: true,
+});
+const contribution = fc.double({
+  min: 0,
+  max: 5_000,
+  noNaN: true,
+  noDefaultInfinity: true,
+});
+const annualReturn = fc.double({
+  min: -0.2,
+  max: 0.3,
+  noNaN: true,
+  noDefaultInfinity: true,
+});
 
 const accountArbitrary = fc
   .array(
     fc.record({
-      type: fc.constantFrom("RRSP", "TFSA", "DC", "Non-Registered"),
-      startBalance: fc.integer({ min: 0, max: 1000000 }),
-      monthlyContribution: fc.integer({ min: 0, max: 5000 }),
-      employerMonthlyContribution: fc.integer({ min: 0, max: 1000 }),
-      annualReturn: fc.integer({ min: -2000, max: 3000 }).map((value) => value / 10000),
+      type: fc.constantFrom(...ACCOUNT_TYPES),
+      startBalance: money,
+      monthlyContribution: contribution,
+      employerMonthlyContribution: contribution,
+      annualReturn,
+      retirement: fc.boolean(),
+      conversion: fc.constantFrom("LIF" as const, "RRSP" as const),
+      openedOn: fc.option(
+        fc.constantFrom("2023-04", "2024-05", "2025-01"),
+        { nil: undefined },
+      ),
     }),
-    { minLength: 1, maxLength: 4 },
+    { minLength: 1, maxLength: 5 },
   )
   .map((entries) =>
     entries.map((entry, index): Account => {
@@ -30,13 +59,22 @@ const accountArbitrary = fc
         annualReturn: entry.annualReturn,
       };
       if (entry.type === "TFSA") {
-        return account(id, "TFSA", { ...common, retirement: true });
+        return account(id, "TFSA", {
+          ...common,
+          retirement: entry.retirement,
+        });
       }
       if (entry.type === "DC") {
         return account(id, "DC", {
           ...common,
           employerMonthlyContribution: entry.employerMonthlyContribution,
-          conversion: "LIF",
+          conversion: entry.conversion,
+        });
+      }
+      if (entry.type === "FHSA") {
+        return account(id, "FHSA", {
+          ...common,
+          ...(entry.openedOn ? { openedOn: entry.openedOn } : {}),
         });
       }
       return account(id, entry.type, common);
@@ -44,20 +82,10 @@ const accountArbitrary = fc
   );
 
 function scenario(accounts: Account[]): Scenario {
-  const base = createEmptyScenario({
-    updatedAt: "2026-12-03T15:04:05-05:00",
-    birthDate: "1970-06-15",
-    province: "ON",
-    lifJurisdiction: "ON",
-  });
-  return {
-    ...base,
-    assumptions: {
-      ...base.assumptions,
-      horizon: { length: 25, unit: "Years" },
-    },
+  return baseScenario({
     accounts,
-  };
+    horizon: { length: 25, unit: "Years" },
+  });
 }
 
 describe("projection property invariants", () => {
@@ -70,22 +98,26 @@ describe("projection property invariants", () => {
           throw new Error("month count does not match totalMonths");
         }
 
-        const previous = accounts.map((account) => account.startBalance);
+        const previous = accounts.map((entry) => entry.startBalance);
         projection.months.forEach((month, monthIndex) => {
           let endSum = 0;
           let flowSum = 0;
           let growthSum = 0;
 
-          accounts.forEach((account, index) => {
-            const end = month.balances[account.id] ?? 0;
-            const flow = month.netFlows[account.id] ?? 0;
-            const growth = month.growth[account.id] ?? 0;
+          accounts.forEach((entry, index) => {
+            const end = month.balances[entry.id] ?? 0;
+            const flow = month.netFlows[entry.id] ?? 0;
+            const growth = month.growth[entry.id] ?? 0;
             const start = previous[index] ?? 0;
 
             if (!Number.isFinite(end) || end < -1e-9) {
               throw new Error(`negative or non-finite account balance: ${end}`);
             }
-            assertClose(end, start + flow + growth, `account ${index} end balance`);
+            assertClose(
+              end,
+              start + flow + growth,
+              `account ${entry.id} end balance`,
+            );
 
             previous[index] = end;
             endSum += end;
@@ -96,14 +128,14 @@ describe("projection property invariants", () => {
           assertClose(month.portfolioBalance, endSum, "combined balance");
           assertClose(month.portfolioNetFlow, flowSum, "combined flow");
           assertClose(month.portfolioGrowth, growthSum, "combined growth");
-          assertClose(
-            Number(projection.accountBalances.get("a_1")?.[monthIndex] ?? 0),
-            month.balances["a_1"] ?? 0,
-            "accountBalances alignment",
-          );
+          accounts.forEach((entry) => {
+            assertClose(
+              Number(projection.accountBalances.get(entry.id)?.[monthIndex] ?? 0),
+              month.balances[entry.id] ?? 0,
+              `accountBalances alignment for ${entry.id}`,
+            );
+          });
         });
-
-        return true;
       }),
     );
   });
@@ -111,16 +143,144 @@ describe("projection property invariants", () => {
   it("never produces a negative balance for a 0% return account", () => {
     runProperty(
       fc.property(accountArbitrary, (accounts) => {
-        const zeroReturn = accounts.map((account) => ({
-          ...account,
+        const zeroReturn = accounts.map((entry) => ({
+          ...entry,
           annualReturn: 0,
         }));
         const projection = buildProjection(scenario(zeroReturn), TODAY);
         return projection.months.every((month) =>
           accounts.every(
-            (account) => (month.balances[account.id] ?? 0) >= -1e-9,
+            (entry) => (month.balances[entry.id] ?? 0) >= -1e-9,
           ),
         );
+      }),
+    );
+  });
+
+  it("opens from the drawdown January or the horizon end", () => {
+    runProperty(
+      fc.property(accountArbitrary, (accounts) => {
+        const input = scenario(accounts);
+        const projection = buildProjection(input, TODAY);
+        const openingIndex =
+          projection.openingBalanceSource === "drawdown"
+            ? projection.matchingJanIndex
+            : projection.months.length - 1;
+        if (openingIndex < 0) {
+          throw new Error("missing opening month");
+        }
+        const openingMonth = projection.months[openingIndex];
+        if (!openingMonth) throw new Error("missing opening balance month");
+        accounts.forEach((entry) => {
+          assertClose(
+            projection.openingBalances[entry.id] ?? 0,
+            openingMonth.balances[entry.id] ?? 0,
+            `opening balance for ${entry.id}`,
+          );
+        });
+        if (
+          projection.openingBalanceSource === "drawdown" &&
+          projection.matchingJanIndex < 0
+        ) {
+          throw new Error("drawdown opening balance has no January month");
+        }
+      }),
+    );
+  });
+
+  it("stops contributions at each owner's drawdown start", () => {
+    const householdCase = fc.record({
+      primaryBalance: money,
+      partnerBalance: money,
+      contribution,
+    });
+
+    runProperty(
+      fc.property(householdCase, (input) => {
+        const inputScenario = householdScenario({
+          birthDate: "1970-06-15",
+          planStartAge: 60,
+          planEndAge: 90,
+          horizon: { length: 35, unit: "Years" },
+          accounts: [
+            account("a_p1_rrsp", "RRSP", {
+              owner: "person_1",
+              startBalance: input.primaryBalance,
+              monthlyContribution: input.contribution,
+              annualReturn: 0,
+            }),
+            account("a_p1_dc", "DC", {
+              owner: "person_1",
+              startBalance: input.primaryBalance,
+              monthlyContribution: input.contribution,
+              employerMonthlyContribution: input.contribution,
+              annualReturn: 0,
+              conversion: "LIF",
+            }),
+            account("a_p1_tfsa", "TFSA", {
+              owner: "person_1",
+              startBalance: 1_000,
+              monthlyContribution: input.contribution,
+              annualReturn: 0,
+            }),
+            account("a_p2_rrsp", "RRSP", {
+              owner: "person_2",
+              startBalance: input.partnerBalance,
+              monthlyContribution: input.contribution,
+              annualReturn: 0,
+            }),
+            account("a_p2_tfsa", "TFSA", {
+              owner: "person_2",
+              startBalance: 1_000,
+              monthlyContribution: input.contribution,
+              annualReturn: 0,
+            }),
+          ],
+          partner: { planStartAge: 65, planEndAge: 88 },
+          survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+        });
+        const projection = buildProjection(inputScenario, TODAY);
+        const startYears = new Map(
+          inputScenario.household.persons.map((person) => {
+            const birthDate = parseLocalDate(person.birthDate);
+            if (!birthDate) throw new Error("invalid birth date");
+            return [
+              person.id,
+              firstDrawdownYear(birthDate, person.planStartAge),
+            ];
+          }),
+        );
+
+        inputScenario.accounts.forEach((entry) => {
+          const firstYear = startYears.get(entry.owner);
+          if (firstYear === undefined) throw new Error("missing owner");
+          if (entry.type === "RRSP") {
+            projection.contributionsByAccountYear
+              .get(entry.id)
+              ?.forEach((amount, year) => {
+                if (year > firstYear && amount > 1e-9) {
+                  throw new Error(
+                    `contribution after drawdown start: ${entry.id} ${year}`,
+                  );
+                }
+              });
+          }
+          projection.months.forEach((month) => {
+            const year = Number(month.ym.slice(0, 4));
+            const monthNumber = Number(month.ym.slice(5, 7));
+            if (
+              year > firstYear ||
+              (year === firstYear && monthNumber > 1)
+            ) {
+              const flow = month.netFlows[entry.id] ?? 0;
+              if (Math.abs(flow) > 1e-9) {
+                throw new Error(
+                  `flow after drawdown start: ${entry.id} ${month.ym}`,
+                );
+              }
+            }
+          });
+        });
       }),
     );
   });
