@@ -138,6 +138,9 @@ describe("HBP repayment schedule", () => {
       4_000,
       6,
     );
+    expect(
+      model.hbpContributionsByYm["2031-01"]?.["rrsp"],
+    ).toBeCloseTo(4_000, 6);
   });
 
   it("adds the full minimum as income when the user repays nothing", () => {
