@@ -293,9 +293,9 @@ export const en = {
           "Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.",
       },
       {
-        term: "Lump sum and rollover",
+        term: "Lump sum, recycling, and rollover",
         definition:
-          "A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.",
+          "A lump sum is a dated extra debt payment. Recycling keeps a freed minimum in the debt budget; rollover sends the remaining budget to investments once debts are paid.",
       },
       {
         term: "Today's dollars and indexing",
@@ -718,7 +718,7 @@ export const en = {
     sustainableIncome: "Sustainable income",
     sustainableIncomeSub: (endAge: number) =>
       `No after-tax target set · maximum steady income through age ${endAge}, in today's dollars`,
-    monthlyPayment: "Monthly payment",
+    monthlyPayment: "Initial monthly payment",
     minimumsTopUp: "Minimums plus top-up",
     strategy: "Strategy",
     rolloverEnabled: "Rollover enabled",
@@ -839,10 +839,14 @@ export const en = {
   debt: {
     eyebrow: "Debt",
     title: "The payoff path",
-    descriptionRollover: (strategy: string) =>
-      `${strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`,
-    description: (strategy: string) =>
-      `${strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`,
+    description: (strategy: string, recycling: boolean, rollover: boolean) => {
+      const base = recycling
+        ? `${strategy} ordering with freed payments kept in the debt budget.`
+        : `${strategy} ordering; each freed payment leaves the debt budget when its loan is paid off.`;
+      return rollover
+        ? `${base} Once the balances are gone, the remaining budget is reinvested.`
+        : `${base} Once the balances are gone, the remaining budget is not reinvested.`;
+    },
     startingDebt: "Starting debt",
     debtFree: "Debt-free",
     notReached: "Not reached",
@@ -1198,6 +1202,8 @@ export const en = {
       repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
       monthlyTopUp: "Monthly top-up",
+      recycleFreedPayments: "Keep each paid-off payment in the debt budget",
+      loanRecycleFreedPayment: "Keep this payment when the loan is paid off",
       rolloverEnabled:
         "Roll freed payments into investments once debts are paid",
       rolloverTarget: "Rollover target",
@@ -1274,6 +1280,10 @@ export const en = {
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
       monthlyTopUp: "Extra payment added to the debt pool.",
+      recycleFreedPayments:
+        "A paid-off loan's minimum stays in the monthly pool and accelerates the next loan. Once every debt is clear, the separate rollover switch decides whether the remaining budget goes to investments.",
+      loanRecycleFreedPayment:
+        "Turn this off to let this loan's payment leave the debt budget when it is paid off. The other loans keep cascading.",
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",

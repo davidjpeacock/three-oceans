@@ -442,6 +442,41 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the recycling switches for a plan with more than one loan", () => {
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    const global = screen.getByLabelText(
+      "Keep each paid-off payment in the debt budget",
+    );
+    expect(global).toBeChecked();
+    expect(global).toHaveAccessibleDescription(
+      /accelerates the next loan/i,
+    );
+    expect(
+      screen.getAllByLabelText("Keep this payment when the loan is paid off"),
+    ).toHaveLength(2);
+
+    fireEvent.click(global);
+    expect(global).not.toBeChecked();
+    expect(
+      screen.queryByLabelText("Keep this payment when the loan is paid off"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the global recycling switch with one loan but hides the exemption", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = draft.debts.loans.slice(0, 1);
+    draft.debts.lumpSums = [];
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByLabelText("Keep each paid-off payment in the debt budget"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Keep this payment when the loan is paid off"),
+    ).not.toBeInTheDocument();
+  });
 
   it("shows survivor settings only when a partner exists", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);

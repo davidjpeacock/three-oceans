@@ -124,6 +124,34 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 });
 
+test("keeps per-loan recycling controls behind the global switch", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /Debt payoff only/ }).click();
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
+
+  const global = page.getByLabel(
+    "Keep each paid-off payment in the debt budget",
+  );
+  await expect(global).toBeChecked();
+  await expect(
+    page.getByLabel("Keep this payment when the loan is paid off"),
+  ).toHaveCount(2);
+
+  await global.uncheck();
+  await expect(
+    page.getByLabel("Keep this payment when the loan is paid off"),
+  ).toHaveCount(0);
+
+  await global.check();
+  await expect(
+    page.getByLabel("Keep this payment when the loan is paid off"),
+  ).toHaveCount(2);
+});
+
 test("hides the debt controls when there is only one loan", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();

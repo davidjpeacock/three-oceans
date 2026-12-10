@@ -2144,6 +2144,16 @@ export function ScenarioForm({
             </div>
 
             <CheckboxField
+              path="debts.recycleFreedPayments"
+              label={copy.fields.recycleFreedPayments}
+              checked={draft.debts.recycleFreedPayments}
+              onChange={(checked) =>
+                updateDebts({ recycleFreedPayments: checked })
+              }
+              hint={copy.hints.recycleFreedPayments}
+            />
+
+            <CheckboxField
               path="debts.rollover.enabled"
               label={copy.fields.rolloverEnabled}
               checked={draft.debts.rollover.enabled}
@@ -2296,6 +2306,18 @@ export function ScenarioForm({
                         error={errorFor(`debts.loans.${index}.rate`)}
                       />
                     </div>
+                    {draft.debts.recycleFreedPayments &&
+                    draft.debts.loans.length > 1 ? (
+                      <CheckboxField
+                        path={`debts.loans.${index}.recycleFreedPayment`}
+                        label={copy.fields.loanRecycleFreedPayment}
+                        checked={loan.recycleFreedPayment}
+                        onChange={(checked) =>
+                          updateLoan(index, { recycleFreedPayment: checked })
+                        }
+                        hint={copy.hints.loanRecycleFreedPayment}
+                      />
+                    ) : null}
                   </article>
                 );
               })}
