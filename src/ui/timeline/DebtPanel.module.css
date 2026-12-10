@@ -38,39 +38,24 @@
   line-height: 1.55;
 }
 
+/*
+ * Flex grows the last metric across an incomplete row, so the old grid empty
+ * cell cannot expose a grey block. The container background shows only through
+ * the 1px gaps, and the container border stays above the metric backgrounds.
+ */
 .metrics {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
+  gap: 1px;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-/*
- * Each metric draws its own top and left rule. Negative margins overlap those
- * rules, so a partly filled last row grows to the full width instead of
- * exposing the old grid-line background as a grey block.
- *
- * The overlay draws the outer surround above the metric backgrounds. A plain
- * container border is hidden by the first and last metric backgrounds in print,
- * which leaves the sides and rounded corners but no top or bottom line.
- */
-.metrics::after {
-  content: "";
-  position: absolute;
-  inset: 0;
   border: 1px solid var(--line);
-  border-radius: inherit;
-  pointer-events: none;
+  border-radius: var(--radius-md);
+  background: var(--line);
 }
 
 .metric {
   flex: 1 1 150px;
-  margin: -1px 0 0 -1px;
   padding: 1rem 1.1rem;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
   background: var(--surface);
 }
 
