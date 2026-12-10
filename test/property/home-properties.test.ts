@@ -1,9 +1,11 @@
 import fc from "fast-check";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import { FHSA_CONFIG } from "../../src/model/home-config";
 import { buildHomeModel } from "../../src/model/home";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Scenario } from "../../src/schema/scenario";
+import type { Scenario } from "../../src/schema/scenario";
+import { account, householdScenario } from "../fixtures/scenarios";
 import { assertClose, runProperty } from "./property-helpers";
 
 const TODAY = "2026-01-15";
@@ -15,19 +17,6 @@ const homeCase = fc.record({
   birthYear: fc.integer({ min: 1930, max: 2000 }),
   withdrawalYear: fc.integer({ min: 2026, max: 2035 }),
 });
-
-function account(): Account {
-  return {
-    id: "rrsp",
-    owner: "person_1",
-    name: "RRSP",
-    vehicle: "VEQT",
-    type: "RRSP",
-    startBalance: 1_000_000,
-    monthlyContribution: 0,
-    annualReturn: 0,
-  };
-}
 
 function scenario(
   amount: number,
@@ -44,7 +33,14 @@ function scenario(
   });
   return {
     ...base,
-    accounts: [account()],
+    accounts: [
+      account("rrsp", "RRSP", {
+        name: "RRSP",
+        startBalance: 1_000_000,
+        monthlyContribution: 0,
+        annualReturn: 0,
+      }),
+    ],
     homePurchases: [
       {
         id: "h1",
@@ -203,5 +199,164 @@ describe("home-purchase property invariants", () => {
         },
       ),
     );
+  });
+
+  it("takes the earliest FHSA deadline trigger", () => {
+    const fhsaCase = fc.record({
+      birthYear: fc.integer({ min: 1955, max: 2000 }),
+      openedOn: fc.constantFrom(
+        "2023-04",
+        "2024-05",
+        "2025-01",
+        "2026-06",
+      ),
+      withdrawalYear: fc.option(fc.integer({ min: 2026, max: 2060 }), {
+        nil: undefined,
+      }),
+      amount: fc.double({
+        min: 1,
+        max: 40_000,
+        noNaN: true,
+        noDefaultInfinity: true,
+      }),
+    });
+
+    runProperty(
+      fc.property(fhsaCase, (input) => {
+        const openedYear = Number(input.openedOn.slice(0, 4));
+        const withdrawalYear =
+          input.withdrawalYear === undefined
+            ? undefined
+            : Math.max(openedYear, input.withdrawalYear);
+        const base = createEmptyScenario({
+          updatedAt: "2026-12-03T15:04:05-05:00",
+          birthDate: `${input.birthYear}-06-15`,
+          province: "ON",
+          lifJurisdiction: "ON",
+        });
+        const model = buildHomeModel(
+          {
+            ...base,
+            accounts: [
+              account("fhsa", "FHSA", {
+                startBalance: 100_000,
+                openedOn: input.openedOn,
+              }),
+            ],
+            homePurchases:
+              withdrawalYear === undefined
+                ? []
+                : [
+                    {
+                      id: "f1",
+                      date: `${withdrawalYear}-06-01`,
+                      program: "FHSA",
+                      account: "fhsa",
+                      amount: input.amount,
+                    },
+                  ],
+          },
+          TODAY,
+        );
+        const deadline = model.fhsa.deadlines[0];
+        if (!deadline) throw new Error("missing FHSA deadline");
+        const candidates: Array<{
+          year: number;
+          reason: "age-71" | "fifteen-years" | "first-withdrawal";
+        }> = [
+          { year: input.birthYear + 71, reason: "age-71" },
+          {
+            year: openedYear + FHSA_CONFIG.maxParticipationYears,
+            reason: "fifteen-years",
+          },
+        ];
+        if (withdrawalYear !== undefined) {
+          candidates.push({
+            year: withdrawalYear + 1,
+            reason: "first-withdrawal",
+          });
+        }
+        const expected = candidates.reduce((first, candidate) =>
+          first.year <= candidate.year ? first : candidate,
+        );
+        expect(deadline.deadlineYear).toBe(expected.year);
+        expect(deadline.reason).toBe(expected.reason);
+        if (
+          withdrawalYear !== undefined &&
+          withdrawalYear > expected.year
+        ) {
+          expect(
+            model.problems.some(
+              (problem) => problem.code === "fhsaAfterWithdrawal",
+            ),
+          ).toBe(true);
+        }
+      }),
+    );
+  });
+
+  it("uses the account owner's age for a partner-owned FHSA", () => {
+    const scenario = householdScenario({
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 92,
+      accounts: [
+        account("fhsa", "FHSA", {
+          owner: "person_2",
+          startBalance: 40_000,
+          openedOn: "2023-04",
+        }),
+      ],
+      partner: {
+        birthDate: "1960-06-15",
+        planStartAge: 65,
+        planEndAge: 90,
+      },
+      survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+    });
+    const model = buildHomeModel(scenario, TODAY);
+    const deadline = model.fhsa.deadlines[0];
+    if (!deadline) throw new Error("missing FHSA deadline");
+    expect(deadline.ownerId).toBe("person_2");
+    expect(deadline.deadlineYear).toBe(2031);
+    expect(deadline.reason).toBe("age-71");
+  });
+
+  it("uses the account owner's age for a partner-owned HBP", () => {
+    const scenario = householdScenario({
+      birthDate: "1970-06-15",
+      planStartAge: 65,
+      planEndAge: 92,
+      accounts: [
+        account("partner_rrsp", "RRSP", {
+          owner: "person_2",
+          startBalance: 100_000,
+        }),
+      ],
+      partner: {
+        birthDate: "1960-06-15",
+        planStartAge: 65,
+        planEndAge: 90,
+      },
+      survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
+      homePurchases: [
+        {
+          id: "h1",
+          date: "2026-06-01",
+          program: "HBP",
+          account: "partner_rrsp",
+          amount: 30_000,
+          repayment: { mode: "minimum" },
+        },
+      ],
+    });
+    const model = buildHomeModel(scenario, TODAY);
+    const participation = model.hbp.participations[0];
+    if (!participation) throw new Error("missing HBP participation");
+    expect(participation.ownerId).toBe("person_2");
+    const firstShortfall = participation.rows.find(
+      (row) => row.shortfall > 0.005,
+    );
+    expect(firstShortfall?.year).toBe(2031);
   });
 });

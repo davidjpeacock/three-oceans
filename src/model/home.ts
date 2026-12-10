@@ -27,6 +27,7 @@ export type HbpRepaymentRow = {
 
 export type HbpParticipation = {
   readonly id: string;
+  readonly ownerId: string;
   readonly withdrawalIds: readonly string[];
   readonly withdrawalYears: readonly number[];
   readonly accounts: readonly string[];
@@ -50,6 +51,7 @@ export type FhsaWithdrawal = {
 };
 
 export type FhsaDeadline = {
+  readonly ownerId: string;
   readonly accounts: readonly string[];
   readonly openedOn: string | null;
   readonly deadlineYear: number;
@@ -108,6 +110,7 @@ type HbpEvent = Extract<
 
 type ParticipationDraft = {
   readonly id: string;
+  readonly ownerId: string;
   readonly events: HbpEvent[];
   readonly withdrawalIds: string[];
 };
@@ -243,6 +246,7 @@ function participationFromDraft(
   const totalShortfall = rows.reduce((sum, row) => sum + row.shortfall, 0);
   return {
     id: draft.id,
+    ownerId: draft.ownerId,
     withdrawalIds: [...draft.withdrawalIds],
     withdrawalYears: draft.events.map((event) => eventYear(event.date)),
     accounts: [...new Set(draft.events.map((event) => event.account))],
@@ -300,11 +304,20 @@ export function buildHomeModel(
   today: string,
 ): HomePurchaseModel {
   const person = primaryPerson(scenario);
-  const birthDate = parseLocalDate(person.birthDate);
-  if (!birthDate) {
-    throw new Error(`Invalid birthDate: ${person.birthDate}`);
-  }
-  const age71Year = birthDate.year + 71;
+  const personById = new Map(
+    scenario.household.persons.map((entry) => [entry.id, entry]),
+  );
+  const accountOwnerById = new Map(
+    scenario.accounts.map((entry) => [entry.id, entry.owner]),
+  );
+  const age71YearFor = (ownerId: string): number => {
+    const owner = personById.get(ownerId) ?? person;
+    const ownerBirthDate = parseLocalDate(owner.birthDate);
+    if (!ownerBirthDate) {
+      throw new Error(`Invalid birthDate: ${owner.birthDate}`);
+    }
+    return ownerBirthDate.year + 71;
+  };
   const startYm = projectionStartMonth(today).ym;
   const hasDrawdown =
     scenario.accounts.some(entersDrawdown) || scenario.pensions.length > 0;
@@ -333,9 +346,16 @@ export function buildHomeModel(
 
   const drafts: ParticipationDraft[] = [];
   hbpEvents.forEach((event) => {
+    const ownerId = accountOwnerById.get(event.account) ?? person.id;
+    const ownerAge71Year = age71YearFor(ownerId);
     const active = drafts.find(
       (draft) =>
-        balanceAtYear(draft, eventYear(event.date), age71Year) > 0.0000001,
+        draft.ownerId === ownerId &&
+        balanceAtYear(
+          draft,
+          eventYear(event.date),
+          ownerAge71Year,
+        ) > 0.0000001,
     );
     if (active) {
       const first = active.events[0];
@@ -362,13 +382,14 @@ export function buildHomeModel(
     }
     drafts.push({
       id: event.id,
+      ownerId,
       events: [event],
       withdrawalIds: [event.id],
     });
   });
 
   const participations = drafts.map((draft) =>
-    participationFromDraft(draft, age71Year),
+    participationFromDraft(draft, age71YearFor(draft.ownerId)),
   );
 
   const flows = new Map<string, Map<string, number>>();
@@ -449,25 +470,38 @@ export function buildHomeModel(
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const openedOn =
-    fhsaAccounts
-      .map((account) => ("openedOn" in account ? account.openedOn : undefined))
-      .filter((value): value is string => value !== undefined)
-      .sort()[0] ?? null;
+  const fhsaAccountsByOwner = new Map<string, typeof fhsaAccounts>();
+  fhsaAccounts.forEach((account) => {
+    const ownerId = accountOwnerById.get(account.id) ?? person.id;
+    const group = fhsaAccountsByOwner.get(ownerId) ?? [];
+    group.push(account);
+    fhsaAccountsByOwner.set(ownerId, group);
+  });
 
   const deadlines: FhsaDeadline[] = [];
-  if (fhsaAccounts.length > 0) {
+  fhsaAccountsByOwner.forEach((accounts, ownerId) => {
+    const openedOn =
+      accounts
+        .map((account) =>
+          "openedOn" in account ? account.openedOn : undefined,
+        )
+        .filter((value): value is string => value !== undefined)
+        .sort()[0] ?? null;
+    const ownerWithdrawals = fhsaWithdrawals.filter(
+      (withdrawal) =>
+        (accountOwnerById.get(withdrawal.account) ?? person.id) === ownerId,
+    );
     const candidates: Array<{
       readonly year: number;
       readonly reason: FhsaDeadline["reason"];
-    }> = [{ year: age71Year, reason: "age-71" }];
+    }> = [{ year: age71YearFor(ownerId), reason: "age-71" }];
     if (openedOn) {
       candidates.push({
         year: Number(openedOn.slice(0, 4)) + FHSA_CONFIG.maxParticipationYears,
         reason: "fifteen-years",
       });
     }
-    const firstWithdrawal = fhsaWithdrawals[0];
+    const firstWithdrawal = ownerWithdrawals[0];
     if (firstWithdrawal) {
       candidates.push({
         year:
@@ -477,13 +511,14 @@ export function buildHomeModel(
     }
     const earliest = candidates.reduce((a, b) => (a.year <= b.year ? a : b));
     deadlines.push({
-      accounts: fhsaAccounts.map((account) => account.id),
+      ownerId,
+      accounts: accounts.map((account) => account.id),
       openedOn,
       deadlineYear: earliest.year,
       reason: earliest.reason,
     });
 
-    fhsaWithdrawals.forEach((withdrawal) => {
+    ownerWithdrawals.forEach((withdrawal) => {
       if (withdrawal.year > earliest.year) {
         problems.push({
           path: "homePurchases",
@@ -497,7 +532,11 @@ export function buildHomeModel(
         });
       }
     });
-  }
+  });
+  deadlines.sort(
+    (a, b) =>
+      a.deadlineYear - b.deadlineYear || a.ownerId.localeCompare(b.ownerId),
+  );
 
   const transfers: HomeTransfer[] = scenario.transfers.map((transfer) => {
     accounts.add(transfer.fromAccount);

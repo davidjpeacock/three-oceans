@@ -579,7 +579,10 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
           )}
 
           {home.fhsa.deadlines.map((deadline) => (
-            <dl key={deadline.deadlineYear} className={styles.facts}>
+            <dl
+              key={`${deadline.ownerId}-${deadline.deadlineYear}`}
+              className={styles.facts}
+            >
               <div>
                 <dt>{copy.fhsaDeadline}</dt>
                 <dd>
@@ -593,16 +596,24 @@ export function HomePurchasePanel({ view }: { readonly view: ScenarioView }) {
                   <dd>{format.yearMonth(deadline.openedOn)}</dd>
                 </div>
               ) : null}
-              {fhsaAccounts.map((account) => (
-                <div key={account.id}>
-                  <dt>
-                    {copy.fhsaRemaining} · {accountName(view, account.id)}
-                  </dt>
-                  <dd>
-                    {format.money(view.homeFhsaBalances[account.id] ?? 0)}
-                  </dd>
-                </div>
-              ))}
+              {deadline.accounts.map((accountId) => {
+                if (
+                  !fhsaAccounts.some((entry) => entry.id === accountId)
+                ) {
+                  return null;
+                }
+                return (
+                  <div key={accountId}>
+                    <dt>
+                      {copy.fhsaRemaining} ·{" "}
+                      {accountName(view, accountId)}
+                    </dt>
+                    <dd>
+                      {format.money(view.homeFhsaBalances[accountId] ?? 0)}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           ))}
         </section>
