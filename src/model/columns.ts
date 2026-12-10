@@ -246,8 +246,11 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     defaultVisible: false,
   },
   {
+    // The frozen period/year column is its own group, so the group boundary in
+    // the header row is also the frozen-pane edge. The ages belong with the
+    // summary columns.
     id: "timeline.age",
-    group: "timeline",
+    group: "summary",
     section: "all",
     format: "age",
     mobile: 0,
@@ -255,9 +258,9 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     defaultVisible: true,
   },
   {
-    // Only added for two-person plans; the primary age stays the frozen one.
+    // Only added for two-person plans; both ages scroll with the summary.
     id: "timeline.age.person2",
-    group: "timeline",
+    group: "summary",
     section: "all",
     format: "age",
     mobile: 3,

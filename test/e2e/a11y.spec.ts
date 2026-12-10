@@ -42,6 +42,18 @@ test("results view, chart tables, and expanded dialogs pass axe", async ({
   }
 });
 
+test("the timeline header rules pass axe", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Public-sector pension" }),
+  ).toBeVisible();
+
+  await expectNoViolations(
+    page,
+    '[aria-label="Annual retirement drawdown timeline"]',
+  );
+});
+
 test("the GIS results pass axe", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();

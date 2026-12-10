@@ -86,7 +86,12 @@ export function TimelineTable({
 
   const cellClassName = (index: number): string | undefined => {
     if (index === 0) return styles.stickyColumn;
-    return groupStarts.has(index) ? styles.groupStart : undefined;
+    // The frozen period/year column is its own group, so the first group
+    // boundary is the frozen column's right border. The next column must not
+    // draw a second border at the same edge.
+    return index > 1 && groupStarts.has(index)
+      ? styles.groupStart
+      : undefined;
   };
 
   return (
@@ -102,13 +107,20 @@ export function TimelineTable({
       >
         <table className={styles.table} aria-labelledby={captionId}>
           <thead>
-            <tr className={styles.groupRow}>
+            <tr>
               {groups.map((group, index) => (
                 <th
                   key={group.key}
                   scope="colgroup"
                   colSpan={group.columns.length}
-                  className={index === 0 ? styles.stickyGroup : undefined}
+                  className={
+                    index === 0
+                      ? styles.stickyGroup
+                      : index > 1
+                        ? styles.groupStart
+                        : undefined
+                  }
+                  data-group-start={index > 1 ? "true" : undefined}
                 >
                   {group.label}
                 </th>
