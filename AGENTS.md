@@ -77,6 +77,12 @@ is a design change, not a refactor.
   deceased’s jurisdiction and age schedule. Survivor spending, CPP survivor, and
   DB survivor percentages are explicit inputs and are never optimised. The
   deceased’s return and financial columns are zero in survivor years.
+- **GIS is non-taxable and income-tested.** Countable income is current-year
+  taxable income excluding OAS and GIS; TFSA withdrawals do not count. Use the
+  single, couple-both-OAS, and couple-one-OAS categories from `GIS_2026`, with
+  one linear phase-out between the published maximum and cutoff. The survivor is
+  tested as a single person. GIS never enters taxable income, the OAS clawback,
+  or an optimiser.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
