@@ -43,13 +43,16 @@ conversion, and a partial unlock.
 Three lower-income or bridge samples fill out the gallery: **Modest-income
 renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
 retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retires
-at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
-expense, and the mortgage sample includes a debt lump sum, so the current
-one-off and lump-sum surfaces are visible without adding a field. **LIRA across
-a job change**, **Late starter, catch-up saver**, and **First home near
-retirement** intentionally fall short; their results show the gap and what would
-close it. **Couple retiring together** demonstrates two separate returns, a DB
-pension, and an explicit 50% pension split. **Couple retiring apart** shows the
+at 58 and bridges to CPP and OAS. **Saver only** holds a taxable index fund and
+a TFSA that is not earmarked for retirement, so it never enters drawdown: the
+projection length sets the accumulation timeline. The public-sector sample
+includes a dated roof expense, and the mortgage sample includes a debt lump sum,
+so the current one-off and lump-sum surfaces are visible without adding a field.
+**LIRA across a job change**, **Late starter, catch-up saver**, and **First home
+near retirement** intentionally fall short; their results show the gap and what
+would close it. **Couple retiring together** demonstrates two separate returns,
+a DB pension, and an explicit 50% pension split. **Couple retiring apart** shows
+the
 first retirement starting the household target while the second person keeps
 working and contributing. Use **Edit plan** to change either person.
 

@@ -27,6 +27,11 @@ export const en = {
       description:
         "Retires at 60 with a TFSA-only portfolio and bridges five years to CPP and OAS.",
     },
+    "saver-only": {
+      name: "Saver only",
+      description:
+        "A taxable index fund and a TFSA not earmarked for retirement; accumulation only, so the projection length sets the timeline.",
+    },
     "early-retirement-bridge": {
       name: "Early-retirement bridge",
       description:
@@ -1446,6 +1451,7 @@ export const en = {
       `${count} ${count === 1 ? "home purchase" : "home purchases"}`,
     noAccounts: "No accounts yet",
     debtPayoffFocus: "debt payoff focus",
+    projectionOnly: "accumulation only",
     retirementAt: (age: number) => `retirement at ${age}`,
     topUp: (amount: string) => `${amount}/mo top-up`,
     birth: (month: string) => `${month} birth`,
