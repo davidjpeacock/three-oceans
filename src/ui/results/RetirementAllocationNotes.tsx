@@ -42,6 +42,7 @@ export function RetirementAllocationNotes({
           return (
             <li key={note.key}>
               {copy.line(
+                note.name,
                 format.year(note.entryYear),
                 moved,
                 remaining,

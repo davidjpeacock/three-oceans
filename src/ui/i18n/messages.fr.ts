@@ -656,12 +656,13 @@ export const fr: Messages = {
     retirementAllocation: {
       title: "Répartition au décaissement",
       line: (
+        name: string,
         year: string,
         moved: string,
         remaining: string,
         blended: string,
       ) =>
-        `À partir de ${year} : ${moved} / ${remaining} ; rendement mixte ${blended}.`,
+        `${name} · À partir de ${year} : ${moved} / ${remaining} ; rendement mixte ${blended}.`,
       atReturn: (share: string, annualReturn: string) =>
         `${share} à ${annualReturn}`,
     },
