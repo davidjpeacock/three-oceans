@@ -774,9 +774,9 @@ export const fr: Messages = {
       assumptions: {
         title: "Hypothèses",
         description:
-          "L'inflation, la durée de projection et le revenu après impôt visé. Les montants des prestations sont annuels et exprimés en dollars d'aujourd'hui.",
+          "L'inflation, la durée de projection et le revenu après impôt visé. Le scénario conserve les montants annuels; le formulaire peut les afficher par mois ou par année.",
         summary: (inflation: string, target: string) =>
-          `${inflation} % d'inflation · cible ${target}`,
+          `${inflation} % d'inflation · cible ${target} par année`,
       },
       accounts: {
         title: "Comptes",

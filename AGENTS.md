@@ -100,6 +100,15 @@ is a design change, not a refactor.
   the budget in effect after the final payoff to investments. An exempt loan's
   minimum leaves the budget from the month after payoff, never in the payoff
   month.
+- **Cadence is explicit.** `paymentAmount` and `contributionAmount` are the
+  amount of each scheduled payment; `paymentFrequency` and
+  `contributionFrequency` are `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`.
+  The engine uses the monthly equivalent from `model/payments.ts`. Monthly is
+  the default and preserves existing numbers; semi-monthly is exact, and
+  bi-weekly and weekly are smoothed. `salaryFrequency` and the Monthly/Annual
+  income units are entry and display metadata: the scenario stores annual salary
+  and annual income. CPP and OAS are monthly benefits, so they only offer a
+  monthly or annual entry unit.
 
 ## 3. Schema and validation
 

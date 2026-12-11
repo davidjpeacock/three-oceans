@@ -1204,6 +1204,10 @@ export function ScenarioForm({
     draft.debts.lumpSums.length > 0 ||
     draft.debts.rollover.enabled ||
     (Number(draft.debts.monthlyTopUp) || 0) > 0;
+  const desiredIncomeAnnual = incomeAnnualValue(
+    draft.assumptions.desiredAfterTaxIncome,
+    draft.assumptions.desiredIncomeUnit,
+  );
   const hasPensions = draft.pensions.length > 0;
   const hasExpenses = draft.oneOffExpenses.length > 0;
   const hasEvents = draft.events.length > 0;
@@ -1736,7 +1740,9 @@ export function ScenarioForm({
           description={copy.sections.assumptions.description}
           summary={copy.sections.assumptions.summary(
             draft.assumptions.inflationRate || "—",
-            draft.assumptions.desiredAfterTaxIncome || "—",
+            desiredIncomeAnnual === null
+              ? "—"
+              : format.money(desiredIncomeAnnual),
           )}
           open={open.assumptions}
           onToggle={() =>

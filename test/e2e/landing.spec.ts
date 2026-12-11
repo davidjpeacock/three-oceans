@@ -119,6 +119,25 @@ test("opens the workplace DC pension sample and its form fields", async ({
   await expect(
     page.getByText(/Monthly contributions: \$700 employee, \$560 employer/),
   ).toBeVisible();
+  await expect(page.getByLabel("Pay frequency")).toHaveValue("Annual");
+  await page.getByLabel("Pay frequency").selectOption("BiWeekly");
+  await expect(page.getByLabel("Pensionable earnings")).toHaveValue(
+    /4307\.692/,
+  );
+  await expect(
+    page.getByText(
+      /Per payment over 26 payments a year: \$323 employee, \$258 employer/,
+    ),
+  ).toBeVisible();
+  await expect(page.getByLabel("CPP/QPP amount unit")).toHaveValue("Monthly");
+  await expect(page.getByLabel("CPP/QPP at 65")).toHaveValue("1150");
+  await page.getByLabel("CPP/QPP amount unit").selectOption("Annual");
+  await expect(page.getByLabel("CPP/QPP at 65")).toHaveValue("13800");
+  await expect(page.getByLabel("Income amount unit")).toHaveValue("Monthly");
+  await page.getByLabel("Income amount unit").selectOption("Annual");
+  await expect(page.getByLabel("Desired after-tax income")).toHaveValue(
+    "60000",
+  );
 });
 
 test("shows a debt-only sample without retirement surfaces", async ({
