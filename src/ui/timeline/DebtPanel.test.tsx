@@ -89,14 +89,14 @@ describe("DebtPanel", () => {
   it("lists each loan with payoff and interest", () => {
     const view = renderPanel();
     const table = screen.getByRole("table", {
-      name: /Each loan's starting balance/i,
+      name: /Each loan's scheduled payment/i,
     });
 
     for (const header of [
       "Loan",
       "Starting balance",
       "Rate",
-      "Minimum",
+      "Payment",
       "Payoff",
       "Interest paid",
     ]) {
@@ -113,6 +113,27 @@ describe("DebtPanel", () => {
         within(table).getByRole("rowheader", { name: loan.name }),
       ).toBeInTheDocument();
     }
+  });
+
+  it("shows the scheduled payment and monthly equivalent for a non-monthly loan", () => {
+    const scenario = singleLoanScenario();
+    const loan = scenario.debts.loans[0];
+    if (!loan) throw new Error("missing loan");
+    scenario.debts.loans = [
+      {
+        ...loan,
+        paymentAmount: 500,
+        paymentFrequency: "BiWeekly",
+      },
+    ];
+
+    renderPanel(scenario);
+    const table = screen.getByRole("table", {
+      name: /Each loan's scheduled payment/i,
+    });
+
+    expect(within(table).getByText(/bi-weekly/i)).toBeInTheDocument();
+    expect(within(table).getByText(/\$1,083\/mo/)).toBeInTheDocument();
   });
 
   it("changes the payoff strategy from the loan card", () => {
@@ -199,7 +220,7 @@ describe("DebtPanel", () => {
   it("disambiguates duplicate loan names without merging them", () => {
     renderPanel(duplicateNameScenario());
     const table = screen.getByRole("table", {
-      name: /Each loan's starting balance/i,
+      name: /Each loan's scheduled payment/i,
     });
 
     expect(

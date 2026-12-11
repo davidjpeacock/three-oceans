@@ -602,6 +602,16 @@ function LoanTable({
   const copy = messages.debt;
   if (loans.length === 0) return null;
 
+  const frequencyLabels: Record<
+    DebtLoanSummary["paymentFrequency"],
+    string
+  > = {
+    Monthly: copy.frequencyMonthly,
+    SemiMonthly: copy.frequencySemiMonthly,
+    BiWeekly: copy.frequencyBiWeekly,
+    Weekly: copy.frequencyWeekly,
+  };
+
   return (
     <div className={`${styles.loans} print-clone`}>
       <div className={styles.loansHeader}>
@@ -631,7 +641,7 @@ function LoanTable({
               <th scope="col">{copy.loanName}</th>
               <th scope="col">{copy.startingBalance}</th>
               <th scope="col">{copy.rate}</th>
-              <th scope="col">{copy.minimumPayment}</th>
+              <th scope="col">{copy.payment}</th>
               <th scope="col">{copy.payoffDate}</th>
               <th scope="col">{copy.interestPaid}</th>
             </tr>
@@ -642,7 +652,21 @@ function LoanTable({
                 <th scope="row">{names.get(loan.loanId) ?? loan.name}</th>
                 <td>{format.money(loan.startingBalance)}</td>
                 <td>{format.percent(loan.rate)}</td>
-                <td>{format.money(loan.paymentAmount)}</td>
+                <td>
+                  <span>
+                    {format.money(loan.paymentAmount)}
+                    {loan.paymentFrequency === "Monthly"
+                      ? ""
+                      : ` ${frequencyLabels[loan.paymentFrequency]}`}
+                  </span>
+                  {loan.paymentFrequency === "Monthly" ? null : (
+                    <span className={styles.loanSub}>
+                      {copy.monthlyEquivalent(
+                        format.money(loan.monthlyMinimum),
+                      )}
+                    </span>
+                  )}
+                </td>
                 <td>
                   {loan.payoffYm
                     ? format.yearMonth(loan.payoffYm)

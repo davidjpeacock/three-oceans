@@ -216,6 +216,12 @@
   font-weight: 600;
 }
 
+.loanSub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
 .loanTable th:first-child,
 .loanTable td:first-child {
   padding-left: 0;
