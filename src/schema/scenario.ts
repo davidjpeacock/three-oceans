@@ -187,10 +187,11 @@ const dcAccountSchema = z
     employerMonthlyContribution: z.number().nonnegative(),
     /** Annual earnings that percentage contributions and a percentage cap use. */
     pensionableEarnings: z.number().nonnegative().optional(),
-    employeeContributionBasis: contributionBasisSchema.optional(),
+    /** The unit for both employee and employer contributions. */
+    contributionBasis: contributionBasisSchema.optional(),
     employeeContributionPercent: z.number().min(0).max(1).optional(),
-    employerContributionBasis: contributionBasisSchema.optional(),
     employerContributionPercent: z.number().min(0).max(1).optional(),
+    /** The unit for the optional employer annual cap. */
     employerCapBasis: contributionBasisSchema.optional(),
     employerAnnualCap: z.number().nonnegative().optional(),
     employerAnnualCapPercent: z.number().min(0).max(1).optional(),
@@ -916,10 +917,9 @@ export function validateScenario(input: unknown): ValidationResult {
     const earnings = account.pensionableEarnings ?? 0;
     if (earnings > 0) return;
     const needsEarnings =
-      (account.employeeContributionBasis === "Percent" &&
-        (account.employeeContributionPercent ?? 0) > 0) ||
-      (account.employerContributionBasis === "Percent" &&
-        (account.employerContributionPercent ?? 0) > 0) ||
+      (account.contributionBasis === "Percent" &&
+        ((account.employeeContributionPercent ?? 0) > 0 ||
+          (account.employerContributionPercent ?? 0) > 0)) ||
       (account.employerCapBasis === "Percent" &&
         (account.employerAnnualCapPercent ?? 0) > 0);
     if (needsEarnings) {

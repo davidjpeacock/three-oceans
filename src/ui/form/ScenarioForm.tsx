@@ -1790,8 +1790,7 @@ export function ScenarioForm({
                   : null;
               const needsSalary =
                 account.type === "DC" &&
-                (account.employeeContributionBasis === "Percent" ||
-                  account.employerContributionBasis === "Percent" ||
+                (account.contributionBasis === "Percent" ||
                   account.employerCapBasis === "Percent");
               return (
                 <article key={`${account.id}-${index}`} className={styles.item}>
@@ -1925,50 +1924,7 @@ export function ScenarioForm({
                     />
                   </div>
 
-                  {account.type === "DC" ? (
-                    <div
-                      className={`${styles.row} ${
-                        needsSalary ? "" : styles.rowSingle
-                      }`}
-                    >
-                      {needsSalary ? (
-                        <TextField
-                          path={`accounts.${index}.pensionableEarnings`}
-                          label={copy.fields.pensionableEarnings}
-                          value={account.pensionableEarnings}
-                          inputMode="decimal"
-                          onChange={(value) =>
-                            updateAccount(index, {
-                              pensionableEarnings: value,
-                            })
-                          }
-                          onBlur={() =>
-                            markTouched(
-                              `accounts.${index}.pensionableEarnings`,
-                            )
-                          }
-                          error={errorFor(
-                            `accounts.${index}.pensionableEarnings`,
-                          )}
-                          hint={copy.hints.pensionableEarnings}
-                        />
-                      ) : null}
-                      <TextField
-                        path={`accounts.${index}.annualReturn`}
-                        label={copy.fields.annualReturn}
-                        required
-                        value={account.annualReturn}
-                        inputMode="decimal"
-                        onChange={(value) =>
-                          updateAccount(index, { annualReturn: value })
-                        }
-                        onBlur={() =>
-                          markTouched(`accounts.${index}.annualReturn`)
-                        }
-                        error={errorFor(`accounts.${index}.annualReturn`)}
-                      />
-                    </div>
-                  ) : (
+                  {account.type !== "DC" ? (
                     <div className={styles.row}>
                       <TextField
                         path={`accounts.${index}.monthlyContribution`}
@@ -2005,30 +1961,58 @@ export function ScenarioForm({
                         error={errorFor(`accounts.${index}.annualReturn`)}
                       />
                     </div>
-                  )}
+                  ) : null}
 
                   {account.type === "DC" ? (
                     <>
-                      <div className={styles.row}>
+                      <div
+                        className={`${styles.row} ${
+                          needsSalary ? "" : styles.rowSingle
+                        }`}
+                      >
                         <SelectField
-                          path={`accounts.${index}.employeeContributionBasis`}
-                          label={copy.fields.employeeContributionBasis}
-                          value={account.employeeContributionBasis}
+                          path={`accounts.${index}.contributionBasis`}
+                          label={copy.fields.contributionBasis}
+                          value={account.contributionBasis}
                           options={contributionBasisOptions}
                           onChange={(value) =>
                             updateAccount(index, {
-                              employeeContributionBasis:
+                              contributionBasis:
                                 value as "Dollars" | "Percent",
                             })
                           }
                           onBlur={() =>
                             markTouched(
-                              `accounts.${index}.employeeContributionBasis`,
+                              `accounts.${index}.contributionBasis`,
                             )
                           }
                           hint={copy.hints.contributionBasis}
                         />
-                        {account.employeeContributionBasis === "Percent" ? (
+                        {needsSalary ? (
+                          <TextField
+                            path={`accounts.${index}.pensionableEarnings`}
+                            label={copy.fields.pensionableEarnings}
+                            value={account.pensionableEarnings}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                pensionableEarnings: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.pensionableEarnings`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.pensionableEarnings`,
+                            )}
+                            hint={copy.hints.pensionableEarnings}
+                          />
+                        ) : null}
+                      </div>
+                      <div className={styles.row}>
+                        {account.contributionBasis === "Percent" ? (
                           <TextField
                             path={`accounts.${index}.employeeContributionPercent`}
                             label={copy.fields.employeeContributionPercent}
@@ -2071,27 +2055,7 @@ export function ScenarioForm({
                             hint={copy.hints.employeeContribution}
                           />
                         )}
-                      </div>
-                      <div className={styles.row}>
-                        <SelectField
-                          path={`accounts.${index}.employerContributionBasis`}
-                          label={copy.fields.employerContributionBasis}
-                          value={account.employerContributionBasis}
-                          options={contributionBasisOptions}
-                          onChange={(value) =>
-                            updateAccount(index, {
-                              employerContributionBasis:
-                                value as "Dollars" | "Percent",
-                            })
-                          }
-                          onBlur={() =>
-                            markTouched(
-                              `accounts.${index}.employerContributionBasis`,
-                            )
-                          }
-                          hint={copy.hints.contributionBasis}
-                        />
-                        {account.employerContributionBasis === "Percent" ? (
+                        {account.contributionBasis === "Percent" ? (
                           <TextField
                             path={`accounts.${index}.employerContributionPercent`}
                             label={copy.fields.employerContributionPercent}
@@ -2198,7 +2162,21 @@ export function ScenarioForm({
                           />
                         )}
                       </div>
-                      <div className={`${styles.row} ${styles.rowSingle}`}>
+                      <div className={styles.row}>
+                        <TextField
+                          path={`accounts.${index}.annualReturn`}
+                          label={copy.fields.annualReturn}
+                          required
+                          value={account.annualReturn}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, { annualReturn: value })
+                          }
+                          onBlur={() =>
+                            markTouched(`accounts.${index}.annualReturn`)
+                          }
+                          error={errorFor(`accounts.${index}.annualReturn`)}
+                        />
                         <SelectField
                           path={`accounts.${index}.conversion`}
                           label={copy.fields.dcConversion}

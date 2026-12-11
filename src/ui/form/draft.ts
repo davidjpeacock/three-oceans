@@ -37,9 +37,8 @@ export type AccountDraft = {
   monthlyContribution: string;
   employerMonthlyContribution: string;
   pensionableEarnings: string;
-  employeeContributionBasis: ContributionBasis;
+  contributionBasis: ContributionBasis;
   employeeContributionPercent: string;
-  employerContributionBasis: ContributionBasis;
   employerContributionPercent: string;
   employerCapBasis: ContributionBasis;
   employerAnnualCap: string;
@@ -198,9 +197,8 @@ const accountDraftShape = {
   monthlyContribution: text,
   employerMonthlyContribution: text.default(""),
   pensionableEarnings: text.default(""),
-  employeeContributionBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
+  contributionBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
   employeeContributionPercent: text.default(""),
-  employerContributionBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
   employerContributionPercent: text.default(""),
   employerCapBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
   employerAnnualCap: text.default(""),
@@ -477,15 +475,12 @@ function accountDraft(account: Account): AccountDraft {
     pensionableEarnings: dc
       ? optionalMoneyText(dc.pensionableEarnings)
       : "",
-    employeeContributionBasis: dc
-      ? (dc.employeeContributionBasis ?? "Dollars")
+    contributionBasis: dc
+      ? (dc.contributionBasis ?? "Dollars")
       : "Dollars",
     employeeContributionPercent: dc
       ? optionalPercentText(dc.employeeContributionPercent)
       : "",
-    employerContributionBasis: dc
-      ? (dc.employerContributionBasis ?? "Dollars")
-      : "Dollars",
     employerContributionPercent: dc
       ? optionalPercentText(dc.employerContributionPercent)
       : "",
@@ -766,8 +761,7 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
         account.employerMonthlyContribution,
         "zero",
       ),
-      employeeContributionBasis: account.employeeContributionBasis,
-      employerContributionBasis: account.employerContributionBasis,
+      contributionBasis: account.contributionBasis,
       employerCapBasis: account.employerCapBasis,
       conversion: account.conversion,
     };
@@ -861,11 +855,10 @@ export function dcContributionPreview(
     pensionableEarnings: account.pensionableEarnings.trim()
       ? amount(account.pensionableEarnings)
       : undefined,
-    employeeContributionBasis: account.employeeContributionBasis,
+    contributionBasis: account.contributionBasis,
     employeeContributionPercent: percent(
       account.employeeContributionPercent,
     ),
-    employerContributionBasis: account.employerContributionBasis,
     employerContributionPercent: percent(
       account.employerContributionPercent,
     ),
@@ -1461,9 +1454,8 @@ export function newAccountDraft(
     monthlyContribution: "0",
     employerMonthlyContribution: "0",
     pensionableEarnings: "",
-    employeeContributionBasis: "Dollars",
+    contributionBasis: "Dollars",
     employeeContributionPercent: "",
-    employerContributionBasis: "Dollars",
     employerContributionPercent: "",
     employerCapBasis: "Dollars",
     employerAnnualCap: "",

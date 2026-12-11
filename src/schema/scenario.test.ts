@@ -152,9 +152,8 @@ describe("scenario schema", () => {
     const parsed = accountSchema.safeParse({
       ...base,
       pensionableEarnings: 112_000,
-      employeeContributionBasis: "Percent",
+      contributionBasis: "Percent",
       employeeContributionPercent: 0.075,
-      employerContributionBasis: "Percent",
       employerContributionPercent: 0.06,
       employerCapBasis: "Percent",
       employerAnnualCapPercent: 0.05,
@@ -162,15 +161,14 @@ describe("scenario schema", () => {
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
     expect(parsed.data).toMatchObject({
-      employeeContributionBasis: "Percent",
-      employerContributionBasis: "Percent",
+      contributionBasis: "Percent",
       employerCapBasis: "Percent",
     });
 
     expect(
       accountSchema.safeParse({
         ...base,
-        employeeContributionBasis: "Percent",
+        contributionBasis: "Percent",
         employeeContributionPercent: 1.5,
       }).success,
     ).toBe(false);
@@ -783,9 +781,7 @@ describe("migration chain", () => {
       employerMonthlyContribution: 50,
     });
     expect(scenario.accounts[0]).not.toHaveProperty("pensionableEarnings");
-    expect(scenario.accounts[0]).not.toHaveProperty(
-      "employeeContributionBasis",
-    );
+    expect(scenario.accounts[0]).not.toHaveProperty("contributionBasis");
   });
 
   it("migrates version 6 to a household with person one", () => {

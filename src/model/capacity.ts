@@ -113,7 +113,7 @@ function withContributionTotal(
     accounts: scenario.accounts.map((account) => {
       if (
         account.type === "DC" &&
-        account.employeeContributionBasis === "Percent"
+        account.contributionBasis === "Percent"
       ) {
         return {
           ...account,

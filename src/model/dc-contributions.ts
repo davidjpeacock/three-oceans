@@ -13,23 +13,23 @@ export type DcContributionFlows = {
 };
 
 /**
- * Resolve a DC account's contribution basis into monthly dollars. The inactive
- * basis is retained in the scenario but is never read here. Salary and the cap
- * are nominal annual figures; percentage contributions are spread evenly over
+ * Resolve a DC account's contribution basis into monthly dollars. The employee
+ * and employer shares share one basis; the cap has its own. The inactive unit is
+ * retained in the scenario but is never read here. Salary and the cap are
+ * nominal annual figures; percentage contributions are spread evenly over
  * twelve months.
  */
 export function dcContributionFlows(
   account: DcAccount,
 ): DcContributionFlows {
   const earnings = account.pensionableEarnings ?? 0;
-  const employeeMonthly =
-    account.employeeContributionBasis === "Percent"
-      ? (earnings * (account.employeeContributionPercent ?? 0)) / 12
-      : account.monthlyContribution;
-  const employerMonthly =
-    account.employerContributionBasis === "Percent"
-      ? (earnings * (account.employerContributionPercent ?? 0)) / 12
-      : account.employerMonthlyContribution;
+  const percentBasis = account.contributionBasis === "Percent";
+  const employeeMonthly = percentBasis
+    ? (earnings * (account.employeeContributionPercent ?? 0)) / 12
+    : account.monthlyContribution;
+  const employerMonthly = percentBasis
+    ? (earnings * (account.employerContributionPercent ?? 0)) / 12
+    : account.employerMonthlyContribution;
 
   let employerAnnualCap: number | null = null;
   if (account.employerCapBasis === "Percent") {

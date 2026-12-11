@@ -164,7 +164,7 @@ describe("ScenarioForm", () => {
     expect(screen.getByLabelText("Your monthly contribution")).toBeInTheDocument();
     expect(screen.queryByLabelText("Your contribution (%)")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Your contribution basis"), {
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
       target: { value: "Percent" },
     });
     expect(screen.getByLabelText("Annual salary")).toHaveValue("112000");
@@ -188,9 +188,8 @@ describe("ScenarioForm", () => {
         startBalance: "200000",
         annualReturn: "5",
         pensionableEarnings: "112000",
-        employeeContributionBasis: "Percent",
+        contributionBasis: "Percent",
         employeeContributionPercent: "7.5",
-        employerContributionBasis: "Percent",
         employerContributionPercent: "6",
         employerCapBasis: "Percent",
         employerAnnualCapPercent: "5",
@@ -220,7 +219,7 @@ describe("ScenarioForm", () => {
     renderWithI18n(<Harness initial={draft} />);
 
     expect(screen.queryByLabelText("Annual salary")).toBeNull();
-    expect(screen.queryByLabelText("Your contribution basis")).toBeNull();
+    expect(screen.queryByLabelText("Contribution basis")).toBeNull();
     expect(screen.queryByLabelText("Employer cap basis")).toBeNull();
   });
 

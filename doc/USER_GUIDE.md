@@ -168,7 +168,7 @@ the sample name and description become the starting name and tagline.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return. A DC pension account also
-has an annual salary, a contribution basis for each of the employee and employer
+has an annual salary, one contribution basis for both the employee and employer
 shares, an optional employer annual cap, and a conversion target. With a partner,
 each account also has an **Owner** selector. The vehicle is display metadata: it
 labels the portfolio composition series and is matched by an explicit
@@ -194,7 +194,7 @@ standalone RRIF has no contributor field.
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
-| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); annual salary; employee and employer contribution basis; optional employer annual cap | Always |
+| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); annual salary; one contribution basis for both shares; optional employer annual cap | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
