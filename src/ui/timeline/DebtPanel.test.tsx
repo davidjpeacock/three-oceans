@@ -207,6 +207,21 @@ describe("DebtPanel", () => {
     ).toBeInTheDocument();
   });
 
+  it("describes a mixed per-loan recycling plan", () => {
+    const scenario = duplicateNameScenario();
+    const first = scenario.debts.loans[0];
+    if (!first) throw new Error("missing loan");
+    scenario.debts.loans[0] = { ...first, recycleFreedPayment: false };
+
+    renderPanel(scenario);
+
+    expect(
+      screen.getByText(
+        /some paid-off payments go to the remaining loans and some stop/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("hides the strategy and chart view controls for a single loan", () => {
     renderPanel(singleLoanScenario());
 

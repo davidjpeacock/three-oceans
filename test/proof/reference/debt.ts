@@ -85,7 +85,6 @@ export function referenceDebt(
   monthlyTopUp: number,
   lumpSums: readonly ReferenceLumpSum[],
   today: string,
-  recycleFreedPayments: boolean,
 ): ReferenceDebtResult {
   const loans = sortLoans(
     inputLoans.filter((loan) => loan.balance > 0.005),
@@ -133,8 +132,7 @@ export function referenceDebt(
       loans.reduce(
         (sum, loan, index) =>
           sum +
-          (isActive[index] ||
-          (recycleFreedPayments && loan.recycleFreedPayment)
+          (isActive[index] || loan.recycleFreedPayment
             ? loan.minPayment
             : 0),
         0,
@@ -237,8 +235,7 @@ export function referenceDebt(
     loans.reduce(
       (sum, loan, index) =>
         sum +
-        (isActive[index] ||
-        (recycleFreedPayments && loan.recycleFreedPayment)
+        (isActive[index] || loan.recycleFreedPayment
           ? loan.minPayment
           : 0),
       0,

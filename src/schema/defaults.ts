@@ -25,7 +25,6 @@ export const EMPTY_DEBTS = {
   loans: [],
   strategy: "Avalanche",
   monthlyTopUp: 0,
-  recycleFreedPayments: true,
   rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
   lumpSums: [],
 } as const;
