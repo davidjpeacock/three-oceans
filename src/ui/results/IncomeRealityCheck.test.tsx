@@ -70,6 +70,7 @@ function customScenario({
       ...base.assumptions,
       inflationRate: 0.02,
       desiredAfterTaxIncome: target,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [account],
   };

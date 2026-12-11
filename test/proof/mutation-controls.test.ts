@@ -91,6 +91,7 @@ function oneYearDrawdown(
     planEndAge: 65,
     rrspConversionAge: overrides.rrspConversionAge ?? 71,
     desiredAfterTaxIncome: target,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0,
     oas: { baseAt65: overrides.oas ?? 0, startAge: 65 },
     accounts: [
@@ -112,6 +113,7 @@ function survivorModel() {
     planStartAge: 65,
     planEndAge: 90,
     desiredAfterTaxIncome: 60_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0,
     accounts: [
       account("p1_rrsp", "RRSP", {
@@ -630,6 +632,7 @@ const CONTROLS: MutationControl[] = [
         planEndAge: 70,
         rrspConversionAge: 65,
         desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
         accounts: [
           account("a_1", "RRSP", {
@@ -660,8 +663,8 @@ const CONTROLS: MutationControl[] = [
             {
               ...first,
               id: "person_2",
-              cpp: { baseAt65: 0, startAge: 65 },
-              oas: { baseAt65: 0, startAge: 65 },
+              cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+              oas: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
             },
           ],
         },
@@ -719,8 +722,9 @@ const CONTROLS: MutationControl[] = [
         planStartAge: 65,
         planEndAge: 65,
         desiredAfterTaxIncome: 120_000,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
-        oas: { baseAt65: 20_000, startAge: 65 },
+        oas: { baseAt65: 20_000, unit: "Annual" as const, startAge: 65 },
         accounts: [
           account("a_1", "RRIF", {
             startBalance: 500_000,
@@ -755,11 +759,13 @@ const CONTROLS: MutationControl[] = [
         planStartAge: 60,
         planEndAge: 70,
         desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0.02,
         pensions: [
           pension("p_1", {
             startAge: 60,
-            annualBenefit: 10_000,
+            benefitAmount: 10_000,
+            benefitUnit: "Annual",
             bridgeTo65: 0,
             indexingShare: 0,
           }),
@@ -784,6 +790,7 @@ const CONTROLS: MutationControl[] = [
         planStartAge: 65,
         planEndAge: 75,
         desiredAfterTaxIncome: 40_000,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
         accounts: [
           account("a_1", "RRSP", {
@@ -809,6 +816,7 @@ const CONTROLS: MutationControl[] = [
           assumptions: {
             ...scenario.assumptions,
             desiredAfterTaxIncome: target,
+            desiredIncomeUnit: "Annual",
           },
         },
         TODAY,
@@ -831,6 +839,7 @@ const CONTROLS: MutationControl[] = [
         planStartAge: 65,
         planEndAge: 68,
         desiredAfterTaxIncome: 60_000,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
         accounts: [
           account("a_1", "TFSA", {
@@ -842,7 +851,8 @@ const CONTROLS: MutationControl[] = [
         ],
         debts: {
           strategy: "Avalanche",
-          monthlyTopUp: 0,
+          topUpAmount: 0,
+          topUpFrequency: "Monthly",
           loans: [
             loan("l_1", {
               balance: 36_000,

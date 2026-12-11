@@ -23,6 +23,7 @@ function withTarget(scenario: Scenario, target: number): Scenario {
     assumptions: {
       ...scenario.assumptions,
       desiredAfterTaxIncome: target,
+      desiredIncomeUnit: "Annual",
     },
   };
 }
@@ -108,6 +109,7 @@ describe("capacity proof: zero-tax annuity-due reference", () => {
           planStartAge: 65,
           planEndAge: 75,
           desiredAfterTaxIncome: 0,
+          desiredIncomeUnit: "Annual",
           inflationRate: 0,
           accounts: [
             account("a_1", "TFSA", {
@@ -178,6 +180,7 @@ describe("capacity proof: bracket and monotonicity", () => {
       comprehensiveScenario(),
       baseScenario({
         desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
         accounts: [
           account("a_tfsa", "TFSA", {
             startBalance: 300_000,
@@ -189,6 +192,7 @@ describe("capacity proof: bracket and monotonicity", () => {
       }),
       baseScenario({
         desiredAfterTaxIncome: 90_000,
+        desiredIncomeUnit: "Annual",
         accounts: [
           account("a_lif", "LIF", {
             startBalance: 250_000,
@@ -200,13 +204,15 @@ describe("capacity proof: bracket and monotonicity", () => {
       }),
       baseScenario({
         desiredAfterTaxIncome: 40_000,
+        desiredIncomeUnit: "Annual",
         pensions: [
           {
             id: "p_db",
             owner: "person_1",
             name: "DB pension",
             startAge: 65,
-            annualBenefit: 24_000,
+            benefitAmount: 24_000,
+            benefitUnit: "Annual",
             bridgeTo65: 0,
             indexingShare: 1,
             survivorPercent: 1,
@@ -257,6 +263,7 @@ describe("capacity proof: shortfall flags", () => {
       planStartAge: 65,
       planEndAge: 80,
       desiredAfterTaxIncome: 60_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0.021,
       accounts: [
         account("a_rrsp", "RRSP", {
@@ -315,6 +322,7 @@ describe("capacity proof: debt-funded target phase", () => {
       planStartAge: 65,
       planEndAge: 68,
       desiredAfterTaxIncome: 70_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_tfsa", "TFSA", {
@@ -326,7 +334,8 @@ describe("capacity proof: debt-funded target phase", () => {
       ],
       debts: {
         strategy: "Avalanche",
-        monthlyTopUp: 0,
+        topUpAmount: 0,
+        topUpFrequency: "Monthly",
         loans: [
           loan("l_zero", {
             balance: 36_000,
@@ -373,6 +382,7 @@ function metAtBoundary(
       assumptions: {
         ...scenario.assumptions,
         desiredAfterTaxIncome: target,
+        desiredIncomeUnit: "Annual",
       },
     },
     TODAY,

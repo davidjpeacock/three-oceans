@@ -111,6 +111,75 @@ describe("input unit conversion", () => {
 });
 
 describe("form draft evaluation", () => {
+  it("round-trips raw input units without annualizing the draft", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    const person = draft.household.persons[0];
+    if (!person) throw new Error("missing person");
+    person.cppBaseAt65 = "1000";
+    person.cppUnit = "Monthly";
+    person.oasBaseAt65 = "500";
+    person.oasUnit = "Monthly";
+    draft.assumptions.desiredAfterTaxIncome = "2000";
+    draft.assumptions.desiredIncomeUnit = "Monthly";
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_dc"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        pensionableEarnings: "2000",
+        salaryFrequency: "BiWeekly",
+        conversion: "LIF",
+      },
+    ];
+    draft.debts.topUpAmount = "100";
+    draft.debts.topUpFrequency = "BiWeekly";
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    const scenario = evaluation.scenario;
+    if (!scenario) throw new Error("missing scenario");
+
+    expect(scenario.household.persons[0]?.cpp).toEqual({
+      baseAt65: 1000,
+      unit: "Monthly",
+      startAge: 65,
+    });
+    expect(scenario.assumptions).toMatchObject({
+      desiredAfterTaxIncome: 2000,
+      desiredIncomeUnit: "Monthly",
+    });
+    expect(scenario.accounts[0]).toMatchObject({
+      pensionableEarnings: 2000,
+      salaryFrequency: "BiWeekly",
+    });
+    expect(scenario.debts).toMatchObject({
+      topUpAmount: 100,
+      topUpFrequency: "BiWeekly",
+    });
+
+    const roundTrip = draftFromScenario(scenario);
+    expect(roundTrip.household.persons[0]).toMatchObject({
+      cppBaseAt65: "1000",
+      cppUnit: "Monthly",
+      oasBaseAt65: "500",
+      oasUnit: "Monthly",
+    });
+    expect(roundTrip.assumptions).toMatchObject({
+      desiredAfterTaxIncome: "2000",
+      desiredIncomeUnit: "Monthly",
+    });
+    expect(roundTrip.accounts[0]).toMatchObject({
+      pensionableEarnings: "2000",
+      salaryFrequency: "BiWeekly",
+    });
+    expect(roundTrip.debts).toMatchObject({
+      topUpAmount: "100",
+      topUpFrequency: "BiWeekly",
+    });
+  });
+
   it("keeps a short sample description as the tagline", () => {
     expect(clampTagline("  A short sample description.  ")).toBe(
       "A short sample description.",
@@ -433,7 +502,6 @@ describe("form draft evaluation", () => {
     expect(parsePlanDraft({ draftVersion: 1 }).ok).toBe(false);
   });
 
-
   it("keeps a blank draft as one person", () => {
     const draft = createBlankDraft(NOW);
     expect(draft.draftVersion).toBe(3);
@@ -508,7 +576,8 @@ describe("form draft evaluation", () => {
       debts: {
         loans: [],
         strategy: "Avalanche",
-        monthlyTopUp: "0",
+        topUpAmount: "0",
+        topUpFrequency: "Monthly",
         rollover: {
           enabled: false,
           account: "Proportional",
@@ -528,7 +597,7 @@ describe("form draft evaluation", () => {
     if (!parsed.ok) return;
     expect(parsed.draft.draftVersion).toBe(3);
     expect(parsed.draft.household.persons).toHaveLength(1);
-    expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("1000");
+    expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("12000");
     expect(parsed.draft.accounts[0]?.owner).toBe("person_1");
     expect(parsed.draft.household.pensionSplit.enabled).toBe(false);
     expect(parsed.draft.household.survivor).toBeNull();
@@ -574,7 +643,8 @@ describe("form draft evaluation", () => {
           },
         ],
         strategy: "Avalanche",
-        monthlyTopUp: "0",
+        topUpAmount: "0",
+        topUpFrequency: "Monthly",
         rollover: {
           enabled: false,
           account: "Proportional",
@@ -607,6 +677,7 @@ describe("form draft evaluation", () => {
         horizonLength: "25",
         horizonUnit: "Years",
         desiredAfterTaxIncome: "24000",
+        desiredIncomeUnit: "Annual",
       },
       pensions: [
         {
@@ -614,7 +685,8 @@ describe("form draft evaluation", () => {
           owner: "person_1",
           name: "Pension",
           startAge: "65",
-          annualBenefit: "12000",
+          benefitAmount: "12000",
+          pensionUnit: "Annual",
           bridgeTo65: "0",
           indexingShare: "100",
           survivorPercent: "100",
@@ -637,19 +709,19 @@ describe("form draft evaluation", () => {
       paymentFrequency: "Monthly",
     });
     expect(parsed.draft.household.persons[0]).toMatchObject({
-      cppBaseAt65: "1000",
-      cppUnit: "Monthly",
-      oasBaseAt65: "500",
-      oasUnit: "Monthly",
+      cppBaseAt65: "12000",
+      cppUnit: "Annual",
+      oasBaseAt65: "6000",
+      oasUnit: "Annual",
     });
     expect(parsed.draft.pensions[0]).toMatchObject({
-      annualBenefit: "1000",
+      benefitAmount: "12000",
       bridgeTo65: "0",
-      pensionUnit: "Monthly",
+      pensionUnit: "Annual",
     });
     expect(parsed.draft.assumptions).toMatchObject({
-      desiredAfterTaxIncome: "2000",
-      desiredIncomeUnit: "Monthly",
+      desiredAfterTaxIncome: "24000",
+      desiredIncomeUnit: "Annual",
     });
 
     const evaluation = evaluateDraft(parsed.draft);
@@ -662,7 +734,7 @@ describe("form draft evaluation", () => {
     expect(
       evaluation.scenario?.household.persons[0]?.cpp.baseAt65,
     ).toBe(12000);
-    expect(evaluation.scenario?.pensions[0]?.annualBenefit).toBe(12000);
+    expect(evaluation.scenario?.pensions[0]?.benefitAmount).toBe(12000);
     expect(
       evaluation.scenario?.assumptions.desiredAfterTaxIncome,
     ).toBe(24000);

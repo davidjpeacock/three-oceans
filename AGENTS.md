@@ -105,10 +105,12 @@ is a design change, not a refactor.
   `contributionFrequency` are `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`.
   The engine uses the monthly equivalent from `model/payments.ts`. Monthly is
   the default and preserves existing numbers; semi-monthly is exact, and
-  bi-weekly and weekly are smoothed. `salaryFrequency` and the Monthly/Annual
-  income units are entry and display metadata: the scenario stores annual salary
-  and annual income. CPP and OAS are monthly benefits, so they only offer a
-  monthly or annual entry unit.
+  bi-weekly and weekly are smoothed. `salaryFrequency`, the Monthly/Annual
+  income units, and `topUpFrequency` are stored inputs: the scenario keeps the
+  amount the user entered, and `model/income.ts` derives annual salary, annual
+  income, and the monthly-equivalent top-up live. No computed annual value is
+  stored. CPP and OAS are monthly benefits, so they only offer a monthly or
+  annual entry unit.
 
 ## 3. Schema and validation
 

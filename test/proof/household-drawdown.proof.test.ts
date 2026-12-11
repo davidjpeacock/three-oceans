@@ -20,14 +20,15 @@ function householdScenario(
     planStartAge: 65,
     planEndAge: 90,
     desiredAfterTaxIncome: overrides.target ?? 60_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
   });
   const first = base.household.persons[0]!;
   const second = {
     ...first,
     id: "person_2",
-    cpp: { baseAt65: 8_000, startAge: 65 },
-    oas: { baseAt65: 7_000, startAge: 65 },
+    cpp: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 },
   };
   return {
     ...base,
@@ -41,8 +42,8 @@ function householdScenario(
       persons: [
         {
           ...first,
-          cpp: { baseAt65: 12_000, startAge: 65 },
-          oas: { baseAt65: 8_000, startAge: 65 },
+          cpp: { baseAt65: 12_000, unit: "Annual" as const, startAge: 65 },
+          oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
         },
         second,
       ],
@@ -68,7 +69,8 @@ function householdScenario(
           pension("p_1", {
             owner: "person_1",
             startAge: 65,
-            annualBenefit: 24_000,
+            benefitAmount: 24_000,
+            benefitUnit: "Annual",
             bridgeTo65: 0,
             indexingShare: 1,
           }),
@@ -83,6 +85,7 @@ function staggeredScenario(): Scenario {
     planStartAge: 60,
     planEndAge: 95,
     desiredAfterTaxIncome: 55_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
   });
   const first = base.household.persons[0]!;
@@ -91,8 +94,8 @@ function staggeredScenario(): Scenario {
     id: "person_2",
     birthDate: "1970-06-15",
     planStartAge: 65,
-    cpp: { baseAt65: 9_000, startAge: 65 },
-    oas: { baseAt65: 7_000, startAge: 65 },
+    cpp: { baseAt65: 9_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 },
   };
   return {
     ...base,
@@ -105,8 +108,8 @@ function staggeredScenario(): Scenario {
       persons: [
         {
           ...first,
-          cpp: { baseAt65: 12_000, startAge: 65 },
-          oas: { baseAt65: 8_000, startAge: 65 },
+          cpp: { baseAt65: 12_000, unit: "Annual" as const, startAge: 65 },
+          oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
         },
         second,
       ],
@@ -130,13 +133,13 @@ function staggeredScenario(): Scenario {
   };
 }
 
-
 function survivorScenario(): Scenario {
   const base = baseScenario({
     birthDate: "1960-06-15",
     planStartAge: 65,
     planEndAge: 80,
     desiredAfterTaxIncome: 60_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
   });
   const first = base.household.persons[0]!;
@@ -146,8 +149,8 @@ function survivorScenario(): Scenario {
     birthDate: "1965-06-15",
     planStartAge: 65,
     planEndAge: 95,
-    cpp: { baseAt65: 9_000, startAge: 65 },
-    oas: { baseAt65: 7_000, startAge: 65 },
+    cpp: { baseAt65: 9_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 },
   };
   return {
     ...base,
@@ -160,8 +163,8 @@ function survivorScenario(): Scenario {
       persons: [
         {
           ...first,
-          cpp: { baseAt65: 12_000, startAge: 65 },
-          oas: { baseAt65: 8_000, startAge: 65 },
+          cpp: { baseAt65: 12_000, unit: "Annual" as const, startAge: 65 },
+          oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
         },
         second,
       ],
@@ -186,7 +189,8 @@ function survivorScenario(): Scenario {
       pension("p_1", {
         owner: "person_1",
         startAge: 65,
-        annualBenefit: 24_000,
+        benefitAmount: 24_000,
+        benefitUnit: "Annual",
         bridgeTo65: 0,
         indexingShare: 1,
         survivorPercent: 1,

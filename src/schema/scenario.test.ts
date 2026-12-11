@@ -282,8 +282,8 @@ describe("scenario schema", () => {
         ...person,
         id: "person_2",
         planEndAge: 95,
-        cpp: { baseAt65: 9000, startAge: 65 },
-        oas: { baseAt65: 7000, startAge: 65 },
+        cpp: { baseAt65: 9000, unit: "Annual", startAge: 65 },
+        oas: { baseAt65: 7000, unit: "Annual", startAge: 65 },
       },
     ];
     scenario.household.survivor = {
@@ -296,7 +296,8 @@ describe("scenario schema", () => {
         owner: "person_1",
         name: "DB pension",
         startAge: 65,
-        annualBenefit: 24000,
+        benefitAmount: 24000,
+        benefitUnit: "Annual",
         bridgeTo65: 0,
         indexingShare: 1,
         survivorPercent: 1,
@@ -355,7 +356,8 @@ describe("scenario schema", () => {
         owner: "person_9",
         name: "Pension",
         startAge: 65,
-        annualBenefit: 1000,
+        benefitAmount: 1000,
+        benefitUnit: "Annual",
         bridgeTo65: 0,
         indexingShare: 0,
         survivorPercent: 1,
@@ -757,7 +759,8 @@ describe("migration chain", () => {
         },
       ],
       strategy: "Avalanche",
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
       rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
       lumpSums: [],
     };
@@ -799,7 +802,8 @@ describe("migration chain", () => {
         },
       ],
       strategy: "Avalanche",
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
       rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
       lumpSums: [],
     };
@@ -855,7 +859,8 @@ describe("migration chain", () => {
         },
       ],
       strategy: "Avalanche",
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
       rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
       lumpSums: [],
     };
@@ -901,7 +906,8 @@ describe("migration chain", () => {
         },
       ],
       strategy: "Avalanche",
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
       rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
       lumpSums: [],
     };
@@ -912,6 +918,148 @@ describe("migration chain", () => {
       salaryFrequency: "Annual",
     });
     expect(scenario.debts.loans[0]?.paymentFrequency).toBe("Monthly");
+  });
+
+  it("converts pre-release annual salary and input fields to raw units", () => {
+    const raw = JSON.parse(JSON.stringify(baseScenario())) as Record<
+      string,
+      unknown
+    >;
+    const assumptions = raw["assumptions"] as Record<string, unknown>;
+    delete assumptions["desiredIncomeUnit"];
+    const household = raw["household"] as Record<string, unknown>;
+    const persons = household["persons"] as Array<Record<string, unknown>>;
+    persons[0]!["cpp"] = { baseAt65: 12_000, startAge: 65 };
+    persons[0]!["oas"] = { baseAt65: 6_000, startAge: 65 };
+    raw["accounts"] = [
+      {
+        id: "a_dc",
+        owner: "person_1",
+        name: "Workplace DC",
+        type: "DC",
+        startBalance: 1000,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
+        employerContributionAmount: 50,
+        pensionableEarnings: 52_000,
+        salaryFrequency: "BiWeekly",
+        annualReturn: 0.05,
+        conversion: "LIF",
+      },
+    ];
+    raw["pensions"] = [
+      {
+        id: "p_1",
+        owner: "person_1",
+        name: "Pension",
+        startAge: 65,
+        annualBenefit: 12_000,
+        bridgeTo65: 6_000,
+        indexingShare: 1,
+        survivorPercent: 1,
+      },
+    ];
+    raw["debts"] = {
+      loans: [],
+      strategy: "Avalanche",
+      monthlyTopUp: 100,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(raw);
+    expect(scenario.accounts[0]).toMatchObject({
+      type: "DC",
+      pensionableEarnings: 2_000,
+      salaryFrequency: "BiWeekly",
+    });
+    expect(scenario.household.persons[0]?.cpp).toEqual({
+      baseAt65: 12_000,
+      unit: "Annual",
+      startAge: 65,
+    });
+    expect(scenario.household.persons[0]?.oas).toEqual({
+      baseAt65: 6_000,
+      unit: "Annual",
+      startAge: 65,
+    });
+    expect(scenario.pensions[0]).toMatchObject({
+      benefitAmount: 12_000,
+      benefitUnit: "Annual",
+      bridgeTo65: 6_000,
+    });
+    expect(scenario.assumptions.desiredIncomeUnit).toBe("Annual");
+    expect(scenario.debts.topUpAmount).toBe(100);
+    expect(scenario.debts.topUpFrequency).toBe("Monthly");
+  });
+
+  it("keeps raw input units in a current version 7 plan", () => {
+    const raw = JSON.parse(JSON.stringify(baseScenario())) as Record<
+      string,
+      unknown
+    >;
+    const assumptions = raw["assumptions"] as Record<string, unknown>;
+    assumptions["desiredIncomeUnit"] = "Monthly";
+    assumptions["desiredAfterTaxIncome"] = 2_000;
+    const household = raw["household"] as Record<string, unknown>;
+    const persons = household["persons"] as Array<Record<string, unknown>>;
+    persons[0]!["cpp"] = {
+      baseAt65: 1_000,
+      unit: "Monthly",
+      startAge: 65,
+    };
+    persons[0]!["oas"] = {
+      baseAt65: 500,
+      unit: "Monthly",
+      startAge: 65,
+    };
+    raw["accounts"] = [
+      {
+        id: "a_dc",
+        owner: "person_1",
+        name: "Workplace DC",
+        type: "DC",
+        startBalance: 1000,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
+        employerContributionAmount: 50,
+        pensionableEarnings: 2_000,
+        salaryFrequency: "BiWeekly",
+        annualReturn: 0.05,
+        conversion: "LIF",
+      },
+    ];
+    raw["pensions"] = [
+      {
+        id: "p_1",
+        owner: "person_1",
+        name: "Pension",
+        startAge: 65,
+        benefitAmount: 1_000,
+        benefitUnit: "Monthly",
+        bridgeTo65: 500,
+        indexingShare: 1,
+        survivorPercent: 1,
+      },
+    ];
+    raw["debts"] = {
+      loans: [],
+      strategy: "Avalanche",
+      topUpAmount: 100,
+      topUpFrequency: "BiWeekly",
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(raw);
+    const dc = scenario.accounts[0];
+    if (!dc || dc.type !== "DC") throw new Error("missing DC account");
+    expect(dc.pensionableEarnings).toBe(2_000);
+    expect(dc.salaryFrequency).toBe("BiWeekly");
+    expect(scenario.household.persons[0]?.cpp.unit).toBe("Monthly");
+    expect(scenario.pensions[0]?.benefitUnit).toBe("Monthly");
+    expect(scenario.assumptions.desiredIncomeUnit).toBe("Monthly");
+    expect(scenario.debts.topUpFrequency).toBe("BiWeekly");
   });
 
   it("rejects a version from the future", () => {
@@ -976,7 +1124,8 @@ describe("migration chain", () => {
         id: "p_1",
         name: "DB pension",
         startAge: 65,
-        annualBenefit: 1000,
+        benefitAmount: 1000,
+        benefitUnit: "Annual",
         bridgeTo65: 0,
         indexingShare: 0,
       },

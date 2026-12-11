@@ -687,8 +687,8 @@ export function ScenarioForm({
     if (!pension) return;
     updatePension(index, {
       pensionUnit: unit,
-      annualBenefit: convertIncomeUnitText(
-        pension.annualBenefit,
+      benefitAmount: convertIncomeUnitText(
+        pension.benefitAmount,
         pension.pensionUnit,
         unit,
       ),
@@ -1203,7 +1203,7 @@ export function ScenarioForm({
     draft.debts.loans.length > 0 ||
     draft.debts.lumpSums.length > 0 ||
     draft.debts.rollover.enabled ||
-    (Number(draft.debts.monthlyTopUp) || 0) > 0;
+    (Number(draft.debts.topUpAmount) || 0) > 0;
   const desiredIncomeAnnual = incomeAnnualValue(
     draft.assumptions.desiredAfterTaxIncome,
     draft.assumptions.desiredIncomeUnit,
@@ -1800,7 +1800,7 @@ export function ScenarioForm({
                 ) === null
                   ? ""
                   : copy.hints.annualEquivalent(
-                      format.money(
+                      format.moneyExact(
                         incomeAnnualValue(
                           draft.assumptions.desiredAfterTaxIncome,
                           draft.assumptions.desiredIncomeUnit,
@@ -1899,7 +1899,7 @@ export function ScenarioForm({
                       cppAnnual === null
                         ? ""
                         : copy.hints.annualEquivalent(
-                            format.money(cppAnnual),
+                            format.moneyExact(cppAnnual),
                           )
                     }
                     error={errorFor(path("cppUnit"))}
@@ -1930,7 +1930,7 @@ export function ScenarioForm({
                       oasAnnual === null
                         ? ""
                         : copy.hints.annualEquivalent(
-                            format.money(oasAnnual),
+                            format.moneyExact(oasAnnual),
                           )
                     }
                     error={errorFor(path("oasUnit"))}
@@ -2207,7 +2207,8 @@ export function ScenarioForm({
                             employeeMonthly === null
                               ? ""
                               : copy.hints.contributionFrequency(
-                                  format.money(employeeMonthly),
+                                  format.moneyExact(employeeMonthly),
+                                  format.moneyExact(employeeMonthly * 12),
                                   paymentsPerYear(
                                     account.contributionFrequency,
                                   ),
@@ -2313,7 +2314,7 @@ export function ScenarioForm({
                               salaryAnnual === null
                                 ? ""
                                 : copy.hints.annualEquivalent(
-                                    format.money(salaryAnnual),
+                                    format.moneyExact(salaryAnnual),
                                   )
                             }
                           />
@@ -2346,7 +2347,8 @@ export function ScenarioForm({
                               combinedMonthly === null
                                 ? ""
                                 : copy.hints.contributionFrequency(
-                                    format.money(combinedMonthly),
+                                    format.moneyExact(combinedMonthly),
+                                    format.moneyExact(combinedMonthly * 12),
                                     paymentsPerYear(
                                       account.contributionFrequency,
                                     ),
@@ -2552,8 +2554,8 @@ export function ScenarioForm({
                       {preview ? (
                         <p className={styles.hint}>
                           {copy.accountPreview.dc(
-                            format.money(preview.employeeMonthly),
-                            format.money(preview.employerMonthly),
+                            format.moneyExact(preview.employeeMonthly),
+                            format.moneyExact(preview.employerMonthly),
                           )}
                           {preview.employerAnnualCap === null
                             ? ""
@@ -2567,11 +2569,11 @@ export function ScenarioForm({
                       {preview && previewPayments > 12 ? (
                         <p className={styles.hint}>
                           {copy.accountPreview.dcPerPayment(
-                            format.money(
+                            format.moneyExact(
                               (preview.employeeMonthly * 12) /
                                 previewPayments,
                             ),
-                            format.money(
+                            format.moneyExact(
                               (preview.employerMonthly * 12) /
                                 previewPayments,
                             ),
@@ -2717,16 +2719,53 @@ export function ScenarioForm({
                 error={errorFor("debts.strategy")}
               />
               <TextField
-                path="debts.monthlyTopUp"
-                label={copy.fields.monthlyTopUp}
-                value={draft.debts.monthlyTopUp}
+                path="debts.topUpAmount"
+                label={copy.fields.topUpAmount}
+                value={draft.debts.topUpAmount}
                 inputMode="decimal"
                 onChange={(value) =>
-                  updateDebts({ monthlyTopUp: value })
+                  updateDebts({ topUpAmount: value })
                 }
-                onBlur={() => markTouched("debts.monthlyTopUp")}
-                error={errorFor("debts.monthlyTopUp")}
-                hint={copy.hints.monthlyTopUp}
+                onBlur={() => markTouched("debts.topUpAmount")}
+                error={errorFor("debts.topUpAmount")}
+                hint={copy.hints.topUpAmount}
+              />
+            </div>
+            <div className={`${styles.row} ${styles.rowSingle}`}>
+              <SelectField
+                path="debts.topUpFrequency"
+                label={copy.fields.topUpFrequency}
+                value={draft.debts.topUpFrequency}
+                options={paymentFrequencyOptions}
+                onChange={(value) =>
+                  updateDebts({
+                    topUpFrequency: value as PaymentFrequency,
+                  })
+                }
+                onBlur={() => markTouched("debts.topUpFrequency")}
+                error={errorFor("debts.topUpFrequency")}
+                hint={
+                  contributionMonthly(
+                    draft.debts.topUpAmount,
+                    draft.debts.topUpFrequency,
+                  ) === null
+                    ? ""
+                    : copy.hints.topUpFrequency(
+                        format.moneyExact(
+                          contributionMonthly(
+                            draft.debts.topUpAmount,
+                            draft.debts.topUpFrequency,
+                          ) ?? 0,
+                        ),
+                        format.moneyExact(
+                          (contributionMonthly(
+                            draft.debts.topUpAmount,
+                            draft.debts.topUpFrequency,
+                          ) ?? 0) * 12,
+                        ),
+                        paymentsPerYear(draft.debts.topUpFrequency),
+                      )
+                }
               />
             </div>
 
@@ -2898,7 +2937,8 @@ export function ScenarioForm({
                           monthly === null
                             ? ""
                             : copy.hints.paymentFrequency(
-                                format.money(monthly),
+                                format.moneyExact(monthly),
+                                format.moneyExact(monthly * 12),
                                 paymentsPerYear(loan.paymentFrequency),
                               )
                         }
@@ -3048,7 +3088,7 @@ export function ScenarioForm({
                 const title =
                   pension.name.trim() || copy.item.pension(index + 1);
                 const pensionAnnual = incomeAnnualValue(
-                  pension.annualBenefit,
+                  pension.benefitAmount,
                   pension.pensionUnit,
                 );
                 return (
@@ -3115,18 +3155,18 @@ export function ScenarioForm({
                     ) : null}
                     <div className={styles.row}>
                       <TextField
-                        path={`pensions.${index}.annualBenefit`}
-                        label={copy.fields.annualBenefit}
+                        path={`pensions.${index}.benefitAmount`}
+                        label={copy.fields.benefitAmount}
                         required
-                        value={pension.annualBenefit}
+                        value={pension.benefitAmount}
                         inputMode="decimal"
                         onChange={(value) =>
-                          updatePension(index, { annualBenefit: value })
+                          updatePension(index, { benefitAmount: value })
                         }
                         onBlur={() =>
-                          markTouched(`pensions.${index}.annualBenefit`)
+                          markTouched(`pensions.${index}.benefitAmount`)
                         }
-                        error={errorFor(`pensions.${index}.annualBenefit`)}
+                        error={errorFor(`pensions.${index}.benefitAmount`)}
                       />
                       <SelectField
                         path={`pensions.${index}.pensionUnit`}
@@ -3144,7 +3184,7 @@ export function ScenarioForm({
                           pensionAnnual === null
                             ? ""
                             : copy.hints.annualEquivalent(
-                                format.money(pensionAnnual),
+                                format.moneyExact(pensionAnnual),
                               )
                         }
                       />

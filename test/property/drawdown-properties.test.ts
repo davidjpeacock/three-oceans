@@ -59,6 +59,7 @@ function scenario(
       ...base.assumptions,
       horizon: { length: 25, unit: "Years" },
       desiredAfterTaxIncome: desiredIncome,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0.02,
     },
     accounts: [
@@ -130,6 +131,7 @@ function allTypesScenario(input: AllTypesInput): Scenario {
     planStartAge: 65,
     planEndAge: input.planEnd,
     desiredAfterTaxIncome: input.target,
+    desiredIncomeUnit: "Annual",
     inflationRate: input.inflation,
     cpp: { baseAt65: input.cpp, startAge: 65 },
     oas: { baseAt65: input.oas, startAge: 65 },
@@ -137,7 +139,8 @@ function allTypesScenario(input: AllTypesInput): Scenario {
     pensions: [
       pension("p_db", {
         startAge: 65,
-        annualBenefit: input.dbPension,
+        benefitAmount: input.dbPension,
+        benefitUnit: "Annual",
         indexingShare: 0.5,
       }),
     ],
@@ -149,7 +152,6 @@ describe("drawdown property invariants", () => {
   const tfsaBalance = fc.integer({ min: 0, max: 1000000 });
   const desired = fc.integer({ min: 0, max: 300000 });
   const annualReturn = fc.integer({ min: 0, max: 800 }).map((value) => value / 10000);
-
 
   it("adds a one-off expense only to its containing drawdown year", () => {
     const amount = fc.integer({ min: 0, max: 100000 });

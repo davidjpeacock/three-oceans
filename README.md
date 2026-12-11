@@ -15,7 +15,7 @@ and published from a tag-triggered GitHub Pages workflow.
 
 ## What it models
 
-- **Debt payoff:** Avalanche or Snowball repayment, monthly top-ups, targeted and
+- **Debt payoff:** Avalanche or Snowball repayment, top-ups at a chosen cadence, targeted and
   general lump sums, minimums-only baselines, and freed-payment rollover into
   investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled

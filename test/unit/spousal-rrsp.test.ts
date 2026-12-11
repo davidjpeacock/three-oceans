@@ -79,6 +79,7 @@ function scenario(
       horizon: { length: 25, unit: "Years" },
       inflationRate: 0,
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
     },
     accounts: overrides.accounts ?? [account()],
     events: overrides.events ?? [],

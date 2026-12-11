@@ -48,6 +48,7 @@ function scenarioFor(input: CapacityInput): Scenario {
       ...base.assumptions,
       horizon: { length: 25, unit: "Years" },
       desiredAfterTaxIncome: input.target,
+      desiredIncomeUnit: "Annual",
       inflationRate: input.inflation,
     },
     accounts: [
@@ -95,6 +96,7 @@ function householdScenarioFor(input: HouseholdCapacityInput): Scenario {
     planStartAge: 65,
     planEndAge: endAge,
     desiredAfterTaxIncome: input.target,
+    desiredIncomeUnit: "Annual",
     inflationRate: input.inflation,
     oas: { baseAt65: input.primaryOas, startAge: 65 },
     accounts: [
@@ -122,7 +124,7 @@ function householdScenarioFor(input: HouseholdCapacityInput): Scenario {
     partner: {
       planStartAge: 65,
       planEndAge: endAge - 1,
-      oas: { baseAt65: input.partnerOas, startAge: 65 },
+      oas: { baseAt65: input.partnerOas, unit: "Annual", startAge: 65 },
     },
     survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
     pensionSplit: null,
@@ -314,6 +316,7 @@ describe("capacity properties", () => {
             assumptions: {
               ...scenario.assumptions,
               desiredAfterTaxIncome: report.sustainableIncome,
+              desiredIncomeUnit: "Annual",
             },
           },
           TODAY,

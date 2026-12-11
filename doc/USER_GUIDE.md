@@ -160,10 +160,10 @@ the sample name and description become the starting name and tagline.
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Projection length** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. It also bounds which dated contributions and withdrawals are applied. A drawdown plan always runs from today to the drawdown start, so the field is not used and the form replaces it with a note once an account or DB pension enters drawdown; the stored value is kept for switching back. An already-retired drawdown plan ignores it. |
-| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The form can show it per month or per year and stores the annual value. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
-| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. Enter it per month or per year; the model stores the annual value. CPP is paid monthly, so the annual view is an entry convenience. |
+| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual target. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
+| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual benefit. CPP is paid monthly, so the annual view is an entry convenience. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
-| **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. Enter it per month or per year; the model stores the annual value. OAS is paid monthly, so the annual view is an entry convenience. |
+| **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual benefit. OAS is paid monthly, so the annual view is an entry convenience. |
 | **OAS start age** | OAS start age (65–70 in the form). |
 
 ## Accounts
@@ -220,10 +220,11 @@ converts them to a monthly equivalent. A percentage is a share of annual salary,
 spread evenly over the year and independent of the contribution frequency.
 
 Pensionable earnings can be entered per pay period: annual, monthly,
-semi-monthly, bi-weekly, or weekly. The form shows the annual salary and the
-per-paycheque contribution preview, while the scenario stores the annual salary.
-The salary is used only for this DC plan's percentage contributions and cap; it
-does not enter tax, GIS, or the retirement target, and it is not indexed.
+semi-monthly, bi-weekly, or weekly. The scenario stores the amount and pay
+frequency; the model derives the annual salary and shows the per-paycheque
+contribution preview. The salary is used only for this DC plan's percentage
+contributions and cap; it does not enter tax, GIS, or the retirement target,
+and it is not indexed.
 
 The **Employer annual cap** is optional and caps the employer share in each
 calendar year, either as a dollar amount or as a percentage of the annual salary.
@@ -280,7 +281,7 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Loans** | Name, balance, payment amount, payment frequency, annual rate. |
 | **Payment frequency** | Monthly, semi-monthly, bi-weekly, or weekly. The payment amount is the amount of each scheduled payment. The model converts it to a monthly equivalent and shows both. Bi-weekly and weekly months are smoothed; the payoff month is approximate within a month. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
-| **Monthly top-up** | Extra amount added to the debt payment pool. |
+| **Top-up amount and frequency** | Extra amount added to the debt payment pool. Enter the amount per top-up and choose monthly, semi-monthly, bi-weekly, or weekly; the model uses the monthly equivalent. |
 | **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its monthly-equivalent minimum. |
 | **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. The debt-pool choice and rollover are separate. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
@@ -579,7 +580,7 @@ rules.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
-- **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the monthly-equivalent minimum payments. A loan's payment amount is per scheduled payment; the model converts it to a monthly equivalent.
+- **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A top-up at the chosen cadence adds to the monthly-equivalent minimum payments. A loan's payment amount is per scheduled payment; the model converts it to a monthly equivalent.
 - **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
 - **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.

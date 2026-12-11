@@ -305,7 +305,8 @@ describe("projection proof: rollover conservation", () => {
         accounts,
         debts: {
           loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
-          monthlyTopUp: 0,
+          topUpAmount: 0,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
       }),
@@ -318,7 +319,8 @@ describe("projection proof: rollover conservation", () => {
         accounts,
         debts: {
           loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
-          monthlyTopUp: 0,
+          topUpAmount: 0,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
       }),

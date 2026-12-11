@@ -42,7 +42,8 @@ function pension(id: string, overrides: Partial<Pension> = {}): Pension {
     owner: "person_1",
     name: `Pension ${id}`,
     startAge: 65,
-    annualBenefit: 30000,
+    benefitAmount: 30000,
+    benefitUnit: "Annual",
     bridgeTo65: 0,
     indexingShare: 1,
     survivorPercent: 1,
@@ -281,7 +282,8 @@ describe("DB pension specification", () => {
           pensions: [
             pension("p_1", {
               startAge: testCase.startAge,
-              annualBenefit: 10000,
+              benefitAmount: 10000,
+              benefitUnit: "Annual",
               bridgeTo65: 5000,
               indexingShare: testCase.indexingShare,
             }),
@@ -351,6 +353,7 @@ describe("DB pension specification", () => {
         },
         assumptions: {
           desiredAfterTaxIncome: 0,
+          desiredIncomeUnit: "Annual",
           inflationRate: 0,
         },
       }),
@@ -424,6 +427,7 @@ describe("LIRA split specification", () => {
       },
       assumptions: {
         desiredAfterTaxIncome: 80000,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
       },
     });

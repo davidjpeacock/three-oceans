@@ -3,6 +3,7 @@ import {
   type ScenarioView,
 } from "./buildView";
 import { primaryPerson } from "../../model/household";
+import { monthlyDebtTopUp } from "../../model/income";
 import { monthlyPaymentEquivalent } from "../../model/payments";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
@@ -92,7 +93,7 @@ function buildCards(
             loan.paymentFrequency,
           ),
         0,
-      ) + view.scenario.debts.monthlyTopUp;
+      ) + monthlyDebtTopUp(view.scenario.debts);
 
     cards.push({
       id: "starting-debt",

@@ -88,7 +88,8 @@ function scenarioFor(input: TimelineCase): Scenario {
   const debts = {
     loans,
     strategy: "Avalanche" as const,
-    monthlyTopUp: 0,
+    topUpAmount: 0,
+    topUpFrequency: "Monthly" as const,
     rollover: {
       enabled: false,
       account: "Proportional",
@@ -101,6 +102,7 @@ function scenarioFor(input: TimelineCase): Scenario {
       planStartAge: input.planStart,
       planEndAge: input.planEnd,
       desiredAfterTaxIncome: input.target,
+      desiredIncomeUnit: "Annual",
       inflationRate: input.inflation,
       accounts: [
         account("a_primary_rrsp", "RRSP", {
@@ -122,6 +124,7 @@ function scenarioFor(input: TimelineCase): Scenario {
     planStartAge: input.planStart,
     planEndAge: input.planEnd,
     desiredAfterTaxIncome: input.target,
+    desiredIncomeUnit: "Annual",
     inflationRate: input.inflation,
     accounts: [
       account("a_primary_rrsp", "RRSP", {

@@ -3,6 +3,7 @@ import type { Locale } from "./i18n/locale";
 
 export type Formatters = {
   readonly money: (value: number) => string;
+  readonly moneyExact: (value: number) => string;
   readonly compactMoney: (value: number) => string;
   readonly percent: (value: number) => string;
   readonly timestamp: (value: string) => string;
@@ -37,6 +38,13 @@ export function createFormatters(locale: Locale): Formatters {
     style: "currency",
     currency: "CAD",
     maximumFractionDigits: 0,
+  });
+
+  const moneyExact = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "CAD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
 
   const compactMoney = new Intl.NumberFormat(locale, {
@@ -74,6 +82,8 @@ export function createFormatters(locale: Locale): Formatters {
   };
 
   const formatMoney = (value: number): string => money.format(finite(value));
+  const formatMoneyExact = (value: number): string =>
+    moneyExact.format(finite(value));
   const formatCompactMoney = (value: number): string =>
     compactMoney.format(finite(value));
   const formatPercent = (value: number): string =>
@@ -112,6 +122,7 @@ export function createFormatters(locale: Locale): Formatters {
 
   return {
     money: formatMoney,
+    moneyExact: formatMoneyExact,
     compactMoney: formatCompactMoney,
     percent: formatPercent,
     timestamp: formatTimestamp,

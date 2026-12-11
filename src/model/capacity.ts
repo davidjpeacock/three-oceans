@@ -5,6 +5,7 @@ import {
   type DrawdownResult,
 } from "./drawdown";
 import { buildHomeModel, type HomePurchaseModel } from "./home";
+import { annualDesiredIncome } from "./income";
 import { accountContributionFlows } from "./contributions";
 import { inflationFactorForYear } from "./dates";
 import type { OutputValue } from "./output";
@@ -97,6 +98,7 @@ function withTarget(scenario: Scenario, target: number): Scenario {
     assumptions: {
       ...scenario.assumptions,
       desiredAfterTaxIncome: target,
+      desiredIncomeUnit: "Annual",
     },
   };
 }
@@ -457,7 +459,7 @@ export function buildCapacityReport(
   const debtPhase = debtPhaseFor(drawdown);
   const targetIncome = Math.max(
     0,
-    scenario.assumptions.desiredAfterTaxIncome,
+    annualDesiredIncome(scenario.assumptions),
   );
   const hasTarget = targetIncome > 0;
   const shortfalls = hasTarget

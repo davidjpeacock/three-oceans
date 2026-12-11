@@ -59,7 +59,8 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
 function scenario(options: {
   accounts?: Account[];
   loans?: Loan[];
-  monthlyTopUp?: number;
+  topUpAmount?: number;
+  topUpFrequency?: Scenario["debts"]["topUpFrequency"];
   strategy?: Scenario["debts"]["strategy"];
   lumpSums?: Scenario["debts"]["lumpSums"];
   you?: Partial<Person>;
@@ -83,6 +84,7 @@ function scenario(options: {
       ...base.assumptions,
       horizon: { length: 25, unit: "Years" },
       desiredAfterTaxIncome: 60000,
+      desiredIncomeUnit: "Annual",
     },
     accounts: options.accounts ?? [
       account("a_1", "RRSP"),
@@ -91,7 +93,8 @@ function scenario(options: {
     debts: {
       ...base.debts,
       loans: options.loans ?? [],
-      monthlyTopUp: options.monthlyTopUp ?? 0,
+      topUpAmount: options.topUpAmount ?? 0,
+      topUpFrequency: options.topUpFrequency ?? "Monthly",
       strategy: options.strategy ?? base.debts.strategy,
       lumpSums: options.lumpSums ?? [],
     },
@@ -205,7 +208,8 @@ describe("unified timeline", () => {
     const { result } = timeline(
       scenario({
         loans: [loan("l_1")],
-        monthlyTopUp: 500,
+        topUpAmount: 500,
+        topUpFrequency: "Monthly",
       }),
     );
 
@@ -230,7 +234,8 @@ describe("unified timeline", () => {
     const { result, debt } = timeline(
       scenario({
         loans: [loan("l_1", { rate: 0.12 })],
-        monthlyTopUp: 500,
+        topUpAmount: 500,
+        topUpFrequency: "Monthly",
       }),
     );
 
@@ -269,7 +274,8 @@ describe("unified timeline", () => {
     const { result, debt } = timeline(
       scenario({
         loans: [loan("l_1")],
-        monthlyTopUp: 500,
+        topUpAmount: 500,
+        topUpFrequency: "Monthly",
       }),
     );
 
@@ -302,7 +308,8 @@ describe("unified timeline", () => {
           loan("l_high", { balance: 5000, paymentAmount: 120, rate: 0.22 }),
           loan("l_low", { balance: 1500, paymentAmount: 80, rate: 0.04 }),
         ],
-        monthlyTopUp: 700,
+        topUpAmount: 700,
+        topUpFrequency: "Monthly",
       }),
     );
 
@@ -339,10 +346,10 @@ describe("unified timeline", () => {
       loan("l_low", { balance: 1000, paymentAmount: 100, rate: 0.05 }),
     ];
     const avalanche = timeline(
-      scenario({ loans, monthlyTopUp: 800, strategy: "Avalanche" }),
+      scenario({ loans, topUpAmount: 800, strategy: "Avalanche" }),
     ).result;
     const snowball = timeline(
-      scenario({ loans, monthlyTopUp: 800, strategy: "Snowball" }),
+      scenario({ loans, topUpAmount: 800, strategy: "Snowball" }),
     ).result;
 
     expect(avalanche.debtLoans.map((entry) => entry.loanId)).toEqual([
@@ -366,7 +373,8 @@ describe("unified timeline", () => {
           loan("l_a", { name: "Visa", balance: 2000, paymentAmount: 100, rate: 0.2 }),
           loan("l_b", { name: "Visa", balance: 800, paymentAmount: 50, rate: 0.05 }),
         ],
-        monthlyTopUp: 300,
+        topUpAmount: 300,
+        topUpFrequency: "Monthly",
       }),
     );
 
@@ -412,7 +420,7 @@ describe("unified timeline", () => {
 describe("column registry", () => {
   it("contains stable core and dynamic ids without duplicates", () => {
     const { result } = timeline(
-      scenario({ loans: [loan("l_1")], monthlyTopUp: 500 }),
+      scenario({ loans: [loan("l_1")], topUpAmount: 500 }),
     );
     const ids = result.columns.map((column) => column.id);
 
@@ -606,8 +614,8 @@ describe("column registry", () => {
           {
             ...person,
             id: "person_2",
-            cpp: { baseAt65: 9000, startAge: 65 },
-            oas: { baseAt65: 7000, startAge: 65 },
+            cpp: { baseAt65: 9000, unit: "Annual" as const, startAge: 65 },
+            oas: { baseAt65: 7000, unit: "Annual" as const, startAge: 65 },
           },
         ],
       },

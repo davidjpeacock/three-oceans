@@ -150,6 +150,7 @@ function scenarioFor(input: HouseholdCase): Scenario {
     planStartAge: input.primaryStart,
     planEndAge: input.primaryEnd,
     desiredAfterTaxIncome: input.target,
+    desiredIncomeUnit: "Annual",
     inflationRate: input.inflation,
     cpp: { baseAt65: input.primaryCpp, startAge: 65 },
     oas: { baseAt65: input.primaryOas, startAge: 65 },
@@ -178,8 +179,8 @@ function scenarioFor(input: HouseholdCase): Scenario {
     partner: {
       planStartAge: input.partnerStart,
       planEndAge: input.partnerEnd,
-      cpp: { baseAt65: input.partnerCpp, startAge: 65 },
-      oas: { baseAt65: input.partnerOas, startAge: 65 },
+      cpp: { baseAt65: input.partnerCpp, unit: "Annual", startAge: 65 },
+      oas: { baseAt65: input.partnerOas, unit: "Annual", startAge: 65 },
     },
     survivor: {
       spendingPercent: input.survivorSpending,

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { householdProvince, primaryPerson } from "../../model/household";
+import { monthlyDebtTopUp } from "../../model/income";
 import { entersDrawdown } from "../../model/inclusion";
 import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
@@ -58,8 +59,10 @@ function sampleFacts(
       `${householdProvince(scenario)} · ${copy.debtPayoffFocus}`,
       `${copy.debts(scenario.debts.loans.length)} · ${format.money(total)}`,
       `${scenario.debts.strategy}${
-        scenario.debts.monthlyTopUp > 0
-          ? ` · ${copy.topUp(format.money(scenario.debts.monthlyTopUp))}`
+        monthlyDebtTopUp(scenario.debts) > 0
+          ? ` · ${copy.topUp(
+              format.money(monthlyDebtTopUp(scenario.debts)),
+            )}`
           : ""
       }`,
     ];

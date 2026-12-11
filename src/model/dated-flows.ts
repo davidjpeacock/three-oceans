@@ -8,6 +8,7 @@ import {
   type YearMonth,
 } from "./dates";
 import { simulateDebtPayoff, type DebtLumpSum } from "./debt";
+import { monthlyDebtTopUp } from "./income";
 import { entersDrawdown } from "./inclusion";
 import { parseYearMonth, projectionStartMonth } from "./parse";
 import { projectionMonthCount } from "./projection";
@@ -94,7 +95,7 @@ export function validateDatedFlows(
     const sim = simulateDebtPayoff(
       scenario.debts.loans,
       scenario.debts.strategy,
-      Math.max(0, scenario.debts.monthlyTopUp),
+      Math.max(0, monthlyDebtTopUp(scenario.debts)),
       lumpSums,
       today,
     );

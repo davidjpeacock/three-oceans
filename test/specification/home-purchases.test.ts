@@ -232,6 +232,7 @@ describe("HBP repayment schedule", () => {
       assumptions: {
         ...base.assumptions,
         desiredAfterTaxIncome: 40_000,
+        desiredIncomeUnit: "Annual",
       },
     };
     const home = buildHomeModel(plan, TODAY);

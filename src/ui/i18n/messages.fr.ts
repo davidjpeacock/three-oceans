@@ -886,7 +886,8 @@ export const fr: Messages = {
       annualAmount: "Remboursement annuel personnalisé",
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
-      monthlyTopUp: "Versement supplémentaire mensuel",
+      topUpAmount: "Montant du versement supplémentaire",
+      topUpFrequency: "Fréquence du versement supplémentaire",
       loanRecycleFreedPayment:
         "Garder ce paiement dans le bassin de remboursement lorsque le prêt est remboursé",
       rolloverEnabled:
@@ -904,7 +905,7 @@ export const fr: Messages = {
       applyTo: "Appliquer à",
       pensionName: "Nom de la rente",
       pensionStartAge: "Âge de début",
-      annualBenefit: "Prestation de retraite",
+      benefitAmount: "Prestation de retraite",
       pensionUnit: "Unité du montant de la prestation",
       bridge: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation à l'IPC (%)",
@@ -990,14 +991,25 @@ export const fr: Messages = {
         "FRV utilise votre juridiction de FRV et votre pourcentage de déblocage du CRI. REER traite le solde comme un REER non immobilisé jusqu'à l'âge de conversion du REER.",
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
-      monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
-      paymentFrequency: (monthlyEquivalent: string, payments: number) =>
-        `${payments} paiements par an ; ${monthlyEquivalent} par mois.`,
-      contributionFrequency: (
+      topUpAmount: "Paiement supplémentaire ajouté au bassin de remboursement.",
+      paymentFrequency: (
         monthlyEquivalent: string,
+        annualTotal: string,
         payments: number,
       ) =>
-        `${payments} cotisations par an ; ${monthlyEquivalent} par mois.`,
+        `${payments} paiements par an ; ${monthlyEquivalent} par mois ; ${annualTotal} par année.`,
+      contributionFrequency: (
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `${payments} cotisations par an ; ${monthlyEquivalent} par mois ; ${annualTotal} par année.`,
+      topUpFrequency: (
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `${payments} versements par an ; ${monthlyEquivalent} par mois ; ${annualTotal} par année.`,
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
@@ -1614,7 +1626,8 @@ export const fr: Messages = {
       oasUnit: "Unité du montant SV",
       oasStartAge: "Âge de début de la SV",
       debtStrategy: "Stratégie de dette",
-      monthlyTopUp: "Versement supplémentaire mensuel",
+      topUpAmount: "Montant du versement supplémentaire",
+      topUpFrequency: "Fréquence du versement supplémentaire",
       rolloverTarget: "Cible de réaffectation",
       rolloverVehicle: "Véhicule de réaffectation",
       currency: "Devise",
@@ -1656,7 +1669,7 @@ export const fr: Messages = {
     pension: {
       name: "Nom de la rente",
       startAge: "Âge de début de la rente",
-      annualBenefit: "Prestation de retraite",
+      benefitAmount: "Prestation de retraite",
       pensionUnit: "Unité du montant de la prestation",
       bridgeTo65: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation",

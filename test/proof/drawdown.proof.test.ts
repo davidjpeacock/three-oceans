@@ -44,6 +44,7 @@ function oneYear(
       ? { lifJurisdiction: overrides.lifJurisdiction }
       : {}),
     desiredAfterTaxIncome: target,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0,
     accounts: [
       account("a_1", type, {
@@ -222,6 +223,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
       planStartAge: 50,
       planEndAge: 100,
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_1", "RRIF", {
@@ -266,6 +268,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
       planStartAge: 65,
       planEndAge: 80,
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_1", "RRIF", {
@@ -311,6 +314,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
         planEndAge: 100,
         lifJurisdiction: jurisdiction,
         desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
         accounts: [
           account("a_1", "LIF", {
@@ -359,6 +363,7 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
         planEndAge: age,
         lifJurisdiction: "ON",
         desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
         inflationRate: 0,
         accounts: [
           account("a_1", "LIF", {
@@ -408,6 +413,7 @@ describe("drawdown proof: conversion timing", () => {
       planEndAge: 67,
       rrspConversionAge: 66,
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_1", "RRSP", {
@@ -454,8 +460,9 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
       planStartAge: 65,
       planEndAge: 65,
       desiredAfterTaxIncome: 120_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
-      oas: { baseAt65: 20_000, startAge: 65 },
+      oas: { baseAt65: 20_000, unit: "Annual" as const, startAge: 65 },
       accounts: [
         account("a_1", "RRIF", {
           startBalance: 500_000,
@@ -539,9 +546,10 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
       liraConversionAge: 65,
       liraUnlockPercent: 0.5,
       desiredAfterTaxIncome: 90_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0.02,
-      cpp: { baseAt65: 1_200, startAge: 65 },
-      oas: { baseAt65: 700, startAge: 65 },
+      cpp: { baseAt65: 1_200, unit: "Annual" as const, startAge: 65 },
+      oas: { baseAt65: 700, unit: "Annual" as const, startAge: 65 },
       accounts: [
         account("a_rrsp", "RRSP", { startBalance: 300_000 }),
         account("a_rrif", "RRIF", { startBalance: 200_000 }),
@@ -552,7 +560,8 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
       pensions: [
         pension("p_1", {
           startAge: 60,
-          annualBenefit: 24_000,
+          benefitAmount: 24_000,
+          benefitUnit: "Annual",
           bridgeTo65: 6_000,
           indexingShare: 0.5,
         }),
@@ -642,6 +651,7 @@ describe("drawdown proof: cash-flow and tax conservation", () => {
       liraConversionAge: 65,
       liraUnlockPercent: 0.5,
       desiredAfterTaxIncome: 80_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_rrsp", "RRSP", { startBalance: 200_000, annualReturn: 0.04 }),
@@ -714,6 +724,7 @@ describe("drawdown proof: LIRA split", () => {
       liraUnlockPercent: 0.5,
       lifJurisdiction: "ON",
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_1", "LIRA", {
@@ -752,6 +763,7 @@ describe("drawdown proof: DC pension", () => {
       planStartAge: 65,
       planEndAge: 67,
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_dc", "DC", {
@@ -784,6 +796,7 @@ describe("drawdown proof: DC pension", () => {
       liraUnlockPercent: 0.5,
       lifJurisdiction: "ON",
       desiredAfterTaxIncome: 0,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_dc", "DC", {
@@ -836,11 +849,13 @@ describe("drawdown proof: one-off retirement expenses", () => {
     ];
     const base = baseScenario({
       desiredAfterTaxIncome: 40_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts,
     });
     const withExpense = baseScenario({
       desiredAfterTaxIncome: 40_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts,
       oneOffExpenses: [

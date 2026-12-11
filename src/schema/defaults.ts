@@ -8,6 +8,7 @@ export const DEFAULT_ASSUMPTIONS = {
   inflationRate: 0.021,
   horizon: { length: 25, unit: "Years" },
   desiredAfterTaxIncome: 0,
+  desiredIncomeUnit: "Annual",
 } as const;
 
 export const DEFAULT_PERSON = {
@@ -17,14 +18,15 @@ export const DEFAULT_PERSON = {
   rrspConversionAge: 71,
   liraConversionAge: 71,
   liraUnlockPercent: 0,
-  cpp: { baseAt65: 0, startAge: 65 },
-  oas: { baseAt65: 0, startAge: 65 },
+  cpp: { baseAt65: 0, unit: "Annual", startAge: 65 },
+  oas: { baseAt65: 0, unit: "Annual", startAge: 65 },
 } as const;
 
 export const EMPTY_DEBTS = {
   loans: [],
   strategy: "Avalanche",
-  monthlyTopUp: 0,
+  topUpAmount: 0,
+  topUpFrequency: "Monthly",
   rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
   lumpSums: [],
 } as const;

@@ -19,7 +19,7 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
   };
 }
 
-function scenario(loans: Loan[], monthlyTopUp = 0): Scenario {
+function scenario(loans: Loan[], topUpAmount = 0): Scenario {
   const base = createEmptyScenario({
     updatedAt: "2026-12-03T15:04:05-05:00",
     birthDate: "1970-06-15",
@@ -31,7 +31,8 @@ function scenario(loans: Loan[], monthlyTopUp = 0): Scenario {
     debts: {
       ...base.debts,
       loans,
-      monthlyTopUp,
+      topUpAmount,
+      topUpFrequency: "Monthly",
       rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
     },
   };

@@ -68,6 +68,7 @@ function scenario(options: {
       ...base.assumptions,
       horizon: { length: 25, unit: "Years" },
       desiredAfterTaxIncome: options.desiredAfterTaxIncome ?? 0,
+      desiredIncomeUnit: "Annual",
     },
     accounts: options.accounts ?? [account("a_1", 100000)],
     events: options.events ?? [],
@@ -100,7 +101,6 @@ function modelFiles(dir: string): string[] {
     return entry.name.endsWith(".ts") ? [path] : [];
   });
 }
-
 
 describe("dated one-off amounts", () => {
   it("applies an event in its containing month regardless of the day", () => {

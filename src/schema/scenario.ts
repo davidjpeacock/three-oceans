@@ -2,8 +2,10 @@ import { liraUnlockCapFor } from "../model/tax-config";
 import { isValidLocalDate, turnedAgeForYear } from "../model/dates";
 import { parseLocalDate } from "../model/parse";
 import {
+  INCOME_UNITS,
   PAYMENT_FREQUENCIES,
   SALARY_FREQUENCIES,
+  annualSalaryFromPeriod,
 } from "../model/payments";
 import { z } from "zod";
 
@@ -26,6 +28,7 @@ export type ContributionBasis = (typeof CONTRIBUTION_BASES)[number];
 
 const paymentFrequencySchema = z.enum(PAYMENT_FREQUENCIES);
 const salaryFrequencySchema = z.enum(SALARY_FREQUENCIES);
+const incomeUnitSchema = z.enum(INCOME_UNITS);
 
 export const PROVINCE_CODES = [
   "AB",
@@ -94,6 +97,7 @@ const settingsSchema = z
 const governmentBenefitSchema = z
   .object({
     baseAt65: z.number().nonnegative(),
+    unit: incomeUnitSchema.default("Annual"),
     startAge: z.number().int().min(55).max(75),
   })
   .strict();
@@ -151,6 +155,7 @@ const assumptionsSchema = z
     inflationRate: z.number().min(-0.5).max(0.5),
     horizon: horizonSchema,
     desiredAfterTaxIncome: z.number().nonnegative(),
+    desiredIncomeUnit: incomeUnitSchema.default("Annual"),
   })
   .strict();
 
@@ -280,7 +285,8 @@ const debtsSchema = z
   .object({
     loans: z.array(loanSchema),
     strategy: z.enum(["Avalanche", "Snowball"]),
-    monthlyTopUp: z.number().nonnegative(),
+    topUpAmount: z.number().nonnegative(),
+    topUpFrequency: paymentFrequencySchema.default("Monthly"),
     rollover: rolloverSchema,
     lumpSums: z.array(debtLumpSumSchema),
   })
@@ -294,7 +300,8 @@ const pensionSchema = z
     owner: idSchema,
     name: z.string().min(1),
     startAge: z.number().int().min(50).max(75),
-    annualBenefit: z.number().nonnegative(),
+    benefitAmount: z.number().nonnegative(),
+    benefitUnit: incomeUnitSchema.default("Annual"),
     bridgeTo65: z.number().nonnegative(),
     indexingShare: z.number().min(0).max(1),
     survivorPercent: z.number().min(0).max(1),
@@ -925,7 +932,10 @@ export function validateScenario(input: unknown): ValidationResult {
   const dcErrors: ValidationProblem[] = [];
   parsed.data.accounts.forEach((account, index) => {
     if (account.type !== "DC") return;
-    const earnings = account.pensionableEarnings ?? 0;
+    const earnings = annualSalaryFromPeriod(
+      account.pensionableEarnings ?? 0,
+      account.salaryFrequency,
+    );
     if (earnings > 0) return;
     const needsEarnings =
       (account.contributionBasis === "Percent" &&
