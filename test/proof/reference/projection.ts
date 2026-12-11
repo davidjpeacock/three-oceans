@@ -30,30 +30,6 @@ export type ReferenceLump = {
   readonly amount: number;
 };
 
-/**
- * Independent recurrence for a single account. It is used for small exhaustive
- * spaces where the closed form does not apply because a flow can hit the zero
- * floor.
- */
-export function referenceProjectionBalance(
-  initialBalance: number,
-  contributionAmount: number,
-  annualReturn: number,
-  months: number,
-  lumps: readonly ReferenceLump[] = [],
-): number {
-  const rate = monthlyRate(annualReturn);
-  let balance = initialBalance;
-  for (let month = 1; month <= months; month += 1) {
-    const lump = lumps
-      .filter((entry) => entry.month === month)
-      .reduce((sum, entry) => sum + entry.amount, 0);
-    const base = Math.max(0, balance + contributionAmount + lump);
-    balance = base + base * rate;
-  }
-  return balance;
-}
-
 export function referenceProjectionSeries(
   initialBalance: number,
   contributionAmount: number,

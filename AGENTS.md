@@ -14,7 +14,7 @@ change crosses them.
 ```
 src/
   model/    pure engine: projection, drawdown, debt, tax, timeline, columns
-  schema/   Zod scenario, defaults, samples, migrate(), tax-config re-export
+  schema/   Zod scenario, defaults, samples, migrate()
   io/       JSON import/export, autosave envelope, print
   ui/       shell, footer, form, gallery, results, timeline, charts
   ui/i18n/  message catalogues, locale provider, column labels, problems

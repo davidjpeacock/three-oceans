@@ -47,14 +47,6 @@ export function monthlyPaymentEquivalent(
   return amount * (PAYMENTS_PER_YEAR[frequency] / 12);
 }
 
-/** Annual value of an amount entered per scheduled payment. */
-export function annualPaymentTotal(
-  amount: number,
-  frequency: PaymentFrequency,
-): number {
-  return amount * PAYMENTS_PER_YEAR[frequency];
-}
-
 /** Per-period value of an annual salary, for display and entry. */
 export function salaryPerPeriod(
   annualSalary: number,

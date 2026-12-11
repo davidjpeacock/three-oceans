@@ -14,11 +14,6 @@ import { SiteFooter } from "./SiteFooter";
 import { useMediaQuery } from "./useMediaQuery";
 import styles from "./AppShell.module.css";
 
-export type AppNavItem = {
-  readonly href: string;
-  readonly label: string;
-};
-
 type AppShellProps = {
   readonly primaryNav?: ReactNode;
   readonly badge?: ReactNode;
