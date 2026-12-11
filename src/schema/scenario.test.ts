@@ -64,6 +64,20 @@ describe("scenario schema", () => {
     });
   });
 
+  it("prefills the 2026 benefit maximums on a new scenario", () => {
+    const entry = person(baseScenario());
+    expect(entry.cpp).toMatchObject({
+      baseAt65: 18091.8,
+      unit: "Annual",
+      startAge: 65,
+    });
+    expect(entry.oas).toMatchObject({
+      baseAt65: 9150,
+      unit: "Annual",
+      startAge: 65,
+    });
+  });
+
   it("preserves an optional plan name and tagline", () => {
     const scenario = scenarioSchema.parse({
       ...baseScenario(),
@@ -655,6 +669,27 @@ describe("validation", () => {
     expect(result.errors.length).toBeGreaterThan(0);
     expect(result.errors[0]).toHaveProperty("path");
     expect(result.errors[0]).toHaveProperty("message");
+  });
+
+  it("limits CPP/QPP start ages to 60-70 and OAS to 65-70", () => {
+    const withAges = (cppAge: number, oasAge: number): Scenario => {
+      const scenario = baseScenario();
+      const entry = person(scenario);
+      entry.cpp.startAge = cppAge;
+      entry.oas.startAge = oasAge;
+      return scenario;
+    };
+
+    expect(() => scenarioSchema.parse(withAges(60, 65))).not.toThrow();
+    expect(() => scenarioSchema.parse(withAges(70, 70))).not.toThrow();
+    for (const [cppAge, oasAge] of [
+      [59, 65],
+      [71, 65],
+      [65, 64],
+      [65, 71],
+    ] as const) {
+      expect(() => scenarioSchema.parse(withAges(cppAge, oasAge))).toThrow();
+    }
   });
 
   it("applies the LIRA unlock percentage to a locked DC account", () => {
@@ -1306,6 +1341,18 @@ describe("migration chain", () => {
     expect(scenario.accounts[1]).not.toHaveProperty("contributor");
     expect(scenario.pensions[0]?.owner).toBe("person_1");
     expect(scenario.pensions[0]?.survivorPercent).toBe(1);
+  });
+
+  it("rejects a version 6 plan with an out-of-range benefit start age", () => {
+    const legacy = legacyV6();
+    const assumptions = legacy["assumptions"] as Record<string, unknown>;
+    assumptions["oas"] = {
+      baseAt65: 9150,
+      unit: "Annual",
+      startAge: 72,
+    };
+
+    expect(() => migrate(legacy)).toThrow();
   });
 
   it("migrates version 2 by adding the empty home arrays", () => {

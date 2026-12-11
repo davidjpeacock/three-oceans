@@ -438,11 +438,52 @@ describe("ScenarioForm", () => {
 
     fireEvent.change(cppUnit, { target: { value: "Annual" } });
     expect(cpp).toHaveValue("12000");
-    expect(cppUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
+    expect(cppUnit).toHaveAccessibleDescription(/\$1,000.00 a month/i);
     expect(cppUnit).not.toHaveAccessibleDescription(/Rounded to cents/i);
 
     fireEvent.change(cppUnit, { target: { value: "Monthly" } });
     expect(cpp).toHaveValue("1000");
+  });
+
+  it("prefills the 2026 benefit maximums and links the look-up hints", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+
+    const cpp = screen.getByLabelText("CPP/QPP at 65");
+    const cppUnit = screen.getByLabelText("CPP/QPP amount unit");
+    const oas = screen.getByLabelText("OAS at 65");
+    const oasUnit = screen.getByLabelText("OAS amount unit");
+
+    expect(cpp).toHaveValue("18091.8");
+    expect(cppUnit).toHaveValue("Annual");
+    expect(cpp).toHaveAccessibleDescription(
+      /2026 maximum: \$18,091\.80 a year \(\$1,507\.65 a month\)/i,
+    );
+    expect(oas).toHaveValue("9150");
+    expect(oasUnit).toHaveValue("Annual");
+    expect(oas).toHaveAccessibleDescription(
+      /2026 maximum: \$9,150\.00 a year \(\$762\.50 a month\)/i,
+    );
+    expect(screen.getByLabelText("CPP/QPP start age")).toHaveAccessibleDescription(
+      /60–70/,
+    );
+    expect(screen.getByLabelText("OAS start age")).toHaveAccessibleDescription(
+      /65–70/,
+    );
+  });
+
+  it("shows a localized error for an out-of-range benefit start age", () => {
+    const draft = blankWithIdentity();
+    const person = draft.household.persons[0]!;
+    person.cppStartAge = "59";
+    renderWithI18n(<Harness initial={draft} />);
+
+    const cppAge = screen.getByLabelText("CPP/QPP start age");
+    fireEvent.blur(cppAge);
+
+    expect(cppAge).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getAllByText("CPP/QPP start age: must be at least 60.").length,
+    ).toBeGreaterThan(0);
   });
 
   it("converts the target and pension amounts between entry units", () => {

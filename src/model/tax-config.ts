@@ -268,6 +268,29 @@ export const GIS_2026 = {
   },
 } as const;
 
+/**
+ * Maximum CPP/QPP retirement pension at 65 for benefits beginning January
+ * 2026. Retraite Québec published the same 2026 maximum for the QPP. Monthly is
+ * the published amount; the annual figure is twelve months. Source: Canada.ca,
+ * Canada Pension Plan payment amounts.
+ */
+export const CPP_QPP_MAX_2026 = {
+  year: 2026,
+  monthly: 1507.65,
+  annual: 18091.8,
+} as const;
+
+/**
+ * Maximum OAS pension at 65–74 for October–December 2026, the quarter already
+ * used by GIS_2026. The model adds the 10% age-75 increase itself, so the 75+
+ * amount is not stored. Source: Canada.ca, Old Age Security payment amounts.
+ */
+export const OAS_MAX_2026 = {
+  year: 2026,
+  monthly: 762.5,
+  annual: 9150,
+} as const;
+
 export const CRA_MINIMUM_TABLE_VERSION = "2026";
 
 export const CRA_MINIMUM_TABLE_2026: Readonly<Record<number, number>> = {

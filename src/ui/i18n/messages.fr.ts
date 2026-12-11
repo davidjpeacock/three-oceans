@@ -548,7 +548,7 @@ export const fr: Messages = {
     sampleScenarios: "Scénarios d'exemple",
     tryStartingPoint: "Essayez un point de départ",
     samplesIntro:
-      "Ce sont des exemples synthétiques. L'exemple pour un couple utilise deux personnes ; les autres sont pour une seule personne. Ils montrent différents mélanges d'épargne enregistrée, de dettes, de rentes et de régimes immobilisés.",
+      "Ce sont des exemples synthétiques. L'exemple pour un couple utilise deux personnes ; les autres sont pour une seule personne. Ils montrent différents mélanges d'épargne enregistrée, de dettes, de rentes et de régimes immobilisés. Un nouveau plan commence avec les maximums de 2026 pour le RPC/RRQ et la SV ; les exemples utilisent des montants explicites.",
     fromScratch: "À partir de zéro",
     buildYourOwn: "Bâtissez votre propre plan",
     emptyIntro:
@@ -774,7 +774,7 @@ export const fr: Messages = {
       assumptions: {
         title: "Hypothèses",
         description:
-          "L'inflation, la durée de projection et le revenu après impôt visé. Le scénario conserve les montants annuels; le formulaire peut les afficher par mois ou par année.",
+          "L'inflation, la durée de projection, le RPC/RRQ et la SV, et le revenu après impôt visé. Les prestations et la cible conservent le montant et l'unité saisis; le modèle calcule la valeur annuelle.",
         summary: (inflation: string, target: string) =>
           `${inflation} % d'inflation · cible ${target} par année`,
       },
@@ -978,10 +978,19 @@ export const fr: Messages = {
       salaryFrequency:
         "Fréquence de paie. Le modèle conserve le salaire annuel et affiche l'équivalent par paie.",
       incomeUnit:
-        "Le modèle conserve la valeur annuelle; changez l'unité pour saisir le montant mensuel ou annuel que vous connaissez.",
+        "Le modèle conserve le montant et l'unité saisis et calcule la valeur annuelle. L'unité annuelle est la valeur par défaut des prestations.",
       incomeMonthly:
-        "Le RPC/RRQ et la SV sont payés mensuellement. L'option annuelle est seulement une commodité de saisie.",
+        "Le RPC/RRQ et la SV sont payés mensuellement. Saisissez le montant annuel que vous avez vérifié; passez au mensuel si c'est ainsi que vous le connaissez.",
+      cppMaximum: (annual: string, monthly: string) =>
+        `Maximum de 2026 : ${annual} par année (${monthly} par mois). La plupart des gens reçoivent moins; remplacez ce montant par votre estimation de Service Canada ou de Retraite Québec.`,
+      oasMaximum: (annual: string, monthly: string) =>
+        `Maximum de 2026 : ${annual} par année (${monthly} par mois) pour 40 ans de résidence au Canada. La plupart des gens reçoivent moins; remplacez ce montant par votre estimation de Service Canada.`,
+      cppStartAge:
+        "60 à 70. Le modèle applique l'ajustement pour un début anticipé ou reporté.",
+      oasStartAge:
+        "65 à 70. Le modèle applique l'ajustement pour un début reporté.",
       annualEquivalent: (amount: string) => `= ${amount} par année.`,
+      monthlyEquivalent: (amount: string) => `= ${amount} par mois.`,
       roundedAnnual: (previous: string, current: string) =>
         `Arrondi au cent près : ${current} par année (auparavant ${previous}).`,
       roundedMonthly: (previous: string, current: string) =>

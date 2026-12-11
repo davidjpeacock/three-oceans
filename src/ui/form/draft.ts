@@ -26,6 +26,7 @@ import {
 } from "../../model/contributions";
 import { householdProvince } from "../../model/household";
 import { entersDrawdown } from "../../model/inclusion";
+import { CPP_QPP_MAX_2026, OAS_MAX_2026 } from "../../model/tax-config";
 import {
   amortizationMonths,
   amortizedPaymentAmount,
@@ -381,10 +382,10 @@ const personDraftSchema = z
     liraUnlockPercent: text,
     cppBaseAt65: text,
     cppStartAge: text,
-    cppUnit: z.enum(INCOME_UNITS).default("Monthly"),
+    cppUnit: z.enum(INCOME_UNITS).default("Annual"),
     oasBaseAt65: text,
     oasStartAge: text,
-    oasUnit: z.enum(INCOME_UNITS).default("Monthly"),
+    oasUnit: z.enum(INCOME_UNITS).default("Annual"),
   })
   .strict();
 
@@ -1309,22 +1310,29 @@ function dedupeErrorsByPath(
 }
 
 function friendlyIssueMessage(
-  issue: { readonly code: string; readonly message: string },
+  problem: ValidationProblem,
   draft: PlanDraft,
-  path: string,
   messages: Messages,
 ): string {
-  const label = fieldLabel(path, draft, messages);
-  if (issue.code === "invalid_type") {
-    return `${label}: ${messages.validation.invalidType}`;
+  const label = fieldLabel(problem.path, draft, messages);
+  const copy = messages.validation;
+  if (problem.code === "invalidType") {
+    return `${label}: ${copy.invalidType}`;
   }
-  if (issue.code === "invalid_value") {
-    return `${label}: ${messages.validation.invalidValue}`;
+  if (problem.code === "invalidValue") {
+    return `${label}: ${copy.invalidValue}`;
   }
-  if (issue.code === "too_small" || issue.code === "too_big") {
-    return `${label}: ${issue.message}`;
+  if (problem.code === "tooSmall") {
+    return `${label}: ${copy.problems.tooSmall(
+      String(problem.params?.["minimum"] ?? ""),
+    )}`;
   }
-  return issue.message;
+  if (problem.code === "tooBig") {
+    return `${label}: ${copy.problems.tooBig(
+      String(problem.params?.["maximum"] ?? ""),
+    )}`;
+  }
+  return problem.message;
 }
 
 /**
@@ -1344,12 +1352,7 @@ export function evaluateDraft(
       const problem = zodProblem(issue);
       return {
         ...problem,
-        message: friendlyIssueMessage(
-          issue,
-          draft,
-          problem.path,
-          messages,
-        ),
+        message: friendlyIssueMessage(problem, draft, messages),
       };
     });
 
@@ -1673,8 +1676,10 @@ const PERSON_FIELD_KEYS: Readonly<
   liraUnlockPercent: "liraUnlockPercent",
   "cpp.baseAt65": "cppAt65",
   "cpp.startAge": "cppStartAge",
+  "cpp.unit": "cppUnit",
   "oas.baseAt65": "oasAt65",
   "oas.startAge": "oasStartAge",
+  "oas.unit": "oasUnit",
   cppUnit: "cppUnit",
   oasUnit: "oasUnit",
 };
@@ -1802,8 +1807,25 @@ export function fieldLabel(
   return path || copy.plan;
 }
 
+const BENEFIT_FIELD_ALIASES: Readonly<Record<string, string>> = {
+  baseAt65: "BaseAt65",
+  startAge: "StartAge",
+  unit: "Unit",
+};
+
+/**
+ * The schema nests benefits under `cpp.`/`oas.`, while the draft keeps them
+ * flat (`cppBaseAt65`). Map the nested error path to the input id so the error
+ * summary and the inline field point at the same element.
+ */
 export function fieldId(path: string): string {
-  return `field-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const benefit = /^(household\.persons\.\d+)\.(cpp|oas)\.(baseAt65|startAge|unit)$/.exec(
+    path,
+  );
+  const normalized = benefit
+    ? `${benefit[1]}.${benefit[2]}${BENEFIT_FIELD_ALIASES[benefit[3]!]}`
+    : path;
+  return `field-${normalized.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
 export type FormSectionId =
@@ -1853,12 +1875,12 @@ export function newPersonDraft(id: string): PersonDraft {
     rrspConversionAge: "71",
     liraConversionAge: "71",
     liraUnlockPercent: "0",
-    cppBaseAt65: "0",
+    cppBaseAt65: moneyText(CPP_QPP_MAX_2026.annual),
     cppStartAge: "65",
-    cppUnit: "Monthly",
-    oasBaseAt65: "0",
+    cppUnit: "Annual",
+    oasBaseAt65: moneyText(OAS_MAX_2026.annual),
     oasStartAge: "65",
-    oasUnit: "Monthly",
+    oasUnit: "Annual",
   };
 }
 

@@ -270,6 +270,38 @@ describe("form draft evaluation", () => {
     expect(evaluation.scenario).toBeNull();
   });
 
+  it("prefills the 2026 benefit maximums in annual units", () => {
+    const draft = createBlankDraft(NOW);
+    const person = draft.household.persons[0]!;
+
+    expect(person.cppBaseAt65).toBe("18091.8");
+    expect(person.cppUnit).toBe("Annual");
+    expect(person.oasBaseAt65).toBe("9150");
+    expect(person.oasUnit).toBe("Annual");
+  });
+
+  it("rejects out-of-range benefit start ages with a localized message", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    const person = draft.household.persons[0]!;
+    person.cppStartAge = "59";
+    person.oasStartAge = "71";
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: "household.persons.0.cpp.startAge",
+          message: "CPP/QPP start age: must be at least 60.",
+        }),
+        expect.objectContaining({
+          path: "household.persons.0.oas.startAge",
+          message: "OAS start age: must be at most 70.",
+        }),
+      ]),
+    );
+    expect(evaluation.scenario).toBeNull();
+  });
+
   it("requires an explicit account type", () => {
     const draft = createBlankDraft(NOW);
     setIdentity(draft);

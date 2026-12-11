@@ -1,3 +1,4 @@
+import { CPP_QPP_MAX_2026, OAS_MAX_2026 } from "../model/tax-config";
 import type { ProvinceCode, Scenario } from "./scenario";
 
 export const DEFAULT_SETTINGS = {
@@ -18,8 +19,12 @@ export const DEFAULT_PERSON = {
   rrspConversionAge: 71,
   liraConversionAge: 71,
   liraUnlockPercent: 0,
-  cpp: { baseAt65: 0, unit: "Annual", startAge: 65 },
-  oas: { baseAt65: 0, unit: "Annual", startAge: 65 },
+  cpp: {
+    baseAt65: CPP_QPP_MAX_2026.annual,
+    unit: "Annual",
+    startAge: 65,
+  },
+  oas: { baseAt65: OAS_MAX_2026.annual, unit: "Annual", startAge: 65 },
 } as const;
 
 export const EMPTY_DEBTS = {

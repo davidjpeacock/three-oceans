@@ -128,7 +128,16 @@ timezone.
   after-tax income store the amount the user entered plus its unit. The model
   derives the annual value in `model/income.ts`; no annual value is stored.
   CPP and OAS are monthly benefits, so they only offer a monthly or annual
-  entry unit. DB pension and target entry follow the same rule.
+  entry unit; annual is the default for a new plan. DB pension and target
+  entry follow the same rule.
+- **Benefit maximums:** `CPP_QPP_MAX_2026` ($1,507.65 a month, $18,091.80 a
+  year for benefits beginning January 2026; the QPP published the same 2026
+  maximum) and `OAS_MAX_2026` ($762.50 a month, $9,150.00 a year for
+  October–December 2026 at 65–74) are reference amounts. A new plan prefills
+  them at 65; they are not personal estimates. The model still applies the
+  start-age adjustment, indexing, and the OAS age-75 increase. The constants
+  live with the tax-year data; nothing is fetched. Source: Canada.ca CPP and
+  OAS payment amounts.
 - **DC contributions:** a DC pension account resolves its employee and employer
   contributions from one account-level basis. `Dollars` uses
   `contributionAmount` and `employerContributionAmount` as per-payment amounts
@@ -543,6 +552,8 @@ income or the OAS clawback.
   `planEndAge` is 55–110; the plan start must be before the plan end. A retiree
   already past `planEndAge` still needs a separate review rather than a silent
   clamp.
+- CPP/QPP start ages are 60–70 and OAS start ages are 65–70. A value outside
+  the range is a validation problem, including on import, and is never clamped.
 - The schema persists inputs only. Results are always recomputed.
 
 ## 7. Scope and known simplifications
