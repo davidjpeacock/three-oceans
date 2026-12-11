@@ -532,6 +532,10 @@ test("keeps the drawdown print grid inside Letter and A4 widths", async ({
     await expect(
       table.getByRole("columnheader", { name: "Debt remaining" }),
       format,
+    ).toHaveCount(0);
+    await expect(
+      table.getByRole("columnheader", { name: "Cumulative debt interest" }),
+      format,
     ).toBeVisible();
     await expect(
       table.getByRole("columnheader", { name: "CPP/QPP" }),

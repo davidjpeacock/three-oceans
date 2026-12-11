@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { SAMPLE_SCENARIO, SAMPLE_SCENARIOS } from "../../schema/samples";
 import { renderWithI18n } from "../i18n/test-support";
 import { buildScenarioView } from "../results/buildView";
 import { TimelineCards } from "./TimelineCards";
@@ -91,5 +91,50 @@ describe("TimelineCards", () => {
     expect(screen.getAllByText(/Accounts, flows, tax, and debt for/)).toHaveLength(
       2,
     );
+  });
+
+  it("marks the debt payoff and quiets later activity in the card detail", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "renter-car-loan",
+    );
+    if (!sample) throw new Error("Missing renter-car-loan sample");
+    const { container } = renderWithI18n(
+      <TimelineCards view={buildScenarioView(sample.scenario, TODAY)} />,
+    );
+
+    const milestoneCard = container.querySelector<HTMLElement>(
+      'article[aria-label="Pre-retirement 2029"]',
+    );
+    if (!milestoneCard) throw new Error("Missing 2029 pre-retirement card");
+    const milestoneButton = milestoneCard.querySelector<HTMLButtonElement>(
+      'button[aria-label="View accounts and debts for 2029"]',
+    );
+    if (!milestoneButton) throw new Error("Missing 2029 detail toggle");
+    fireEvent.click(milestoneButton);
+    const milestoneDetail = milestoneCard.querySelector<HTMLElement>(
+      '[role="region"][aria-label="Accounts and debts for 2029"]',
+    );
+    if (!milestoneDetail) throw new Error("Missing 2029 card detail");
+    expect(
+      milestoneDetail.querySelectorAll('[data-zero="milestone"]'),
+    ).toHaveLength(2);
+    expect(milestoneDetail.querySelectorAll('[data-zero="dash"]')).toHaveLength(
+      3,
+    );
+
+    const quietCard = container.querySelector<HTMLElement>(
+      'article[aria-label="Pre-retirement 2030"]',
+    );
+    if (!quietCard) throw new Error("Missing 2030 pre-retirement card");
+    const quietButton = quietCard.querySelector<HTMLButtonElement>(
+      'button[aria-label="View accounts and debts for 2030"]',
+    );
+    if (!quietButton) throw new Error("Missing 2030 detail toggle");
+    fireEvent.click(quietButton);
+    const quietDetail = quietCard.querySelector<HTMLElement>(
+      '[role="region"][aria-label="Accounts and debts for 2030"]',
+    );
+    if (!quietDetail) throw new Error("Missing 2030 card detail");
+    expect(quietDetail.querySelectorAll('[data-zero="dash"]')).toHaveLength(5);
   });
 });

@@ -1,6 +1,7 @@
+import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { SAMPLE_SCENARIO, SAMPLE_SCENARIOS } from "../../schema/samples";
 import { renderWithI18n } from "../i18n/test-support";
 import { buildScenarioView, columnsForView } from "../results/buildView";
 import { TimelineTable } from "./TimelineTable";
@@ -90,5 +91,64 @@ describe("TimelineTable", () => {
 
     const row = container.querySelector("tr[data-one-off-expense]");
     expect(row).not.toBeNull();
+  });
+
+  it("filters zero-only debt columns and marks the payoff transition", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "renter-car-loan",
+    );
+    if (!sample) throw new Error("Missing renter-car-loan sample");
+    const view = buildScenarioView(sample.scenario, TODAY);
+
+    const accumulation = renderWithI18n(
+      <TimelineTable
+        rows={view.accumulationYearRows}
+        columns={columnsForView(view, "accumulation", "desktop")}
+        caption="Pre-retirement"
+        ariaLabel="Pre-retirement"
+      />,
+    );
+    expect(
+      within(accumulation.container).getByRole("columnheader", {
+        name: "Car loan paid",
+      }),
+    ).toBeInTheDocument();
+
+    const accumulationRows = [
+      ...accumulation.container.querySelectorAll("tbody tr"),
+    ];
+    const milestoneRow = accumulationRows.find((row) =>
+      row.textContent?.includes("December 2029"),
+    );
+    if (!milestoneRow) throw new Error("Missing 2029 accumulation row");
+    expect(milestoneRow.querySelectorAll('[data-zero="milestone"]')).toHaveLength(
+      2,
+    );
+    expect(milestoneRow.querySelectorAll('[data-zero="dash"]')).toHaveLength(3);
+
+    const quietRow = accumulationRows.find((row) =>
+      row.textContent?.includes("December 2030"),
+    );
+    if (!quietRow) throw new Error("Missing 2030 accumulation row");
+    expect(quietRow.querySelectorAll('[data-zero="dash"]')).toHaveLength(5);
+
+    const drawdown = renderWithI18n(
+      <TimelineTable
+        rows={view.annualRows}
+        columns={columnsForView(view, "drawdown", "desktop")}
+        caption="Drawdown"
+        ariaLabel="Drawdown"
+      />,
+    );
+    expect(
+      within(drawdown.container).queryByRole("columnheader", {
+        name: "Car loan paid",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(drawdown.container).getByRole("columnheader", {
+        name: "Cumulative debt interest",
+      }),
+    ).toBeInTheDocument();
   });
 });

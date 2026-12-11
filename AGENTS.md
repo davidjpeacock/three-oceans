@@ -117,6 +117,12 @@ input or used to change behaviour.
   stable group keys, formats, sections, mobile priority, and chart type;
   `ui/i18n/columns.ts` owns the label text. Desktop tables, mobile cards, and
   print all read it. Do not hand-write a column list.
+- **Debt columns are section-filtered.** A debt column is kept only when its
+  section has nonzero debt activity: every monthly row for pre-retirement, the
+  annual rows for drawdown. Zero debt flow cells are muted dashes; the first
+  zero after a nonzero balance (per-loan ending balance or remaining debt) stays
+  `$0` as the payoff milestone. This is a display rule in `columnsForView()` and
+  `debtColumnDisplay.ts`, not a registry change.
 - **A one-person plan is an individual.** The form and results say “You”, not
   “household”. Partner language, owner selectors, pension splitting, survivor
   settings, and per-person columns appear only after the user adds a second

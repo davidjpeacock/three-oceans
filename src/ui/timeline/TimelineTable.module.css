@@ -115,6 +115,11 @@
   font-size: 0.74rem;
 }
 
+/* Debt activity cells with no value in this period recede without disappearing. */
+.table td[data-zero="dash"] {
+  color: var(--muted);
+}
+
 .stickyColumn {
   position: sticky;
   left: 0;

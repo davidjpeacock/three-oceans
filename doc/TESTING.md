@@ -241,7 +241,16 @@ Component tests live beside the UI:
 - `src/ui/form/PlanStatus.test.tsx` covers naming the next field;
 - `src/ui/results/cover.test.ts` covers the mobile headline selection;
 - `src/ui/timeline/TimelineCards.test.tsx` covers collapsed and expanded card
-  detail, independent cards, and the exclusion of summary duplicates;
+  detail, independent cards, the exclusion of summary duplicates, and the debt
+  payoff milestone and later quiet dashes;
+- `src/ui/results/buildView.test.ts` covers section-level debt-column visibility
+  for zero-only, mixed, monthly-only, and minimums-only sections;
+- `src/ui/timeline/debtColumnDisplay.test.ts` covers flow dashes, balance payoff
+  milestones, cumulative interest, and non-debt zeros;
+- `src/ui/timeline/TimelineTable.test.tsx` covers the rendered desktop debt
+  filter and milestone/dash cells;
+- `src/ui/timeline/TimelinePrintGrid.test.tsx` covers the printed debt filter
+  and milestone/dash cells;
 - `test/unit/version.test.ts` covers the single-source version check and the
   synchronized lockfile, engine constant, and disclaimer;
 - `test/unit/legal.test.ts` covers the legal Markdown renderer, HTML escaping,
@@ -260,6 +269,9 @@ they cover.
 - the brand tagline at every width in both locales and the progressive results
   eyebrow;
 - the debt-only sample with its debt-focused summary and payoff panel;
+- the timeline debt filter: a pre-retirement payoff hides zero-only retirement
+  columns, keeps the accumulation columns, and marks the payoff with a milestone
+  before quiet dashes;
 - the unified results view and the gallery sample chooser;
 - building a scenario from empty through the form;
 - header navigation between results and the editor, including browser history;

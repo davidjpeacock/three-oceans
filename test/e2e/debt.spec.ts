@@ -217,3 +217,47 @@ test("keeps the printed payoff metrics row filled", async ({ page }) => {
     expect(geometry.lastRight, format).toBeLessThanOrEqual(geometry.right + 1);
   }
 });
+
+test("hides zero-only debt columns and quiets zero activity in the timeline", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Plans/ }).click();
+  await page
+    .getByRole("button", { name: /Single renter with a car loan/ })
+    .click();
+
+  const drawdown = page.getByRole("region", {
+    name: "Annual retirement drawdown timeline",
+  });
+  await expect(
+    drawdown.getByRole("columnheader", { name: "Car loan paid" }),
+  ).toHaveCount(0);
+  await expect(
+    drawdown.getByRole("columnheader", { name: "Debt remaining" }),
+  ).toHaveCount(0);
+  await expect(
+    drawdown.getByRole("columnheader", { name: "Cumulative debt interest" }),
+  ).toBeVisible();
+
+  const accumulation = page.getByRole("region", {
+    name: "Annual pre-retirement timeline",
+  });
+  await expect(
+    accumulation.getByRole("columnheader", { name: "Car loan paid" }),
+  ).toBeVisible();
+
+  const milestoneRow = accumulation
+    .locator("tbody tr")
+    .filter({ hasText: "December 2029" });
+  await expect(milestoneRow.locator('[data-zero="milestone"]')).toHaveCount(2);
+  await expect(milestoneRow.locator('[data-zero="dash"]')).toHaveCount(3);
+
+  const quietRow = accumulation
+    .locator("tbody tr")
+    .filter({ hasText: "December 2030" });
+  await expect(quietRow.locator('[data-zero="dash"]')).toHaveCount(5);
+  await expect(
+    quietRow.locator('[data-zero="dash"]').first(),
+  ).toHaveAccessibleName("$0");
+});

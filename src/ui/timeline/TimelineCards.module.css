@@ -241,6 +241,11 @@
   overflow-wrap: anywhere;
 }
 
+.metric dd[data-zero="dash"],
+.detailRow dd[data-zero="dash"] {
+  color: var(--muted);
+}
+
 @media (min-width: 600px) {
   .detailList {
     grid-template-columns: repeat(3, minmax(0, 1fr));

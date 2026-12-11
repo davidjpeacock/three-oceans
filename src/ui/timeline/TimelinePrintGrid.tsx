@@ -3,6 +3,8 @@ import type { MobilePeriod, ScenarioView } from "../results/buildView";
 import { columnsForView, mobilePeriods } from "../results/buildView";
 import { columnLabel } from "../i18n/columns";
 import { useFormatters, useMessages } from "../i18n/context";
+import { ColumnCellValue } from "./ColumnCellValue";
+import { buildDebtMilestones, displayColumnValue } from "./debtColumnDisplay";
 import styles from "./TimelinePrintGrid.module.css";
 
 function PrintTable({
@@ -24,6 +26,7 @@ function PrintTable({
   const oneOffPeriods = periods.filter(
     (period) => (period.oneOffExpenses?.length ?? 0) > 0,
   );
+  const milestones = buildDebtMilestones(columns, periods);
 
   return (
     <section className={styles.block}>
@@ -49,27 +52,37 @@ function PrintTable({
                 (period.oneOffExpenses?.length ?? 0) > 0 ? "true" : undefined
               }
             >
-              {columns.map((column, index) => (
-                <td key={column.id}>
-                  {format.value(period.values[column.id], column.format)}
-                  {period.shortfall !== undefined && index === 0 ? (
-                    <span className={styles.rowFlag}>
-                      <span aria-hidden="true"> †</span>
-                      <span className="visually-hidden">
-                        {" "}
-                        {messages.timelineCards.belowTarget(
-                          format.money(period.shortfall),
-                        )}
+              {columns.map((column, index) => {
+                const display = displayColumnValue(
+                  column,
+                  period.values[column.id],
+                  format,
+                  milestones,
+                  period.key,
+                );
+                return (
+                  <td key={column.id} data-zero={display.zeroKind}>
+                    <ColumnCellValue display={display} />
+                    {period.shortfall !== undefined && index === 0 ? (
+                      <span className={styles.rowFlag}>
+                        <span aria-hidden="true"> †</span>
+                        <span className="visually-hidden">
+                          {" "}
+                          {messages.timelineCards.belowTarget(
+                            format.money(period.shortfall),
+                          )}
+                        </span>
                       </span>
-                    </span>
-                  ) : null}
-                  {(period.oneOffExpenses?.length ?? 0) > 0 && index === 0 ? (
-                    <span className={styles.rowFlag}>
-                      <span aria-hidden="true"> ‡</span>
-                    </span>
-                  ) : null}
-                </td>
-              ))}
+                    ) : null}
+                    {(period.oneOffExpenses?.length ?? 0) > 0 &&
+                    index === 0 ? (
+                      <span className={styles.rowFlag}>
+                        <span aria-hidden="true"> ‡</span>
+                      </span>
+                    ) : null}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

@@ -9,6 +9,8 @@ import {
   type ColumnMessages,
 } from "../i18n/columns";
 import { useFormatters, useMessages } from "../i18n/context";
+import { ColumnCellValue } from "./ColumnCellValue";
+import { buildDebtMilestones, displayColumnValue } from "./debtColumnDisplay";
 import styles from "./TimelineCards.module.css";
 
 const HEADER_COLUMNS = new Set(["timeline.period", "timeline.year", "timeline.age"]);
@@ -79,10 +81,12 @@ function PeriodCard({
   period,
   columns,
   detailPool,
+  milestones,
 }: {
   readonly period: MobilePeriod;
   readonly columns: readonly Column[];
   readonly detailPool: readonly Column[];
+  readonly milestones: ReadonlySet<string>;
 }) {
   const [open, setOpen] = useState(false);
   const messages = useMessages();
@@ -132,14 +136,23 @@ function PeriodCard({
       ) : null}
       {visible.length > 0 ? (
         <dl className={styles.metrics}>
-          {visible.map((column) => (
-            <div key={column.id} className={styles.metric}>
-              <dt>{columnLabel(column, columnMessages)}</dt>
-              <dd data-format={column.format}>
-                {format.value(period.values[column.id], column.format)}
-              </dd>
-            </div>
-          ))}
+          {visible.map((column) => {
+            const display = displayColumnValue(
+              column,
+              period.values[column.id],
+              format,
+              milestones,
+              period.key,
+            );
+            return (
+              <div key={column.id} className={styles.metric}>
+                <dt>{columnLabel(column, columnMessages)}</dt>
+                <dd data-format={column.format} data-zero={display.zeroKind}>
+                  <ColumnCellValue display={display} />
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       ) : null}
 
@@ -173,14 +186,26 @@ function PeriodCard({
                 <section key={group.key} className={styles.detailGroup}>
                   <h4 className={styles.detailHeading}>{group.label}</h4>
                   <dl className={styles.detailList}>
-                    {group.columns.map((column) => (
-                      <div key={column.id} className={styles.detailRow}>
-                        <dt>{columnLabel(column, columnMessages)}</dt>
-                        <dd data-format={column.format}>
-                          {format.value(period.values[column.id], column.format)}
-                        </dd>
-                      </div>
-                    ))}
+                    {group.columns.map((column) => {
+                      const display = displayColumnValue(
+                        column,
+                        period.values[column.id],
+                        format,
+                        milestones,
+                        period.key,
+                      );
+                      return (
+                        <div key={column.id} className={styles.detailRow}>
+                          <dt>{columnLabel(column, columnMessages)}</dt>
+                          <dd
+                            data-format={column.format}
+                            data-zero={display.zeroKind}
+                          >
+                            <ColumnCellValue display={display} />
+                          </dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 </section>
               ))}
@@ -214,6 +239,14 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
     drawdown,
     new Set(drawdownColumns.map((column) => column.id)),
   );
+  const accumulationMilestones = buildDebtMilestones(
+    [...accumulationColumns, ...accumulationDetail],
+    accumulation,
+  );
+  const drawdownMilestones = buildDebtMilestones(
+    [...drawdownColumns, ...drawdownDetail],
+    drawdown,
+  );
 
   if (periods.length === 0) return null;
 
@@ -233,6 +266,7 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
                 period={period}
                 columns={accumulationColumns}
                 detailPool={accumulationDetail}
+                milestones={accumulationMilestones}
               />
             ))}
           </div>
@@ -266,6 +300,7 @@ export function TimelineCards({ view }: { readonly view: ScenarioView }) {
                 period={period}
                 columns={drawdownColumns}
                 detailPool={drawdownDetail}
+                milestones={drawdownMilestones}
               />
             ))}
           </div>

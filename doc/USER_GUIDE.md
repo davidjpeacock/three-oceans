@@ -413,6 +413,15 @@ account-and-field name remains available to screen readers and in print. The
 home purchase panel does not use tables on mobile; its HBP schedule, FHSA
 withdrawals, and transfers become cards, while the desktop and printed views
 keep the tables.
+Debt columns appear in a timeline section only when that section has nonzero
+debt activity: the pre-retirement section reads every monthly row, and the
+retirement section reads the annual rows. A loan paid off before retirement
+therefore does not add zero-only payment, principal, interest, ending-balance,
+or remaining-debt columns to the retirement table; cumulative interest remains
+as the record of interest paid. Zero debt activity is shown as a muted dash,
+except that the first zero after a nonzero balance (a per-loan ending balance
+or remaining debt) keeps `$0` so the payoff point stays visible. The same rule
+applies to the mobile card detail and the printed grid.
 The mobile cards expand for the remaining detail, and the “During drawdown”
 tags make the HBP/drawdown overlap visible. Each chart has an **Expand** control
 (and a desktop chart click) that opens a larger chart dialog. Close it with the

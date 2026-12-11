@@ -14,6 +14,7 @@ import {
 } from "../../model/home";
 import { buildProjection } from "../../model/projection";
 import { validateDatedFlows } from "../../model/dated-flows";
+import { ZERO_TOLERANCE } from "../timeline/debtColumnDisplay";
 import {
   buildTimeline,
   type TimelineResult,
@@ -185,7 +186,9 @@ export function buildScenarioView(
 /**
  * Registry columns that apply to a section and actually contain values. Columns
  * for absent plan parts (no debt, no government benefits, no drawdown) never
- * reach the rendered surfaces.
+ * reach the rendered surfaces. A debt column is kept only when the section has
+ * nonzero debt activity; the accumulation section checks every monthly row so
+ * a loan paid off before December still keeps its columns in the detail.
  */
 export function columnsForView(
   view: ScenarioView,
@@ -198,6 +201,8 @@ export function columnsForView(
   );
   const sectionRows =
     section === "accumulation" ? view.accumulationYearRows : view.annualRows;
+  const debtRows =
+    section === "accumulation" ? view.monthlyRows : view.annualRows;
 
   return sectionColumns.filter((column) => {
     const groupKey =
@@ -206,12 +211,26 @@ export function columnsForView(
       return false;
     }
 
+    if (groupKey === "debt" || groupKey === "debtBaseline") {
+      return debtRows.some((row) => {
+        const value = row.values[column.id];
+        return (
+          typeof value === "number" &&
+          Number.isFinite(value) &&
+          Math.abs(value) > ZERO_TOLERANCE
+        );
+      });
+    }
+
     const optionalGroup =
       groupKey === "government" || groupKey === "dbPension";
     if (optionalGroup) {
       return sectionRows.some((row) => {
         const value = row.values[column.id];
-        return typeof value === "number" && Math.abs(value) > 0.005;
+        return (
+          typeof value === "number" &&
+          Math.abs(value) > ZERO_TOLERANCE
+        );
       });
     }
 

@@ -9,6 +9,8 @@ import {
   type ColumnMessages,
 } from "../i18n/columns";
 import { useFormatters, useMessages } from "../i18n/context";
+import { ColumnCellValue } from "./ColumnCellValue";
+import { buildDebtMilestones, displayColumnValue } from "./debtColumnDisplay";
 import styles from "./TimelineTable.module.css";
 
 type ColumnGroup = {
@@ -69,6 +71,7 @@ export function TimelineTable({
   const columnMessages = messages.columns;
   const groups = groupColumns(columns, columnMessages);
   const groupStarts = new Set(groups.map((group) => group.start));
+  const milestones = buildDebtMilestones(columns, rows);
   const captionId = useId();
 
   /**
@@ -163,40 +166,50 @@ export function TimelineTable({
                     hasOneOffExpense ? "true" : undefined
                   }
                 >
-                  {columns.map((column, index) => (
-                    <td
-                      key={column.id}
-                      className={cellClassName(index)}
-                      data-format={column.format}
-                      data-group-start={
-                        index > 0 && groupStarts.has(index)
-                          ? "true"
-                          : undefined
-                      }
-                    >
-                      {format.value(row.values[column.id], column.format)}
-                      {index === 0 && shortfall !== undefined ? (
-                        <span className={styles.rowFlag}>
-                          <span aria-hidden="true"> †</span>
-                          <span className="visually-hidden">
-                            {" "}
-                            {messages.timelineCards.belowTarget(
-                              format.money(shortfall),
-                            )}
+                  {columns.map((column, index) => {
+                    const display = displayColumnValue(
+                      column,
+                      row.values[column.id],
+                      format,
+                      milestones,
+                      row.key,
+                    );
+                    return (
+                      <td
+                        key={column.id}
+                        className={cellClassName(index)}
+                        data-format={column.format}
+                        data-zero={display.zeroKind}
+                        data-group-start={
+                          index > 0 && groupStarts.has(index)
+                            ? "true"
+                            : undefined
+                        }
+                      >
+                        <ColumnCellValue display={display} />
+                        {index === 0 && shortfall !== undefined ? (
+                          <span className={styles.rowFlag}>
+                            <span aria-hidden="true"> †</span>
+                            <span className="visually-hidden">
+                              {" "}
+                              {messages.timelineCards.belowTarget(
+                                format.money(shortfall),
+                              )}
+                            </span>
                           </span>
-                        </span>
-                      ) : null}
-                      {index === 0 && hasOneOffExpense ? (
-                        <span className={styles.rowFlag}>
-                          <span aria-hidden="true"> ‡</span>
-                          <span className="visually-hidden">
-                            {" "}
-                            {messages.results.timeline.oneOffLegend}
+                        ) : null}
+                        {index === 0 && hasOneOffExpense ? (
+                          <span className={styles.rowFlag}>
+                            <span aria-hidden="true"> ‡</span>
+                            <span className="visually-hidden">
+                              {" "}
+                              {messages.results.timeline.oneOffLegend}
+                            </span>
                           </span>
-                        </span>
-                      ) : null}
-                    </td>
-                  ))}
+                        ) : null}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })}

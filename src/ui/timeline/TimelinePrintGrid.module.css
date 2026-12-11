@@ -33,6 +33,10 @@
   white-space: nowrap;
 }
 
+.table td[data-zero="dash"] {
+  color: #555;
+}
+
 .table th:first-child,
 .table td:first-child {
   text-align: left;
