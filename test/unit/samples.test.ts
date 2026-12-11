@@ -138,6 +138,24 @@ describe("sample scenarios", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("models a projection-only saver that uses the projection length", () => {
+    const sample = SAMPLE_SCENARIOS.find((entry) => entry.id === "saver-only");
+    if (!sample) throw new Error("missing saver-only sample");
+
+    const debt = buildDebtModel(sample.scenario, TODAY);
+    const projection = buildProjection(
+      sample.scenario,
+      TODAY,
+      debt.rollover.projection,
+    );
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+
+    expect(drawdown.empty).toBe(true);
+    expect(drawdown.rows).toHaveLength(0);
+    expect(projection.totalMonths).toBe(35 * 12);
+    expect(projection.months).toHaveLength(35 * 12);
+  });
+
   it("models an early-retirement bridge before CPP and OAS start", () => {
     const sample = SAMPLE_SCENARIOS.find(
       (entry) => entry.id === "early-retirement-bridge",

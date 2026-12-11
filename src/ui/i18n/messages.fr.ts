@@ -22,6 +22,11 @@ export const fr: Messages = {
       description:
         "Prend sa retraite à 60 ans avec un portefeuille composé uniquement d'un CELI et comble cinq ans avant le RPC et la SV.",
     },
+    "saver-only": {
+      name: "Épargnant seulement",
+      description:
+        "Un fonds indiciel imposable et un CELI non réservé à la retraite ; accumulation seulement, donc la durée de projection fixe l'horizon.",
+    },
     "early-retirement-bridge": {
       name: "Pont vers la retraite anticipée",
       description:
@@ -571,6 +576,7 @@ export const fr: Messages = {
       `${count} ${count === 1 ? "achat de propriété" : "achats de propriété"}`,
     noAccounts: "Aucun compte pour l'instant",
     debtPayoffFocus: "axé sur le remboursement de dettes",
+    projectionOnly: "accumulation seulement",
     retirementAt: (age: number) => `retraite à ${age} ans`,
     topUp: (amount: string) => `${amount}/mois de versement supplémentaire`,
     birth: (month: string) => `naissance en ${month}`,
