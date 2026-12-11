@@ -599,7 +599,15 @@ does not have.
   jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP
   treatment until the RRSP conversion age. Direct DC-to-RRIF transfers with a
   zero first-year minimum, annuity purchases, contribution room and the pension
-  adjustment, vesting, and per-DC conversion settings are not modelled.
+  adjustment, vesting, and per-DC conversion settings are not modelled. The
+  employer annual cap is applied to monthly-equivalent contributions; a cap that
+  lands within a pay period is not prorated per paycheque (#132).
+- Mortgage interest compounds monthly. Semi-annual mortgage compounding is not
+  modelled (#131); the displayed payoff month is smoothed for non-monthly
+  cadences.
+- Recurring transfers and recurring expenses are not modelled. Use dated
+  transfers and one-off expenses, or the account contribution fields for regular
+  saving.
 - Home purchases are modelled before drawdown only. The home is not an asset, so
   the portfolio balance falls at purchase; the chart is labelled **Portfolio
   balance** rather than net worth.

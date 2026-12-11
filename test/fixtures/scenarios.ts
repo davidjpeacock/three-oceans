@@ -15,6 +15,8 @@ import {
   type ScenarioTransfer,
 } from "../../src/schema/scenario";
 import { createEmptyScenario } from "../../src/schema/defaults";
+import { parseScenarioText } from "../../src/io/json";
+import nonMonthlyFixture from "./non-monthly.json";
 import { buildDebtModel, type DebtModel } from "../../src/model/debt";
 import { buildDrawdown, type DrawdownResult } from "../../src/model/drawdown";
 import {
@@ -340,4 +342,19 @@ export function comprehensiveScenario(): Scenario {
       rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
     },
   });
+}
+
+/**
+ * Test-only non-monthly fixture. It is not a gallery sample: it exists to
+ * exercise bi-weekly loan and top-up cadences, a bi-weekly DC salary, mixed
+ * income entry units, and the debt table's secondary line.
+ */
+export function nonMonthlyScenario(): Scenario {
+  const parsed = parseScenarioText(JSON.stringify(nonMonthlyFixture));
+  if (!parsed.ok) {
+    throw new Error(
+      `The non-monthly fixture is invalid: ${parsed.message} ${JSON.stringify(parsed.problems)}`,
+    );
+  }
+  return parsed.scenario;
 }

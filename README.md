@@ -15,13 +15,16 @@ and published from a tag-triggered GitHub Pages workflow.
 
 ## What it models
 
-- **Debt payoff:** Avalanche or Snowball repayment, top-ups at a chosen cadence, targeted and
-  general lump sums, minimums-only baselines, and freed-payment rollover into
-  investments.
+- **Debt payoff:** Avalanche or Snowball repayment, payment or loan-term input
+  with a derived payment, top-ups at a chosen cadence, targeted and general lump
+  sums, minimums-only baselines, and freed-payment rollover into investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
-  contributions, withdrawals, and debt rollover inflows. DC pension accounts add
-  employee and employer contributions in dollars or as a percentage of salary,
-  apply an optional employer annual cap, and convert at retirement.
+  contributions on RRSP, DC, TFSA, FHSA, and Non-Registered accounts, withdrawals,
+  and debt rollover inflows. Contribution amounts store the entered cadence and
+  use the monthly equivalent; RRSP contributions stop after the owner's RRSP
+  conversion year. DC pension accounts add employee and employer contributions in
+  dollars or as a percentage of salary, apply an optional employer annual cap,
+  and convert at retirement.
 - **Home purchases:** Home Buyers' Plan and FHSA qualifying withdrawals, HBP
   repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
   Eligibility and contribution room are user assertions, not calculations.

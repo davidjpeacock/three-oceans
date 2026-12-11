@@ -38,7 +38,7 @@ rule, not by calling the engine:
 - `reference/lif.ts` — CRA reciprocal/table rule, LIF schedule families and
   statutory anchors, LIRA unlock caps.
 - `reference/debt.ts` — independent monthly event simulation plus closed-form
-  amortization and zero-rate schedules.
+  amortization, term-mode derivation, and zero-rate schedules.
 - `reference/rollover.ts` — independent target matcher and allocator.
 - `reference/projection.ts` — compound-growth and annuity-due closed forms plus
   an independent recurrence for zero-floor cases.
@@ -94,11 +94,12 @@ cancellation is not held to an impossible absolute limit.
 | CRA minimums | Reciprocal rule through 70, table 71–95, 95 cap, full domain | Reciprocal and cap mutants |
 | LIF maximums | Full age × jurisdiction domain, family mapping, statutory anchors | Age-floor and schedule-index mutants |
 | LIRA unlock caps | Full jurisdiction × conversion-age domain | Age-gate mutant |
-| Debt amortization | Fixed-payment closed form, zero-rate closed form, 360 cap | Interest and cap mutants |
+| Debt amortization | Fixed-payment closed form, term-mode derivation and inverse, zero-rate closed form, 360 cap | Interest and cap mutants |
 | Debt ordering and lump sums | Avalanche/Snowball routing, targeted/general cascade, conservation | Ordering and targeted-missing mutants |
 | Rollover matching and allocation | Exhaustive small spaces, pool conservation, TFSA priority, even splits | TFSA-cap and invalid-target mutants |
-| Projection growth and timing | Compound growth, annuity due, start-of-month flows, zero floor | Monthly-rate, timing, and floor mutants |
+| Projection growth and timing | Compound growth, annuity due, start-of-month flows, zero floor, RRSP conversion-year stop | Monthly-rate, timing, floor, and stop-year mutants |
 | Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
+| Contribution eligibility | Ineligible account types return zero flows; RRSP stop at the owner's conversion year; other drawdown accounts stop at plan start | — (covered by projection proof and specification) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
 | Household tax and pension split | Per-person returns, split conservation, net identity | Split-conservation mutant |
 | Spousal RRSP attribution | Independent FIFO window/cap reference, exhaustive histories, tax routing, GIS invariance, RRIF carry, survivor directions | Contributor-routing, cap, window, and conversion-reset mutants |
@@ -120,7 +121,7 @@ cancellation is not held to an impossible absolute limit.
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains forty-two controls. Each control runs the same
+`mutation-controls.test.ts` contains forty-seven controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records

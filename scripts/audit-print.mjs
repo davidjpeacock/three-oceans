@@ -33,6 +33,11 @@ const samples = [
   { en: "Couple retiring together", fr: "Couple prenant sa retraite ensemble" },
   { en: "First home purchase", fr: "Premier achat de propriété" },
   { en: "Debt payoff only", fr: "Remboursement de dettes seulement" },
+  {
+    en: "Non-monthly fixture",
+    fr: "Non-monthly fixture",
+    file: join(root, "test", "fixtures", "non-monthly.json"),
+  },
 ];
 
 if (all) {
@@ -68,8 +73,26 @@ const formats = [
 ];
 
 const locales = [
-  { name: "en", storage: "en-CA", plans: "Plans" },
-  { name: "fr", storage: "fr-CA", plans: "Plans" },
+  {
+    name: "en",
+    storage: "en-CA",
+    plans: "Plans",
+    browseAll: "Browse all samples",
+    importLabel: "Import a Three Oceans JSON file",
+    replaceTitle: "Replace your current plan?",
+    replaceAction: "Replace my plan",
+    viewResults: "View results",
+  },
+  {
+    name: "fr",
+    storage: "fr-CA",
+    plans: "Plans",
+    browseAll: "Parcourir tous les exemples",
+    importLabel: "Importer un fichier JSON de Three Oceans",
+    replaceTitle: "Remplacer votre plan actuel?",
+    replaceAction: "Remplacer mon plan",
+    viewResults: "Voir les résultats",
+  },
 ];
 
 function hasCommand(command) {
@@ -134,9 +157,33 @@ try {
         await page.setViewportSize({ width: 1280, height: 1000 });
         await page.goto(url);
         await page.getByRole("button", { name: locale.plans, exact: true }).click();
-        await page
-          .getByRole("button", { name: sample[locale.name] })
-          .click();
+        if (sample.file) {
+          await page
+            .getByRole("button", { name: locale.browseAll })
+            .click();
+          await page
+            .getByLabel(locale.importLabel)
+            .setInputFiles(sample.file);
+          const dialog = page.getByRole("dialog", {
+            name: locale.replaceTitle,
+          });
+          await dialog
+            .waitFor({ state: "visible", timeout: 1000 })
+            .catch(() => {});
+          if (await dialog.isVisible()) {
+            await dialog
+              .getByRole("button", { name: locale.replaceAction })
+              .click();
+          }
+          await page
+            .getByRole("button", { name: locale.viewResults })
+            .first()
+            .click();
+        } else {
+          await page
+            .getByRole("button", { name: sample[locale.name] })
+            .click();
+        }
         await page.emulateMedia({ media: "print" });
         await page.setViewportSize({ width: format.width, height: 1000 });
         await page.evaluate(() => window.scrollTo({ top: 0 }));

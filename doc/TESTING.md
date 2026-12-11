@@ -18,7 +18,7 @@ npm test
 | `npm run test:property` | Generated-input invariants with fast-check |
 | `npm run test:proof` | The proof suite alone; the numeric gate |
 | `npm run test:e2e` | Playwright against the built site; install browsers first |
-| `npm run audit:print` | Generate representative print PDFs for visual review; add `--all` for every sample |
+| `npm run audit:print` | Generate representative print PDFs for visual review, including the non-monthly fixture; add `--all` for every sample |
 | `npm run verify:artifacts` | Built `dist/` artifact checks |
 | `npm run verify:licenses` | Dependency license allowlist and legal files |
 | `npm run version:check` | Version files match `package.json` |
@@ -62,7 +62,11 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - LIF maximums and CRA minimums at age and jurisdiction boundaries;
 - parser and date behaviour, including rejection of invalid dates;
 - debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess lump
-  sums, cascading overpayment, and per-payment cadence conversion;
+  sums, cascading overpayment, per-payment cadence conversion, and loan term
+  mode with zero-rate and payment-mode parity;
+- contribution eligibility: locked and RRIF accounts reject regular
+  contributions, migration drops stale fields, and the RRSP conversion-year
+  stop is applied per owner;
 - DC contributions: percentage conversion, annual employer cap and January
   reset, mid-year start, zero caps, basis validation, and dollar cadence;
 - contribution cadence: monthly equivalents, semi-monthly parity, bi-weekly and
@@ -92,9 +96,10 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   non-increasing with countable income; zero before 65, without OAS, and at the
   cutoff; OAS excluded; linear phase-out; non-taxable in the household return.
 - **Projection:** all eight account types; per-account and combined
-  balance/flow/growth conservation; non-negative balances; two-person
-  contribution stops at the owner's drawdown start; opening balances match the
-  drawdown January or the horizon end.
+  balance/flow/growth conservation; non-negative balances; RRSP stops at the
+  owner's conversion year, other drawdown accounts stop at the owner's plan
+  start, and projection-only accounts run for the horizon; opening balances
+  match the drawdown January or the horizon end.
 - **Contribution cadence:** the monthly equivalent scales from the payment
   amount, a quicker cadence never contributes less, the projection flow matches
   the monthly equivalent, and percentage DC plans are invariant across cadences.
@@ -102,7 +107,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   employer payments stay within the calendar-year cap; equivalent dollar and
   percentage plans agree; derived amounts stay non-negative.
 - **Debt:** remaining-balance identity, cumulative interest, 360-month cap, and
-  zero interest at 0% APR; the debt-funded target phase.
+  zero interest at 0% APR; loan-term inverse round-trips; the debt-funded target
+  phase.
 - **Drawdown:** all account types and a DB pension; derived row counts;
   net = gross − tax; total ending balance equals account endings; non-negative
   balances; withdrawal caps and account continuity; `entersDrawdown` membership.
@@ -139,7 +145,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 | `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test` |
 | `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
 | `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
-| `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency` |
+| `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency`, `contribution-eligibility` |
+| `loan.ts` | `debt-properties` inverse term round-trip | `debt.proof` term-mode cases | `loan-term`, `loan-frequency` |
 | `income.ts` | — | — | `income.test`, `input-units` |
 | `capacity.ts` | `capacity-properties` | `capacity.proof` | `capacity.test` |
 | `home.ts` | `home-properties` | `home.proof` | home-purchase specification |
@@ -180,12 +187,14 @@ changing an invariant.
   category maximums, OAS exclusion, cutoff, phase-out, and the survivor reset.
 - **LIF/CRA:** full age and jurisdiction domains, statutory anchors, the CRA
   reciprocal/table rule, and LIRA unlock caps.
-- **Debt:** amortization and zero-rate closed forms, ordering, lump-sum and
-  cascade conservation, the 360-month cap, and exhaustive small loan spaces.
+- **Debt:** amortization and zero-rate closed forms, payment and term input
+  modes, ordering, lump-sum and cascade conservation, the 360-month cap, and
+  exhaustive small loan spaces.
 - **Rollover:** target matching and allocation conservation, TFSA capacity
   priority, even-split fallbacks, and payoff-month start.
 - **Projection:** compound-growth and annuity-due closed forms, start-of-month
-  timing, zero floor, rollover conservation, and exhaustive small spaces.
+  timing, zero floor, rollover conservation, the RRSP conversion-year stop, and
+  exhaustive small spaces.
 - **Drawdown:** single-account reference cases, CRA minimum and LIF cap
   boundaries, conversion timing, TFSA shielding and registered overflow, DB
   indexing, LIRA splits, and cash-flow/tax conservation.
@@ -203,7 +212,7 @@ changing an invariant.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** forty-two deliberate rule mutations, each with a detector
+- **Negative controls:** forty-seven deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see

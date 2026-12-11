@@ -24,6 +24,7 @@ import {
 import { buildColumnRegistry } from "../../src/model/columns";
 import { buildTimeline } from "../../src/model/timeline";
 import { liraUnlockCapFor } from "../../src/model/tax-config";
+import type { Loan } from "../../src/schema/scenario";
 import {
   consumeContribution,
   contributionRoom,
@@ -370,6 +371,35 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "debt-term-mode",
+    rule: "term-mode payment derivation",
+    check: (mutate) => {
+      const loans: Loan[] = [
+        {
+          id: "l_1",
+          name: "Mortgage",
+          balance: 500_000,
+          paymentMode: "Term",
+          amortizationTerm: 25,
+          termUnit: "Years",
+          paymentFrequency: "BiWeekly",
+          rate: 0.05,
+          recycleFreedPayment: true,
+        },
+      ];
+      const actual = simulateDebtPayoff(
+        loans,
+        "Avalanche",
+        0,
+        [],
+        TODAY,
+      ).totalMin;
+      const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY)
+        .totalMin;
+      assertProofClose(actual, mutate ? expected + 100 : expected, "term mode");
+    },
+  },
+  {
     id: "projection-contribution-frequency",
     rule: "per-payment contribution cadence conversion",
     check: (mutate) => {
@@ -394,6 +424,53 @@ const CONTROLS: MutationControl[] = [
         mutate ? 6_000 : 13_000,
         "contribution frequency",
       );
+    },
+  },
+  {
+    id: "projection-rrsp-stop",
+    rule: "RRSP conversion-year contribution stop",
+    check: (mutate) => {
+      const projection = buildProjection(
+        baseScenario({
+          birthDate: "1955-06-15",
+          planStartAge: 75,
+          rrspConversionAge: 71,
+          horizon: { length: 10, unit: "Years" },
+          accounts: [
+            account("a_1", "RRSP", {
+              startBalance: 0,
+              contributionAmount: 100,
+              contributionFrequency: "Monthly",
+              annualReturn: 0,
+            }),
+          ],
+        }),
+        TODAY,
+      );
+      const january = projection.ymIndex.get("2027-01");
+      if (january === undefined) throw new Error("missing projection month");
+      const actual = projection.months[january]?.netFlows.a_1 ?? 0;
+      assertProofClose(actual, mutate ? 100 : 0, "RRSP stop");
+    },
+  },
+  {
+    id: "projection-ineligible-contribution",
+    rule: "no regular contributions on an ineligible account",
+    check: (mutate) => {
+      const projection = buildProjection(
+        baseScenario({
+          horizon: { length: 12, unit: "Months" },
+          accounts: [
+            account("a_1", "LIRA", {
+              startBalance: 0,
+              annualReturn: 0,
+            }),
+          ],
+        }),
+        TODAY,
+      );
+      const actual = projection.months[11]?.netFlows.a_1 ?? 0;
+      assertProofClose(actual, mutate ? 100 : 0, "ineligible contribution");
     },
   },
   {
