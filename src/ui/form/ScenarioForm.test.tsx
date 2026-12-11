@@ -118,6 +118,53 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows the projection length hint on a projection-only plan", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+
+    const length = screen.getByLabelText("Projection length");
+    expect(length).toBeRequired();
+    expect(length).toHaveAccessibleDescription(
+      "Sets the accumulation window for a projection-only plan. Dated contributions and withdrawals outside it are not applied.",
+    );
+    expect(screen.getByLabelText("Length unit")).toHaveValue("Years");
+  });
+
+  it("replaces the projection length with a note for a drawdown plan", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [{ ...newAccountDraft("a_1"), type: "RRSP" }];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.queryByLabelText("Projection length"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Projection length")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Not used for this plan/),
+    ).toBeInTheDocument();
+  });
+
+  it("restores the projection length when a drawdown account leaves", () => {
+    const draft = blankWithIdentity();
+    draft.assumptions.horizonLength = "18";
+    draft.accounts = [{ ...newAccountDraft("a_1"), type: "RRSP" }];
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "Non-Registered" },
+    });
+
+    expect(screen.getByLabelText("Projection length")).toHaveValue("18");
+  });
+
+  it("keeps an invalid projection length editable on a drawdown plan", () => {
+    const draft = blankWithIdentity();
+    draft.assumptions.horizonLength = "0";
+    draft.accounts = [{ ...newAccountDraft("a_1"), type: "RRSP" }];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Projection length")).toHaveValue("0");
+  });
+
   it("shows the DC employer and conversion fields", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
