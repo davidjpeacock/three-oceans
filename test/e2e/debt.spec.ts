@@ -124,41 +124,36 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 });
 
-test("keeps per-loan recycling editable behind a bulk master", async ({
+test("frees the mortgage payment while the card and car stay checked", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();
-  await page.getByRole("button", { name: /Debt payoff only/ }).click();
+  await page
+    .getByRole("button", { name: /Visa, car, and mortgage/ })
+    .click();
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
 
-  const master = page.getByLabel(
-    "Keep the same monthly payment as loans are paid off",
-  );
   const loanBoxes = page.getByLabel(
-    "Apply this payment to the remaining loans",
+    "Keep this payment in the debt payoff pool when the loan is paid off",
   );
-  await expect(master).toBeChecked();
-  await expect(loanBoxes).toHaveCount(2);
+  await expect(loanBoxes).toHaveCount(3);
+  await expect(loanBoxes.nth(0)).toBeChecked();
+  await expect(loanBoxes.nth(1)).toBeChecked();
+  await expect(loanBoxes.nth(2)).not.toBeChecked();
 
-  await loanBoxes.first().uncheck();
-  await expect(master).toHaveJSProperty("indeterminate", true);
-  await expect(loanBoxes).toHaveCount(2);
-
-  await master.click();
-  await expect(master).toBeChecked();
-  await expect(loanBoxes.first()).toBeChecked();
-  await expect(loanBoxes.last()).toBeChecked();
-
-  await master.uncheck();
-  await expect(master).not.toBeChecked();
-  await expect(loanBoxes.first()).not.toBeChecked();
-  await expect(loanBoxes.last()).not.toBeChecked();
-  await expect(loanBoxes).toHaveCount(2);
+  await loanBoxes.nth(2).check();
+  await expect(loanBoxes.nth(2)).toBeChecked();
+  await loanBoxes.nth(2).uncheck();
+  await expect(loanBoxes.nth(2)).not.toBeChecked();
+  await expect(loanBoxes.nth(0)).toBeChecked();
+  await expect(loanBoxes.nth(1)).toBeChecked();
 });
 
-test("hides the debt controls when there is only one loan", async ({ page }) => {
+test("hides the strategy and chart controls for a single loan", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page
@@ -174,6 +169,14 @@ test("hides the debt controls when there is only one loan", async ({ page }) => 
   await expect(
     page.getByRole("group", { name: "Chart view" }),
   ).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page.getByRole("button", { name: /^Edit plan/ }).click();
+  await expect(
+    page.getByLabel(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
+    ),
+  ).toHaveCount(1);
 });
 
 for (const viewport of [

@@ -217,7 +217,7 @@ describe("DebtPanel", () => {
 
     expect(
       screen.getByText(
-        /some paid-off payments go to the remaining loans and some stop/i,
+        /some paid-off payments stay in the pool and some are freed/i,
       ),
     ).toBeInTheDocument();
   });
