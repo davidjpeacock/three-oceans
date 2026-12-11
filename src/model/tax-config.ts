@@ -234,8 +234,7 @@ export const TAX_CONFIG_2026 = {
 } as const;
 
 /**
- * 2026 OAS clawback parameters. The threshold used to be duplicated in the tax
- * function and the drawdown model; it now has exactly one home.
+ * 2026 OAS clawback parameters. The threshold has exactly one home here.
  */
 export const OAS_CLAWBACK_2026 = {
   year: 2026,

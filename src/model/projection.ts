@@ -19,7 +19,7 @@ export type ProjectionRolloverPlan = {
   >;
   /**
    * Accounts that receive a rollover at some point. Used only to decide whether
-   * a net-cash-flow column exists, mirroring the old $1,000 sample allocation.
+   * a net-cash-flow column exists.
    */
   readonly receivesRollover: ReadonlySet<string>;
 };

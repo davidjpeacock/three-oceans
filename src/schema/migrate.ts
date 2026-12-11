@@ -410,9 +410,9 @@ export function migrate(input: unknown): Scenario {
     version = nextVersion;
   }
 
-  // Pre-release version 7 documents may still carry the old field names and
-  // annual input values. Normalization is idempotent and does not change the
-  // version. New documents carry the unit fields and are left as raw inputs.
+  // Normalize field names and annual input values written during version 7
+  // development. Normalization is idempotent and does not change the version;
+  // new documents carry the unit fields and are left as raw inputs.
   return scenarioSchema.parse(
     withAmountDefaults(current, isRawInputFormat(current)),
   );

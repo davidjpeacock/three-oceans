@@ -150,8 +150,8 @@ function sortLoans(loans: DebtLoan[], strategy: DebtStrategy): DebtLoan[] {
 
 /**
  * Monthly avalanche/snowball simulation with targeted and general lump sums.
- * Zero-balance loans are excluded before the simulation; the old Setup reader
- * did the same, and the loop otherwise cannot settle an already-zero row.
+ * Zero-balance loans are excluded before the simulation, and the loop otherwise
+ * cannot settle an already-zero row.
  */
 export function simulateDebtPayoff(
   inputLoans: readonly Loan[],

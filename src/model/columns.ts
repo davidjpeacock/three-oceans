@@ -146,9 +146,9 @@ export type ColumnLabel =
     };
 
 /**
- * The column registry replaces every positional `startCol` / `balCol` /
- * `chartDataStartColumn` in the old workbook code. Desktop grids, mobile cards,
- * print, chart series, and CSV all filter and render from this one description.
+ * The column registry owns every column position and output key. Desktop grids,
+ * mobile cards, print, chart series, and CSV all filter and render from this one
+ * description.
  */
 export type Column = {
   readonly id: string;

@@ -39,9 +39,9 @@
 }
 
 /*
- * Flex grows the last metric across an incomplete row, so the old grid empty
- * cell cannot expose a grey block. The container background shows only through
- * the 1px gaps, and the container border stays above the metric backgrounds.
+ * Flex grows the last metric across an incomplete row, so an empty cell cannot
+ * expose a grey block. The container background shows only through the 1px gaps,
+ * and the container border stays above the metric backgrounds.
  */
 .metrics {
   display: flex;
