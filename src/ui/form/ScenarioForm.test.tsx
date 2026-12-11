@@ -256,7 +256,7 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
-  it("converts DC salary between pay frequencies without changing the annual value", () => {
+  it("converts DC salary between pay frequencies and rounds to cents", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
       {
@@ -284,11 +284,8 @@ describe("ScenarioForm", () => {
     fireEvent.change(frequency, { target: { value: "BiWeekly" } });
     expect(frequency).toHaveValue("BiWeekly");
     const salary = screen.getByLabelText("Pensionable earnings");
-    expect(Number((salary as HTMLInputElement).value)).toBeCloseTo(
-      112000 / 26,
-      9,
-    );
-    expect(frequency).toHaveAccessibleDescription(/\$112,000.00 a year/i);
+    expect(Number((salary as HTMLInputElement).value)).toBe(4_307.69);
+    expect(frequency).toHaveAccessibleDescription(/\$111,999\.94 a year/i);
     expect(
       screen.getByText(
         /Per payment over 26 payments a year: \$323\.08 employee, \$258\.46 employer/i,

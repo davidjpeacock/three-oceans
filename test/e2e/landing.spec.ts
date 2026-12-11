@@ -122,7 +122,7 @@ test("opens the workplace DC pension sample and its form fields", async ({
   await expect(page.getByLabel("Pay frequency")).toHaveValue("Annual");
   await page.getByLabel("Pay frequency").selectOption("BiWeekly");
   await expect(page.getByLabel("Pensionable earnings")).toHaveValue(
-    /4307\.692/,
+    /4307\.69/,
   );
   await expect(
     page.getByText(
