@@ -609,6 +609,31 @@ describe("ScenarioForm", () => {
     expect(box).not.toBeChecked();
   });
 
+  it("shows the payment frequency and monthly equivalent for a non-monthly loan", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = draft.debts.loans.slice(0, 1);
+    draft.debts.lumpSums = [];
+    const loan = draft.debts.loans[0];
+    if (!loan) throw new Error("missing loan");
+    loan.paymentAmount = "1000";
+    loan.paymentFrequency = "BiWeekly";
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Payment amount")).toHaveValue("1000");
+    const select = screen.getByLabelText("Payment frequency");
+    expect(select).toHaveValue("BiWeekly");
+    expect(select).toHaveAccessibleDescription(
+      /\$2,167 a month/i,
+    );
+    expect(select).toHaveAccessibleDescription(/26 payments a year/i);
+
+    fireEvent.change(select, { target: { value: "Weekly" } });
+    expect(select).toHaveValue("Weekly");
+    expect(select).toHaveAccessibleDescription(/52 payments a year/i);
+    expect(select).toHaveAccessibleDescription(/\$4,333 a month/i);
+  });
+
   it("shows survivor settings only when a partner exists", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { simulateDebtPayoff, type DebtSimulation } from "../../src/model/debt";
+import { PAYMENT_FREQUENCIES } from "../../src/model/payments";
 import type { Loan } from "../../src/schema/scenario";
 import {
   referenceAmortizedBalance,
@@ -348,6 +349,22 @@ describe("debt proof: exhaustive small loan spaces", () => {
           }
         }
       }
+    }
+  });
+
+  it("matches the independent simulation across payment frequencies", () => {
+    for (const frequency of PAYMENT_FREQUENCIES) {
+      const loans = [
+        loan("l_1", {
+          balance: 20_000,
+          paymentAmount: 650,
+          paymentFrequency: frequency,
+          rate: 0.06,
+        }),
+      ];
+      const engine = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY);
+      const reference = referenceDebt(loans, "Avalanche", 0, [], TODAY);
+      compareSimulation(engine, reference, frequency);
     }
   });
 

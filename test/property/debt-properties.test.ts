@@ -2,7 +2,12 @@ import fc from "fast-check";
 import { describe, it } from "vitest";
 
 import { simulateDebtPayoff } from "../../src/model/debt";
+import {
+  PAYMENT_FREQUENCIES,
+  monthlyPaymentEquivalent,
+} from "../../src/model/payments";
 import type { Loan } from "../../src/schema/scenario";
+import { loan } from "../fixtures/scenarios";
 import { assertClose, runProperty, sum } from "./property-helpers";
 
 const TODAY = "2026-01-15";
@@ -13,7 +18,7 @@ const loanArbitrary = fc
       name: fc.constantFrom("Card", "Loan", "Auto"),
       balance: fc.integer({ min: 1, max: 100000 }),
       paymentAmount: fc.integer({ min: 0, max: 2000 }),
-      paymentFrequency: fc.constant("Monthly" as const),
+      paymentFrequency: fc.constantFrom(...PAYMENT_FREQUENCIES),
       rate: fc.integer({ min: 0, max: 3000 }).map((value) => value / 10000),
       recycleFreedPayment: fc.boolean(),
     }),
@@ -272,7 +277,13 @@ describe("debt property invariants", () => {
           );
           const balances = new Map(loans.map((loan) => [loan.id, loan.balance]));
           const minimums = new Map(
-            loans.map((loan) => [loan.id, loan.paymentAmount]),
+            loans.map((loan) => [
+              loan.id,
+              monthlyPaymentEquivalent(
+                loan.paymentAmount,
+                loan.paymentFrequency,
+              ),
+            ]),
           );
 
           for (const row of result.rows) {
@@ -288,6 +299,79 @@ describe("debt property invariants", () => {
             }
             for (const payment of row.perLoan) {
               balances.set(payment.loanId, payment.endBalance);
+            }
+          }
+          return true;
+        },
+      ),
+    );
+  });
+
+  it("sums the monthly equivalents into the budget", () => {
+    runProperty(
+      fc.property(
+        loanArbitrary,
+        strategy,
+        topUp,
+        (loans, selectedStrategy, monthlyTopUp) => {
+          const result = simulateDebtPayoff(
+            loans,
+            selectedStrategy,
+            monthlyTopUp,
+            [],
+            TODAY,
+          );
+          const expected = sum(
+            loans
+              .filter((loan) => loan.balance > 0.005)
+              .map((loan) =>
+                monthlyPaymentEquivalent(
+                  loan.paymentAmount,
+                  loan.paymentFrequency,
+                ),
+              ),
+          );
+          return Math.abs(result.totalMin - expected) < 1e-9;
+        },
+      ),
+    );
+  });
+
+  it("never pays off later or costs more with a faster cadence", () => {
+    runProperty(
+      fc.property(
+        fc.integer({ min: 1, max: 50_000 }),
+        fc.integer({ min: 0, max: 2_000 }),
+        fc.integer({ min: 0, max: 3_000 }),
+        (balance, paymentAmount, rateBits) => {
+          const rate = rateBits / 10_000;
+          const run = (frequency: Loan["paymentFrequency"]) =>
+            simulateDebtPayoff(
+              [
+                loan("l_1", {
+                  balance,
+                  paymentAmount,
+                  paymentFrequency: frequency,
+                  rate,
+                }),
+              ],
+              "Avalanche",
+              0,
+              [],
+              TODAY,
+            );
+          const monthly = run("Monthly");
+          for (const frequency of PAYMENT_FREQUENCIES) {
+            if (frequency === "Monthly") continue;
+            const faster = run(frequency);
+            if (faster.monthsToPayoff > monthly.monthsToPayoff) {
+              return false;
+            }
+            if (
+              faster.totalInterestPaid >
+              monthly.totalInterestPaid + 1e-9
+            ) {
+              return false;
             }
           }
           return true;

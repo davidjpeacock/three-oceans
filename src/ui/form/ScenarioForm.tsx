@@ -16,6 +16,11 @@ import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
 import { dcCapReachedMonth } from "../../model/contributions";
+import {
+  PAYMENT_FREQUENCIES,
+  paymentsPerYear,
+  type PaymentFrequency,
+} from "../../model/payments";
 import { projectionStartMonth } from "../../model/parse";
 import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
@@ -25,6 +30,7 @@ import {
   fieldId,
   fieldLabel,
   dcContributionPreview,
+  loanPaymentMonthly,
   newAccountDraft,
   newEventDraft,
   newHomePurchaseDraft,
@@ -418,6 +424,15 @@ export function ScenarioForm({
     { value: "Dollars", label: copy.options.dollars },
     { value: "Percent", label: copy.options.percentOfSalary },
   ];
+  const paymentFrequencyOptions = PAYMENT_FREQUENCIES.map((frequency) => ({
+    value: frequency,
+    label: {
+      Monthly: copy.options.frequencyMonthly,
+      SemiMonthly: copy.options.frequencySemiMonthly,
+      BiWeekly: copy.options.frequencyBiWeekly,
+      Weekly: copy.options.frequencyWeekly,
+    }[frequency],
+  }));
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [attempted, setAttempted] = useState(false);
   const [open, setOpen] = useState<Record<FormSectionId, boolean>>({
@@ -2480,6 +2495,10 @@ export function ScenarioForm({
             <div className={styles.items}>
               {draft.debts.loans.map((loan, index) => {
                 const title = loan.name.trim() || copy.item.loan(index + 1);
+                const monthly = loanPaymentMonthly(
+                  loan.paymentAmount,
+                  loan.paymentFrequency,
+                );
                 return (
                   <article key={`${loan.id}-${index}`} className={styles.item}>
                     <ItemHeader
@@ -2531,6 +2550,35 @@ export function ScenarioForm({
                         }
                         error={errorFor(`debts.loans.${index}.paymentAmount`)}
                       />
+                      <SelectField
+                        path={`debts.loans.${index}.paymentFrequency`}
+                        label={copy.fields.paymentFrequency}
+                        value={loan.paymentFrequency}
+                        options={paymentFrequencyOptions}
+                        onChange={(value) =>
+                          updateLoan(index, {
+                            paymentFrequency: value as PaymentFrequency,
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `debts.loans.${index}.paymentFrequency`,
+                          )
+                        }
+                        error={errorFor(
+                          `debts.loans.${index}.paymentFrequency`,
+                        )}
+                        hint={
+                          monthly === null
+                            ? ""
+                            : copy.hints.paymentFrequency(
+                                format.money(monthly),
+                                paymentsPerYear(loan.paymentFrequency),
+                              )
+                        }
+                      />
+                    </div>
+                    <div className={`${styles.row} ${styles.rowSingle}`}>
                       <TextField
                         path={`debts.loans.${index}.rate`}
                         label={copy.fields.loanRate}

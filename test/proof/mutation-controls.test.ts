@@ -339,6 +339,34 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "debt-payment-frequency",
+    rule: "per-payment cadence conversion",
+    check: (mutate) => {
+      const loans = [
+        loan("l_1", {
+          balance: 10_000,
+          paymentAmount: 500,
+          paymentFrequency: "BiWeekly",
+          rate: 0.06,
+        }),
+      ];
+      const actual = simulateDebtPayoff(
+        loans,
+        "Avalanche",
+        0,
+        [],
+        TODAY,
+      ).totalMin;
+      const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY)
+        .totalMin;
+      assertProofClose(
+        actual,
+        mutate ? 500 : expected,
+        "payment frequency",
+      );
+    },
+  },
+  {
     id: "debt-ordering",
     rule: "Snowball ordering",
     check: (mutate) => {

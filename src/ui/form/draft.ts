@@ -31,6 +31,7 @@ import {
   SALARY_FREQUENCIES,
   annualIncomeAmount,
   annualSalaryFromPeriod,
+  monthlyPaymentEquivalent,
   salaryPerPeriod,
   type IncomeUnit,
   type PaymentFrequency,
@@ -893,6 +894,20 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   }
 
   return { ...base, type: account.type };
+}
+
+/**
+ * Derived monthly equivalent for the loan form hint. Invalid in-progress input
+ * is treated as no preview; nothing is stored or validated here.
+ */
+export function loanPaymentMonthly(
+  raw: string,
+  frequency: PaymentFrequency,
+): number | null {
+  const amount = parseAmount(raw);
+  return amount === null
+    ? null
+    : monthlyPaymentEquivalent(amount, frequency);
 }
 
 /**
