@@ -1027,6 +1027,17 @@ export const en = {
       description:
         "Where the income comes from, what tax takes, and how the portfolio is spent down.",
     },
+    retirementAllocation: {
+      title: "Retirement allocation",
+      line: (
+        year: string,
+        moved: string,
+        remaining: string,
+        blended: string,
+      ) => `From ${year}: ${moved} / ${remaining}; blended ${blended}.`,
+      atReturn: (share: string, annualReturn: string) =>
+        `${share} at ${annualReturn}`,
+    },
     home: {
       eyebrow: "Home purchases",
       title: "Home Buyers' Plan and FHSA",

@@ -76,7 +76,75 @@ function homeScenario(): Scenario {
   });
 }
 
+function allocationScenario(): Scenario {
+  const base = createEmptyScenario({
+    updatedAt: "2026-12-03T15:04:05-05:00",
+    birthDate: "1970-06-15",
+    province: "ON",
+    lifJurisdiction: "ON",
+  });
+  return scenarioSchema.parse({
+    ...base,
+    household: {
+      ...base.household,
+      persons: [
+        {
+          ...base.household.persons[0]!,
+          planStartAge: 60,
+          planEndAge: 80,
+        },
+      ],
+    },
+    assumptions: {
+      ...base.assumptions,
+      desiredAfterTaxIncome: 30_000,
+      desiredIncomeUnit: "Annual",
+    },
+    accounts: [
+      {
+        id: "a_1",
+        owner: "person_1",
+        name: "Personal RRSP",
+        vehicle: "VEQT",
+        startBalance: 300_000,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
+        annualReturn: 0.065,
+        retirementAllocation: {
+          share: 0.4,
+          annualReturn: 0.03,
+          vehicle: "Bond",
+        },
+        type: "RRSP",
+      },
+    ],
+  });
+}
+
 describe("ResultsView", () => {
+  it("shows the retirement allocation note", () => {
+    renderWithI18n(
+      <ResultsView
+        scenario={allocationScenario()}
+        today={TODAY}
+        title="The allocation plan"
+        onStrategyChange={strategyChange}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Retirement allocation",
+        level: 3,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "From 2031: 40% Bond / 60% VEQT; blended 5.1%.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("renders the overview, timeline, retirement, debt, and assumptions surfaces", () => {
     renderSample();
 

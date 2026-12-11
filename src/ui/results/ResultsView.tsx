@@ -11,6 +11,7 @@ import { AssumptionsStamp } from "./AssumptionsStamp";
 import { CoverStat } from "./CoverStat";
 import { HomePurchasePanel } from "./HomePurchasePanel";
 import { IncomeRealityCheck } from "./IncomeRealityCheck";
+import { RetirementAllocationNotes } from "./RetirementAllocationNotes";
 import { SummaryCards } from "./SummaryCards";
 import { buildScenarioView, columnsForView, isDebtOnlyScenario } from "./buildView";
 import { buildCover } from "./cover";
@@ -440,6 +441,7 @@ export function ResultsView({
                   title={messages.results.retirement.title}
                   description={messages.results.retirement.description}
                 />
+                <RetirementAllocationNotes view={view} />
                 <DetailCharts view={view} />
               </section>
             ) : null}
