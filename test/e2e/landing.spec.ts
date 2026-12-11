@@ -679,6 +679,59 @@ test("customizes the couple sample with editable partner fields", async ({
   );
 });
 
+test("spaces the partner, pension split, and survivor cards", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plans", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Couple retiring together/ })
+    .click();
+  await page.getByRole("button", { name: /Make it yours/i }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Build your plan" }),
+  ).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const section = document.querySelector("#identity");
+    if (!section) throw new Error("missing identity section");
+
+    const headings = [...section.querySelectorAll("h3")];
+    const card = (name: string) => {
+      const heading = headings.find(
+        (candidate) => candidate.textContent?.trim() === name,
+      );
+      if (!heading) throw new Error(`missing ${name} card`);
+
+      let node: Element = heading;
+      while (
+        node.parentElement &&
+        node.parentElement.id !== "identity-body" &&
+        node.parentElement.parentElement?.id !== "identity-body"
+      ) {
+        node = node.parentElement;
+      }
+      return node;
+    };
+
+    const cards = ["Partner", "Pension income splitting", "Survivor"].map(card);
+    const boxes = cards.map((node) => node.getBoundingClientRect());
+    return {
+      sameParent: cards.every(
+        (node) => node.parentElement === cards[0]?.parentElement,
+      ),
+      gaps: boxes
+        .slice(1)
+        .map((box, index) => box.top - boxes[index]!.bottom),
+    };
+  });
+
+  expect(layout.sameParent).toBe(true);
+  for (const gap of layout.gaps) {
+    expect(gap).toBeGreaterThanOrEqual(8);
+  }
+});
+
 test("shows per-person columns for a couple", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Plans", exact: true }).click();

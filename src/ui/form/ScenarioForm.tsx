@@ -1788,176 +1788,176 @@ export function ScenarioForm({
                     ) : null}
                   </article>
                 ))}
-              </div>
 
-              <div className={styles.item}>
-                <header className={styles.itemHeader}>
-                  <div className={styles.itemTitle}>
-                    <h3>{copy.fields.pensionSplitTitle}</h3>
-                  </div>
-                </header>
-                <CheckboxField
-                  path="household.pensionSplit.enabled"
-                  label={copy.fields.pensionSplit}
-                  checked={draft.household.pensionSplit.enabled}
-                  onChange={(checked) =>
-                    updateHousehold({
-                      pensionSplit: {
-                        ...draft.household.pensionSplit,
-                        enabled: checked,
-                      },
-                    })
-                  }
-                  hint={copy.hints.pensionSplit}
-                />
-                {draft.household.pensionSplit.enabled ? (
-                  <>
-                    <div className={styles.row}>
-                      <SelectField
-                        path="household.pensionSplit.fromPersonId"
-                        label={copy.fields.pensionSplitFrom}
-                        value={draft.household.pensionSplit.fromPersonId}
-                        options={personOptions}
-                        onChange={(value) => {
-                          const other =
-                            draft.household.persons.find(
-                              (person) => person.id !== value,
-                            )?.id ?? value;
-                          updateHousehold({
-                            pensionSplit: {
-                              ...draft.household.pensionSplit,
-                              fromPersonId: value,
-                              toPersonId:
-                                draft.household.pensionSplit.toPersonId ===
-                                value
-                                  ? other
-                                  : draft.household.pensionSplit.toPersonId,
-                            },
-                          });
-                        }}
-                        onBlur={() =>
-                          markTouched(
+                <div className={styles.item}>
+                  <header className={styles.itemHeader}>
+                    <div className={styles.itemTitle}>
+                      <h3>{copy.fields.pensionSplitTitle}</h3>
+                    </div>
+                  </header>
+                  <CheckboxField
+                    path="household.pensionSplit.enabled"
+                    label={copy.fields.pensionSplit}
+                    checked={draft.household.pensionSplit.enabled}
+                    onChange={(checked) =>
+                      updateHousehold({
+                        pensionSplit: {
+                          ...draft.household.pensionSplit,
+                          enabled: checked,
+                        },
+                      })
+                    }
+                    hint={copy.hints.pensionSplit}
+                  />
+                  {draft.household.pensionSplit.enabled ? (
+                    <>
+                      <div className={styles.row}>
+                        <SelectField
+                          path="household.pensionSplit.fromPersonId"
+                          label={copy.fields.pensionSplitFrom}
+                          value={draft.household.pensionSplit.fromPersonId}
+                          options={personOptions}
+                          onChange={(value) => {
+                            const other =
+                              draft.household.persons.find(
+                                (person) => person.id !== value,
+                              )?.id ?? value;
+                            updateHousehold({
+                              pensionSplit: {
+                                ...draft.household.pensionSplit,
+                                fromPersonId: value,
+                                toPersonId:
+                                  draft.household.pensionSplit.toPersonId ===
+                                  value
+                                    ? other
+                                    : draft.household.pensionSplit.toPersonId,
+                              },
+                            });
+                          }}
+                          onBlur={() =>
+                            markTouched(
+                              "household.pensionSplit.fromPersonId",
+                            )
+                          }
+                          error={errorFor(
                             "household.pensionSplit.fromPersonId",
-                          )
-                        }
-                        error={errorFor(
-                          "household.pensionSplit.fromPersonId",
-                        )}
-                      />
-                      <SelectField
-                        path="household.pensionSplit.toPersonId"
-                        label={copy.fields.pensionSplitTo}
-                        value={draft.household.pensionSplit.toPersonId}
-                        options={personOptions.filter(
-                          (option) =>
-                            option.value !==
-                            draft.household.pensionSplit.fromPersonId,
-                        )}
-                        onChange={(value) =>
-                          updateHousehold({
-                            pensionSplit: {
-                              ...draft.household.pensionSplit,
-                              toPersonId: value,
-                            },
-                          })
-                        }
-                        onBlur={() =>
-                          markTouched(
+                          )}
+                        />
+                        <SelectField
+                          path="household.pensionSplit.toPersonId"
+                          label={copy.fields.pensionSplitTo}
+                          value={draft.household.pensionSplit.toPersonId}
+                          options={personOptions.filter(
+                            (option) =>
+                              option.value !==
+                              draft.household.pensionSplit.fromPersonId,
+                          )}
+                          onChange={(value) =>
+                            updateHousehold({
+                              pensionSplit: {
+                                ...draft.household.pensionSplit,
+                                toPersonId: value,
+                              },
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              "household.pensionSplit.toPersonId",
+                            )
+                          }
+                          error={errorFor(
                             "household.pensionSplit.toPersonId",
-                          )
-                        }
-                        error={errorFor(
-                          "household.pensionSplit.toPersonId",
-                        )}
-                      />
-                    </div>
-                    <div className={`${styles.row} ${styles.rowSingle}`}>
-                      <TextField
-                        path="household.pensionSplit.percent"
-                        label={copy.fields.pensionSplitPercent}
-                        required
-                        value={draft.household.pensionSplit.percent}
-                        inputMode="decimal"
-                        onChange={(value) =>
-                          updateHousehold({
-                            pensionSplit: {
-                              ...draft.household.pensionSplit,
-                              percent: value,
-                            },
-                          })
-                        }
-                        onBlur={() =>
-                          markTouched(
+                          )}
+                        />
+                      </div>
+                      <div className={`${styles.row} ${styles.rowSingle}`}>
+                        <TextField
+                          path="household.pensionSplit.percent"
+                          label={copy.fields.pensionSplitPercent}
+                          required
+                          value={draft.household.pensionSplit.percent}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateHousehold({
+                              pensionSplit: {
+                                ...draft.household.pensionSplit,
+                                percent: value,
+                              },
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              "household.pensionSplit.percent",
+                            )
+                          }
+                          error={errorFor(
                             "household.pensionSplit.percent",
-                          )
-                        }
-                        error={errorFor(
-                          "household.pensionSplit.percent",
-                        )}
-                        hint={copy.hints.pensionSplit}
-                      />
-                    </div>
-                  </>
-                ) : null}
-              </div>
-
-              <div className={styles.item}>
-                <header className={styles.itemHeader}>
-                  <div className={styles.itemTitle}>
-                    <h3>{copy.fields.survivorTitle}</h3>
-                  </div>
-                </header>
-                <div className={styles.row}>
-                  <TextField
-                    path="household.survivor.spendingPercent"
-                    label={copy.fields.survivorSpending}
-                    required
-                    value={survivorDraft.spendingPercent}
-                    inputMode="decimal"
-                    onChange={(value) =>
-                      updateHousehold({
-                        survivor: {
-                          ...survivorDraft,
-                          spendingPercent: value,
-                        },
-                      })
-                    }
-                    onBlur={() =>
-                      markTouched(
-                        "household.survivor.spendingPercent",
-                      )
-                    }
-                    error={errorFor(
-                      "household.survivor.spendingPercent",
-                    )}
-                  />
-                  <TextField
-                    path="household.survivor.cppSurvivorPercent"
-                    label={copy.fields.cppSurvivor}
-                    required
-                    value={survivorDraft.cppSurvivorPercent}
-                    inputMode="decimal"
-                    onChange={(value) =>
-                      updateHousehold({
-                        survivor: {
-                          ...survivorDraft,
-                          cppSurvivorPercent: value,
-                        },
-                      })
-                    }
-                    onBlur={() =>
-                      markTouched(
-                        "household.survivor.cppSurvivorPercent",
-                      )
-                    }
-                    error={errorFor(
-                      "household.survivor.cppSurvivorPercent",
-                    )}
-                  />
+                          )}
+                          hint={copy.hints.pensionSplit}
+                        />
+                      </div>
+                    </>
+                  ) : null}
                 </div>
-                <p className={styles.inlineNote}>
-                  {copy.hints.survivor}
-                </p>
+
+                <div className={styles.item}>
+                  <header className={styles.itemHeader}>
+                    <div className={styles.itemTitle}>
+                      <h3>{copy.fields.survivorTitle}</h3>
+                    </div>
+                  </header>
+                  <div className={styles.row}>
+                    <TextField
+                      path="household.survivor.spendingPercent"
+                      label={copy.fields.survivorSpending}
+                      required
+                      value={survivorDraft.spendingPercent}
+                      inputMode="decimal"
+                      onChange={(value) =>
+                        updateHousehold({
+                          survivor: {
+                            ...survivorDraft,
+                            spendingPercent: value,
+                          },
+                        })
+                      }
+                      onBlur={() =>
+                        markTouched(
+                          "household.survivor.spendingPercent",
+                        )
+                      }
+                      error={errorFor(
+                        "household.survivor.spendingPercent",
+                      )}
+                    />
+                    <TextField
+                      path="household.survivor.cppSurvivorPercent"
+                      label={copy.fields.cppSurvivor}
+                      required
+                      value={survivorDraft.cppSurvivorPercent}
+                      inputMode="decimal"
+                      onChange={(value) =>
+                        updateHousehold({
+                          survivor: {
+                            ...survivorDraft,
+                            cppSurvivorPercent: value,
+                          },
+                        })
+                      }
+                      onBlur={() =>
+                        markTouched(
+                          "household.survivor.cppSurvivorPercent",
+                        )
+                      }
+                      error={errorFor(
+                        "household.survivor.cppSurvivorPercent",
+                      )}
+                    />
+                  </div>
+                  <p className={styles.inlineNote}>
+                    {copy.hints.survivor}
+                  </p>
+                </div>
               </div>
             </>
           ) : (
