@@ -657,7 +657,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     }
 
     try {
-      downloadScenarioFile(savedScenario);
+      downloadScenarioFile(savedScenario, new Date(now()));
       setLastFile({ at: now(), action: "exported" });
     } catch {
       setNotice({

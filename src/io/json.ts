@@ -125,17 +125,29 @@ export function serializeScenario(scenario: Scenario): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
-export function scenarioFileName(scenario: Scenario): string {
-  const day = scenario.updatedAt.slice(0, 10);
-  return `three-oceans-plan-${day}.json`;
+/** Local wall-clock date and minute, with no timezone conversion. */
+function localStamp(at: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const day = [at.getFullYear(), pad(at.getMonth() + 1), pad(at.getDate())].join(
+    "-",
+  );
+  return `${day}-${pad(at.getHours())}${pad(at.getMinutes())}`;
+}
+
+/**
+ * Download names carry no plan data, only the local moment of the download, so
+ * a shared folder or sync client never sees the user's plan name.
+ */
+export function scenarioFileName(at: Date): string {
+  return `three-oceans-plan-${localStamp(at)}.json`;
 }
 
 /**
  * Browser-only download helper. The file is the durable save; the JSON carries
  * scenario inputs and the writing engine's version, never derived results.
  */
-export function downloadScenarioFile(scenario: Scenario): string {
-  const fileName = scenarioFileName(scenario);
+export function downloadScenarioFile(scenario: Scenario, at: Date): string {
+  const fileName = scenarioFileName(at);
   const blob = new Blob([serializeScenario(scenario)], {
     type: "application/json",
   });

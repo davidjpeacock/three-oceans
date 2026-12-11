@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ENGINE_VERSION } from "../model/version";
 import { SAMPLE_SCENARIO } from "../schema/samples";
-import { parseScenarioText, serializeScenario } from "./json";
+import {
+  downloadScenarioFile,
+  parseScenarioText,
+  scenarioFileName,
+  serializeScenario,
+} from "./json";
 
 function serializedFile(): Record<string, unknown> {
   return JSON.parse(serializeScenario(SAMPLE_SCENARIO)) as Record<
@@ -134,5 +139,51 @@ describe("scenario JSON provenance", () => {
         ]),
       );
     }
+  });
+});
+
+describe("download file name", () => {
+  it("stamps the local date and minute", () => {
+    expect(scenarioFileName(new Date(2026, 11, 11, 14, 32))).toBe(
+      "three-oceans-plan-2026-12-11-1432.json",
+    );
+  });
+
+  it("pads single-digit date and time parts", () => {
+    expect(scenarioFileName(new Date(2026, 0, 5, 9, 7))).toBe(
+      "three-oceans-plan-2026-01-05-0907.json",
+    );
+  });
+
+  it("keeps midnight on the local date", () => {
+    expect(scenarioFileName(new Date(2026, 11, 11, 0, 0))).toBe(
+      "three-oceans-plan-2026-12-11-0000.json",
+    );
+  });
+
+  it("names the download without the plan name", () => {
+    const scenario = { ...SAMPLE_SCENARIO, name: "Post-divorce rebuild" };
+    const anchor = document.createElement("a");
+    const click = vi.spyOn(anchor, "click").mockImplementation(() => {});
+    const createElement = vi
+      .spyOn(document, "createElement")
+      .mockReturnValue(anchor);
+    Object.defineProperty(URL, "createObjectURL", {
+      value: vi.fn(() => "blob:test"),
+      configurable: true,
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      value: vi.fn(),
+      configurable: true,
+    });
+
+    expect(
+      downloadScenarioFile(scenario, new Date(2026, 11, 11, 14, 32)),
+    ).toBe("three-oceans-plan-2026-12-11-1432.json");
+    expect(anchor.download).toBe("three-oceans-plan-2026-12-11-1432.json");
+    expect(anchor.download).not.toMatch(/divorce/i);
+
+    click.mockRestore();
+    createElement.mockRestore();
   });
 });
