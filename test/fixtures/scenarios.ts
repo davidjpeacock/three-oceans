@@ -4,6 +4,7 @@ import {
   type Account,
   type Debts,
   type Loan,
+  type PaymentLoan,
   type Pension,
   type Person,
   type Scenario,
@@ -144,11 +145,12 @@ export function account(
   return accountSchema.parse(base);
 }
 
-export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+export function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: `Loan ${id}`,
     balance: 1000,
+    paymentMode: "Payment",
     paymentAmount: 100,
     paymentFrequency: "Monthly",
     rate: 0,

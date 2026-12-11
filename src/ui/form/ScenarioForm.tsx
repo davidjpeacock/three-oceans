@@ -19,6 +19,7 @@ import { dcCapReachedMonth } from "../../model/contributions";
 import {
   PAYMENT_FREQUENCIES,
   SALARY_FREQUENCIES,
+  monthlyPaymentEquivalent,
   paymentsPerYear,
   type IncomeUnit,
   type PaymentFrequency,
@@ -37,7 +38,9 @@ import {
   convertIncomeUnitText,
   convertSalaryFrequencyText,
   incomeAnnualValue,
-  loanPaymentMonthly,
+  loanDerivedPayment,
+  loanPreviewPayment,
+  loanTermFromCurrentPayment,
   moneyInputText,
   percentInputText,
   salaryAnnualValue,
@@ -463,6 +466,14 @@ export function ScenarioForm({
     { value: "Monthly", label: copy.options.unitMonthly },
     { value: "Annual", label: copy.options.unitAnnual },
   ];
+  const paymentModeOptions = [
+    { value: "Payment", label: copy.options.paymentModePayment },
+    { value: "Term", label: copy.options.paymentModeTerm },
+  ];
+  const termUnitOptions = [
+    { value: "Years", label: copy.options.years },
+    { value: "Months", label: copy.options.months },
+  ];
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [attempted, setAttempted] = useState(false);
   const [open, setOpen] = useState<Record<FormSectionId, boolean>>({
@@ -679,6 +690,32 @@ export function ScenarioForm({
       loans: draft.debts.loans.map((loan, loanIndex) =>
         loanIndex === index ? { ...loan, ...patch } : loan,
       ),
+    });
+  }
+
+  function setLoanPaymentMode(
+    index: number,
+    mode: "Payment" | "Term",
+  ): void {
+    const loan = draft.debts.loans[index];
+    if (!loan || loan.paymentMode === mode) return;
+    if (mode === "Term") {
+      const term = loanTermFromCurrentPayment(loan);
+      updateLoan(index, {
+        paymentMode: "Term",
+        ...(term ?? {
+          amortizationTerm: "25",
+          termUnit: "Years" as const,
+        }),
+      });
+      return;
+    }
+    const derived = loanDerivedPayment(loan);
+    updateLoan(index, {
+      paymentMode: "Payment",
+      ...(derived === null
+        ? {}
+        : { paymentAmount: moneyInputText(derived) }),
     });
   }
 
@@ -3074,10 +3111,15 @@ export function ScenarioForm({
             <div className={styles.items}>
               {draft.debts.loans.map((loan, index) => {
                 const title = loan.name.trim() || copy.item.loan(index + 1);
-                const monthly = loanPaymentMonthly(
-                  loan.paymentAmount,
-                  loan.paymentFrequency,
-                );
+                const perPayment = loanPreviewPayment(loan);
+                const monthly =
+                  perPayment === null
+                    ? null
+                    : monthlyPaymentEquivalent(
+                        perPayment,
+                        loan.paymentFrequency,
+                      );
+                const derived = loanDerivedPayment(loan);
                 return (
                   <article key={`${loan.id}-${index}`} className={styles.item}>
                     <ItemHeader
@@ -3116,18 +3158,22 @@ export function ScenarioForm({
                       />
                     </div>
                     <div className={styles.row}>
-                      <TextField
-                        path={`debts.loans.${index}.paymentAmount`}
-                        label={copy.fields.paymentAmount}
-                        value={loan.paymentAmount}
-                        inputMode="decimal"
+                      <SelectField
+                        path={`debts.loans.${index}.paymentMode`}
+                        label={copy.fields.paymentMode}
+                        value={loan.paymentMode}
+                        options={paymentModeOptions}
                         onChange={(value) =>
-                          updateLoan(index, { paymentAmount: value })
+                          setLoanPaymentMode(
+                            index,
+                            value as "Payment" | "Term",
+                          )
                         }
                         onBlur={() =>
-                          markTouched(`debts.loans.${index}.paymentAmount`)
+                          markTouched(`debts.loans.${index}.paymentMode`)
                         }
-                        error={errorFor(`debts.loans.${index}.paymentAmount`)}
+                        error={errorFor(`debts.loans.${index}.paymentMode`)}
+                        hint={copy.hints.paymentMode}
                       />
                       <SelectField
                         path={`debts.loans.${index}.paymentFrequency`}
@@ -3158,6 +3204,82 @@ export function ScenarioForm({
                         }
                       />
                     </div>
+                    {loan.paymentMode === "Term" ? (
+                      <>
+                        <div className={styles.row}>
+                          <TextField
+                            path={`debts.loans.${index}.amortizationTerm`}
+                            label={copy.fields.amortizationTerm}
+                            required
+                            value={loan.amortizationTerm}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateLoan(index, {
+                                amortizationTerm: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `debts.loans.${index}.amortizationTerm`,
+                              )
+                            }
+                            error={errorFor(
+                              `debts.loans.${index}.amortizationTerm`,
+                            )}
+                            hint={copy.hints.amortizationTerm}
+                          />
+                          <SelectField
+                            path={`debts.loans.${index}.termUnit`}
+                            label={copy.fields.termUnit}
+                            value={loan.termUnit}
+                            options={termUnitOptions}
+                            onChange={(value) =>
+                              updateLoan(index, {
+                                termUnit: value as "Years" | "Months",
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `debts.loans.${index}.termUnit`,
+                              )
+                            }
+                            error={errorFor(
+                              `debts.loans.${index}.termUnit`,
+                            )}
+                          />
+                        </div>
+                        {derived === null || monthly === null ? null : (
+                          <p className={styles.inlineNote}>
+                            {copy.hints.derivedLoanPayment(
+                              format.moneyExact(derived),
+                              format.moneyExact(monthly),
+                              format.moneyExact(monthly * 12),
+                              paymentsPerYear(loan.paymentFrequency),
+                            )}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <div className={`${styles.row} ${styles.rowSingle}`}>
+                        <TextField
+                          path={`debts.loans.${index}.paymentAmount`}
+                          label={copy.fields.paymentAmount}
+                          value={loan.paymentAmount}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateLoan(index, { paymentAmount: value })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `debts.loans.${index}.paymentAmount`,
+                            )
+                          }
+                          error={errorFor(
+                            `debts.loans.${index}.paymentAmount`,
+                          )}
+                        />
+                      </div>
+                    )}
                     <div className={`${styles.row} ${styles.rowSingle}`}>
                       <TextField
                         path={`debts.loans.${index}.rate`}

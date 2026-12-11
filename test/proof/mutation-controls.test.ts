@@ -347,6 +347,7 @@ const CONTROLS: MutationControl[] = [
       const loans = [
         loan("l_1", {
           balance: 10_000,
+          paymentMode: "Payment",
           paymentAmount: 500,
           paymentFrequency: "BiWeekly",
           rate: 0.06,
@@ -856,6 +857,7 @@ const CONTROLS: MutationControl[] = [
           loans: [
             loan("l_1", {
               balance: 36_000,
+              paymentMode: "Payment",
               paymentAmount: 1_000,
               paymentFrequency: "Monthly",
               rate: 0,

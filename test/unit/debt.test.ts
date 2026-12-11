@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { annualDebtPayments, buildDebtModel } from "../../src/model/debt";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Debts, Loan, Scenario } from "../../src/schema/scenario";
+import type { Account, Debts, Loan, PaymentLoan, Scenario } from "../../src/schema/scenario";
 
 function account(id: string, type: Account["type"], overrides: Record<string, unknown> = {}): Account {
   const base: Record<string, unknown> = {
@@ -23,11 +23,12 @@ function account(id: string, type: Account["type"], overrides: Record<string, un
   return base as Account;
 }
 
-function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: `Loan ${id}`,
     balance: 5000,
+    paymentMode: "Payment",
     paymentAmount: 100,
     paymentFrequency: "Monthly",
     rate: 0.1,
@@ -113,6 +114,7 @@ describe("annual debt payments", () => {
         loans: [
           loan("l_1", {
             balance: 36_000,
+            paymentMode: "Payment",
             paymentAmount: 1_000,
             paymentFrequency: "Monthly",
             rate: 0,
@@ -142,6 +144,7 @@ describe("annual debt payments", () => {
         loans: [
           loan("l_1", {
             balance: 10_000_000,
+            paymentMode: "Payment",
             paymentAmount: 1_000,
             paymentFrequency: "Monthly",
             rate: 0.2,

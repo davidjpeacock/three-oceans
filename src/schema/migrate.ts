@@ -113,6 +113,9 @@ function withAmountDefaults(
               if (next["paymentFrequency"] === undefined) {
                 next["paymentFrequency"] = "Monthly";
               }
+              if (next["paymentMode"] === undefined) {
+                next["paymentMode"] = "Payment";
+              }
               return next;
             })
           : input["debts"]["loans"],

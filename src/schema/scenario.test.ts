@@ -735,6 +735,7 @@ describe("migration chain", () => {
         id: "l_1",
         name: "Loan",
         balance: 1000,
+        paymentMode: "Payment",
         paymentAmount: 100,
         paymentFrequency: "Monthly",
         rate: 0.1,
@@ -745,6 +746,83 @@ describe("migration chain", () => {
     expect(parsed.debts.loans[0]?.recycleFreedPayment).toBe(true);
   });
 
+  it("adds the payment input mode to an unreleased version 7 loan", () => {
+    const raw = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    const debts = raw["debts"] as Record<string, unknown>;
+    debts["loans"] = [
+      {
+        id: "l_1",
+        name: "Loan",
+        balance: 1000,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
+        rate: 0.1,
+        recycleFreedPayment: true,
+      },
+    ];
+
+    const parsed = migrate(raw);
+    expect(parsed.debts.loans[0]?.paymentMode).toBe("Payment");
+  });
+
+  it("rejects a term longer than 360 months", () => {
+    const scenario = baseScenario();
+    scenario.debts.loans = [
+      {
+        id: "l_1",
+        name: "Mortgage",
+        balance: 500_000,
+        paymentMode: "Term",
+        paymentFrequency: "Monthly",
+        amortizationTerm: 30,
+        termUnit: "Years",
+        rate: 0.05,
+        recycleFreedPayment: true,
+      },
+    ];
+    expect(validateScenario(scenario).ok).toBe(true);
+
+    const tooLong = {
+      ...scenario.debts.loans[0],
+      amortizationTerm: 30.01,
+    };
+    const result = validateScenario({
+      ...scenario,
+      debts: { ...scenario.debts, loans: [tooLong] },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errors[0]?.code).toBe("loanTermTooLong");
+  });
+
+  it("rejects a payment that does not cover the interest", () => {
+    const scenario = baseScenario();
+    scenario.debts.loans = [
+      {
+        id: "l_1",
+        name: "Loan",
+        balance: 100_000,
+        paymentMode: "Payment",
+        paymentAmount: 400,
+        paymentFrequency: "Monthly",
+        rate: 0.05,
+        recycleFreedPayment: true,
+      },
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(false);
+    expect(result.errors[0]?.code).toBe("loanPaymentTooLow");
+
+    scenario.debts.loans = [
+      {
+        ...scenario.debts.loans[0],
+        paymentAmount: 500,
+      } as Scenario["debts"]["loans"][number],
+    ];
+    expect(validateScenario(scenario).ok).toBe(true);
+  });
+
   it("adds the loan recycling default when migrating a version 6 plan", () => {
     const legacy = legacyV6();
     legacy["debts"] = {
@@ -753,6 +831,7 @@ describe("migration chain", () => {
           id: "l_1",
           name: "Loan",
           balance: 1000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           paymentFrequency: "Monthly",
           rate: 0.1,
@@ -825,6 +904,7 @@ describe("migration chain", () => {
       "employerMonthlyContribution",
     );
     expect(scenario.debts.loans[0]).toMatchObject({
+      paymentMode: "Payment",
       paymentAmount: 100,
       paymentFrequency: "Monthly",
     });
@@ -871,6 +951,7 @@ describe("migration chain", () => {
       contributionFrequency: "Monthly",
     });
     expect(scenario.debts.loans[0]).toMatchObject({
+      paymentMode: "Payment",
       paymentAmount: 100,
       paymentFrequency: "Monthly",
     });
@@ -900,6 +981,7 @@ describe("migration chain", () => {
           id: "l_1",
           name: "Loan",
           balance: 1000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           rate: 0.1,
           recycleFreedPayment: true,

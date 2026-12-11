@@ -3,6 +3,11 @@ import { describe, it } from "vitest";
 
 import { simulateDebtPayoff } from "../../src/model/debt";
 import {
+  amortizationMonths,
+  amortizedPaymentAmount,
+  loanPaymentAmount,
+} from "../../src/model/loan";
+import {
   PAYMENT_FREQUENCIES,
   monthlyPaymentEquivalent,
 } from "../../src/model/payments";
@@ -17,6 +22,7 @@ const loanArbitrary = fc
     fc.record({
       name: fc.constantFrom("Card", "Loan", "Auto"),
       balance: fc.integer({ min: 1, max: 100000 }),
+      paymentMode: fc.constant("Payment" as const),
       paymentAmount: fc.integer({ min: 0, max: 2000 }),
       paymentFrequency: fc.constantFrom(...PAYMENT_FREQUENCIES),
       rate: fc.integer({ min: 0, max: 3000 }).map((value) => value / 10000),
@@ -280,7 +286,7 @@ describe("debt property invariants", () => {
             loans.map((loan) => [
               loan.id,
               monthlyPaymentEquivalent(
-                loan.paymentAmount,
+                loanPaymentAmount(loan),
                 loan.paymentFrequency,
               ),
             ]),
@@ -307,6 +313,33 @@ describe("debt property invariants", () => {
     );
   });
 
+  it("round-trips a derived payment back to the term", () => {
+    runProperty(
+      fc.property(
+        fc.integer({ min: 1, max: 500_000 }),
+        fc.integer({ min: 0, max: 3_000 }).map((value) => value / 10_000),
+        fc.integer({ min: 1, max: 360 }),
+        fc.constantFrom(...PAYMENT_FREQUENCIES),
+        (balance, rate, months, frequency) => {
+          const payment = amortizedPaymentAmount(
+            balance,
+            rate,
+            months,
+            frequency,
+          );
+          const solved = amortizationMonths(
+            balance,
+            rate,
+            payment,
+            frequency,
+          );
+          if (solved === null) return false;
+          return Math.abs(solved - months) < 0.01;
+        },
+      ),
+    );
+  });
+
   it("sums the monthly equivalents into the budget", () => {
     runProperty(
       fc.property(
@@ -326,7 +359,7 @@ describe("debt property invariants", () => {
               .filter((loan) => loan.balance > 0.005)
               .map((loan) =>
                 monthlyPaymentEquivalent(
-                  loan.paymentAmount,
+                  loanPaymentAmount(loan),
                   loan.paymentFrequency,
                 ),
               ),

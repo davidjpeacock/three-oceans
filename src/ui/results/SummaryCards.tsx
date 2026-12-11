@@ -4,6 +4,7 @@ import {
 } from "./buildView";
 import { primaryPerson } from "../../model/household";
 import { monthlyDebtTopUp } from "../../model/income";
+import { loanPaymentAmount } from "../../model/loan";
 import { monthlyPaymentEquivalent } from "../../model/payments";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
@@ -89,7 +90,7 @@ function buildCards(
         (sum, loan) =>
           sum +
           monthlyPaymentEquivalent(
-            loan.paymentAmount,
+            loanPaymentAmount(loan),
             loan.paymentFrequency,
           ),
         0,

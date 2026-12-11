@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { simulateDebtPayoff } from "../../src/model/debt";
 import { monthlyPaymentEquivalent } from "../../src/model/payments";
-import type { Loan } from "../../src/schema/scenario";
+import type { Loan, PaymentLoan } from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
-function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: id,
     balance: 10_000,
+    paymentMode: "Payment",
     paymentAmount: 1_000,
     paymentFrequency: "Monthly",
     rate: 0,
@@ -59,6 +60,7 @@ describe("loan payment cadence specification", () => {
     const semiMonthly = simulate([
       loan("l_2", {
         rate: 0.06,
+        paymentMode: "Payment",
         paymentAmount: 500,
         paymentFrequency: "SemiMonthly",
       }),
@@ -82,6 +84,7 @@ describe("loan payment cadence specification", () => {
     const result = simulate([
       loan("l_1", {
         balance: 3_000,
+        paymentMode: "Payment",
         paymentAmount: 550,
         paymentFrequency: "BiWeekly",
         rate: 0.12,
@@ -99,6 +102,7 @@ describe("loan payment cadence specification", () => {
     const biWeekly = simulate([
       loan("l_1", {
         balance: 3_000,
+        paymentMode: "Payment",
         paymentAmount: 550,
         paymentFrequency: "BiWeekly",
         rate: 0.12,
@@ -107,6 +111,7 @@ describe("loan payment cadence specification", () => {
     const monthly = simulate([
       loan("l_2", {
         balance: 3_000,
+        paymentMode: "Payment",
         paymentAmount: 550,
         rate: 0.12,
       }),
@@ -120,6 +125,7 @@ describe("loan payment cadence specification", () => {
     const result = simulate([
       loan("l_biweekly", {
         balance: 1_000,
+        paymentMode: "Payment",
         paymentAmount: 500,
         paymentFrequency: "BiWeekly",
         recycleFreedPayment: false,
@@ -127,6 +133,7 @@ describe("loan payment cadence specification", () => {
       loan("l_monthly", {
         id: "l_monthly",
         balance: 10_000,
+        paymentMode: "Payment",
         paymentAmount: 100,
       }),
     ]);
@@ -141,6 +148,7 @@ describe("loan payment cadence specification", () => {
     const result = simulate([
       loan("l_1", {
         balance: 100_000,
+        paymentMode: "Payment",
         paymentAmount: 10,
         paymentFrequency: "BiWeekly",
         rate: 0.12,

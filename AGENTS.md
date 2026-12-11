@@ -100,6 +100,11 @@ is a design change, not a refactor.
   the budget in effect after the final payoff to investments. An exempt loan's
   minimum leaves the budget from the month after payoff, never in the payoff
   month.
+- **A loan's input mode is explicit.** `paymentMode` is `Payment` or `Term`.
+  Payment mode stores `paymentAmount`; term mode stores `amortizationTerm` and
+  `termUnit` and derives the per-payment amount in `model/loan.ts`. The derived
+  amount is never stored. A term over 360 months or a payment that does not
+  cover interest is a validation error.
 - **Cadence is explicit.** `paymentAmount` and `contributionAmount` are the
   amount of each scheduled payment; `paymentFrequency` and
   `contributionFrequency` are `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`.

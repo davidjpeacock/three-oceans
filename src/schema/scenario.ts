@@ -6,6 +6,7 @@ import {
   PAYMENT_FREQUENCIES,
   SALARY_FREQUENCIES,
   annualSalaryFromPeriod,
+  monthlyPaymentEquivalent,
 } from "../model/payments";
 import { z } from "zod";
 
@@ -249,19 +250,40 @@ export const accountSchema = z.discriminatedUnion("type", [
 
 export type Account = z.infer<typeof accountSchema>;
 
-const loanSchema = z
+const loanBaseShape = {
+  id: idSchema,
+  name: z.string().min(1),
+  balance: z.number().nonnegative(),
+  paymentFrequency: paymentFrequencySchema.default("Monthly"),
+  rate: z.number().min(0).max(1),
+  /** Keep this loan's minimum in the debt budget after it is paid off. */
+  recycleFreedPayment: z.boolean().default(true),
+};
+
+const paymentLoanSchema = z
   .object({
-    id: idSchema,
-    name: z.string().min(1),
-    balance: z.number().nonnegative(),
+    ...loanBaseShape,
+    paymentMode: z.literal("Payment"),
     paymentAmount: z.number().nonnegative(),
-    paymentFrequency: paymentFrequencySchema.default("Monthly"),
-    rate: z.number().min(0).max(1),
-    /** Keep this loan's minimum in the debt budget after it is paid off. */
-    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
+const termLoanSchema = z
+  .object({
+    ...loanBaseShape,
+    paymentMode: z.literal("Term"),
+    amortizationTerm: z.number().positive(),
+    termUnit: z.enum(["Years", "Months"]),
+  })
+  .strict();
+
+const loanSchema = z.discriminatedUnion("paymentMode", [
+  paymentLoanSchema,
+  termLoanSchema,
+]);
+
+export type PaymentLoan = z.infer<typeof paymentLoanSchema>;
+export type TermLoan = z.infer<typeof termLoanSchema>;
 export type Loan = z.infer<typeof loanSchema>;
 
 const rolloverSchema = z
@@ -421,6 +443,8 @@ export type ValidationProblemCode =
   | "survivorPercentReview"
   | "unknownAccount"
   | "unknownLoan"
+  | "loanTermTooLong"
+  | "loanPaymentTooLow"
   | "planEnd"
   | "liraUnlockNoAccount"
   | "liraUnlockCap"
@@ -956,6 +980,46 @@ export function validateScenario(input: unknown): ValidationResult {
       ok: false,
       data: null,
       errors: dcErrors,
+      warnings: [],
+    };
+  }
+
+  const loanErrors: ValidationProblem[] = [];
+  parsed.data.debts.loans.forEach((loan, index) => {
+    if (loan.paymentMode === "Payment") {
+      if (loan.balance <= 0.005) return;
+      const monthly = monthlyPaymentEquivalent(
+        loan.paymentAmount,
+        loan.paymentFrequency,
+      );
+      const monthlyInterest = (loan.balance * loan.rate) / 12;
+      if (monthly <= monthlyInterest + 1e-9) {
+        loanErrors.push({
+          path: `debts.loans.${index}.paymentAmount`,
+          message:
+            "The payment does not cover the interest, so the loan never pays off.",
+          code: "loanPaymentTooLow",
+        });
+      }
+      return;
+    }
+    const months =
+      loan.termUnit === "Years"
+        ? loan.amortizationTerm * 12
+        : loan.amortizationTerm;
+    if (months > 360) {
+      loanErrors.push({
+        path: `debts.loans.${index}.amortizationTerm`,
+        message: "A loan term cannot exceed 360 months.",
+        code: "loanTermTooLong",
+      });
+    }
+  });
+  if (loanErrors.length > 0) {
+    return {
+      ok: false,
+      data: null,
+      errors: loanErrors,
       warnings: [],
     };
   }

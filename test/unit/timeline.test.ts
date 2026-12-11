@@ -14,6 +14,7 @@ import { createEmptyScenario } from "../../src/schema/defaults";
 import type {
   Account,
   Loan,
+  PaymentLoan,
   Person,
   Scenario,
 } from "../../src/schema/scenario";
@@ -43,11 +44,12 @@ function account(
   return base as Account;
 }
 
-function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: `Loan ${id}`,
     balance: 1000,
+    paymentMode: "Payment",
     paymentAmount: 100,
     paymentFrequency: "Monthly",
     rate: 0,
@@ -530,6 +532,7 @@ describe("column registry", () => {
           name: "Loan",
           initialBalance: 1000,
           balance: 1000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           paymentFrequency: "Monthly",
           monthlyMinimum: 100,

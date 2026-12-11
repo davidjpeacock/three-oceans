@@ -356,6 +356,7 @@ describe("ResultsView", () => {
             id: "l_1",
             name: "Visa",
             balance: 12000,
+            paymentMode: "Payment",
             paymentAmount: 250,
             paymentFrequency: "Monthly",
             rate: 0.1999,

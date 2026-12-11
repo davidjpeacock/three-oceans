@@ -4,7 +4,7 @@ import { annualDebtPayments } from "../../src/model/debt";
 import { buildDrawdown } from "../../src/model/drawdown";
 import { buildProjection } from "../../src/model/projection";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Loan, Scenario } from "../../src/schema/scenario";
+import type { Account, Loan, PaymentLoan, Scenario } from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
@@ -23,11 +23,12 @@ function tfsa(balance: number): Account {
   };
 }
 
-function loan(overrides: Partial<Loan> = {}): Loan {
+function loan(overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id: "l_1",
     name: "Loan",
     balance: 36_000,
+    paymentMode: "Payment",
     paymentAmount: 1_000,
     paymentFrequency: "Monthly",
     rate: 0,
