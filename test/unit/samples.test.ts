@@ -40,6 +40,7 @@ describe("sample scenarios", () => {
     "retiring-with-mortgage": true,
     "visa-car-mortgage": true,
     "already-retired": true,
+    "quebec-qpp": true,
     "couple-retiring-together": true,
     "couple-retiring-apart": true,
     "first-home-purchase": true,
@@ -111,6 +112,18 @@ describe("sample scenarios", () => {
     expect(report.meetsTarget).toBe(true);
     expect(report.shortfalls).toEqual([]);
     expect(report.sustainableIncome).toBeGreaterThan(report.targetIncome);
+  });
+
+  it("models a Quebec sample with QPP", () => {
+    const sample = SAMPLE_SCENARIOS.find((entry) => entry.id === "quebec-qpp");
+    if (!sample) throw new Error("missing quebec-qpp sample");
+
+    const person = sample.scenario.household.persons[0]!;
+    expect(sample.scenario.household.province).toBe("QC");
+    expect(person.lifJurisdiction).toBe("QC");
+    expect(person.cpp.baseAt65).toBeGreaterThan(0);
+    expect(person.oas.baseAt65).toBeGreaterThan(0);
+    expect(buildCapacityReport(sample.scenario, TODAY)?.meetsTarget).toBe(true);
   });
 
   it("models a TFSA-only plan through the bridge to CPP and OAS", () => {

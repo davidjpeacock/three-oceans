@@ -57,6 +57,11 @@ export const en = {
       description:
         "A defined-contribution pension with percentage contributions, a salary-based employer cap, a small TFSA, and a locked LIF conversion at retirement.",
     },
+    "quebec-qpp": {
+      name: "Quebec QPP retirement",
+      description:
+        "A small RRSP and TFSA, QPP and OAS, and no home or debt; Quebec tax and a frugal target the plan can meet.",
+    },
     "retiring-with-mortgage": {
       name: "Retiring with a mortgage",
       description:
