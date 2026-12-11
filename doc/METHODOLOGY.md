@@ -19,16 +19,25 @@ timezone.
   `balance + interest`. Cascading overpayments do not re-accrue interest.
 - **Order:** Avalanche sorts by APR descending; Snowball sorts by starting
   balance ascending.
+- **Monthly budget:** starts at `total minimums + monthly top-up`. A loan that
+  settles keeps its nominal minimum in the budget only when that loan's
+  `recycleFreedPayment` is true. An exempt loan's minimum leaves the budget
+  from the following month, so the budget steps down and never increases. The
+  payoff month's overage still cascades, because that money is already paid.
+  With recycling on for every loan the budget is constant and the arithmetic is
+  unchanged from a fixed-budget simulation.
 - **Lump sums:** targeted sums apply to the named loan first, with excess
   returned to the general pool. The remaining pool
-  (`total minimums + monthly top-up + general lump sums − minimums paid`) is
-  applied to the top-ranked active loan and cascades immediately when a loan is
-  settled. A lump sum is stored as a calendar date but applied in its containing
-  month. A sum before the simulation starts, after the final simulated month, or
-  when there are no active loans is retained but not applied; the model reports
-  the scheduled, applied, and unapplied totals.
-- **Rollover:** once every debt is paid off, `total minimums + monthly top-up` is
-  added to investments from the payoff month onward.
+  (`current monthly budget + general lump sums − minimums paid`) is applied to
+  the top-ranked active loan and cascades immediately when a loan is settled. A
+  lump sum is stored as a calendar date but applied in its containing month. A
+  sum before the simulation starts, after the final simulated month, or when
+  there are no active loans is retained but not applied; the model reports the
+  scheduled, applied, and unapplied totals.
+- **Rollover:** once every debt is paid off, the budget in effect after the
+  final payoff (`monthly top-up + recycled minimums`) is added to investments
+  from the payoff month onward. With recycling off for every loan, that is the
+  monthly top-up alone.
   - `Proportional` / `Any` is the explicit "no target" choice. It first fills
     TFSA capacity at up to `$7,000 / 12` per month across TFSA accounts, then
     distributes the remainder by starting balance. If every account is a TFSA, it
@@ -36,13 +45,20 @@ timezone.
   - An account/vehicle target routes 100% to matching accounts, weighted by
     starting balance. An explicit target that matches no account allocates
     nothing and is a validation warning; it never silently becomes proportional.
+- **Baseline:** the minimums-only comparison runs the same strategy and
+  per-loan recycling flags with a zero top-up and no lump sums. With recycling
+  on it keeps the fixed minimums budget, as before. With recycling off for every
+  loan it is a true minimums-only schedule, so `interestSaved` and `monthsSaved`
+  compare the top-up against the same step-down behaviour.
 - Zero-balance loans are ignored before the simulation. This avoids a
   zero-balance cascade and keeps the simulation finite.
 - **Timeline alignment:** a unified timeline period inside a debt series carries
   that series' payment, principal, interest, and ending balance. After the
   series' final row, those flow components are zero; remaining debt is zero and
   cumulative interest stays at its final total. The accelerated and
-  minimums-only series are aligned independently.
+  minimums-only series are aligned independently. When debt remains at the
+  360-month cap, `annualDebtPayments` carries the budget in effect after the
+  final row, not the initial budget.
 - **Per-loan series:** `TimelineResult.debtSeries` repeats each loan's remaining
   balance and cumulative interest from `DebtSimulationRow.perLoan`; `debtLoans`
   reports each loan's payoff month and payoff order. The order is the first month
@@ -66,12 +82,29 @@ timezone.
   outside the window the engine reads is retained and warned about rather than
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
-- **DC contributions:** a DC pension account adds its employee
-  `monthlyContribution` and `employerMonthlyContribution` to the monthly flow.
-  Both compound together and both appear in the account and portfolio cash-flow
-  outputs. The employer share is not scaled by the capacity report's
-  extra-contribution solver; only the employee share is treated as the user's
-  own saving.
+- **DC contributions:** a DC pension account resolves its employee and employer
+  contributions from one account-level basis. `Dollars` uses
+  `monthlyContribution` and `employerMonthlyContribution`; `Percent` uses
+  `pensionableEarnings × percent / 12` for both shares. `pensionableEarnings` is a
+  nominal annual figure for that plan and does not enter tax, GIS, the
+  retirement target, or the capacity report. Percentages are spread evenly over
+  twelve months. Salary and percentages are flat in nominal terms; neither is
+  indexed.
+- **DC employer cap:** an optional `employerAnnualCap` (dollars) or
+  `employerAnnualCapPercent` (of `pensionableEarnings`) caps the employer share
+  in each calendar year. The cap applies after the monthly amount is resolved,
+  resets each January, and never applies to the employee share. In the first
+  projection year the full entered cap is available from the projection start
+  month, so a mid-year planner enters the remaining cap. The cap and the
+  plan-start contribution stop compose; whichever comes first wins. The model
+  does not index the cap.
+- **DC cash flow and capacity:** both shares compound together and appear in the
+  account and portfolio cash-flow outputs. A DC account whose only possible flow
+  is an employer contribution capped at zero does not create a timeline row. The
+  capacity report's extra-contribution solver scales the active employee basis
+  (`monthlyContribution`, or `employeeContributionPercent` for a percentage
+  plan) and leaves the employer share and the cap fixed; only the employee share
+  is treated as the user's own saving.
 - **Projection length (horizon):** the projection runs for the configured length
   but auto-extends to January of the drawdown start year. For a drawdown plan it
   cannot shorten or lengthen the accumulation timeline; it controls only a
@@ -221,10 +254,17 @@ drawdown behaviour is selected by the required `conversion` setting.
   drawdown start, converting to RRIF income at the global RRSP conversion age.
   If drawdown starts after that age, the existing RRSP rule already applies RRIF
   minimums in the first year.
+- **Contributions** share one basis for the employee and the employer. Both are
+  either monthly dollar amounts or percentages of the account's annual
+  `pensionableEarnings`; the cap independently uses either an annual dollar
+  limit or a percentage of the same earnings. A percentage cap reduces the
+  employer share once the used amount reaches the cap, then resumes in January.
+  The employee share continues. A true employer match, salary growth, payroll
+  timing, CPP/EI treatment, and contribution-room enforcement are not modelled.
 - **Not modelled:** a direct DC-to-RRIF transfer with a zero first-year minimum,
-  annuity purchases, contribution room and the pension adjustment, vesting, and
-  per-DC jurisdiction or conversion ages. Those are separate decisions, not
-  implied by the DC account.
+  annuity purchases, contribution room and the pension adjustment, vesting,
+  employer match formulas, and per-DC jurisdiction or conversion ages. Those are
+  separate decisions, not implied by the DC account.
 
 ### Debt-funded target phase
 
@@ -565,13 +605,16 @@ the same criterion checks the higher debt years and the lower ongoing years.
   can withdraw more than its opening balance and tax is non-negative. The solve
   stops within `$1` or 60 iterations and reports the floor. The base projection
   is reused because the target does not affect accumulation.
-- **Contributions:** every account's `monthlyContribution` is scaled by the same
-  factor, preserving the mix. Bisection runs on the total monthly contribution
-  from `current` to `100 × current` with `$1` precision. If the plan has no
-  monthly contributions, there is no contribution mix to scale, so the report
-  says none are entered and points to the editor instead of inventing an
-  allocation. If the cap does not meet the criterion, the report says scaling
-  current contributions within the modelled cap does not close the gap.
+- **Contributions:** every account's active employee contribution is scaled by
+  the same factor, preserving the mix: `monthlyContribution` for a dollar plan
+  and `employeeContributionPercent` for a percentage DC plan. Employer shares
+  and the employer cap stay fixed. Bisection runs on the total monthly
+  contribution from `current` to `100 × current` with `$1` precision. If the plan
+  has no monthly employee contributions, there is no contribution mix to scale,
+  so the report says none are entered and points to the editor instead of
+  inventing an allocation. If the cap does not meet the criterion, the report
+  says scaling current contributions within the modelled cap does not close the
+  gap.
 - **Return:** one nominal delta is added to every account's `annualReturn`,
   capped at `+10` percentage points and at the schema maximum of 100%. Bisection
   runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not

@@ -29,6 +29,7 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     balance: 5000,
     minPayment: 100,
     rate: 0.1,
+    recycleFreedPayment: true,
     ...overrides,
   };
 }

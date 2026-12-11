@@ -16,6 +16,10 @@ export const ACCOUNT_TYPES = [
 
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+export const CONTRIBUTION_BASES = ["Dollars", "Percent"] as const;
+
+export type ContributionBasis = (typeof CONTRIBUTION_BASES)[number];
+
 export const PROVINCE_CODES = [
   "AB",
   "BC",
@@ -37,6 +41,9 @@ export type ProvinceCode = (typeof PROVINCE_CODES)[number];
 export const LIF_JURISDICTIONS = [...PROVINCE_CODES, "FED"] as const;
 
 export type LifJurisdiction = (typeof LIF_JURISDICTIONS)[number];
+
+/** Longest tagline a plan may carry. */
+export const TAGLINE_MAX_LENGTH = 160;
 
 const idSchema = z
   .string()
@@ -171,11 +178,23 @@ const lifAccountSchema = z
   .object({ ...accountBaseShape, type: z.literal("LIF") })
   .strict();
 
+const contributionBasisSchema = z.enum(CONTRIBUTION_BASES);
+
 const dcAccountSchema = z
   .object({
     ...accountBaseShape,
     type: z.literal("DC"),
     employerMonthlyContribution: z.number().nonnegative(),
+    /** Annual earnings that percentage contributions and a percentage cap use. */
+    pensionableEarnings: z.number().nonnegative().optional(),
+    /** The unit for both employee and employer contributions. */
+    contributionBasis: contributionBasisSchema.optional(),
+    employeeContributionPercent: z.number().min(0).max(1).optional(),
+    employerContributionPercent: z.number().min(0).max(1).optional(),
+    /** The unit for the optional employer annual cap. */
+    employerCapBasis: contributionBasisSchema.optional(),
+    employerAnnualCap: z.number().nonnegative().optional(),
+    employerAnnualCapPercent: z.number().min(0).max(1).optional(),
     /** The drawdown behaviour the plan converts into at retirement. */
     conversion: z.enum(["LIF", "RRSP"]),
   })
@@ -222,6 +241,8 @@ const loanSchema = z
     balance: z.number().nonnegative(),
     minPayment: z.number().nonnegative(),
     rate: z.number().min(0).max(1),
+    /** Keep this loan's minimum in the debt budget after it is paid off. */
+    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
@@ -355,7 +376,7 @@ export const scenarioSchema = z
     schemaVersion: z.literal(7),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
-    tagline: z.string().trim().max(160).optional(),
+    tagline: z.string().trim().max(TAGLINE_MAX_LENGTH).optional(),
     settings: settingsSchema,
     household: householdSchema,
     assumptions: assumptionsSchema,
@@ -411,7 +432,8 @@ export type ValidationProblemCode =
   | "homeRetired"
   | "eventOutsideProjection"
   | "lumpSumOutsideSimulation"
-  | "expenseOutsideDrawdown";
+  | "expenseOutsideDrawdown"
+  | "dcPercentWithoutEarnings";
 
 export type ValidationProblem = {
   path: string;
@@ -885,6 +907,34 @@ export function validateScenario(input: unknown): ValidationResult {
       ok: false,
       data: null,
       errors: parsed.error.issues.map(zodProblem),
+      warnings: [],
+    };
+  }
+
+  const dcErrors: ValidationProblem[] = [];
+  parsed.data.accounts.forEach((account, index) => {
+    if (account.type !== "DC") return;
+    const earnings = account.pensionableEarnings ?? 0;
+    if (earnings > 0) return;
+    const needsEarnings =
+      (account.contributionBasis === "Percent" &&
+        ((account.employeeContributionPercent ?? 0) > 0 ||
+          (account.employerContributionPercent ?? 0) > 0)) ||
+      (account.employerCapBasis === "Percent" &&
+        (account.employerAnnualCapPercent ?? 0) > 0);
+    if (needsEarnings) {
+      dcErrors.push({
+        path: `accounts.${index}.pensionableEarnings`,
+        message: "Percentage contributions need annual salary.",
+        code: "dcPercentWithoutEarnings",
+      });
+    }
+  });
+  if (dcErrors.length > 0) {
+    return {
+      ok: false,
+      data: null,
+      errors: dcErrors,
       warnings: [],
     };
   }

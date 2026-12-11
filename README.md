@@ -20,7 +20,8 @@ and published from a tag-triggered GitHub Pages workflow.
   investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
   contributions, withdrawals, and debt rollover inflows. DC pension accounts add
-  employee and employer contributions and convert at retirement.
+  employee and employer contributions in dollars or as a percentage of salary,
+  apply an optional employer annual cap, and convert at retirement.
 - **Home purchases:** Home Buyers' Plan and FHSA qualifying withdrawals, HBP
   repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
   Eligibility and contribution room are user assertions, not calculations.

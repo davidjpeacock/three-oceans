@@ -355,6 +355,7 @@ describe("ResultsView", () => {
             balance: 12000,
             minPayment: 250,
             rate: 0.1999,
+            recycleFreedPayment: true,
           },
         ],
       },
@@ -379,12 +380,14 @@ describe("ResultsView", () => {
     expect(screen.getByRole("link", { name: "Debt" })).toBeInTheDocument();
     expect(screen.getByText("Debt payoff only")).toBeInTheDocument();
     expect(
-      screen.getByText(/not rolled into investments/i),
+      screen.getByText(/not reinvested/i),
     ).toBeInTheDocument();
 
     const summary = screen.getByRole("region", { name: "Plan summary" });
     expect(within(summary).getByText("Starting debt")).toBeInTheDocument();
-    expect(within(summary).getByText("Monthly payment")).toBeInTheDocument();
+    expect(
+      within(summary).getByText("Initial monthly payment"),
+    ).toBeInTheDocument();
     expect(within(summary).getByText("Avalanche")).toBeInTheDocument();
     expect(
       within(summary).queryByText("Projected balance"),

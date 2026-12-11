@@ -37,15 +37,18 @@ combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan withdrawal, a
 small FHSA rollover, and the 15-year HBP repayment schedule. The **First home
 near retirement** sample uses a larger RRSP/TFSA portfolio and an early
 retirement, so the HBP repayments overlap the drawdown. The **Workplace DC
-pension** sample shows employee and employer contributions, a locked LIF
-conversion, and a partial unlock.
+pension** sample shows percentage-based employee and employer contributions, a
+salary-based employer cap, a locked LIF conversion, and a partial unlock.
 
 Three lower-income or bridge samples fill out the gallery: **Modest-income
 renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
 retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retires
 at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
 expense, and the mortgage sample includes a debt lump sum, so the current
-one-off and lump-sum surfaces are visible without adding a field. **LIRA across
+one-off and lump-sum surfaces are visible without adding a field. **Visa, car,
+and mortgage** adds a three-debt Snowball path with a small remaining mortgage;
+toggling the mortgage payment changes how fast the card and car clear.
+**LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
@@ -165,7 +168,8 @@ the sample name and description become the starting name and tagline.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return. A DC pension account also
-has an employer monthly contribution and a conversion target. With a partner,
+has an annual salary, one contribution basis for both the employee and employer
+shares, an optional employer annual cap, and a conversion target. With a partner,
 each account also has an **Owner** selector. The vehicle is display metadata: it
 labels the portfolio composition series and is matched by an explicit
 debt-rollover target. It has no tax meaning and never replaces the legal type.
@@ -190,7 +194,7 @@ standalone RRIF has no contributor field.
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
-| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); employer monthly contribution | Always |
+| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); annual salary; one contribution basis for both shares; optional employer annual cap | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
@@ -203,7 +207,17 @@ enter drawdown. The FHSA opening month is optional; it is used only to show the
 room.
 
 A DC pension accumulates employee and employer contributions at the account's
-annual return, net of plan fees. At drawdown start it converts:
+annual return, net of plan fees. Each side can be entered as a fixed monthly
+dollar amount or as a percentage of the account's **Annual salary**. A percentage
+is spread evenly over the year. The salary is used only for this DC plan's
+percentage contributions and cap; it does not enter tax, GIS, or the retirement
+target, and it is not indexed.
+
+The **Employer annual cap** is optional and caps the employer share in each
+calendar year, either as a dollar amount or as a percentage of the annual salary.
+It never caps the employee share, and it resets each January. If you start a plan
+partway through a year, enter the cap remaining for that year. At drawdown start
+the balance converts:
 
 - **LIF** — the locked share uses your LIF jurisdiction and LIRA unlock
   percentage, then follows LIF minimums and maximums. The unlocked share follows
@@ -212,9 +226,9 @@ annual return, net of plan fees. At drawdown start it converts:
   becomes RRIF income at the RRSP conversion age.
 
 The conversion target is required. The app does not infer lock-in, calculate
-contribution room or the pension adjustment, model vesting, or price an annuity
-purchase. A DC plan already paying an annuity is entered as a pension income
-instead.
+contribution room or the pension adjustment, model vesting, index the salary or
+cap, model a true employer match, or price an annuity purchase. A DC plan already
+paying an annuity is entered as a pension income instead.
 
 ### Dated contributions and withdrawals
 
@@ -253,7 +267,8 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Loans** | Name, balance, minimum payment, annual rate. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
-| **Rollover enabled** | Send freed minimums/top-up to investments once debts are paid off. |
+| **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its minimum. |
+| **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. The debt-pool choice and rollover are separate. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
 
@@ -263,10 +278,30 @@ includes that year's actual debt payments, so ordinary lifestyle spending can
 stay level until the debt is cleared. The target steps down in January after the
 debt-free month; a mid-year payoff carries only the payments made in that year.
 If debt remains through plan end, the lower phase does not start. The debt
-ordering, minimums, top-up, lump sums, and rollover rules are unchanged. When
-lump sums are entered, the debt panel shows the scheduled total, the applied
-amount, and the amount that never applies because its date falls outside the
-simulation.
+ordering, minimums, top-up, recycling, lump sums, and rollover rules are
+unchanged by drawdown. When lump sums are entered, the debt panel shows the
+scheduled total, the applied amount, and the amount that never applies because
+its date falls outside the simulation.
+
+Recycling is the within-debt rule: while at least one loan remains, a paid-off
+payment either stays in the monthly debt pool or leaves it, depending on that
+loan's own checkbox. The choices are independent. The payoff month's overage
+still cascades; an exemption starts the following month. An active loan always
+pays its minimum; these choices only change what happens after the loan is
+cleared. Rollover is the separate investment rule: once every debt is clear, the
+remaining budget (`top-up + recycled minimums`) goes to the rollover target. If
+every loan is exempt, that is the top-up alone. The minimums-only comparison
+uses the same per-loan setting, so `interestSaved` and `monthsSaved` compare like
+with like.
+
+For example, a plan with a Visa balance, a car loan, and a small remaining
+mortgage under Snowball clears the mortgage first, then the Visa, then the car. If the
+mortgage keeps its payment in the pool, its payment accelerates the other
+debts; if it is unchecked, the payment is freed and the Visa and car take
+longer. Toggling the mortgage changes the debt-free date as well as the
+rollover. Switching to Avalanche moves the mortgage last, which changes the
+order the pool follows. The **Visa, car, and mortgage** sample is set up this
+way.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
@@ -530,7 +565,7 @@ rules.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
-- **Lump sum and rollover:** A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.
+- **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
 - **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.
 

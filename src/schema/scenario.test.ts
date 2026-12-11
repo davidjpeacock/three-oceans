@@ -137,6 +137,49 @@ describe("scenario schema", () => {
     ).toMatchObject({ type: "RRSP", contributor: "person_1" });
   });
 
+  it("accepts independent DC contribution bases and bounds percentages", () => {
+    const base = {
+      id: "a_1",
+      owner: "person_1",
+      name: "Workplace DC",
+      type: "DC",
+      startBalance: 1000,
+      monthlyContribution: 0,
+      employerMonthlyContribution: 0,
+      annualReturn: 0.05,
+      conversion: "LIF",
+    };
+    const parsed = accountSchema.safeParse({
+      ...base,
+      pensionableEarnings: 112_000,
+      contributionBasis: "Percent",
+      employeeContributionPercent: 0.075,
+      employerContributionPercent: 0.06,
+      employerCapBasis: "Percent",
+      employerAnnualCapPercent: 0.05,
+    });
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data).toMatchObject({
+      contributionBasis: "Percent",
+      employerCapBasis: "Percent",
+    });
+
+    expect(
+      accountSchema.safeParse({
+        ...base,
+        contributionBasis: "Percent",
+        employeeContributionPercent: 1.5,
+      }).success,
+    ).toBe(false);
+    expect(
+      accountSchema.safeParse({
+        ...base,
+        employerAnnualCapPercent: -0.01,
+      }).success,
+    ).toBe(false);
+  });
+
   it("accepts a two-person plan", () => {
     const scenario = baseScenario();
     const person = scenario.household.persons[0]!;
@@ -669,10 +712,76 @@ describe("migration chain", () => {
     expect(parsed.accounts[0]).not.toHaveProperty("contributor");
   });
 
+  it("fills the loan recycling default for an unreleased version 7 plan", () => {
+    const raw = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    const debts = raw["debts"] as Record<string, unknown>;
+    debts["loans"] = [
+      {
+        id: "l_1",
+        name: "Loan",
+        balance: 1000,
+        minPayment: 100,
+        rate: 0.1,
+      },
+    ];
+
+    const parsed = scenarioSchema.parse(raw);
+    expect(parsed.debts.loans[0]?.recycleFreedPayment).toBe(true);
+  });
+
+  it("adds the loan recycling default when migrating a version 6 plan", () => {
+    const legacy = legacyV6();
+    legacy["debts"] = {
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 1000,
+          minPayment: 100,
+          rate: 0.1,
+        },
+      ],
+      strategy: "Avalanche",
+      monthlyTopUp: 0,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(legacy);
+    expect(scenario.debts.loans[0]?.recycleFreedPayment).toBe(true);
+  });
+
   it("rejects a version from the future", () => {
     expect(() =>
       migrate({ ...baseScenario(), schemaVersion: 8 }),
     ).toThrow(ScenarioMigrationError);
+  });
+
+  it("keeps a version 6 DC dollar plan unchanged", () => {
+    const legacy = legacyV6();
+    legacy["accounts"] = [
+      {
+        id: "a_dc",
+        name: "Workplace DC",
+        type: "DC",
+        startBalance: 1000,
+        monthlyContribution: 100,
+        employerMonthlyContribution: 50,
+        annualReturn: 0.05,
+        conversion: "LIF",
+      },
+    ];
+
+    const scenario = migrate(legacy);
+    expect(scenario.accounts[0]).toMatchObject({
+      type: "DC",
+      monthlyContribution: 100,
+      employerMonthlyContribution: 50,
+    });
+    expect(scenario.accounts[0]).not.toHaveProperty("pensionableEarnings");
+    expect(scenario.accounts[0]).not.toHaveProperty("contributionBasis");
   });
 
   it("migrates version 6 to a household with person one", () => {

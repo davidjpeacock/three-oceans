@@ -145,6 +145,69 @@ describe("projection proof: closed forms", () => {
       }
     }
   });
+
+  it("converts salary percentages into a constant monthly flow", () => {
+    const projection = buildProjection(
+      baseScenario({
+        ...NO_EXTENSION,
+        horizon: { length: 12, unit: "Months" },
+        accounts: [
+          account("a_1", "DC", {
+            conversion: "LIF",
+            startBalance: 0,
+            monthlyContribution: 0,
+            employerMonthlyContribution: 0,
+            pensionableEarnings: 100_000,
+            contributionBasis: "Percent",
+            employeeContributionPercent: 0.05,
+            employerContributionPercent: 0.06,
+            annualReturn: 0,
+          }),
+        ],
+      }),
+      TODAY,
+    );
+    const monthly = (100_000 * 0.11) / 12;
+    for (let month = 1; month <= 12; month += 1) {
+      assertProofClose(
+        projection.months[month - 1]?.balances.a_1 ?? 0,
+        monthly * month,
+        `percentage flow ${month}`,
+      );
+    }
+  });
+
+  it("pays the employer cap once per calendar year", () => {
+    const projection = buildProjection(
+      baseScenario({
+        ...NO_EXTENSION,
+        horizon: { length: 12, unit: "Months" },
+        accounts: [
+          account("a_1", "DC", {
+            conversion: "LIF",
+            startBalance: 0,
+            monthlyContribution: 0,
+            employerMonthlyContribution: 0,
+            pensionableEarnings: 100_000,
+            contributionBasis: "Percent",
+            employerContributionPercent: 0.06,
+            employerAnnualCap: 1_000,
+            annualReturn: 0,
+          }),
+        ],
+      }),
+      TODAY,
+    );
+    const yearly = new Map<number, number>();
+    projection.months.forEach((month) => {
+      const year = Number(month.ym.slice(0, 4));
+      yearly.set(year, (yearly.get(year) ?? 0) + (month.netFlows.a_1 ?? 0));
+    });
+    // $500 a month against a $1,000 cap: two payments in 2026, then the next
+    // calendar year resets and pays two more.
+    assertProofClose(yearly.get(2026) ?? 0, 1_000, "2026 capped employer");
+    assertProofClose(yearly.get(2027) ?? 0, 1_000, "2027 reset employer");
+  });
 });
 
 describe("projection proof: event timing", () => {

@@ -101,15 +101,24 @@ test("opens the workplace DC pension sample and its form fields", async ({
 
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
-  await expect(page.getByLabel("Your monthly contribution")).toHaveValue(
-    "700",
+  await expect(page.getByLabel("Annual salary")).toHaveValue("112000");
+  await expect(page.getByLabel("Contribution basis")).toHaveValue(
+    "Percent",
   );
-  await expect(
-    page.getByLabel("Employer monthly contribution"),
-  ).toHaveValue("560");
+  await expect(page.getByLabel("Your contribution (%)")).toHaveValue("7.5");
+  await expect(page.getByLabel("Employer contribution (%)")).toHaveValue(
+    "6",
+  );
+  await expect(page.getByLabel("Employer cap basis")).toHaveValue(
+    "Percent",
+  );
+  await expect(page.getByLabel("Employer annual cap (%)")).toHaveValue("5");
   await expect(page.getByLabel("At retirement, convert to")).toHaveValue(
     "LIF",
   );
+  await expect(
+    page.getByText(/Monthly contributions: \$700 employee, \$560 employer/),
+  ).toBeVisible();
 });
 
 test("shows a debt-only sample without retirement surfaces", async ({
@@ -125,7 +134,7 @@ test("shows a debt-only sample without retirement surfaces", async ({
   await expect(page.getByText(/ON · 2 loans · Debt payoff/)).toBeVisible();
   const summary = page.getByRole("region", { name: "Plan summary" });
   await expect(summary.getByText("Starting debt")).toBeVisible();
-  await expect(summary.getByText("Monthly payment")).toBeVisible();
+  await expect(summary.getByText("Initial monthly payment")).toBeVisible();
   await expect(summary.getByText("Avalanche")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /the payoff path/i }),

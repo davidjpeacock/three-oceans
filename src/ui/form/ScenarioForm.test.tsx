@@ -189,6 +189,87 @@ describe("ScenarioForm", () => {
     expect(conversion).toHaveValue("RRSP");
   });
 
+  it("switches DC contribution fields between dollars and salary percentages", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        pensionableEarnings: "112000",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        employerAnnualCapPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.queryByLabelText("Annual salary")).toBeNull();
+    expect(screen.getByLabelText("Your monthly contribution")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Your contribution (%)")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
+      target: { value: "Percent" },
+    });
+    expect(screen.getByLabelText("Annual salary")).toHaveValue("112000");
+    expect(screen.getByLabelText("Your contribution (%)")).toHaveValue("7.5");
+    expect(screen.queryByLabelText("Your monthly contribution")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Employer cap basis"), {
+      target: { value: "Percent" },
+    });
+    expect(screen.getByLabelText("Employer annual cap (%)")).toHaveValue("5");
+    expect(screen.queryByLabelText("Employer annual cap")).toBeNull();
+  });
+
+  it("previews derived DC contributions and the cap month", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        pensionableEarnings: "112000",
+        contributionBasis: "Percent",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        employerCapBasis: "Percent",
+        employerAnnualCapPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByText(
+        /Monthly contributions: \$700 employee, \$560 employer\. The employer cap is reached in Oct 2027\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("omits DC salary and basis fields on other account types", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "1000",
+        annualReturn: "5",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.queryByLabelText("Annual salary")).toBeNull();
+    expect(screen.queryByLabelText("Contribution basis")).toBeNull();
+    expect(screen.queryByLabelText("Employer cap basis")).toBeNull();
+  });
+
   it("shows the FHSA opening date and adds a home purchase", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
@@ -489,6 +570,41 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows one checked payment choice per loan and toggles them independently", () => {
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    expect(
+      screen.getByText(
+        /checked payments stay in the pool and follow the avalanche\/snowball order/i,
+      ),
+    ).toBeInTheDocument();
+
+    const loanBoxes = screen.getAllByLabelText(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
+    );
+    expect(loanBoxes).toHaveLength(2);
+    expect(loanBoxes[0]).toBeChecked();
+    expect(loanBoxes[1]).toBeChecked();
+
+    fireEvent.click(loanBoxes[0]!);
+    expect(loanBoxes[0]).not.toBeChecked();
+    expect(loanBoxes[1]).toBeChecked();
+  });
+
+  it("shows the per-loan payment choice for a single loan", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = draft.debts.loans.slice(0, 1);
+    draft.debts.lumpSums = [];
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    const box = screen.getByLabelText(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
+    );
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(box).not.toBeChecked();
+  });
 
   it("shows survivor settings only when a partner exists", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);

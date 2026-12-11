@@ -105,6 +105,40 @@ describe("capacity report", () => {
     expect(report?.contributions.currentMonthly).toBe(100);
   });
 
+  it("uses derived employee dollars and scales the percentage basis", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 60_000,
+        accounts: [
+          {
+            id: "a_dc",
+            owner: "person_1",
+            name: "Workplace DC",
+            type: "DC",
+            conversion: "LIF",
+            startBalance: 150_000,
+            monthlyContribution: 0,
+            employerMonthlyContribution: 0,
+            pensionableEarnings: 100_000,
+            contributionBasis: "Percent",
+            employeeContributionPercent: 0.05,
+            employerContributionPercent: 0.04,
+            annualReturn: 0.05,
+          },
+        ],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.contributions.currentMonthly).toBeCloseTo(5_000 / 12, 9);
+    expect(report.contributions.hasContributions).toBe(true);
+    expect(report.meetsTarget).toBe(false);
+    expect(report.contributions.reachable).toBe(true);
+    expect(report.contributions.extraMonthly).toBeGreaterThan(0);
+  });
+
   it("reports a met target with no solves needed", () => {
     const report = buildCapacityReport(sample("Public-sector pension"), TODAY);
     expect(report).not.toBeNull();

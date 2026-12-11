@@ -6,6 +6,7 @@ export type ReferenceLoan = {
   readonly balance: number;
   readonly minPayment: number;
   readonly rate: number;
+  readonly recycleFreedPayment: boolean;
 };
 
 export type ReferenceLumpSum = {
@@ -16,6 +17,7 @@ export type ReferenceLumpSum = {
 
 export type ReferenceDebtRow = {
   readonly ym: string;
+  readonly budget: number;
   readonly perLoan: ReadonlyArray<{
     readonly loanId: string;
     readonly paid: number;
@@ -37,6 +39,7 @@ export type ReferenceDebtResult = {
   readonly totalMin: number;
   readonly topUp: number;
   readonly effectiveBudget: number;
+  readonly finalBudget: number;
   readonly totalWindfallScheduled: number;
 };
 
@@ -90,6 +93,7 @@ export function referenceDebt(
   const totalMin = loans.reduce((sum, loan) => sum + loan.minPayment, 0);
   const topUp = Math.max(0, monthlyTopUp);
   const effectiveBudget = totalMin + topUp;
+  const isActive = loans.map(() => true);
 
   const entries = new Map<string, ReferenceLumpSum[]>();
   let totalWindfallScheduled = 0;
@@ -123,7 +127,17 @@ export function referenceDebt(
       }
     });
 
-    let pool = effectiveBudget + general;
+    const monthBudget =
+      topUp +
+      loans.reduce(
+        (sum, loan, index) =>
+          sum +
+          (isActive[index] || loan.recycleFreedPayment
+            ? loan.minPayment
+            : 0),
+        0,
+      );
+    let pool = monthBudget + general;
     const interest = balances.map((balance, index) =>
       balance > 0.005 ? balance * ((loans[index]?.rate ?? 0) / 12) : 0,
     );
@@ -172,6 +186,7 @@ export function referenceDebt(
           pool += paid - totalOwed;
           payments[index] = totalOwed;
           balances[index] = 0;
+          isActive[index] = false;
           active -= 1;
         }
       }
@@ -203,6 +218,7 @@ export function referenceDebt(
     cumulativeInterest += totalInterest;
     rows.push({
       ym: current.ym,
+      budget: monthBudget,
       perLoan,
       totalPayment,
       totalPrincipal,
@@ -214,6 +230,17 @@ export function referenceDebt(
     if (remainingDebt <= 0.005) break;
   }
 
+  const finalBudget =
+    topUp +
+    loans.reduce(
+      (sum, loan, index) =>
+        sum +
+        (isActive[index] || loan.recycleFreedPayment
+          ? loan.minPayment
+          : 0),
+      0,
+    );
+
   return {
     rows,
     totalInterestPaid: cumulativeInterest,
@@ -221,6 +248,7 @@ export function referenceDebt(
     totalMin,
     topUp,
     effectiveBudget,
+    finalBudget,
     totalWindfallScheduled,
   };
 }

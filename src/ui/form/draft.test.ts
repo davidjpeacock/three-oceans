@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_SCENARIOS } from "../../schema/samples";
 import { scenarioSchema } from "../../schema/scenario";
 import {
+  clampTagline,
   createBlankDraft,
+  dcContributionPreview,
   draftFromScenario,
   evaluateDraft,
   newAccountDraft,
@@ -85,6 +87,31 @@ describe("one-off expenses in the draft", () => {
 });
 
 describe("form draft evaluation", () => {
+  it("keeps a short sample description as the tagline", () => {
+    expect(clampTagline("  A short sample description.  ")).toBe(
+      "A short sample description.",
+    );
+  });
+
+  it("clamps a long sample description at a word boundary", () => {
+    const description =
+      "A high-rate card, a car loan, and a mortgage. Avalanche clears the card and car first; toggle the mortgage to see the freed payment change the retirement balance.";
+    const tagline = clampTagline(description);
+
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+    expect(tagline.endsWith(" …")).toBe(false);
+    expect(
+      description.startsWith(tagline.slice(0, -1).trimEnd()),
+    ).toBe(true);
+  });
+
+  it("clamps a long description without spaces", () => {
+    const tagline = clampTagline("x".repeat(200));
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+  });
+
   it("reports the missing identity fields on a blank draft", () => {
     const evaluation = evaluateDraft(createBlankDraft(NOW));
     const paths = evaluation.errors.map((error) => error.path);
@@ -156,6 +183,123 @@ describe("form draft evaluation", () => {
       employerMonthlyContribution: 50,
       conversion: "RRSP",
     });
+  });
+
+  it("maps DC percentage bases and retains inactive dollar values", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        monthlyContribution: "999",
+        employerMonthlyContribution: "888",
+        pensionableEarnings: "112000",
+        contributionBasis: "Percent",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        employerCapBasis: "Percent",
+        employerAnnualCapPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]).toMatchObject({
+      type: "DC",
+      monthlyContribution: 999,
+      employerMonthlyContribution: 888,
+      pensionableEarnings: 112_000,
+      contributionBasis: "Percent",
+      employeeContributionPercent: 0.075,
+      employerContributionPercent: 0.06,
+      employerCapBasis: "Percent",
+      employerAnnualCapPercent: 0.05,
+    });
+  });
+
+  it("distinguishes a blank employer cap from an explicit zero", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        monthlyContribution: "100",
+        conversion: "LIF",
+        employerAnnualCap: "",
+      },
+    ];
+
+    const blank = evaluateDraft(draft);
+    expect(blank.errors).toEqual([]);
+    expect(blank.scenario?.accounts[0]).not.toHaveProperty(
+      "employerAnnualCap",
+    );
+
+    draft.accounts[0]!.employerAnnualCap = "0";
+    const zero = evaluateDraft(draft);
+    expect(zero.errors).toEqual([]);
+    expect(zero.scenario?.accounts[0]).toMatchObject({
+      employerAnnualCap: 0,
+    });
+  });
+
+  it("reports a percentage contribution without annual salary", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        contributionBasis: "Percent",
+        employeeContributionPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual(
+      expect.arrayContaining([
+        {
+          path: "accounts.0.pensionableEarnings",
+          message: "Percentage contributions need annual salary.",
+          code: "dcPercentWithoutEarnings",
+        },
+      ]),
+    );
+  });
+
+  it("derives DC preview amounts from the draft", () => {
+    const account = {
+      ...newAccountDraft("a_1"),
+      type: "DC" as const,
+      name: "Workplace DC",
+      startBalance: "1000",
+      annualReturn: "5",
+      pensionableEarnings: "112000",
+      contributionBasis: "Percent" as const,
+      employeeContributionPercent: "7.5",
+      employerContributionPercent: "6",
+      employerCapBasis: "Percent" as const,
+      employerAnnualCapPercent: "5",
+      conversion: "LIF" as const,
+    };
+
+    const preview = dcContributionPreview(account);
+    expect(preview?.employeeMonthly).toBeCloseTo(700, 9);
+    expect(preview?.employerMonthly).toBeCloseTo(560, 9);
+    expect(preview?.employerAnnualCap).toBeCloseTo(5_600, 9);
   });
 
   it("treats blank contributions as zero but requires a balance", () => {
@@ -386,6 +530,39 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");
       expect(parsed.draft.accounts[0]?.conversion).toBe("");
       expect(parsed.draft.accounts[0]?.contributor).toBe("");
+    }
+  });
+
+  it("round-trips the loan recycling flag and defaults it on", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.debts.loans.push({
+      ...newLoanDraft("l_1"),
+      name: "Card",
+      balance: "1000",
+      minPayment: "100",
+      rate: "10",
+      recycleFreedPayment: false,
+    });
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(
+      evaluation.scenario?.debts.loans[0]?.recycleFreedPayment,
+    ).toBe(false);
+
+    const roundTripped = draftFromScenario(evaluation.scenario!);
+    expect(roundTripped.debts.loans[0]?.recycleFreedPayment).toBe(false);
+
+    const legacy = JSON.parse(JSON.stringify(draft)) as Record<string, unknown>;
+    const legacyDebts = legacy["debts"] as Record<string, unknown>;
+    const legacyLoan = (legacyDebts["loans"] as Record<string, unknown>[])[0];
+    if (!legacyLoan) throw new Error("missing loan");
+    delete legacyLoan["recycleFreedPayment"];
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.draft.debts.loans[0]?.recycleFreedPayment).toBe(true);
     }
   });
 });

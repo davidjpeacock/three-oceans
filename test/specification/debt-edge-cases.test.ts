@@ -13,6 +13,7 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     balance: 1000,
     minPayment: 100,
     rate: 0,
+    recycleFreedPayment: true,
     ...overrides,
   };
 }
@@ -37,7 +38,10 @@ function scenario(loans: Loan[], monthlyTopUp = 0): Scenario {
 
 function simulate(
   loans: Loan[],
-  options: { strategy?: "Avalanche" | "Snowball"; topUp?: number } = {},
+  options: {
+    strategy?: "Avalanche" | "Snowball";
+    topUp?: number;
+  } = {},
 ) {
   return simulateDebtPayoff(
     loans,

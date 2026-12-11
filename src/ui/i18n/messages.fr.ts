@@ -45,12 +45,17 @@ export const fr: Messages = {
     "workplace-dc-pension": {
       name: "Rente CD en milieu de travail",
       description:
-        "Un régime de retraite à cotisations déterminées avec cotisations de l'employeur, un petit CELI et une conversion en FRV immobilisé à la retraite.",
+        "Un régime de retraite à cotisations déterminées avec cotisations en pourcentage, un plafond de l'employeur fondé sur le salaire, un petit CELI et une conversion en FRV immobilisé à la retraite.",
     },
     "retiring-with-mortgage": {
       name: "Retraite avec un prêt hypothécaire",
       description:
         "Un prêt hypothécaire encore en cours après la retraite, donc la cible est plus élevée jusqu'à son remboursement.",
+    },
+    "visa-car-mortgage": {
+      name: "Carte de crédit, prêt auto et hypothèque",
+      description:
+        "Petite hypothèque restante, prêt auto et carte. Boule de neige rembourse l'hypothèque en premier ; basculez son paiement pour voir les autres dettes bouger.",
     },
     "already-retired": {
       name: "Déjà à la retraite",
@@ -246,7 +251,7 @@ export const fr: Messages = {
     ],
     modelsHeading: "Ce que le modèle couvre",
     models: [
-      "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD, montants datés et transferts, et soldes d'ouverture.",
+      "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD en dollars ou en pourcentage du salaire, plafond annuel de l'employeur, montants datés et transferts, et soldes d'ouverture.",
       "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, minimums et maximums du FERR et du FRV, et attribution du REER de conjoint lorsqu'un cotisant est nommé.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
@@ -259,7 +264,7 @@ export const fr: Messages = {
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
       "Les retraits CELIAPP non admissibles, les montants CELIAPP excédentaires, l'impôt mensuel de 1 %, les remboursements anticipés du RAP et les échéanciers annuels personnalisés du RAP ne sont pas modélisés. La règle du RAP à 71 ans utilise seulement l'option d'étalement sur les années restantes.",
-      "Une rente CD se convertit au début du décaissement. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits et les conversions par compte ne sont pas modélisés.",
+      "Une rente CD se convertit au début du décaissement. Les cotisations de l'employé et de l'employeur peuvent être en dollars ou en pourcentage du salaire, avec un plafond annuel facultatif de l'employeur. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits, la croissance du salaire, les formules de contrepartie de l'employeur et les conversions par compte ne sont pas modélisés.",
       "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
       "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année. Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
       "Les suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Le SRG utilise une seule réduction linéaire ; la phase de supplément distincte, l'exonération de revenu d'emploi, l'Allocation et le test fondé sur le revenu de l'année précédente ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
@@ -389,9 +394,9 @@ export const fr: Messages = {
           "Avalanche rembourse le taux le plus élevé d'abord ; boule de neige rembourse le plus petit solde d'abord. Un supplément mensuel s'ajoute aux paiements minimums.",
       },
       {
-        term: "Somme forfaitaire et réaffectation",
+        term: "Somme forfaitaire, paiements après remboursement et réaffectation",
         definition:
-          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. La réaffectation réinvestit les minimums et le supplément libérés une fois les dettes remboursées.",
+          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. Le paiement d'un prêt remboursé peut aller aux prêts restants ou quitter le total mensuel ; la réaffectation envoie ce qui reste aux placements une fois les dettes remboursées.",
       },
       {
         term: "Dollars d'aujourd'hui et indexation",
@@ -851,6 +856,13 @@ export const fr: Messages = {
       monthlyContribution: "Cotisation mensuelle",
       employeeContribution: "Votre cotisation mensuelle",
       employerContribution: "Cotisation mensuelle de l'employeur",
+      pensionableEarnings: "Salaire annuel",
+      contributionBasis: "Base de cotisation",
+      employeeContributionPercent: "Votre cotisation (%)",
+      employerContributionPercent: "Cotisation de l'employeur (%)",
+      employerCapBasis: "Base du plafond de l'employeur",
+      employerAnnualCap: "Plafond annuel de l'employeur",
+      employerAnnualCapPercent: "Plafond annuel de l'employeur (%)",
       dcConversion: "À la retraite, convertir en",
       annualReturn: "Rendement annuel (%)",
       openedOn: "Premier CELIAPP ouvert (AAAA-MM)",
@@ -863,8 +875,10 @@ export const fr: Messages = {
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
+      loanRecycleFreedPayment:
+        "Garder ce paiement dans le bassin de remboursement lorsque le prêt est remboursé",
       rolloverEnabled:
-        "Réinvestir les paiements libérés une fois les dettes payées",
+        "Envoyer le paiement restant aux placements une fois les dettes payées",
       rolloverTarget: "Cible de réaffectation",
       rolloverVehicle: "Correspondance du véhicule de réaffectation",
       loanName: "Nom du prêt",
@@ -887,7 +901,7 @@ export const fr: Messages = {
       planName:
         "Affiché comme titre dans les résultats et pour le plan enregistré. Laissez vide pour conserver le titre générique.",
       planTagline:
-        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan.",
+        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan. Jusqu'à 160 caractères.",
       addPartner:
         "Facultatif. Ajoutez une deuxième personne pour modéliser un couple ; laissez vide pour un plan individuel.",
       partnerOwnsAssets: (accounts: number, pensions: number) => {
@@ -934,8 +948,24 @@ export const fr: Messages = {
         "Même que le titulaire pour un REER personnel. Un cotisant différent indique un REER de conjoint : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Séparez les cotisations personnelles et de conjoint en deux comptes.",
       monthlyContribution:
         "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
+      employeeContribution:
+        "Votre propre cotisation, ajoutée chaque mois jusqu'à la retraite.",
+      employeeContributionPercent:
+        "Pourcentage du salaire annuel, réparti également sur douze mois.",
       employerContribution:
         "Payée par l'employeur. Incluse dans le solde et les flux de trésorerie du portefeuille; le solveur de cotisation supplémentaire la laisse fixe.",
+      employerContributionPercent:
+        "Pourcentage du salaire annuel, avant tout plafond annuel de l'employeur.",
+      pensionableEarnings:
+        "Rémunération annuelle admissible de ce régime CD. Sert uniquement aux cotisations en pourcentage et au plafond en pourcentage; elle n'entre pas dans l'impôt, la SV ni la cible de retraite.",
+      contributionBasis:
+        "Dollars fixe les montants mensuels de l'employé et de l'employeur; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
+      employerCapBasis:
+        "Choisissez si le plafond est un montant annuel en dollars ou un pourcentage du salaire annuel.",
+      employerAnnualCap:
+        "Facultatif. Plafonne la part de l'employeur chaque année civile. La part de l'employé n'est pas plafonnée; vide signifie aucun plafond. Pour un début en cours d'année, saisissez le plafond restant pour cette année.",
+      employerAnnualCapPercent:
+        "Facultatif. Plafonne la part de l'employeur à ce pourcentage du salaire annuel chaque année civile. Vide signifie aucun plafond. Pour un début en cours d'année, saisissez le pourcentage correspondant au plafond restant.",
       dcConversion:
         "FRV utilise votre juridiction de FRV et votre pourcentage de déblocage du CRI. REER traite le solde comme un REER non immobilisé jusqu'à l'âge de conversion du REER.",
       tfsaRetirement:
@@ -944,6 +974,8 @@ export const fr: Messages = {
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
+      rolloverPayment:
+        "Utilise ce qui reste du paiement mensuel après la dernière dette.",
       month:
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       date:
@@ -981,6 +1013,8 @@ export const fr: Messages = {
       fhsa: "Retrait admissible d'un CELIAPP",
       dcLif: "FRV — immobilisé",
       dcRrsp: "REER — non immobilisé",
+      dollars: "Dollars",
+      percentOfSalary: "Pourcentage du salaire",
       lockedRolloverTarget:
         "rente CD immobilisée — ne peut pas recevoir de réaffectation",
       minimum: "Minimum requis",
@@ -1016,6 +1050,8 @@ export const fr: Messages = {
         `Supprimer le transfert ${index}`,
     },
     loans: "Prêts",
+    loanRecyclingNote:
+      "Les paiements cochés restent dans le bassin et suivent l'ordre Avalanche ou Boule de neige. Décochez pour libérer ce paiement lorsque le prêt est remboursé.",
     lumpSums: "Sommes forfaitaires",
     homePurchases: "Achats de propriété",
     transfers: "Transferts",
@@ -1032,7 +1068,7 @@ export const fr: Messages = {
       RRIF: "Fonds enregistré de revenu de retraite.",
       LIRA: "Compte de retraite immobilisé.",
       LIF: "Fonds de revenu viager.",
-      DC: "Régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur s'accumulent; le solde se convertit à la retraite.",
+      DC: "Régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur peuvent être en dollars ou en pourcentage du salaire ; un plafond annuel facultatif de l'employeur s'applique. Le solde se convertit à la retraite.",
       TFSA: "Compte d'épargne libre d'impôt.",
       FHSA:
         "Compte d'épargne libre d'impôt pour l'achat d'une première propriété. Projection seulement; transférez ou retirez avant le décaissement.",
@@ -1068,6 +1104,14 @@ export const fr: Messages = {
       `${count} ${count === 1 ? "montant daté lié" : "montants datés liés"}`,
     rolloverTarget: "la cible de réaffectation de la dette",
     joinAnd: " et ",
+    accountPreview: {
+      dc: (employee: string, employer: string) =>
+        `Cotisations mensuelles : ${employee} employé, ${employer} employeur.`,
+      dcCapReached: (month: string) =>
+        `Le plafond de l'employeur est atteint en ${month}.`,
+      dcCapNotReached:
+        "Le plafond de l'employeur n'est pas atteint cette année.",
+    },
     item: {
       account: (index: number) => `Compte ${index}`,
       loan: (index: number) => `Prêt ${index}`,
@@ -1181,7 +1225,7 @@ export const fr: Messages = {
     sustainableIncome: "Revenu durable",
     sustainableIncomeSub: (endAge: number) =>
       `Aucune cible après impôt établie · revenu durable maximal jusqu'à ${endAge} ans, en dollars d'aujourd'hui`,
-    monthlyPayment: "Paiement mensuel",
+    monthlyPayment: "Paiement mensuel initial",
     minimumsTopUp: "Minimums plus versement supplémentaire",
     strategy: "Stratégie",
     rolloverEnabled: "Réaffectation activée",
@@ -1283,10 +1327,21 @@ export const fr: Messages = {
   debt: {
     eyebrow: "Dette",
     title: "La trajectoire de remboursement",
-    descriptionRollover: (strategy: string) =>
-      `Ordre ${strategy}, avec les paiements libérés réinvestis dans le plan une fois les soldes éteints.`,
-    description: (strategy: string) =>
-      `Ordre ${strategy} avec le bassin de paiement configuré; les paiements libérés ne sont pas réinvestis.`,
+    description: (
+      strategy: string,
+      recycling: "all" | "some" | "none",
+      rollover: boolean,
+    ) => {
+      const base =
+        recycling === "all"
+          ? `Ordre ${strategy} ; les paiements des prêts remboursés restent dans le bassin et vont aux prêts restants.`
+          : recycling === "some"
+            ? `Ordre ${strategy} ; certains paiements de prêts remboursés restent dans le bassin et d'autres sont libérés.`
+            : `Ordre ${strategy} ; chaque paiement de prêt remboursé est libéré et le paiement mensuel diminue à mesure que les prêts sont remboursés.`;
+      return rollover
+        ? `${base} Après la dernière dette, le paiement restant va aux placements.`
+        : `${base} Après la dernière dette, le paiement restant n'est pas réinvesti.`;
+    },
     startingDebt: "Dette de départ",
     debtFree: "Sans dette",
     notReached: "Non atteint",
@@ -1479,6 +1534,8 @@ export const fr: Messages = {
         `La somme forfaitaire en ${date} n'est pas appliquée par la simulation de dette.`,
       expenseOutsideDrawdown: (date: string) =>
         `La dépense ponctuelle en ${date} est hors des années de décaissement et n'est pas appliquée.`,
+      dcPercentWithoutEarnings:
+        "Les cotisations en pourcentage nécessitent un salaire annuel.",
     },
     fields: {
       name: "Nom du plan",
@@ -1521,6 +1578,13 @@ export const fr: Messages = {
       startBalance: "Solde de départ",
       monthlyContribution: "Cotisation mensuelle",
       employerMonthlyContribution: "Cotisation de l'employeur",
+      pensionableEarnings: "Salaire annuel",
+      contributionBasis: "Base de cotisation",
+      employeeContributionPercent: "Votre cotisation (%)",
+      employerContributionPercent: "Cotisation de l'employeur (%)",
+      employerCapBasis: "Base du plafond de l'employeur",
+      employerAnnualCap: "Plafond annuel de l'employeur",
+      employerAnnualCapPercent: "Plafond annuel de l'employeur (%)",
       conversion: "Conversion à la retraite",
       annualReturn: "Rendement annuel",
       retirement: "Intention de retraite",
