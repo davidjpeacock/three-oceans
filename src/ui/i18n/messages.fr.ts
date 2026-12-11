@@ -52,6 +52,11 @@ export const fr: Messages = {
       description:
         "Un régime de retraite à cotisations déterminées avec cotisations en pourcentage, un plafond de l'employeur fondé sur le salaire, un petit CELI et une conversion en FRV immobilisé à la retraite.",
     },
+    "quebec-qpp": {
+      name: "Retraite avec le RRQ au Québec",
+      description:
+        "Un petit REER et CELI, le RRQ et la SV, sans maison ni dette ; l'impôt du Québec et une cible frugale que le plan peut atteindre.",
+    },
     "retiring-with-mortgage": {
       name: "Retraite avec un prêt hypothécaire",
       description:

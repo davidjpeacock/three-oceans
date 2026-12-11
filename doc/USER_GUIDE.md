@@ -52,7 +52,9 @@ so the current one-off and lump-sum surfaces are visible without adding a field.
 remaining mortgage; toggling the mortgage payment changes how fast the card and
 car clear. **LIRA across a job change**, **Late starter, catch-up saver**, and
 **First home near retirement** intentionally fall short; their results show the
-gap and what would close it. **Couple retiring together** demonstrates two
+gap and what would close it. **Quebec QPP retirement** uses the QPP label and
+Quebec tax with a small RRSP/TFSA, QPP, and OAS. **Couple retiring together**
+demonstrates two
 separate returns, a DB pension, and an explicit 50% pension split. **Couple
 retiring apart** shows the
 first retirement starting the household target while the second person keeps
