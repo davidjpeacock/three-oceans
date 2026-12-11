@@ -173,6 +173,10 @@ timezone.
   projection has no months and `openingBalances` are each account's
   `startBalance`. A retired plan with no drawdown accounts or DB pensions keeps
   the projection-only timeline and uses the projection length.
+- **Retirement allocation:** the projection always uses `annualReturn`, up to
+  the account's drawdown entry year. An account may carry an optional
+  `retirementAllocation`; the drawdown blend is described in §3. The projection
+  does not model a mid-year switch or separate sleeve balances.
 - **Opening balances:** `openingBalances` comes from the drawdown January when a
   future drawdown is in range, today's start balance for a retired drawdown
   plan, and the last projected month for a projection-only plan.
@@ -230,17 +234,33 @@ inflation-indexed after-tax target.
      (`solveGrossNeededForNet`) across remaining LIF room, RRIF balances, and
      RRSP balances, accounting for marginal tax and OAS clawback together.
 
+### Retirement allocation
+
+An account that enters drawdown may carry one optional
+`retirementAllocation`: a moved share, a post-switch annual return, and an
+optional display vehicle. From the account's drawdown entry year, the effective
+return is
+`(1 - share) × annualReturn + share × retirementAllocation.annualReturn`.
+The projection keeps `annualReturn`; the switch applies for the whole first
+drawdown year (January), never a mid-year date. The share is assumed rebalanced
+annually. The account keeps one balance, one series, and one vehicle label; the
+model does not track sleeve balances. LIRA and locked DC split halves use the
+same blended return in both halves, and the LIF prior-year earnings test uses
+the blend. A share of 0 is an explicit no-op; a share of 1 moves the whole
+account.
+
 ### Household drawdown
 
 A two-person household starts at the first retirement. Each person’s accounts
 enter at their own start year; the second person’s accounts keep growing and
 receiving contributions until then, and their balances are included in the
-household total but are not available for withdrawals. The engine computes a
-return for each person, applies the explicit pension split, and checks the
-household after-tax target against the combined net. Both returns continue
-through the later plan end. Per-person tax, net income, CPP/QPP, OAS, and age
-are reported alongside the household totals; the two net incomes sum to the
-household net.
+household total but are not available for withdrawals. A retirement allocation
+follows the same entry year: the later retiree’s accounts keep the accumulation
+return until their own drawdown start. The engine computes a return for each
+person, applies the explicit pension split, and checks the household after-tax
+target against the combined net. Both returns continue through the later plan
+end. Per-person tax, net income, CPP/QPP, OAS, and age are reported alongside
+the household totals; the two net incomes sum to the household net.
 
 #### Survivor transition
 
@@ -253,9 +273,9 @@ household horizon.
   as a single-person benefit.
 - Registered and TFSA balances roll over tax-free to the survivor, preserving
   account types. Rolled LIRA/LIF accounts keep the deceased person’s LIF
-  jurisdiction, unlock settings, and conversion ages. Account minimums and
-  maximums continue on the original annuitant’s age schedule; income is
-  attributed to the survivor.
+  jurisdiction, unlock settings, and conversion ages. A rolled account keeps
+  its retirement allocation blend. Account minimums and maximums continue on
+  the original annuitant’s age schedule; income is attributed to the survivor.
 - A DB pension pays the survivor `survivorPercent` of the lifetime benefit. The
   bridge stops at 65 or the first death. The survivor pension begins at the
   later of the first death and the deceased person’s pension start age.
@@ -606,6 +626,10 @@ does not have.
 - Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
   and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
   gains, dividends, and interest sequencing are a future modelling feature.
+- A retirement allocation is a two-point blend with annual rebalancing. There is
+  no glide path, age schedule, sleeve balance, tax lot, ACB, capital-gains tax
+  on a rebalance, or asset location. The moved share is not a transfer, so it
+  does not affect contribution room or tax.
 - A DC pension converts at drawdown start. Locked DC balances use the LIF
   jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP
   treatment until the RRSP conversion age. Direct DC-to-RRIF transfers with a
@@ -684,11 +708,13 @@ the same criterion checks the higher debt years and the lower ongoing years.
   inventing an allocation. If the cap does not meet the criterion, the report
   says scaling current contributions within the modelled cap does not close the
   gap.
-- **Return:** one nominal delta is added to every account's `annualReturn`,
-  capped at `+10` percentage points and at the schema maximum of 100%. Bisection
-  runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not
-  meet the criterion, the target is not reachable within modelled returns at the
-  current contributions.
+- **Return:** one nominal delta is added to every account's `annualReturn` and
+  to `retirementAllocation.annualReturn` when present, capped at `+10`
+  percentage points and at the schema maximum of 100% for the higher leg.
+  Bisection runs on `[0, cap]` with `0.01` percentage-point precision. The same
+  delta applies before and after retirement, so the reported change stays
+  uniform. If the cap does not meet the criterion, the target is not reachable
+  within modelled returns at the current contributions.
 - **Shortfalls:** every drawdown year below its target is listed with its age and
   the gap converted to today's dollars by that year's inflation factor. The first
   entry is the first shortfall age. The terminal balance is also reported in
@@ -703,6 +729,7 @@ the same criterion checks the higher debt years and the lower ongoing years.
   solves are skipped. The debt-funded phase is not added because there is no
   lifestyle target to extend. A plan with no drawdown has no report.
 
-These are derived figures only. The copy describes mechanics and carries the
-project's not-advice framing; it names no vehicle, product, provider, or
-allocation.
+These are derived figures only. The capacity copy describes mechanics and
+carries the project's not-advice framing; it names no vehicle, product,
+provider, or allocation. The retirement allocation note repeats the user's own
+labels and states the modelled blend; it is not advice.
