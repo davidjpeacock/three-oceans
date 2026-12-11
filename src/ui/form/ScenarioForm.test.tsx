@@ -442,59 +442,40 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps per-loan recycling editable and reports a mixed master", () => {
+  it("shows one checked payment choice per loan and toggles them independently", () => {
     renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
-    const master = screen.getByLabelText(
-      "Keep the same monthly payment as loans are paid off",
-    );
-    expect(master).toBeChecked();
-    expect(master).toHaveAccessibleDescription(
-      /paid-off payments go to the remaining loans/i,
-    );
+    expect(
+      screen.getByText(
+        /checked payments stay in the pool and follow the avalanche\/snowball order/i,
+      ),
+    ).toBeInTheDocument();
+
     const loanBoxes = screen.getAllByLabelText(
-      "Apply this payment to the remaining loans",
+      "Keep this payment in the debt payoff pool when the loan is paid off",
     );
     expect(loanBoxes).toHaveLength(2);
+    expect(loanBoxes[0]).toBeChecked();
+    expect(loanBoxes[1]).toBeChecked();
 
     fireEvent.click(loanBoxes[0]!);
     expect(loanBoxes[0]).not.toBeChecked();
-    expect(master).toBePartiallyChecked();
-
-    fireEvent.click(master);
-    expect(master).toBeChecked();
-    for (const box of screen.getAllByLabelText(
-      "Apply this payment to the remaining loans",
-    )) {
-      expect(box).toBeChecked();
-    }
-
-    fireEvent.click(master);
-    expect(master).not.toBeChecked();
-    for (const box of screen.getAllByLabelText(
-      "Apply this payment to the remaining loans",
-    )) {
-      expect(box).not.toBeChecked();
-    }
+    expect(loanBoxes[1]).toBeChecked();
   });
 
-  it("keeps the master with one loan but hides the per-loan control", () => {
+  it("shows the per-loan payment choice for a single loan", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
     draft.debts.loans = draft.debts.loans.slice(0, 1);
     draft.debts.lumpSums = [];
 
     renderWithI18n(<Harness initial={draft} />);
 
-    const master = screen.getByLabelText(
-      "Keep the same monthly payment as loans are paid off",
+    const box = screen.getByLabelText(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
     );
-    expect(master).toBeChecked();
-    expect(
-      screen.queryByLabelText("Apply this payment to the remaining loans"),
-    ).not.toBeInTheDocument();
-
-    fireEvent.click(master);
-    expect(master).not.toBeChecked();
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(box).not.toBeChecked();
   });
 
   it("shows survivor settings only when a partner exists", () => {

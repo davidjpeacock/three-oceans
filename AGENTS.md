@@ -96,11 +96,10 @@ is a design change, not a refactor.
   its final total. Accelerated and minimums-only series align independently.
 - **Paid-off payments are a per-loan budget decision.**
   `loan.recycleFreedPayment` decides whether a paid-off minimum stays in the
-  monthly debt budget. The editor's master checkbox is a bulk control over the
-  loan flags, not a model input. Recycling is separate from `debts.rollover`,
-  which sends the budget in effect after the final payoff to investments. An
-  exempt loan's minimum leaves the budget from the month after payoff, never in
-  the payoff month.
+  monthly debt budget. Recycling is separate from `debts.rollover`, which sends
+  the budget in effect after the final payoff to investments. An exempt loan's
+  minimum leaves the budget from the month after payoff, never in the payoff
+  month.
 
 ## 3. Schema and validation
 

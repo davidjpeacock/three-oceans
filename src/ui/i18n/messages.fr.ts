@@ -52,6 +52,11 @@ export const fr: Messages = {
       description:
         "Un prêt hypothécaire encore en cours après la retraite, donc la cible est plus élevée jusqu'à son remboursement.",
     },
+    "visa-car-mortgage": {
+      name: "Carte de crédit, prêt auto et hypothèque",
+      description:
+        "Une carte à taux élevé, un prêt auto et une hypothèque. Avalanche rembourse la carte et le prêt auto en premier, et le paiement de l'hypothèque est libéré au lieu d'être réinvesti.",
+    },
     "already-retired": {
       name: "Déjà à la retraite",
       description:
@@ -863,9 +868,8 @@ export const fr: Messages = {
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
-      loanRecyclingMaster:
-        "Garder le même paiement mensuel à mesure que les prêts sont remboursés",
-      loanRecycleFreedPayment: "Appliquer ce paiement aux prêts restants",
+      loanRecycleFreedPayment:
+        "Garder ce paiement dans le bassin de remboursement lorsque le prêt est remboursé",
       rolloverEnabled:
         "Envoyer le paiement restant aux placements une fois les dettes payées",
       rolloverTarget: "Cible de réaffectation",
@@ -942,8 +946,6 @@ export const fr: Messages = {
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
       monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
-      loanRecyclingMaster:
-        "Les paiements des prêts remboursés vont aux prêts restants, puis aux placements après la dernière dette. Désactivez pour réduire le paiement mensuel à chaque prêt remboursé.",
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
@@ -1021,6 +1023,8 @@ export const fr: Messages = {
         `Supprimer le transfert ${index}`,
     },
     loans: "Prêts",
+    loanRecyclingNote:
+      "Les paiements cochés restent dans le bassin et suivent l'ordre Avalanche ou Boule de neige. Décochez pour libérer ce paiement lorsque le prêt est remboursé.",
     lumpSums: "Sommes forfaitaires",
     homePurchases: "Achats de propriété",
     transfers: "Transferts",
@@ -1295,10 +1299,10 @@ export const fr: Messages = {
     ) => {
       const base =
         recycling === "all"
-          ? `Ordre ${strategy} ; les paiements des prêts remboursés vont aux prêts restants.`
+          ? `Ordre ${strategy} ; les paiements des prêts remboursés restent dans le bassin et vont aux prêts restants.`
           : recycling === "some"
-            ? `Ordre ${strategy} ; certains paiements de prêts remboursés vont aux prêts restants et d'autres s'arrêtent.`
-            : `Ordre ${strategy} ; le paiement mensuel diminue à mesure que chaque prêt est remboursé.`;
+            ? `Ordre ${strategy} ; certains paiements de prêts remboursés restent dans le bassin et d'autres sont libérés.`
+            : `Ordre ${strategy} ; chaque paiement de prêt remboursé est libéré et le paiement mensuel diminue à mesure que les prêts sont remboursés.`;
       return rollover
         ? `${base} Après la dernière dette, le paiement restant va aux placements.`
         : `${base} Après la dernière dette, le paiement restant n'est pas réinvesti.`;
