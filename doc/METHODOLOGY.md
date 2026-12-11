@@ -83,9 +83,9 @@ timezone.
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
 - **DC contributions:** a DC pension account resolves its employee and employer
-  contributions from the account's basis. `Dollars` uses `monthlyContribution`
-  and `employerMonthlyContribution`; `Percent` uses
-  `pensionableEarnings × percent / 12` for each side. `pensionableEarnings` is a
+  contributions from one account-level basis. `Dollars` uses
+  `monthlyContribution` and `employerMonthlyContribution`; `Percent` uses
+  `pensionableEarnings × percent / 12` for both shares. `pensionableEarnings` is a
   nominal annual figure for that plan and does not enter tax, GIS, the
   retirement target, or the capacity report. Percentages are spread evenly over
   twelve months. Salary and percentages are flat in nominal terms; neither is
@@ -254,9 +254,9 @@ drawdown behaviour is selected by the required `conversion` setting.
   drawdown start, converting to RRIF income at the global RRSP conversion age.
   If drawdown starts after that age, the existing RRSP rule already applies RRIF
   minimums in the first year.
-- **Contributions** are expressed independently for the employee and the
-  employer. Each side is either a monthly dollar amount or a percentage of the
-  account's annual `pensionableEarnings`; the cap is either an annual dollar
+- **Contributions** share one basis for the employee and the employer. Both are
+  either monthly dollar amounts or percentages of the account's annual
+  `pensionableEarnings`; the cap independently uses either an annual dollar
   limit or a percentage of the same earnings. A percentage cap reduces the
   employer share once the used amount reaches the cap, then resumes in January.
   The employee share continues. A true employer match, salary growth, payroll

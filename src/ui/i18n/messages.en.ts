@@ -562,9 +562,8 @@ export const en = {
       monthlyContribution: "Monthly contribution",
       employerMonthlyContribution: "Employer contribution",
       pensionableEarnings: "Annual salary",
-      employeeContributionBasis: "Your contribution basis",
+      contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution",
-      employerContributionBasis: "Employer contribution basis",
       employerContributionPercent: "Employer contribution",
       employerCapBasis: "Employer cap basis",
       employerAnnualCap: "Employer annual cap",
@@ -1213,9 +1212,8 @@ export const en = {
       employeeContribution: "Your monthly contribution",
       employerContribution: "Employer monthly contribution",
       pensionableEarnings: "Annual salary",
-      employeeContributionBasis: "Your contribution basis",
+      contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution (%)",
-      employerContributionBasis: "Employer contribution basis",
       employerContributionPercent: "Employer contribution (%)",
       employerCapBasis: "Employer cap basis",
       employerAnnualCap: "Employer annual cap",
@@ -1314,7 +1312,7 @@ export const en = {
       pensionableEarnings:
         "Annual pensionable earnings for this DC plan. Used only for percentage contributions and a percentage cap; it does not enter tax, GIS, or the retirement target.",
       contributionBasis:
-        "Dollars uses a fixed monthly amount; percent uses the annual salary entered above.",
+        "Dollars fixes both the employee and employer monthly amounts; percent uses the annual salary entered above for both shares.",
       employerCapBasis:
         "Choose whether the cap is an annual dollar limit or a percentage of annual salary.",
       employerAnnualCap:

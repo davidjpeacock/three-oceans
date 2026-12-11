@@ -857,9 +857,8 @@ export const fr: Messages = {
       employeeContribution: "Votre cotisation mensuelle",
       employerContribution: "Cotisation mensuelle de l'employeur",
       pensionableEarnings: "Salaire annuel",
-      employeeContributionBasis: "Base de votre cotisation",
+      contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
-      employerContributionBasis: "Base de la cotisation de l'employeur",
       employerContributionPercent: "Cotisation de l'employeur (%)",
       employerCapBasis: "Base du plafond de l'employeur",
       employerAnnualCap: "Plafond annuel de l'employeur",
@@ -958,7 +957,7 @@ export const fr: Messages = {
       pensionableEarnings:
         "Rémunération annuelle admissible de ce régime CD. Sert uniquement aux cotisations en pourcentage et au plafond en pourcentage; elle n'entre pas dans l'impôt, la SV ni la cible de retraite.",
       contributionBasis:
-        "Dollars utilise un montant mensuel fixe; pourcentage utilise le salaire annuel saisi ci-dessus.",
+        "Dollars fixe les montants mensuels de l'employé et de l'employeur; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
       employerCapBasis:
         "Choisissez si le plafond est un montant annuel en dollars ou un pourcentage du salaire annuel.",
       employerAnnualCap:
@@ -1578,9 +1577,8 @@ export const fr: Messages = {
       monthlyContribution: "Cotisation mensuelle",
       employerMonthlyContribution: "Cotisation de l'employeur",
       pensionableEarnings: "Salaire annuel",
-      employeeContributionBasis: "Base de votre cotisation",
+      contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
-      employerContributionBasis: "Base de la cotisation de l'employeur",
       employerContributionPercent: "Cotisation de l'employeur (%)",
       employerCapBasis: "Base du plafond de l'employeur",
       employerAnnualCap: "Plafond annuel de l'employeur",

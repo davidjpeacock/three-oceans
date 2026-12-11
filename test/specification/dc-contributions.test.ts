@@ -33,9 +33,8 @@ describe("DC percentage contributions", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0.04,
           }),
         ],
@@ -60,9 +59,8 @@ describe("DC percentage contributions", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0,
           }),
         ],
@@ -84,9 +82,8 @@ describe("DC employer annual cap", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0.04,
             employerAnnualCap: 3_000,
           }),
@@ -110,9 +107,8 @@ describe("DC employer annual cap", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0.04,
             employerAnnualCap: 100,
           }),
@@ -174,9 +170,8 @@ describe("DC employer annual cap", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0.04,
             employerAnnualCap: 1_000,
           }),
@@ -217,7 +212,7 @@ describe("DC percentage validation", () => {
       baseScenario({
         accounts: [
           dcAccount({
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
           }),
         ],
@@ -253,9 +248,8 @@ describe("DC percentage validation", () => {
         accounts: [
           dcAccount({
             pensionableEarnings: 100_000,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
-            employerContributionBasis: "Percent",
             employerContributionPercent: 0.04,
             employerAnnualCapPercent: 0.04,
           }),

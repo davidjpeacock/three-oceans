@@ -234,9 +234,8 @@ describe("sample scenarios", () => {
     const dc = sample.scenario.accounts.find((entry) => entry.type === "DC");
     expect(dc).toMatchObject({
       pensionableEarnings: 112_000,
-      employeeContributionBasis: "Percent",
+      contributionBasis: "Percent",
       employeeContributionPercent: 0.075,
-      employerContributionBasis: "Percent",
       employerContributionPercent: 0.06,
       employerCapBasis: "Percent",
       employerAnnualCapPercent: 0.05,

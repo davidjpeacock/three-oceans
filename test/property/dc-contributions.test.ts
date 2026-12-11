@@ -56,7 +56,7 @@ describe("DC contribution property invariants", () => {
         const flows = dcContributionFlows(
           dcAccount({
             pensionableEarnings: annualSalary,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: rate,
           }),
         );
@@ -76,9 +76,8 @@ describe("DC contribution property invariants", () => {
         const flows = dcContributionFlows(
           dcAccount({
             pensionableEarnings: annualSalary,
-            employeeContributionBasis: "Percent",
+            contributionBasis: "Percent",
             employeeContributionPercent: rate,
-            employerContributionBasis: "Percent",
             employerContributionPercent: rate,
             employerAnnualCap: annualCap,
           }),
@@ -100,7 +99,7 @@ describe("DC contribution property invariants", () => {
           scenario(
             dcAccount({
               pensionableEarnings: 100_000,
-              employerContributionBasis: "Percent",
+              contributionBasis: "Percent",
               employerContributionPercent: rate,
               employerAnnualCap: annualCap,
             }),
@@ -134,7 +133,7 @@ describe("DC contribution property invariants", () => {
           scenario(
             dcAccount({
               pensionableEarnings: annualSalary,
-              employeeContributionBasis: "Percent",
+              contributionBasis: "Percent",
               employeeContributionPercent: rate,
             }),
           ),
