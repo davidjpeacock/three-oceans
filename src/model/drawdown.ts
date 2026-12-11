@@ -74,6 +74,11 @@ export type DrawdownAccount = {
   readonly type: DrawdownAccountType;
   /** Optional instrument or product label, copied from the scenario account. */
   readonly vehicle?: string | undefined;
+  /**
+   * Effective annual return used during drawdown. When the account has a
+   * retirement allocation this is the blended return, not the accumulation
+   * return stored on the scenario account.
+   */
   readonly annualReturn: number;
   readonly initialBalance: number;
   /** First calendar year the account is available to the household. */
@@ -170,6 +175,23 @@ type SplitQualifiers = {
 };
 
 /**
+ * The annual return drawdown uses for an account. A retirement allocation
+ * blends the accumulation return with the post-switch return; absent means the
+ * account keeps its accumulation return.
+ */
+export function drawdownAnnualReturn(account: Account): number {
+  const allocation =
+    "retirementAllocation" in account
+      ? account.retirementAllocation
+      : undefined;
+  if (!allocation) return account.annualReturn;
+  return (
+    account.annualReturn +
+    allocation.share * (allocation.annualReturn - account.annualReturn)
+  );
+}
+
+/**
  * Split a locked source into a locked LIRA-style share and an unlocked
  * RRSP-style share. LIRA and DC pensions share this rule; only the conversion
  * ages and qualifiers differ.
@@ -198,7 +220,7 @@ function splitLockedBalance(
       name: `${account.name} (Locked)`,
       type: "LIRA",
       vehicle: account.vehicle,
-      annualReturn: account.annualReturn,
+      annualReturn: drawdownAnnualReturn(account),
       initialBalance: startingBalance * lockedShare,
       entryYear,
       conversionTurnAge: lockedConversionTurnAge,
@@ -215,7 +237,7 @@ function splitLockedBalance(
     name: `${account.name} (Unlocked)`,
     type: "RRSP",
     vehicle: account.vehicle,
-    annualReturn: account.annualReturn,
+    annualReturn: drawdownAnnualReturn(account),
     initialBalance: startingBalance * unlockShare,
     entryYear,
     conversionTurnAge: unlockedConversionTurnAge,
@@ -396,7 +418,7 @@ function buildDrawdownAccounts(
           name: account.name,
           type: "LIRA",
           vehicle: account.vehicle,
-          annualReturn: account.annualReturn,
+          annualReturn: drawdownAnnualReturn(account),
           initialBalance: startingBalance,
           entryYear,
           conversionTurnAge: ownerFirstTurnedAge,
@@ -415,7 +437,7 @@ function buildDrawdownAccounts(
         name: account.name,
         type: "RRSP",
         vehicle: account.vehicle,
-        annualReturn: account.annualReturn,
+        annualReturn: drawdownAnnualReturn(account),
         initialBalance: startingBalance,
         entryYear,
         conversionTurnAge: rrspConversionAge,
@@ -447,7 +469,7 @@ function buildDrawdownAccounts(
       name: account.name,
       type,
       vehicle: account.vehicle,
-      annualReturn: account.annualReturn,
+      annualReturn: drawdownAnnualReturn(account),
       initialBalance: startingBalance,
       entryYear,
       conversionTurnAge,

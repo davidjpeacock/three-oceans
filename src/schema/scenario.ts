@@ -198,10 +198,26 @@ const contributionShape = {
   contributionFrequency: paymentFrequencySchema.default("Monthly"),
 };
 
+const retirementAllocationSchema = z
+  .object({
+    /** Share of the account moved to the post-retirement return. */
+    share: z.number().min(0).max(1),
+    /** Annual return of the moved share from drawdown start. */
+    annualReturn: z.number().min(-1).max(1),
+    /** Optional display label for the moved share. */
+    vehicle: z.string().min(1).optional(),
+  })
+  .strict();
+
+const retirementAllocationShape = {
+  retirementAllocation: retirementAllocationSchema.optional(),
+};
+
 const rrspAccountSchema = z
   .object({
     ...accountBaseShape,
     ...contributionShape,
+    ...retirementAllocationShape,
     type: z.literal("RRSP"),
     /** The person who contributed; absent means the owner is the contributor. */
     contributor: idSchema.optional(),
@@ -209,15 +225,27 @@ const rrspAccountSchema = z
   .strict();
 
 const rrifAccountSchema = z
-  .object({ ...accountBaseShape, type: z.literal("RRIF") })
+  .object({
+    ...accountBaseShape,
+    ...retirementAllocationShape,
+    type: z.literal("RRIF"),
+  })
   .strict();
 
 const liraAccountSchema = z
-  .object({ ...accountBaseShape, type: z.literal("LIRA") })
+  .object({
+    ...accountBaseShape,
+    ...retirementAllocationShape,
+    type: z.literal("LIRA"),
+  })
   .strict();
 
 const lifAccountSchema = z
-  .object({ ...accountBaseShape, type: z.literal("LIF") })
+  .object({
+    ...accountBaseShape,
+    ...retirementAllocationShape,
+    type: z.literal("LIF"),
+  })
   .strict();
 
 const contributionBasisSchema = z.enum(CONTRIBUTION_BASES);
@@ -226,6 +254,7 @@ const dcAccountSchema = z
   .object({
     ...accountBaseShape,
     ...contributionShape,
+    ...retirementAllocationShape,
     type: z.literal("DC"),
     employerContributionAmount: z.number().nonnegative(),
     /** Annual earnings that percentage contributions and a percentage cap use. */
@@ -249,6 +278,7 @@ const tfsaAccountSchema = z
   .object({
     ...accountBaseShape,
     ...contributionShape,
+    ...retirementAllocationShape,
     type: z.literal("TFSA"),
     retirement: z.boolean().default(true),
   })
