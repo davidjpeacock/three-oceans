@@ -29,13 +29,16 @@ and published from a tag-triggered GitHub Pages workflow.
   repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
   Eligibility and contribution room are user assertions, not calculations.
 - **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, DC pension, TFSA,
-  CPP/QPP, OAS, and defined-benefit pension cash flow, with the target stepped
-  down when a retirement debt is cleared and dated one-off retirement expenses
-  added to their containing year.
+  CPP/QPP, OAS, and defined-benefit pension cash flow for one or two people,
+  including staggered retirements and a survivor transition. An account can
+  carry a retirement allocation that blends its accumulation return with a
+  post-drawdown return. The target steps down when a retirement debt is cleared,
+  and dated one-off retirement expenses are added to their containing year.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   the federal age credit, Ontario surtax and health premium, Quebec federal
-  abatement, OAS clawback, CRA minimums, jurisdictional LIF maximums, and
-  spousal RRSP attribution for a named contributor.
+  abatement, OAS clawback, GIS for single and couple households, CRA minimums,
+  jurisdictional LIF maximums, and spousal RRSP attribution for a named
+  contributor.
 - **One timeline:** monthly pre-retirement, annual drawdown, separate debt and
   home-purchase panels, a portfolio-balance overview, and an assumptions stamp. Balances keep
   growing during drawdown; contributions are applied at their monthly equivalent
