@@ -20,7 +20,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
 
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const root = process.cwd();
 const output = join(root, "test-results", "print-audit");
@@ -52,18 +52,24 @@ if (all) {
     },
     { en: "Modest-income renter", fr: "Locataire à revenu modeste" },
     { en: "TFSA-only saver", fr: "Épargnant CELI seulement" },
+    { en: "Saver only", fr: "Épargnant seulement" },
     { en: "Early-retirement bridge", fr: "Pont vers la retraite anticipée" },
     {
       en: "Late starter, catch-up saver",
       fr: "Départ tardif, épargne de rattrapage",
     },
     { en: "LIRA across a job change", fr: "CRI lors d'un changement d'emploi" },
+    {
+      en: "Visa, car, and mortgage",
+      fr: "Carte de crédit, prêt auto et hypothèque",
+    },
     { en: "Already retired", fr: "Déjà à la retraite" },
     {
       en: "First home near retirement",
       fr: "Premier achat près de la retraite",
     },
     { en: "Workplace DC pension", fr: "Rente CD en milieu de travail" },
+    { en: "Quebec QPP retirement", fr: "Retraite avec le RRQ au Québec" },
     {
       en: "Couple retiring apart",
       fr: "Couple prenant sa retraite à des moments différents",
