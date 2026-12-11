@@ -230,8 +230,26 @@ describe("sample scenarios", () => {
     );
     if (!sample) throw new Error("missing workplace-dc-pension sample");
 
+    const dc = sample.scenario.accounts.find((entry) => entry.type === "DC");
+    expect(dc).toMatchObject({
+      pensionableEarnings: 112_000,
+      employeeContributionBasis: "Percent",
+      employeeContributionPercent: 0.075,
+      employerContributionBasis: "Percent",
+      employerContributionPercent: 0.06,
+      employerCapBasis: "Percent",
+      employerAnnualCapPercent: 0.05,
+    });
+
     const projection = buildProjection(sample.scenario, TODAY);
     expect(projection.openingBalances["a_dc"] ?? 0).toBeGreaterThan(370_000);
+
+    // $700 employee + $560 employer from January to October, then the cap
+    // leaves only the employee share in November and December.
+    const january = projection.months.find((month) => month.ym === "2027-01");
+    const november = projection.months.find((month) => month.ym === "2027-11");
+    expect(january?.netFlows["a_dc"]).toBeCloseTo(1_260, 9);
+    expect(november?.netFlows["a_dc"]).toBeCloseTo(700, 9);
 
     const report = buildCapacityReport(sample.scenario, TODAY);
     expect(report?.meetsTarget).toBe(true);

@@ -2,18 +2,26 @@ import { z } from "zod";
 
 import {
   ACCOUNT_TYPES,
+  CONTRIBUTION_BASES,
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
   scenarioSchema,
   validateScenario,
   zodProblem,
+  type Account,
   type AccountType,
+  type ContributionBasis,
   type LifJurisdiction,
   type ProvinceCode,
   type Scenario,
   type ValidationProblem,
 } from "../../schema/scenario";
 import { validateDatedFlows } from "../../model/dated-flows";
+import {
+  dcContributionFlows,
+  type DcAccount,
+  type DcContributionFlows,
+} from "../../model/dc-contributions";
 import { householdProvince } from "../../model/household";
 import { en, type Messages } from "../i18n/messages";
 
@@ -27,6 +35,14 @@ export type AccountDraft = {
   startBalance: string;
   monthlyContribution: string;
   employerMonthlyContribution: string;
+  pensionableEarnings: string;
+  employeeContributionBasis: ContributionBasis;
+  employeeContributionPercent: string;
+  employerContributionBasis: ContributionBasis;
+  employerContributionPercent: string;
+  employerCapBasis: ContributionBasis;
+  employerAnnualCap: string;
+  employerAnnualCapPercent: string;
   annualReturn: string;
   retirement: boolean;
   openedOn: string;
@@ -179,6 +195,14 @@ const accountDraftShape = {
   startBalance: text,
   monthlyContribution: text,
   employerMonthlyContribution: text.default(""),
+  pensionableEarnings: text.default(""),
+  employeeContributionBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
+  employeeContributionPercent: text.default(""),
+  employerContributionBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
+  employerContributionPercent: text.default(""),
+  employerCapBasis: z.enum(CONTRIBUTION_BASES).default("Dollars"),
+  employerAnnualCap: text.default(""),
+  employerAnnualCapPercent: text.default(""),
   annualReturn: text,
   retirement: z.boolean(),
   openedOn: text.default(""),
@@ -424,6 +448,60 @@ function trimOrEmpty(value: string | undefined): string {
   return value?.trim() ?? "";
 }
 
+function optionalMoneyText(value: number | undefined): string {
+  return value === undefined ? "" : moneyText(value);
+}
+
+function optionalPercentText(value: number | undefined): string {
+  return value === undefined ? "" : percentText(value);
+}
+
+function accountDraft(account: Account): AccountDraft {
+  const dc = account.type === "DC" ? account : null;
+  return {
+    id: account.id,
+    owner: account.owner,
+    contributor:
+      account.type === "RRSP" ? (account.contributor ?? "") : "",
+    type: account.type,
+    name: account.name,
+    vehicle: trimOrEmpty(account.vehicle),
+    startBalance: moneyText(account.startBalance),
+    monthlyContribution: moneyText(account.monthlyContribution),
+    employerMonthlyContribution: dc
+      ? moneyText(dc.employerMonthlyContribution)
+      : "",
+    pensionableEarnings: dc
+      ? optionalMoneyText(dc.pensionableEarnings)
+      : "",
+    employeeContributionBasis: dc
+      ? (dc.employeeContributionBasis ?? "Dollars")
+      : "Dollars",
+    employeeContributionPercent: dc
+      ? optionalPercentText(dc.employeeContributionPercent)
+      : "",
+    employerContributionBasis: dc
+      ? (dc.employerContributionBasis ?? "Dollars")
+      : "Dollars",
+    employerContributionPercent: dc
+      ? optionalPercentText(dc.employerContributionPercent)
+      : "",
+    employerCapBasis: dc
+      ? (dc.employerCapBasis ?? "Dollars")
+      : "Dollars",
+    employerAnnualCap: dc
+      ? optionalMoneyText(dc.employerAnnualCap)
+      : "",
+    employerAnnualCapPercent: dc
+      ? optionalPercentText(dc.employerAnnualCapPercent)
+      : "",
+    annualReturn: percentText(account.annualReturn),
+    retirement: account.type === "TFSA" ? account.retirement : false,
+    openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
+    conversion: dc ? dc.conversion : "",
+  };
+}
+
 /**
  * Create a blank draft. Birthdate and province are deliberately empty: a
  * fabricated birthdate produces confidently wrong results, so the form must
@@ -531,26 +609,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         scenario.assumptions.desiredAfterTaxIncome,
       ),
     },
-    accounts: scenario.accounts.map((account) => ({
-      id: account.id,
-      owner: account.owner,
-      contributor:
-        account.type === "RRSP" ? (account.contributor ?? "") : "",
-      type: account.type,
-      name: account.name,
-      vehicle: trimOrEmpty(account.vehicle),
-      startBalance: moneyText(account.startBalance),
-      monthlyContribution: moneyText(account.monthlyContribution),
-      employerMonthlyContribution:
-        account.type === "DC"
-          ? moneyText(account.employerMonthlyContribution)
-          : "",
-      annualReturn: percentText(account.annualReturn),
-      retirement:
-        account.type === "TFSA" ? account.retirement : false,
-      openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
-      conversion: account.type === "DC" ? account.conversion : "",
-    })),
+    accounts: scenario.accounts.map(accountDraft),
     debts: {
       loans: scenario.debts.loans.map((loan) => ({
         id: loan.id,
@@ -679,20 +738,53 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
     monthlyContribution: amountField(account.monthlyContribution, "zero"),
     annualReturn: percentField(account.annualReturn, "required"),
   };
-
   const vehicle = account.vehicle.trim();
   if (vehicle) base["vehicle"] = vehicle;
 
   if (account.type === "DC") {
-    return {
+    const dc: Record<string, unknown> = {
       ...base,
       type: "DC",
       employerMonthlyContribution: amountField(
         account.employerMonthlyContribution,
         "zero",
       ),
+      employeeContributionBasis: account.employeeContributionBasis,
+      employerContributionBasis: account.employerContributionBasis,
+      employerCapBasis: account.employerCapBasis,
       conversion: account.conversion,
     };
+    if (account.pensionableEarnings.trim()) {
+      dc["pensionableEarnings"] = amountField(
+        account.pensionableEarnings,
+        "zero",
+      );
+    }
+    if (account.employeeContributionPercent.trim()) {
+      dc["employeeContributionPercent"] = percentField(
+        account.employeeContributionPercent,
+        "zero",
+      );
+    }
+    if (account.employerContributionPercent.trim()) {
+      dc["employerContributionPercent"] = percentField(
+        account.employerContributionPercent,
+        "zero",
+      );
+    }
+    if (account.employerAnnualCap.trim()) {
+      dc["employerAnnualCap"] = amountField(
+        account.employerAnnualCap,
+        "zero",
+      );
+    }
+    if (account.employerAnnualCapPercent.trim()) {
+      dc["employerAnnualCapPercent"] = percentField(
+        account.employerAnnualCapPercent,
+        "zero",
+      );
+    }
+    return dc;
   }
 
   if (account.type === "TFSA") {
@@ -720,6 +812,53 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   }
 
   return { ...base, type: account.type };
+}
+
+/**
+ * Derived DC flows for the form preview. Invalid in-progress input is treated
+ * as zero here; nothing is stored or validated. Only the fields the flow
+ * helper reads are populated, so unrelated missing identity fields do not
+ * suppress the preview.
+ */
+export function dcContributionPreview(
+  account: AccountDraft,
+): DcContributionFlows | null {
+  if (account.type !== "DC") return null;
+  const amount = (raw: string): number => parseAmount(raw) ?? 0;
+  const percent = (raw: string): number | undefined => {
+    if (!raw.trim()) return undefined;
+    return parsePercent(raw) ?? undefined;
+  };
+  const previewAccount = {
+    type: "DC",
+    id: account.id,
+    owner: account.owner,
+    name: account.name.trim() || "preview",
+    startBalance: 0,
+    annualReturn: 0,
+    conversion: account.conversion || "LIF",
+    monthlyContribution: amount(account.monthlyContribution),
+    employerMonthlyContribution: amount(
+      account.employerMonthlyContribution,
+    ),
+    pensionableEarnings: account.pensionableEarnings.trim()
+      ? amount(account.pensionableEarnings)
+      : undefined,
+    employeeContributionBasis: account.employeeContributionBasis,
+    employeeContributionPercent: percent(
+      account.employeeContributionPercent,
+    ),
+    employerContributionBasis: account.employerContributionBasis,
+    employerContributionPercent: percent(
+      account.employerContributionPercent,
+    ),
+    employerCapBasis: account.employerCapBasis,
+    employerAnnualCap: account.employerAnnualCap.trim()
+      ? amount(account.employerAnnualCap)
+      : undefined,
+    employerAnnualCapPercent: percent(account.employerAnnualCapPercent),
+  } as DcAccount;
+  return dcContributionFlows(previewAccount);
 }
 
 function personCandidate(person: PersonDraft): Record<string, unknown> {
@@ -1303,6 +1442,14 @@ export function newAccountDraft(
     startBalance: "",
     monthlyContribution: "0",
     employerMonthlyContribution: "0",
+    pensionableEarnings: "",
+    employeeContributionBasis: "Dollars",
+    employeeContributionPercent: "",
+    employerContributionBasis: "Dollars",
+    employerContributionPercent: "",
+    employerCapBasis: "Dollars",
+    employerAnnualCap: "",
+    employerAnnualCapPercent: "",
     annualReturn: "",
     retirement: true,
     openedOn: "",

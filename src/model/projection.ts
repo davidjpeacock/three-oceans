@@ -5,6 +5,7 @@ import { entersDrawdown } from "./inclusion";
 import { householdSchedule } from "./household";
 import { projectionStartMonth } from "./parse";
 import { addContribution } from "./spousal";
+import { dcContributionFlows } from "./dc-contributions";
 
 export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
@@ -214,12 +215,16 @@ export function buildProjection(
 
   const hasCashFlow = new Map<string, boolean>();
   accounts.forEach((account) => {
-    const employerContribution =
-      account.type === "DC" ? account.employerMonthlyContribution : 0;
+    const flows =
+      account.type === "DC" ? dcContributionFlows(account) : null;
+    const hasEmployerFlow =
+      flows !== null &&
+      flows.employerMonthly > 0 &&
+      (flows.employerAnnualCap === null || flows.employerAnnualCap > 0);
     hasCashFlow.set(
       account.id,
-      account.monthlyContribution > 0 ||
-        employerContribution > 0 ||
+      (flows?.employeeMonthly ?? account.monthlyContribution) > 0 ||
+        hasEmployerFlow ||
         accountsWithLumps.has(account.id) ||
         rollover.receivesRollover.has(account.id) ||
         home.accounts.has(account.id),
@@ -236,6 +241,10 @@ export function buildProjection(
   const contributionsByAccountYear = new Map<
     string,
     Map<number, number>
+  >();
+  const employerCapUsedByAccount = new Map<
+    string,
+    { year: number; used: number }
   >();
 
   const months: ProjectionMonth[] = [];
@@ -259,17 +268,41 @@ export function buildProjection(
 
     accounts.forEach((account, accountIndex) => {
       const startBalance = runningBalances[accountIndex] ?? 0;
-      const employerContribution =
-        account.type === "DC" ? account.employerMonthlyContribution : 0;
       const contributionEndYear = accountContributionEndYear.get(account.id);
       const contributionsAllowed =
         contributionEndYear === undefined ||
         month.year < contributionEndYear ||
         (month.year === contributionEndYear && month.month === 1);
+      const flows =
+        account.type === "DC" ? dcContributionFlows(account) : null;
+      let employeeContribution =
+        flows?.employeeMonthly ?? account.monthlyContribution;
+      let employerContribution = 0;
+      if (contributionsAllowed && flows !== null) {
+        employerContribution = flows.employerMonthly;
+        if (flows.employerAnnualCap !== null) {
+          const state = employerCapUsedByAccount.get(account.id);
+          const used =
+            state !== undefined && state.year === month.year
+              ? state.used
+              : 0;
+          employerContribution = Math.min(
+            flows.employerMonthly,
+            Math.max(0, flows.employerAnnualCap - used),
+          );
+          employerCapUsedByAccount.set(account.id, {
+            year: month.year,
+            used: used + employerContribution,
+          });
+        }
+      }
+      if (!contributionsAllowed) {
+        employeeContribution = 0;
+        employerContribution = 0;
+      }
       const contribution =
-        (contributionsAllowed
-          ? account.monthlyContribution + employerContribution
-          : 0) +
+        employeeContribution +
+        employerContribution +
         (rolloverAllocations[account.id] ?? 0) +
         (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;

@@ -165,7 +165,8 @@ the sample name and description become the starting name and tagline.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, a monthly contribution, and an annual return. A DC pension account also
-has an employer monthly contribution and a conversion target. With a partner,
+has an annual salary, a contribution basis for each of the employee and employer
+shares, an optional employer annual cap, and a conversion target. With a partner,
 each account also has an **Owner** selector. The vehicle is display metadata: it
 labels the portfolio composition series and is matched by an explicit
 debt-rollover target. It has no tax meaning and never replaces the legal type.
@@ -190,7 +191,7 @@ standalone RRIF has no contributor field.
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
-| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); employer monthly contribution | Always |
+| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); annual salary; employee and employer contribution basis; optional employer annual cap | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
@@ -203,7 +204,17 @@ enter drawdown. The FHSA opening month is optional; it is used only to show the
 room.
 
 A DC pension accumulates employee and employer contributions at the account's
-annual return, net of plan fees. At drawdown start it converts:
+annual return, net of plan fees. Each side can be entered as a fixed monthly
+dollar amount or as a percentage of the account's **Annual salary**. A percentage
+is spread evenly over the year. The salary is used only for this DC plan's
+percentage contributions and cap; it does not enter tax, GIS, or the retirement
+target, and it is not indexed.
+
+The **Employer annual cap** is optional and caps the employer share in each
+calendar year, either as a dollar amount or as a percentage of the annual salary.
+It never caps the employee share, and it resets each January. If you start a plan
+partway through a year, enter the cap remaining for that year. At drawdown start
+the balance converts:
 
 - **LIF** — the locked share uses your LIF jurisdiction and LIRA unlock
   percentage, then follows LIF minimums and maximums. The unlocked share follows
@@ -212,9 +223,9 @@ annual return, net of plan fees. At drawdown start it converts:
   becomes RRIF income at the RRSP conversion age.
 
 The conversion target is required. The app does not infer lock-in, calculate
-contribution room or the pension adjustment, model vesting, or price an annuity
-purchase. A DC plan already paying an annuity is entered as a pension income
-instead.
+contribution room or the pension adjustment, model vesting, index the salary or
+cap, model a true employer match, or price an annuity purchase. A DC plan already
+paying an annuity is entered as a pension income instead.
 
 ### Dated contributions and withdrawals
 

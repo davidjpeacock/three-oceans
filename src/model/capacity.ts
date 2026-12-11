@@ -5,6 +5,7 @@ import {
   type DrawdownResult,
 } from "./drawdown";
 import { buildHomeModel, type HomePurchaseModel } from "./home";
+import { dcContributionFlows } from "./dc-contributions";
 import { inflationFactorForYear } from "./dates";
 import type { OutputValue } from "./output";
 import {
@@ -109,10 +110,22 @@ function withContributionTotal(
   const factor = totalMonthly / currentMonthly;
   return {
     ...scenario,
-    accounts: scenario.accounts.map((account) => ({
-      ...account,
-      monthlyContribution: account.monthlyContribution * factor,
-    })),
+    accounts: scenario.accounts.map((account) => {
+      if (
+        account.type === "DC" &&
+        account.employeeContributionBasis === "Percent"
+      ) {
+        return {
+          ...account,
+          employeeContributionPercent:
+            (account.employeeContributionPercent ?? 0) * factor,
+        };
+      }
+      return {
+        ...account,
+        monthlyContribution: account.monthlyContribution * factor,
+      };
+    }),
   };
 }
 
@@ -472,7 +485,11 @@ export function buildCapacityReport(
   );
 
   const currentMonthly = scenario.accounts.reduce(
-    (total, account) => total + account.monthlyContribution,
+    (total, account) =>
+      total +
+      (account.type === "DC"
+        ? dcContributionFlows(account).employeeMonthly
+        : account.monthlyContribution),
     0,
   );
 
