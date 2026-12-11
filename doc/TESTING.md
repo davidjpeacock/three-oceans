@@ -62,9 +62,11 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - LIF maximums and CRA minimums at age and jurisdiction boundaries;
 - parser and date behaviour, including rejection of invalid dates;
 - debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess lump
-  sums, and cascading overpayment;
+  sums, cascading overpayment, and per-payment cadence conversion;
 - DC contributions: percentage conversion, annual employer cap and January
-  reset, mid-year start, zero caps, and basis validation;
+  reset, mid-year start, zero caps, basis validation, and dollar cadence;
+- contribution cadence: monthly equivalents, semi-monthly parity, bi-weekly and
+  weekly charges, DC percentage invariance, and the RRSP attribution ledger;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
 - spousal RRSP attribution: the three-year window and year boundaries, the
@@ -90,6 +92,9 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   balance/flow/growth conservation; non-negative balances; two-person
   contribution stops at the owner's drawdown start; opening balances match the
   drawdown January or the horizon end.
+- **Contribution cadence:** the monthly equivalent scales from the payment
+  amount, a quicker cadence never contributes less, the projection flow matches
+  the monthly equivalent, and percentage DC plans are invariant across cadences.
 - **DC contributions:** annual employee amounts match salary × percent;
   employer payments stay within the calendar-year cap; equivalent dollar and
   percentage plans agree; derived amounts stay non-negative.
@@ -131,6 +136,7 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 | `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test` |
 | `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
 | `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
+| `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency` |
 | `capacity.ts` | `capacity-properties` | `capacity.proof` | `capacity.test` |
 | `home.ts` | `home-properties` | `home.proof` | home-purchase specification |
 | `spousal.ts` | `spousal-rrsp-properties` | `spousal-rrsp.proof` | spousal specification |

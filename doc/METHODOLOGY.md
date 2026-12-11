@@ -14,18 +14,27 @@ timezone.
 
 - **Monthly simulation:** starts on the first day of the month after `today`,
   runs until all loans reach zero, and stops at 360 months.
+- **Payment cadence:** `paymentAmount` is the amount of each scheduled payment.
+  `paymentFrequency` is `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`. The
+  simulation uses the monthly equivalent
+  `paymentAmount × {12, 24, 26, 52} / 12`. Monthly is exact; semi-monthly is
+  exactly twice a monthly payment; bi-weekly and weekly are smoothed. Months
+  with three bi-weekly payments are not modelled, so the payoff month is
+  approximate within a month. Interest remains `balance × (APR / 12)` per
+  month; semi-annual mortgage compounding is not modelled.
 - **Interest and minimums:** each active loan accrues
-  `balance × (APR / 12)` once per month. The minimum due is capped at
-  `balance + interest`. Cascading overpayments do not re-accrue interest.
+  `balance × (APR / 12)` once per month. The monthly-equivalent minimum due is
+  capped at `balance + interest`. Cascading overpayments do not re-accrue
+  interest.
 - **Order:** Avalanche sorts by APR descending; Snowball sorts by starting
   balance ascending.
-- **Monthly budget:** starts at `total minimums + monthly top-up`. A loan that
-  settles keeps its nominal minimum in the budget only when that loan's
-  `recycleFreedPayment` is true. An exempt loan's minimum leaves the budget
-  from the following month, so the budget steps down and never increases. The
-  payoff month's overage still cascades, because that money is already paid.
-  With recycling on for every loan the budget is constant and the arithmetic is
-  unchanged from a fixed-budget simulation.
+- **Monthly budget:** starts at `total monthly-equivalent minimums + monthly
+  top-up`. A loan that settles keeps its monthly-equivalent minimum in the
+  budget only when that loan's `recycleFreedPayment` is true. An exempt loan's
+  minimum leaves the budget from the following month, so the budget steps down
+  and never increases. The payoff month's overage still cascades, because that
+  money is already paid. With recycling on for every loan the budget is constant
+  and the arithmetic is unchanged from a fixed-budget simulation.
 - **Lump sums:** targeted sums apply to the named loan first, with excess
   returned to the general pool. The remaining pool
   (`current monthly budget + general lump sums − minimums paid`) is applied to
@@ -35,9 +44,9 @@ timezone.
   there are no active loans is retained but not applied; the model reports the
   scheduled, applied, and unapplied totals.
 - **Rollover:** once every debt is paid off, the budget in effect after the
-  final payoff (`monthly top-up + recycled minimums`) is added to investments
-  from the payoff month onward. With recycling off for every loan, that is the
-  monthly top-up alone.
+  final payoff (`monthly top-up + recycled monthly-equivalent minimums`) is
+  added to investments from the payoff month onward. With recycling off for
+  every loan, that is the monthly top-up alone.
   - `Proportional` / `Any` is the explicit "no target" choice. It first fills
     TFSA capacity at up to `$7,000 / 12` per month across TFSA accounts, then
     distributes the remainder by starting balance. If every account is a TFSA, it
@@ -71,10 +80,10 @@ timezone.
 
 - **Compounding:** nominal annual return `r` becomes the effective monthly rate
   `(1 + r)^(1/12) − 1`.
-- **Timing:** monthly contributions, rollover allocations, same-month lump sums,
-  home-purchase withdrawals, HBP repayments, and direct transfers are applied at
-  the start of the month, with the balance floored at zero, before monthly
-  growth. The home flows are described in §4.
+- **Timing:** monthly-equivalent contributions, rollover allocations,
+  same-month lump sums, home-purchase withdrawals, HBP repayments, and direct
+  transfers are applied at the start of the month, with the balance floored at
+  zero, before monthly growth. The home flows are described in §4.
 - **Dated one-off amounts:** account events, debt lump sums, transfers, and home
   purchases store a full calendar date. The engine applies each amount in its
   containing month; the day is retained for reference and does not change the
@@ -82,14 +91,27 @@ timezone.
   outside the window the engine reads is retained and warned about rather than
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
+- **Contribution cadence:** `contributionAmount` is the amount of each
+  scheduled contribution for every account type. `contributionFrequency` is
+  `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`, and the projection uses
+  the same monthly equivalent as the debt simulation. Monthly is the default
+  and preserves existing numbers. Annual contributions continue to use the
+  dated contribution inputs rather than a contribution frequency.
+- **Income entry units:** CPP, OAS, DB pension benefits, and the desired
+  after-tax income are annual model inputs. The form offers monthly or annual
+  entry and stores the annual amount, so the result is identical. CPP and OAS
+  are monthly benefits; no other cadence is offered for them. DB pension and
+  target entry follow the same unit rule.
 - **DC contributions:** a DC pension account resolves its employee and employer
   contributions from one account-level basis. `Dollars` uses
-  `monthlyContribution` and `employerMonthlyContribution`; `Percent` uses
-  `pensionableEarnings × percent / 12` for both shares. `pensionableEarnings` is a
-  nominal annual figure for that plan and does not enter tax, GIS, the
-  retirement target, or the capacity report. Percentages are spread evenly over
-  twelve months. Salary and percentages are flat in nominal terms; neither is
-  indexed.
+  `contributionAmount` and `employerContributionAmount` as per-payment amounts
+  converted with the account's `contributionFrequency`. `Percent` uses
+  `pensionableEarnings × percent / 12` for both shares and is therefore
+  independent of the contribution cadence. `pensionableEarnings` is a nominal
+  annual figure; `salaryFrequency` records how it was entered and drives the
+  per-paycheque preview, but the engine reads only the annual salary. Salary and
+  percentages are flat in nominal terms; neither is indexed. The salary does not
+  enter tax, GIS, the retirement target, or the capacity report.
 - **DC employer cap:** an optional `employerAnnualCap` (dollars) or
   `employerAnnualCapPercent` (of `pensionableEarnings`) caps the employer share
   in each calendar year. The cap applies after the monthly amount is resolved,
@@ -97,12 +119,13 @@ timezone.
   projection year the full entered cap is available from the projection start
   month, so a mid-year planner enters the remaining cap. The cap and the
   plan-start contribution stop compose; whichever comes first wins. The model
-  does not index the cap.
+  does not index the cap and applies it to monthly equivalents, so the nominal
+  annual cap does not change with the contribution cadence.
 - **DC cash flow and capacity:** both shares compound together and appear in the
   account and portfolio cash-flow outputs. A DC account whose only possible flow
   is an employer contribution capped at zero does not create a timeline row. The
   capacity report's extra-contribution solver scales the active employee basis
-  (`monthlyContribution`, or `employeeContributionPercent` for a percentage
+  (`contributionAmount`, or `employeeContributionPercent` for a percentage
   plan) and leaves the employer share and the cap fixed; only the employee share
   is treated as the user's own saving.
 - **Projection length (horizon):** the projection runs for the configured length
@@ -119,12 +142,12 @@ timezone.
   plan, and the last projected month for a projection-only plan.
   `openingBalanceSource` records which case supplied the balances.
 - **Spousal attribution ledger:** for each RRSP, projection records positive
-  contributions by calendar year: monthly contributions, positive dated
-  amounts, debt-rollover allocations, and HBP repayments. Direct transfers are
-  not contributions and do not enter the ledger; a negative dated amount is a
-  withdrawal and does not reduce it. Monthly, dated, and rollover contributions
-  stop at the account owner's plan start; HBP repayments continue on their
-  repayment schedule. Contributions before the projection start are embedded in
+  contributions by calendar year: monthly-equivalent contributions, positive
+  dated amounts, debt-rollover allocations, and HBP repayments. Direct transfers
+  are not contributions and do not enter the ledger; a negative dated amount is
+  a withdrawal and does not reduce it. Recurring, dated, and rollover
+  contributions stop at the account owner's plan start; HBP repayments continue
+  on their repayment schedule. Contributions before the projection start are embedded in
   the opening balance and are not recorded, so an already-retired plan has no
   modelled contribution history. The ledger follows the source account through
   RRSP → RRIF conversion.
@@ -606,7 +629,7 @@ the same criterion checks the higher debt years and the lower ongoing years.
   stops within `$1` or 60 iterations and reports the floor. The base projection
   is reused because the target does not affect accumulation.
 - **Contributions:** every account's active employee contribution is scaled by
-  the same factor, preserving the mix: `monthlyContribution` for a dollar plan
+  the same factor, preserving the mix: `contributionAmount` for a dollar plan
   and `employeeContributionPercent` for a percentage DC plan. Employer shares
   and the employer cap stay fixed. Bisection runs on the total monthly
   contribution from `current` to `100 × current` with `$1` precision. If the plan

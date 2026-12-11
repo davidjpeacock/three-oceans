@@ -160,31 +160,35 @@ the sample name and description become the starting name and tagline.
 | :--- | :--- |
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Projection length** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. It also bounds which dated contributions and withdrawals are applied. A drawdown plan always runs from today to the drawdown start, so the field is not used and the form replaces it with a note once an account or DB pension enters drawdown; the stored value is kept for switching back. An already-retired drawdown plan ignores it. |
-| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
-| **CPP/QPP base at 65** | Annual benefit at age 65; adjusted for the selected start age. |
+| **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. The form can show it per month or per year and stores the annual value. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
+| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. Enter it per month or per year; the model stores the annual value. CPP is paid monthly, so the annual view is an entry convenience. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment. |
-| **OAS base at 65** | Annual OAS at age 65; adjusted for start age and the age-75 increase. |
+| **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. Enter it per month or per year; the model stores the annual value. OAS is paid monthly, so the annual view is an entry convenience. |
 | **OAS start age** | OAS start age (65–70 in the form). |
 
 ## Accounts
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
-balance, a monthly contribution, and an annual return. A DC pension account also
-has an annual salary, one contribution basis for both the employee and employer
-shares, an optional employer annual cap, and a conversion target. With a partner,
-each account also has an **Owner** selector. The vehicle is display metadata: it
-labels the portfolio composition series and is matched by an explicit
-debt-rollover target. It has no tax meaning and never replaces the legal type.
+balance, a contribution amount with a contribution frequency, and an annual
+return. The contribution amount is the amount of each scheduled contribution:
+monthly, semi-monthly, bi-weekly, or weekly. The model uses the monthly
+equivalent and shows it in the form. A DC pension account also has pensionable
+earnings with a pay frequency, one contribution basis and contribution frequency
+for both the employee and employer shares, an optional employer annual cap, and
+a conversion target. With a partner, each account also has an **Owner** selector.
+The vehicle is display metadata: it labels the portfolio composition series and
+is matched by an explicit debt-rollover target. It has no tax meaning and never
+replaces the legal type.
 
 An RRSP in a two-person plan also has a **Contributor** selector. **Same as
 owner** is a personal RRSP. Choosing the other person marks a spousal RRSP:
 withdrawals are reported on the contributor's return when the contributor made a
 contribution in the withdrawal year or either of the two preceding years, up to
 those contributions. Amounts beyond that window cap stay with the owner. The
-model records monthly contributions, positive dated amounts, debt-rollover
-inflows, and HBP repayments from the projection start; contributions before the
-plan start and monthly, dated, or rollover contributions after the annuitant's
-plan start are not recorded. HBP repayments continue on their repayment
+model records monthly-equivalent contributions, positive dated amounts,
+debt-rollover inflows, and HBP repayments from the projection start;
+contributions before the plan start and recurring, dated, or rollover
+contributions after the annuitant's plan start are not recorded. HBP repayments continue on their repayment
 schedule. Split mixed personal and spousal contributions into two accounts. A
 standalone RRIF has no contributor field.
 
@@ -196,7 +200,7 @@ standalone RRIF has no contributor field.
 | `RRIF` | None | Always |
 | `LIRA` | None | Always |
 | `LIF` | None | Always |
-| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); annual salary; one contribution basis for both shares; optional employer annual cap | Always |
+| `DC` | **At retirement, convert to** (`LIF` or `RRSP`); pensionable earnings and pay frequency; one contribution basis and contribution frequency for both shares; optional employer annual cap | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
@@ -209,17 +213,24 @@ enter drawdown. The FHSA opening month is optional; it is used only to show the
 room.
 
 A DC pension accumulates employee and employer contributions at the account's
-annual return, net of plan fees. Each side can be entered as a fixed monthly
-dollar amount or as a percentage of the account's **Annual salary**. A percentage
-is spread evenly over the year. The salary is used only for this DC plan's
-percentage contributions and cap; it does not enter tax, GIS, or the retirement
-target, and it is not indexed.
+annual return, net of plan fees. Each side can be entered as a fixed dollar
+amount per contribution or as a percentage of the account's **Pensionable
+earnings**. Dollar amounts use the account's contribution frequency; the model
+converts them to a monthly equivalent. A percentage is a share of annual salary,
+spread evenly over the year and independent of the contribution frequency.
+
+Pensionable earnings can be entered per pay period: annual, monthly,
+semi-monthly, bi-weekly, or weekly. The form shows the annual salary and the
+per-paycheque contribution preview, while the scenario stores the annual salary.
+The salary is used only for this DC plan's percentage contributions and cap; it
+does not enter tax, GIS, or the retirement target, and it is not indexed.
 
 The **Employer annual cap** is optional and caps the employer share in each
 calendar year, either as a dollar amount or as a percentage of the annual salary.
-It never caps the employee share, and it resets each January. If you start a plan
-partway through a year, enter the cap remaining for that year. At drawdown start
-the balance converts:
+It never caps the employee share, and it resets each January. The cap applies to
+the monthly equivalent, so changing the contribution frequency does not change
+the annual cap. If you start a plan partway through a year, enter the cap
+remaining for that year. At drawdown start the balance converts:
 
 - **LIF** — the locked share uses your LIF jurisdiction and LIRA unlock
   percentage, then follows LIF minimums and maximums. The unlocked share follows
@@ -266,10 +277,11 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 
 | Field | Meaning |
 | :--- | :--- |
-| **Loans** | Name, balance, minimum payment, annual rate. |
+| **Loans** | Name, balance, payment amount, payment frequency, annual rate. |
+| **Payment frequency** | Monthly, semi-monthly, bi-weekly, or weekly. The payment amount is the amount of each scheduled payment. The model converts it to a monthly equivalent and shows both. Bi-weekly and weekly months are smoothed; the payoff month is approximate within a month. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
-| **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its minimum. |
+| **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its monthly-equivalent minimum. |
 | **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. The debt-pool choice and rollover are separate. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
@@ -280,19 +292,20 @@ includes that year's actual debt payments, so ordinary lifestyle spending can
 stay level until the debt is cleared. The target steps down in January after the
 debt-free month; a mid-year payoff carries only the payments made in that year.
 If debt remains through plan end, the lower phase does not start. The debt
-ordering, minimums, top-up, recycling, lump sums, and rollover rules are
-unchanged by drawdown. When lump sums are entered, the debt panel shows the
-scheduled total, the applied amount, and the amount that never applies because
-its date falls outside the simulation.
+ordering, monthly-equivalent minimums, top-up, recycling, lump sums, and
+rollover rules are unchanged by drawdown. When lump sums are entered, the debt
+panel shows the scheduled total, the applied amount, and the amount that never
+applies because its date falls outside the simulation.
 
 Recycling is the within-debt rule: while at least one loan remains, a paid-off
 payment either stays in the monthly debt pool or leaves it, depending on that
 loan's own checkbox. The choices are independent. The payoff month's overage
 still cascades; an exemption starts the following month. An active loan always
-pays its minimum; these choices only change what happens after the loan is
-cleared. Rollover is the separate investment rule: once every debt is clear, the
-remaining budget (`top-up + recycled minimums`) goes to the rollover target. If
-every loan is exempt, that is the top-up alone. The minimums-only comparison
+pays its monthly-equivalent minimum; these choices only change what happens
+after the loan is cleared. Rollover is the separate investment rule: once every debt is clear, the
+remaining budget (`top-up + recycled monthly-equivalent minimums`) goes to the
+rollover target. If every loan is exempt, that is the top-up alone. The
+minimums-only comparison
 uses the same per-loan setting, so `interestSaved` and `monthsSaved` compare like
 with like.
 
@@ -305,9 +318,9 @@ rollover. Switching to Avalanche moves the mortgage last, which changes the
 order the pool follows. The **Visa, car, and mortgage** sample is set up this
 way.
 
-The panel's loan table lists each loan's starting balance, rate, minimum
-payment, payoff date, and interest paid. The loan card's **Payoff strategy**
-switch changes Avalanche/Snowball. Changing it while viewing a sample copies the
+The panel's loan table lists each loan's starting balance, rate, scheduled
+payment and frequency, monthly equivalent, payoff date, and interest paid. The
+loan card's **Payoff strategy** switch changes Avalanche/Snowball. Changing it while viewing a sample copies the
 sample into your plan and keeps you on the results, leaving the original sample
 intact. The debt-only sample is deliberately set up so Avalanche and Snowball
 clear its two loans in opposite orders. The remaining-debt and cumulative-interest
@@ -367,9 +380,9 @@ changes.
 ## Results
 
 The unified timeline switches from monthly pre-retirement detail to annual
-drawdown at retirement. Monthly contributions are modelled before retirement
-begins; remaining balances continue to earn their configured annual returns
-during drawdown. When retirement has already begun, the timeline starts with
+drawdown at retirement. Contributions are applied at the start of each
+projection month using their monthly equivalent; remaining balances continue to
+earn their configured annual returns during drawdown. When retirement has already begun, the timeline starts with
 annual drawdown on January 1 of next year; there are no monthly rows. The
 portfolio card reads **Portfolio today**, the horizon starts at the age reached
 on that date, and the overview legend marks **Drawdown start**. The hero and
@@ -566,7 +579,7 @@ rules.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
-- **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
+- **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the monthly-equivalent minimum payments. A loan's payment amount is per scheduled payment; the model converts it to a monthly equivalent.
 - **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
 - **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.

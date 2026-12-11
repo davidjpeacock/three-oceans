@@ -35,7 +35,8 @@ and published from a tag-triggered GitHub Pages workflow.
   spousal RRSP attribution for a named contributor.
 - **One timeline:** monthly pre-retirement, annual drawdown, separate debt and
   home-purchase panels, a portfolio-balance overview, and an assumptions stamp. Balances keep
-  growing during drawdown; monthly contributions are modelled before retirement.
+  growing during drawdown; contributions are applied at their monthly equivalent
+  before retirement.
   An already-retired plan starts from today's balances with no synthetic
   accumulation runway. Drawdown years below the indexed after-tax target are
   flagged in the tables, cards, and print grid.

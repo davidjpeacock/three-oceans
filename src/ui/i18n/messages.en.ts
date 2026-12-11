@@ -1141,9 +1141,9 @@ export const en = {
       assumptions: {
         title: "Assumptions",
         description:
-          "Inflation, the projection length, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars.",
+          "Inflation, the projection length, and the after-tax income target. The scenario stores annual benefit amounts; the form can show them per month or per year.",
         summary: (inflation: string, target: string) =>
-          `${inflation}% inflation · target ${target}`,
+          `${inflation}% inflation · target ${target} a year`,
       },
       accounts: {
         title: "Accounts",
