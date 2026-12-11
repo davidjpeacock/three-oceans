@@ -93,6 +93,12 @@ type PendingConfirm = {
   readonly onConfirm: () => void;
 };
 
+type RoundingNote = {
+  readonly kind: "annual" | "monthly";
+  readonly previous: number;
+  readonly current: number;
+};
+
 type TextFieldProps = {
   readonly path: string;
   readonly label: string;
@@ -468,6 +474,9 @@ export function ScenarioForm({
     home: true,
   });
   const [focusSummary, setFocusSummary] = useState(false);
+  const [roundingNotes, setRoundingNotes] = useState<
+    Record<string, RoundingNote>
+  >({});
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
     null,
   );
@@ -501,6 +510,52 @@ export function ScenarioForm({
       next.add(path);
       return next;
     });
+  }
+
+  function setRoundingNote(
+    key: string,
+    kind: "annual" | "monthly",
+    previous: number | null,
+    current: number | null,
+  ): void {
+    setRoundingNotes((notes) => {
+      if (
+        previous === null ||
+        current === null ||
+        Math.abs(previous - current) < 0.005
+      ) {
+        if (notes[key] === undefined) return notes;
+        const next = { ...notes };
+        delete next[key];
+        return next;
+      }
+      return { ...notes, [key]: { kind, previous, current } };
+    });
+  }
+
+  function clearRoundingNote(key: string): void {
+    setRoundingNotes((notes) => {
+      if (notes[key] === undefined) return notes;
+      const next = { ...notes };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function roundingHint(key: string, base: string): string {
+    const note = roundingNotes[key];
+    if (!note) return base;
+    const text =
+      note.kind === "annual"
+        ? copy.hints.roundedAnnual(
+            format.moneyExact(note.previous),
+            format.moneyExact(note.current),
+          )
+        : copy.hints.roundedMonthly(
+            format.moneyExact(note.previous),
+            format.moneyExact(note.current),
+          );
+    return base ? `${base} ${text}` : text;
   }
 
   function update(next: PlanDraft): void {
@@ -649,49 +704,65 @@ export function ScenarioForm({
   ): void {
     const person = draft.household.persons[index];
     if (!person) return;
+    const raw =
+      field === "cpp" ? person.cppBaseAt65 : person.oasBaseAt65;
+    const oldUnit = field === "cpp" ? person.cppUnit : person.oasUnit;
+    const converted = convertIncomeUnitText(raw, oldUnit, unit);
+    const key = `household.persons.${index}.${
+      field === "cpp" ? "cppUnit" : "oasUnit"
+    }`;
+    setRoundingNote(
+      key,
+      "annual",
+      incomeAnnualValue(raw, oldUnit),
+      incomeAnnualValue(converted, unit),
+    );
     updatePerson(
       index,
       field === "cpp"
-        ? {
-            cppUnit: unit,
-            cppBaseAt65: convertIncomeUnitText(
-              person.cppBaseAt65,
-              person.cppUnit,
-              unit,
-            ),
-          }
-        : {
-            oasUnit: unit,
-            oasBaseAt65: convertIncomeUnitText(
-              person.oasBaseAt65,
-              person.oasUnit,
-              unit,
-            ),
-          },
+        ? { cppUnit: unit, cppBaseAt65: converted }
+        : { oasUnit: unit, oasBaseAt65: converted },
     );
   }
 
   function setDesiredIncomeUnit(unit: IncomeUnit): void {
-    updateAssumptions({
-      desiredIncomeUnit: unit,
-      desiredAfterTaxIncome: convertIncomeUnitText(
+    const converted = convertIncomeUnitText(
+      draft.assumptions.desiredAfterTaxIncome,
+      draft.assumptions.desiredIncomeUnit,
+      unit,
+    );
+    setRoundingNote(
+      "assumptions.desiredIncomeUnit",
+      "annual",
+      incomeAnnualValue(
         draft.assumptions.desiredAfterTaxIncome,
         draft.assumptions.desiredIncomeUnit,
-        unit,
       ),
+      incomeAnnualValue(converted, unit),
+    );
+    updateAssumptions({
+      desiredIncomeUnit: unit,
+      desiredAfterTaxIncome: converted,
     });
   }
 
   function setPensionUnit(index: number, unit: IncomeUnit): void {
     const pension = draft.pensions[index];
     if (!pension) return;
+    const converted = convertIncomeUnitText(
+      pension.benefitAmount,
+      pension.pensionUnit,
+      unit,
+    );
+    setRoundingNote(
+      `pensions.${index}.pensionUnit`,
+      "annual",
+      incomeAnnualValue(pension.benefitAmount, pension.pensionUnit),
+      incomeAnnualValue(converted, unit),
+    );
     updatePension(index, {
       pensionUnit: unit,
-      benefitAmount: convertIncomeUnitText(
-        pension.benefitAmount,
-        pension.pensionUnit,
-        unit,
-      ),
+      benefitAmount: converted,
       bridgeTo65: convertIncomeUnitText(
         pension.bridgeTo65,
         pension.pensionUnit,
@@ -706,13 +777,44 @@ export function ScenarioForm({
   ): void {
     const account = draft.accounts[index];
     if (!account) return;
-    updateAccount(index, {
-      salaryFrequency: frequency,
-      pensionableEarnings: convertSalaryFrequencyText(
+    const converted = convertSalaryFrequencyText(
+      account.pensionableEarnings,
+      account.salaryFrequency,
+      frequency,
+    );
+    setRoundingNote(
+      `accounts.${index}.salaryFrequency`,
+      "annual",
+      salaryAnnualValue(
         account.pensionableEarnings,
         account.salaryFrequency,
-        frequency,
       ),
+      salaryAnnualValue(converted, frequency),
+    );
+    updateAccount(index, {
+      salaryFrequency: frequency,
+      pensionableEarnings: converted,
+    });
+  }
+
+  function setTopUpFrequency(frequency: PaymentFrequency): void {
+    const converted = convertSalaryFrequencyText(
+      draft.debts.topUpAmount,
+      draft.debts.topUpFrequency,
+      frequency,
+    );
+    setRoundingNote(
+      "debts.topUpFrequency",
+      "monthly",
+      contributionMonthly(
+        draft.debts.topUpAmount,
+        draft.debts.topUpFrequency,
+      ),
+      contributionMonthly(converted, frequency),
+    );
+    updateDebts({
+      topUpFrequency: frequency,
+      topUpAmount: converted,
     });
   }
 
@@ -1774,9 +1876,10 @@ export function ScenarioForm({
               required
               value={draft.assumptions.desiredAfterTaxIncome}
               inputMode="decimal"
-              onChange={(value) =>
-                updateAssumptions({ desiredAfterTaxIncome: value })
-              }
+              onChange={(value) => {
+                clearRoundingNote("assumptions.desiredIncomeUnit");
+                updateAssumptions({ desiredAfterTaxIncome: value });
+              }}
               onBlur={() =>
                 markTouched("assumptions.desiredAfterTaxIncome")
               }
@@ -1793,7 +1896,8 @@ export function ScenarioForm({
               }
               onBlur={() => markTouched("assumptions.desiredIncomeUnit")}
               error={errorFor("assumptions.desiredIncomeUnit")}
-              hint={
+              hint={roundingHint(
+                "assumptions.desiredIncomeUnit",
                 incomeAnnualValue(
                   draft.assumptions.desiredAfterTaxIncome,
                   draft.assumptions.desiredIncomeUnit,
@@ -1806,8 +1910,8 @@ export function ScenarioForm({
                           draft.assumptions.desiredIncomeUnit,
                         ) ?? 0,
                       ),
-                    )
-              }
+                    ),
+              )}
             />
           </div>
 
@@ -1880,9 +1984,10 @@ export function ScenarioForm({
                     label={label(copy.fields.cppAt65)}
                     value={person.cppBaseAt65}
                     inputMode="decimal"
-                    onChange={(value) =>
-                      updatePerson(index, { cppBaseAt65: value })
-                    }
+                    onChange={(value) => {
+                      clearRoundingNote(path("cppUnit"));
+                      updatePerson(index, { cppBaseAt65: value });
+                    }}
                     onBlur={() => markTouched(path("cppBaseAt65"))}
                     error={errorFor(path("cppBaseAt65"))}
                   />
@@ -1895,13 +2000,14 @@ export function ScenarioForm({
                       setIncomeUnit(index, "cpp", value as IncomeUnit)
                     }
                     onBlur={() => markTouched(path("cppUnit"))}
-                    hint={
+                    hint={roundingHint(
+                      path("cppUnit"),
                       cppAnnual === null
                         ? ""
                         : copy.hints.annualEquivalent(
                             format.moneyExact(cppAnnual),
-                          )
-                    }
+                          ),
+                    )}
                     error={errorFor(path("cppUnit"))}
                   />
                 </div>
@@ -1911,9 +2017,10 @@ export function ScenarioForm({
                     label={label(copy.fields.oasAt65)}
                     value={person.oasBaseAt65}
                     inputMode="decimal"
-                    onChange={(value) =>
-                      updatePerson(index, { oasBaseAt65: value })
-                    }
+                    onChange={(value) => {
+                      clearRoundingNote(path("oasUnit"));
+                      updatePerson(index, { oasBaseAt65: value });
+                    }}
                     onBlur={() => markTouched(path("oasBaseAt65"))}
                     error={errorFor(path("oasBaseAt65"))}
                   />
@@ -1926,13 +2033,14 @@ export function ScenarioForm({
                       setIncomeUnit(index, "oas", value as IncomeUnit)
                     }
                     onBlur={() => markTouched(path("oasUnit"))}
-                    hint={
+                    hint={roundingHint(
+                      path("oasUnit"),
                       oasAnnual === null
                         ? ""
                         : copy.hints.annualEquivalent(
                             format.moneyExact(oasAnnual),
-                          )
-                    }
+                          ),
+                    )}
                     error={errorFor(path("oasUnit"))}
                   />
                 </div>
@@ -2270,11 +2378,14 @@ export function ScenarioForm({
                             label={copy.fields.pensionableEarnings}
                             value={account.pensionableEarnings}
                             inputMode="decimal"
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.salaryFrequency`,
+                              );
                               updateAccount(index, {
                                 pensionableEarnings: value,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.pensionableEarnings`,
@@ -2310,13 +2421,14 @@ export function ScenarioForm({
                             error={errorFor(
                               `accounts.${index}.salaryFrequency`,
                             )}
-                            hint={
+                            hint={roundingHint(
+                              `accounts.${index}.salaryFrequency`,
                               salaryAnnual === null
                                 ? ""
                                 : copy.hints.annualEquivalent(
                                     format.moneyExact(salaryAnnual),
-                                  )
-                            }
+                                  ),
+                            )}
                           />
                         </div>
                       ) : null}
@@ -2723,9 +2835,10 @@ export function ScenarioForm({
                 label={copy.fields.topUpAmount}
                 value={draft.debts.topUpAmount}
                 inputMode="decimal"
-                onChange={(value) =>
-                  updateDebts({ topUpAmount: value })
-                }
+                onChange={(value) => {
+                  clearRoundingNote("debts.topUpFrequency");
+                  updateDebts({ topUpAmount: value });
+                }}
                 onBlur={() => markTouched("debts.topUpAmount")}
                 error={errorFor("debts.topUpAmount")}
                 hint={copy.hints.topUpAmount}
@@ -2738,13 +2851,12 @@ export function ScenarioForm({
                 value={draft.debts.topUpFrequency}
                 options={paymentFrequencyOptions}
                 onChange={(value) =>
-                  updateDebts({
-                    topUpFrequency: value as PaymentFrequency,
-                  })
+                  setTopUpFrequency(value as PaymentFrequency)
                 }
                 onBlur={() => markTouched("debts.topUpFrequency")}
                 error={errorFor("debts.topUpFrequency")}
-                hint={
+                hint={roundingHint(
+                  "debts.topUpFrequency",
                   contributionMonthly(
                     draft.debts.topUpAmount,
                     draft.debts.topUpFrequency,
@@ -2764,8 +2876,8 @@ export function ScenarioForm({
                           ) ?? 0) * 12,
                         ),
                         paymentsPerYear(draft.debts.topUpFrequency),
-                      )
-                }
+                      ),
+                )}
               />
             </div>
 
@@ -3160,9 +3272,12 @@ export function ScenarioForm({
                         required
                         value={pension.benefitAmount}
                         inputMode="decimal"
-                        onChange={(value) =>
-                          updatePension(index, { benefitAmount: value })
-                        }
+                        onChange={(value) => {
+                          clearRoundingNote(
+                            `pensions.${index}.pensionUnit`,
+                          );
+                          updatePension(index, { benefitAmount: value });
+                        }}
                         onBlur={() =>
                           markTouched(`pensions.${index}.benefitAmount`)
                         }
@@ -3180,13 +3295,14 @@ export function ScenarioForm({
                           markTouched(`pensions.${index}.pensionUnit`)
                         }
                         error={errorFor(`pensions.${index}.pensionUnit`)}
-                        hint={
+                        hint={roundingHint(
+                          `pensions.${index}.pensionUnit`,
                           pensionAnnual === null
                             ? ""
                             : copy.hints.annualEquivalent(
                                 format.moneyExact(pensionAnnual),
-                              )
-                        }
+                              ),
+                        )}
                       />
                     </div>
                     <div className={`${styles.row} ${styles.rowSingle}`}>

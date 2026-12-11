@@ -1347,6 +1347,10 @@ export const en = {
       incomeMonthly:
         "CPP and OAS are paid monthly. The annual option is only an entry convenience.",
       annualEquivalent: (amount: string) => `= ${amount} a year.`,
+      roundedAnnual: (previous: string, current: string) =>
+        `Rounded to cents: ${current} a year (was ${previous}).`,
+      roundedMonthly: (previous: string, current: string) =>
+        `Rounded to cents: ${current} a month (was ${previous}).`,
       contributionBasis:
         "Dollar amounts are entered per scheduled payment; percent uses the annual salary entered above for both shares.",
       employerCapBasis:

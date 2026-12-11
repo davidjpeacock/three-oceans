@@ -979,6 +979,10 @@ export const fr: Messages = {
       incomeMonthly:
         "Le RPC/RRQ et la SV sont payés mensuellement. L'option annuelle est seulement une commodité de saisie.",
       annualEquivalent: (amount: string) => `= ${amount} par année.`,
+      roundedAnnual: (previous: string, current: string) =>
+        `Arrondi au cent près : ${current} par année (auparavant ${previous}).`,
+      roundedMonthly: (previous: string, current: string) =>
+        `Arrondi au cent près : ${current} par mois (auparavant ${previous}).`,
       contributionBasis:
         "Les montants en dollars sont saisis par paiement prévu; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
       employerCapBasis:
