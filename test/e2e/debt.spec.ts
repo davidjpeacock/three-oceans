@@ -124,7 +124,7 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 });
 
-test("frees the mortgage payment while the card and car stay checked", async ({
+test("frees the mortgage payment and changes the debt-free date", async ({
   page,
 }) => {
   await page.goto("/");
@@ -132,8 +132,20 @@ test("frees the mortgage payment while the card and car stay checked", async ({
   await page
     .getByRole("button", { name: /Visa, car, and mortgage/ })
     .click();
+
+  const debtFreeValue = page
+    .locator("section[aria-labelledby='debt-heading']")
+    .getByText("Debt-free", { exact: true })
+    .locator("..")
+    .locator("p")
+    .nth(1);
+  const before = await debtFreeValue.textContent();
+
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
+
+  const tagline = page.getByLabel("Tagline (optional)");
+  expect((await tagline.inputValue()).length).toBeLessThanOrEqual(160);
 
   const loanBoxes = page.getByLabel(
     "Keep this payment in the debt payoff pool when the loan is paid off",
@@ -145,10 +157,12 @@ test("frees the mortgage payment while the card and car stay checked", async ({
 
   await loanBoxes.nth(2).check();
   await expect(loanBoxes.nth(2)).toBeChecked();
-  await loanBoxes.nth(2).uncheck();
-  await expect(loanBoxes.nth(2)).not.toBeChecked();
   await expect(loanBoxes.nth(0)).toBeChecked();
   await expect(loanBoxes.nth(1)).toBeChecked();
+
+  await page.getByRole("button", { name: "View results" }).first().click();
+  const after = await debtFreeValue.textContent();
+  expect(after).not.toBe(before);
 });
 
 test("hides the strategy and chart controls for a single loan", async ({

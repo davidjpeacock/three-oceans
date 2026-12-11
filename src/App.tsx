@@ -34,6 +34,7 @@ import { SampleGallery } from "./ui/gallery/SampleGallery";
 import { FirstRunNote } from "./ui/results/FirstRunNote";
 import { ResultsView } from "./ui/results/ResultsView";
 import {
+  clampTagline,
   createBlankDraft,
   draftFromScenario,
   evaluateDraft,
@@ -455,7 +456,7 @@ function AppWorkspace({ today, now = systemNow }: AppProps = {}) {
     const scenario: Scenario = {
       ...base,
       name: base.name ?? text.name,
-      tagline: base.tagline ?? text.description,
+      tagline: base.tagline ?? clampTagline(text.description),
     };
 
     changeDraft(draftFromScenario(scenario));
