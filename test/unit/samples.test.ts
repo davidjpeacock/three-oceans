@@ -407,10 +407,10 @@ describe("sample scenarios", () => {
       model.sim.loans.find((loan) => loan.id === "l_mortgage")
         ?.recycleFreedPayment,
     ).toBe(false);
-    expect(payoffOrder(model)).toEqual(["l_visa", "l_car", "l_mortgage"]);
-    expect(model.freedMonthlyPool).toBe(2000);
+    expect(payoffOrder(model)).toEqual(["l_mortgage", "l_visa", "l_car"]);
+    expect(model.freedMonthlyPool).toBe(2050);
     expect(model.rollover.hasAnyRollover).toBe(true);
-    expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(2000);
+    expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(2050);
 
     const mortgageOn = buildDebtModel(
       {
@@ -426,7 +426,12 @@ describe("sample scenarios", () => {
       },
       TODAY,
     );
-    expect(mortgageOn.freedMonthlyPool).toBe(3500);
+    expect(mortgageOn.freedMonthlyPool).toBe(3000);
+    expect(mortgageOn.payoffYm).not.toBe(model.payoffYm);
+    expect(model.monthsToPayoff - mortgageOn.monthsToPayoff).toBeGreaterThanOrEqual(6);
+    expect(model.totalInterestPaid - mortgageOn.totalInterestPaid).toBeGreaterThan(
+      1000,
+    );
   });
 
   it("keeps the multi-loan samples sensitive to the payoff strategy", () => {

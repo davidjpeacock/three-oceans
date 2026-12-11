@@ -60,7 +60,7 @@ export const en = {
     "visa-car-mortgage": {
       name: "Visa, car, and mortgage",
       description:
-        "A high-rate card, a car loan, and a mortgage. Avalanche clears the card and car first; toggle the mortgage to see the freed payment change the retirement balance.",
+        "A small remaining mortgage, a car loan, and a card. Snowball clears the mortgage first; toggle its payment to see the other debts speed up or slow down.",
     },
     "already-retired": {
       name: "Already retired",
@@ -1237,7 +1237,7 @@ export const en = {
       planName:
         "Shown as the title on the results and saved plan. Leave blank for the generic title.",
       planTagline:
-        "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts.",
+        "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts. Up to 160 characters.",
       addPartner:
         "Optional. Add a second person to model a couple; leave it out for an individual plan.",
       partnerOwnsAssets: (accounts: number, pensions: number) => {
