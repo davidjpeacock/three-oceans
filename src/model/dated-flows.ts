@@ -97,7 +97,6 @@ export function validateDatedFlows(
       Math.max(0, scenario.debts.monthlyTopUp),
       lumpSums,
       today,
-      scenario.debts.recycleFreedPayments,
     );
 
     sim.unappliedEntries.forEach((entry) => {

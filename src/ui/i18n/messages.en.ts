@@ -293,9 +293,9 @@ export const en = {
           "Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.",
       },
       {
-        term: "Lump sum, recycling, and rollover",
+        term: "Lump sum, paid-off payments, and rollover",
         definition:
-          "A lump sum is a dated extra debt payment. Recycling keeps a freed minimum in the debt budget; rollover sends the remaining budget to investments once debts are paid.",
+          "A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once debts are paid.",
       },
       {
         term: "Today's dollars and indexing",
@@ -836,13 +836,20 @@ export const en = {
   debt: {
     eyebrow: "Debt",
     title: "The payoff path",
-    description: (strategy: string, recycling: boolean, rollover: boolean) => {
-      const base = recycling
-        ? `${strategy} ordering with freed payments kept in the debt budget.`
-        : `${strategy} ordering; each freed payment leaves the debt budget when its loan is paid off.`;
+    description: (
+      strategy: string,
+      recycling: "all" | "some" | "none",
+      rollover: boolean,
+    ) => {
+      const base =
+        recycling === "all"
+          ? `${strategy} ordering; paid-off payments go to the remaining loans.`
+          : recycling === "some"
+            ? `${strategy} ordering; some paid-off payments go to the remaining loans and some stop.`
+            : `${strategy} ordering; the monthly payment drops as each loan is paid off.`;
       return rollover
-        ? `${base} Once the balances are gone, the remaining budget is reinvested.`
-        : `${base} Once the balances are gone, the remaining budget is not reinvested.`;
+        ? `${base} After the last debt, the remaining payment goes to investments.`
+        : `${base} After the last debt, the remaining payment is not reinvested.`;
     },
     startingDebt: "Starting debt",
     debtFree: "Debt-free",
@@ -1199,10 +1206,10 @@ export const en = {
       repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
       monthlyTopUp: "Monthly top-up",
-      recycleFreedPayments: "Keep each paid-off payment in the debt budget",
-      loanRecycleFreedPayment: "Keep this payment when the loan is paid off",
+      loanRecyclingMaster: "Keep the same monthly payment as loans are paid off",
+      loanRecycleFreedPayment: "Apply this payment to the remaining loans",
       rolloverEnabled:
-        "Roll freed payments into investments once debts are paid",
+        "Send the remaining payment to investments once debts are paid",
       rolloverTarget: "Rollover target",
       rolloverVehicle: "Rollover vehicle match",
       loanName: "Loan name",
@@ -1276,13 +1283,13 @@ export const en = {
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
       monthlyTopUp: "Extra payment added to the debt pool.",
-      recycleFreedPayments:
-        "A paid-off loan's minimum stays in the monthly pool and accelerates the next loan. Once every debt is clear, the separate rollover switch decides whether the remaining budget goes to investments.",
-      loanRecycleFreedPayment:
-        "Turn this off to let this loan's payment leave the debt budget when it is paid off. The other loans keep cascading.",
+      loanRecyclingMaster:
+        "Paid-off payments go to the remaining loans, then to investments after the last debt. Turn this off to lower the monthly payment as each loan is paid off.",
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",
+      rolloverPayment:
+        "Uses whatever is left of the monthly payment after the last debt.",
       month: "YYYY-MM. Applied in the selected month; days are not modelled.",
       date: "The model applies the amount in the selected month; the day is stored for reference.",
       expenseLabel: "Shown with the affected year in the results and print report.",

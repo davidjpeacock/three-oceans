@@ -147,7 +147,6 @@ export function simulateDebtPayoff(
   monthlyTopUp: number,
   lumpSums: readonly DebtLumpSum[],
   today: string,
-  recycleFreedPayments: boolean,
 ): DebtSimulation {
   const loans = sortLoans(
     inputLoans
@@ -306,7 +305,7 @@ export function simulateDebtPayoff(
         loan &&
         (startBalances[index] ?? 0) > 0.005 &&
         (balances[index] ?? 0) <= 0.005 &&
-        (!recycleFreedPayments || !loan.recycleFreedPayment)
+        !loan.recycleFreedPayment
       ) {
         budget = Math.max(0, budget - loan.minPayment);
       }
@@ -438,7 +437,6 @@ export function annualDebtPayments(
     Math.max(0, scenario.debts.monthlyTopUp),
     scenario.debts.lumpSums,
     today,
-    scenario.debts.recycleFreedPayments,
   );
 
   const add = (year: number, amount: number) => {
@@ -722,16 +720,8 @@ export function buildDebtModel(
     monthlyTopUp,
     lumpSums,
     today,
-    scenario.debts.recycleFreedPayments,
   );
-  const baselineSim = simulateDebtPayoff(
-    loans,
-    strategy,
-    0,
-    [],
-    today,
-    scenario.debts.recycleFreedPayments,
-  );
+  const baselineSim = simulateDebtPayoff(loans, strategy, 0, [], today);
   const rollover = buildRolloverPlan(scenario, today, sim, loans);
 
   const interestSaved = Math.max(

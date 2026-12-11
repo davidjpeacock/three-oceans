@@ -389,9 +389,9 @@ export const fr: Messages = {
           "Avalanche rembourse le taux le plus élevé d'abord ; boule de neige rembourse le plus petit solde d'abord. Un supplément mensuel s'ajoute aux paiements minimums.",
       },
       {
-        term: "Somme forfaitaire, recyclage et réaffectation",
+        term: "Somme forfaitaire, paiements après remboursement et réaffectation",
         definition:
-          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. Le recyclage garde un minimum libéré dans le budget de la dette ; la réaffectation envoie le budget restant aux placements une fois les dettes remboursées.",
+          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. Le paiement d'un prêt remboursé peut aller aux prêts restants ou quitter le total mensuel ; la réaffectation envoie ce qui reste aux placements une fois les dettes remboursées.",
       },
       {
         term: "Dollars d'aujourd'hui et indexation",
@@ -863,12 +863,11 @@ export const fr: Messages = {
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
-      recycleFreedPayments:
-        "Garder chaque paiement libéré dans le budget de la dette",
-      loanRecycleFreedPayment:
-        "Garder ce paiement lorsque le prêt est remboursé",
+      loanRecyclingMaster:
+        "Garder le même paiement mensuel à mesure que les prêts sont remboursés",
+      loanRecycleFreedPayment: "Appliquer ce paiement aux prêts restants",
       rolloverEnabled:
-        "Réinvestir les paiements libérés une fois les dettes payées",
+        "Envoyer le paiement restant aux placements une fois les dettes payées",
       rolloverTarget: "Cible de réaffectation",
       rolloverVehicle: "Correspondance du véhicule de réaffectation",
       loanName: "Nom du prêt",
@@ -943,13 +942,13 @@ export const fr: Messages = {
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
       monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
-      recycleFreedPayments:
-        "Le minimum d'un prêt remboursé reste dans le bassin mensuel et accélère le prêt suivant. Une fois toutes les dettes éteintes, la réaffectation décide si le budget restant va aux placements.",
-      loanRecycleFreedPayment:
-        "Désactivez pour laisser le paiement de ce prêt quitter le budget de la dette lorsqu'il est remboursé. Les autres prêts continuent la cascade.",
+      loanRecyclingMaster:
+        "Les paiements des prêts remboursés vont aux prêts restants, puis aux placements après la dernière dette. Désactivez pour réduire le paiement mensuel à chaque prêt remboursé.",
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
+      rolloverPayment:
+        "Utilise ce qui reste du paiement mensuel après la dernière dette.",
       month:
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       date:
@@ -1286,13 +1285,20 @@ export const fr: Messages = {
   debt: {
     eyebrow: "Dette",
     title: "La trajectoire de remboursement",
-    description: (strategy: string, recycling: boolean, rollover: boolean) => {
-      const base = recycling
-        ? `Ordre ${strategy} avec les paiements libérés gardés dans le budget de la dette.`
-        : `Ordre ${strategy}; chaque paiement libéré quitte le budget de la dette lorsque son prêt est remboursé.`;
+    description: (
+      strategy: string,
+      recycling: "all" | "some" | "none",
+      rollover: boolean,
+    ) => {
+      const base =
+        recycling === "all"
+          ? `Ordre ${strategy} ; les paiements des prêts remboursés vont aux prêts restants.`
+          : recycling === "some"
+            ? `Ordre ${strategy} ; certains paiements de prêts remboursés vont aux prêts restants et d'autres s'arrêtent.`
+            : `Ordre ${strategy} ; le paiement mensuel diminue à mesure que chaque prêt est remboursé.`;
       return rollover
-        ? `${base} Une fois les soldes éteints, le budget restant est réinvesti.`
-        : `${base} Une fois les soldes éteints, le budget restant n'est pas réinvesti.`;
+        ? `${base} Après la dernière dette, le paiement restant va aux placements.`
+        : `${base} Après la dernière dette, le paiement restant n'est pas réinvesti.`;
     },
     startingDebt: "Dette de départ",
     debtFree: "Sans dette",

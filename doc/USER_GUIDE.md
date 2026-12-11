@@ -253,8 +253,8 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Loans** | Name, balance, minimum payment, annual rate. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
-| **Keep each paid-off payment in the debt budget** | When on, a paid-off loan's minimum stays in the monthly pool and accelerates the next loan. Turn it off to let the budget step down at each payoff. |
-| **Keep this payment** | Per-loan exemption, shown when the global switch is on and the plan has more than one loan. The exempt loan's minimum leaves the budget from the month after it is paid off. |
+| **Keep the same monthly payment as loans are paid off** | Master checkbox above the loan cards. Checked sends every loan's payment to the remaining loans; a dash means the loans differ. Clicking it checks or unchecks every loan. |
+| **Apply this payment to the remaining loans** | Per-loan checkbox, shown when there is more than one loan. Uncheck it to let this payment leave the monthly total when the loan is paid off. An active loan always pays its minimum. |
 | **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. Recycling and rollover are separate switches. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
@@ -270,13 +270,15 @@ unchanged by drawdown. When lump sums are entered, the debt panel shows the
 scheduled total, the applied amount, and the amount that never applies because
 its date falls outside the simulation.
 
-Recycling is the within-debt rule: while at least one loan remains, a freed
-payment either stays in the monthly budget or leaves it, depending on the global
-switch and the loan's own checkbox. The payoff month's overage still cascades;
-an exemption starts the following month. Rollover is the separate investment
-rule: once every debt is clear, the remaining budget (`top-up + recycled
-minimums`) goes to the rollover target. With recycling off for every loan, that
-is the top-up alone. The minimums-only comparison uses the same recycling
+Recycling is the within-debt rule: while at least one loan remains, a paid-off
+payment either stays in the monthly total or leaves it, depending on that loan's
+checkbox. The master checkbox sets every loan at once and shows a dash when the
+loans differ. The payoff month's overage still cascades; an exemption starts the
+following month. An active loan always pays its minimum; these choices only
+change what happens after the loan is cleared. Rollover is the separate
+investment rule: once every debt is clear, the remaining budget (`top-up +
+recycled minimums`) goes to the rollover target. If every loan is exempt, that
+is the top-up alone. The minimums-only comparison uses the same per-loan
 setting, so `interestSaved` and `monthsSaved` compare like with like.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
@@ -539,7 +541,7 @@ rules.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
-- **Lump sum, recycling, and rollover:** A lump sum is a dated extra debt payment. Recycling keeps a paid-off loan's minimum in the debt budget; rollover sends the remaining budget to investments once every debt is paid.
+- **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
 - **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.
 

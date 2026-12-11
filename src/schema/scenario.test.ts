@@ -669,12 +669,11 @@ describe("migration chain", () => {
     expect(parsed.accounts[0]).not.toHaveProperty("contributor");
   });
 
-  it("fills recycling defaults for an unreleased version 7 plan", () => {
+  it("fills the loan recycling default for an unreleased version 7 plan", () => {
     const raw = JSON.parse(
       JSON.stringify(baseScenario()),
     ) as Record<string, unknown>;
     const debts = raw["debts"] as Record<string, unknown>;
-    delete debts["recycleFreedPayments"];
     debts["loans"] = [
       {
         id: "l_1",
@@ -686,11 +685,10 @@ describe("migration chain", () => {
     ];
 
     const parsed = scenarioSchema.parse(raw);
-    expect(parsed.debts.recycleFreedPayments).toBe(true);
     expect(parsed.debts.loans[0]?.recycleFreedPayment).toBe(true);
   });
 
-  it("adds recycling defaults when migrating a version 6 plan", () => {
+  it("adds the loan recycling default when migrating a version 6 plan", () => {
     const legacy = legacyV6();
     legacy["debts"] = {
       loans: [
@@ -709,7 +707,6 @@ describe("migration chain", () => {
     };
 
     const scenario = migrate(legacy);
-    expect(scenario.debts.recycleFreedPayments).toBe(true);
     expect(scenario.debts.loans[0]?.recycleFreedPayment).toBe(true);
   });
 

@@ -124,7 +124,7 @@ test("confirms before replacing a saved plan from the strategy switch", async ({
   await expect(page.getByText("Sample copied into your plan")).toBeVisible();
 });
 
-test("keeps per-loan recycling controls behind the global switch", async ({
+test("keeps per-loan recycling editable behind a bulk master", async ({
   page,
 }) => {
   await page.goto("/");
@@ -133,23 +133,29 @@ test("keeps per-loan recycling controls behind the global switch", async ({
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
 
-  const global = page.getByLabel(
-    "Keep each paid-off payment in the debt budget",
+  const master = page.getByLabel(
+    "Keep the same monthly payment as loans are paid off",
   );
-  await expect(global).toBeChecked();
-  await expect(
-    page.getByLabel("Keep this payment when the loan is paid off"),
-  ).toHaveCount(2);
+  const loanBoxes = page.getByLabel(
+    "Apply this payment to the remaining loans",
+  );
+  await expect(master).toBeChecked();
+  await expect(loanBoxes).toHaveCount(2);
 
-  await global.uncheck();
-  await expect(
-    page.getByLabel("Keep this payment when the loan is paid off"),
-  ).toHaveCount(0);
+  await loanBoxes.first().uncheck();
+  await expect(master).toHaveJSProperty("indeterminate", true);
+  await expect(loanBoxes).toHaveCount(2);
 
-  await global.check();
-  await expect(
-    page.getByLabel("Keep this payment when the loan is paid off"),
-  ).toHaveCount(2);
+  await master.click();
+  await expect(master).toBeChecked();
+  await expect(loanBoxes.first()).toBeChecked();
+  await expect(loanBoxes.last()).toBeChecked();
+
+  await master.uncheck();
+  await expect(master).not.toBeChecked();
+  await expect(loanBoxes.first()).not.toBeChecked();
+  await expect(loanBoxes.last()).not.toBeChecked();
+  await expect(loanBoxes).toHaveCount(2);
 });
 
 test("hides the debt controls when there is only one loan", async ({ page }) => {

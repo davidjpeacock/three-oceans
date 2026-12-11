@@ -29,7 +29,6 @@ const loanArbitrary = fc
 
 const strategy = fc.constantFrom("Avalanche", "Snowball");
 const topUp = fc.integer({ min: 0, max: 2000 });
-const recycling = fc.boolean();
 const lumps = fc.array(
   fc.record({
     id: fc.string({ minLength: 1, maxLength: 8 }),
@@ -48,15 +47,13 @@ describe("debt property invariants", () => {
         strategy,
         topUp,
         lumps,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             lumpSums,
             TODAY,
-            recycleFreedPayments,
           );
           const initialBalance = sum(loans.map((loan) => loan.balance));
           let previousRemaining = initialBalance;
@@ -108,15 +105,13 @@ describe("debt property invariants", () => {
         strategy,
         topUp,
         lumps,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             lumpSums,
             TODAY,
-            recycleFreedPayments,
           );
           const cumulativeByLoan = new Map<string, number>();
 
@@ -154,8 +149,7 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp) => {
           const zeroRateLoans = loans.map((loan) => ({ ...loan, rate: 0 }));
           const result = simulateDebtPayoff(
             zeroRateLoans,
@@ -163,7 +157,6 @@ describe("debt property invariants", () => {
             monthlyTopUp,
             [],
             TODAY,
-            recycleFreedPayments,
           );
           return (
             result.totalInterestPaid === 0 &&
@@ -180,15 +173,13 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             [],
             TODAY,
-            recycleFreedPayments,
           );
           let previous = sum(loans.map((loan) => loan.balance));
           for (const row of result.rows) {
@@ -212,15 +203,13 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             [],
             TODAY,
-            recycleFreedPayments,
           );
           let previous = result.rows[0]?.budget ?? 0;
           for (const row of result.rows) {
@@ -240,15 +229,13 @@ describe("debt property invariants", () => {
         strategy,
         topUp,
         lumps,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, lumpSums, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp, lumpSums) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             lumpSums,
             TODAY,
-            recycleFreedPayments,
           );
           const windfallsByYm = new Map<string, number>();
           for (const entry of lumpSums) {
@@ -274,15 +261,13 @@ describe("debt property invariants", () => {
         loanArbitrary,
         strategy,
         topUp,
-        recycling,
-        (loans, selectedStrategy, monthlyTopUp, recycleFreedPayments) => {
+        (loans, selectedStrategy, monthlyTopUp) => {
           const result = simulateDebtPayoff(
             loans,
             selectedStrategy,
             monthlyTopUp,
             [],
             TODAY,
-            recycleFreedPayments,
           );
           const balances = new Map(loans.map((loan) => [loan.id, loan.balance]));
           const minimums = new Map(
