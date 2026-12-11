@@ -15,12 +15,15 @@ import { ConfirmDialog } from "../app/ConfirmDialog";
 import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
-import { useMessages } from "../i18n/context";
+import { dcCapReachedMonth } from "../../model/dc-contributions";
+import { projectionStartMonth } from "../../model/parse";
+import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
 import { PlanStatus } from "./PlanStatus";
 import {
   fieldId,
   fieldLabel,
+  dcContributionPreview,
   newAccountDraft,
   newEventDraft,
   newHomePurchaseDraft,
@@ -409,6 +412,11 @@ export function ScenarioForm({
 }: ScenarioFormProps) {
   const messages = useMessages();
   const copy = messages.form;
+  const format = useFormatters();
+  const contributionBasisOptions = [
+    { value: "Dollars", label: copy.options.dollars },
+    { value: "Percent", label: copy.options.percentOfSalary },
+  ];
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [attempted, setAttempted] = useState(false);
   const [open, setOpen] = useState<Record<FormSectionId, boolean>>({
@@ -1771,6 +1779,19 @@ export function ScenarioForm({
           <div className={styles.items}>
             {draft.accounts.map((account, index) => {
               const title = account.name.trim() || copy.item.account(index + 1);
+              const preview = dcContributionPreview(account);
+              const capMonth =
+                preview !== null && preview.employerAnnualCap !== null
+                  ? dcCapReachedMonth(
+                      projectionStartMonth(today),
+                      preview.employerAnnualCap,
+                      preview.employerMonthly,
+                    )
+                  : null;
+              const needsSalary =
+                account.type === "DC" &&
+                (account.contributionBasis === "Percent" ||
+                  account.employerCapBasis === "Percent");
               return (
                 <article key={`${account.id}-${index}`} className={styles.item}>
                   <ItemHeader
@@ -1903,97 +1924,303 @@ export function ScenarioForm({
                     />
                   </div>
 
-                  <div className={styles.row}>
-                    <TextField
-                      path={`accounts.${index}.monthlyContribution`}
-                      label={
-                        account.type === "DC"
-                          ? copy.fields.employeeContribution
-                          : copy.fields.monthlyContribution
-                      }
-                      value={account.monthlyContribution}
-                      inputMode="decimal"
-                      onChange={(value) =>
-                        updateAccount(index, {
-                          monthlyContribution: value,
-                        })
-                      }
-                      onBlur={() =>
-                        markTouched(
-                          `accounts.${index}.monthlyContribution`,
-                        )
-                      }
-                      error={errorFor(
-                        `accounts.${index}.monthlyContribution`,
-                      )}
-                      hint={copy.hints.monthlyContribution}
-                    />
-                    <TextField
-                      path={`accounts.${index}.annualReturn`}
-                      label={copy.fields.annualReturn}
-                      required
-                      value={account.annualReturn}
-                      inputMode="decimal"
-                      onChange={(value) =>
-                        updateAccount(index, { annualReturn: value })
-                      }
-                      onBlur={() =>
-                        markTouched(`accounts.${index}.annualReturn`)
-                      }
-                      error={errorFor(`accounts.${index}.annualReturn`)}
-                    />
-                  </div>
-
-                  {account.type === "DC" ? (
+                  {account.type !== "DC" ? (
                     <div className={styles.row}>
                       <TextField
-                        path={`accounts.${index}.employerMonthlyContribution`}
-                        label={copy.fields.employerContribution}
-                        value={account.employerMonthlyContribution}
+                        path={`accounts.${index}.monthlyContribution`}
+                        label={copy.fields.monthlyContribution}
+                        value={account.monthlyContribution}
                         inputMode="decimal"
                         onChange={(value) =>
                           updateAccount(index, {
-                            employerMonthlyContribution: value,
+                            monthlyContribution: value,
                           })
                         }
                         onBlur={() =>
                           markTouched(
-                            `accounts.${index}.employerMonthlyContribution`,
+                            `accounts.${index}.monthlyContribution`,
                           )
                         }
                         error={errorFor(
-                          `accounts.${index}.employerMonthlyContribution`,
+                          `accounts.${index}.monthlyContribution`,
                         )}
-                        hint={copy.hints.employerContribution}
+                        hint={copy.hints.monthlyContribution}
                       />
-                      <SelectField
-                        path={`accounts.${index}.conversion`}
-                        label={copy.fields.dcConversion}
+                      <TextField
+                        path={`accounts.${index}.annualReturn`}
+                        label={copy.fields.annualReturn}
                         required
-                        value={account.conversion}
-                        placeholder={copy.placeholders.dcConversion}
-                        options={[
-                          {
-                            value: "LIF",
-                            label: copy.options.dcLif,
-                          },
-                          {
-                            value: "RRSP",
-                            label: copy.options.dcRrsp,
-                          },
-                        ]}
+                        value={account.annualReturn}
+                        inputMode="decimal"
                         onChange={(value) =>
-                          updateAccount(index, {
-                            conversion: value as "LIF" | "RRSP" | "",
-                          })
+                          updateAccount(index, { annualReturn: value })
                         }
                         onBlur={() =>
-                          markTouched(`accounts.${index}.conversion`)
+                          markTouched(`accounts.${index}.annualReturn`)
                         }
-                        error={errorFor(`accounts.${index}.conversion`)}
-                        hint={copy.hints.dcConversion}
+                        error={errorFor(`accounts.${index}.annualReturn`)}
                       />
                     </div>
+                  ) : null}
+
+                  {account.type === "DC" ? (
+                    <>
+                      <div
+                        className={`${styles.row} ${
+                          needsSalary ? "" : styles.rowSingle
+                        }`}
+                      >
+                        <SelectField
+                          path={`accounts.${index}.contributionBasis`}
+                          label={copy.fields.contributionBasis}
+                          value={account.contributionBasis}
+                          options={contributionBasisOptions}
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              contributionBasis:
+                                value as "Dollars" | "Percent",
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.contributionBasis`,
+                            )
+                          }
+                          hint={copy.hints.contributionBasis}
+                        />
+                        {needsSalary ? (
+                          <TextField
+                            path={`accounts.${index}.pensionableEarnings`}
+                            label={copy.fields.pensionableEarnings}
+                            value={account.pensionableEarnings}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                pensionableEarnings: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.pensionableEarnings`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.pensionableEarnings`,
+                            )}
+                            hint={copy.hints.pensionableEarnings}
+                          />
+                        ) : null}
+                      </div>
+                      <div className={styles.row}>
+                        {account.contributionBasis === "Percent" ? (
+                          <TextField
+                            path={`accounts.${index}.employeeContributionPercent`}
+                            label={copy.fields.employeeContributionPercent}
+                            value={account.employeeContributionPercent}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                employeeContributionPercent: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.employeeContributionPercent`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.employeeContributionPercent`,
+                            )}
+                            hint={copy.hints.employeeContributionPercent}
+                          />
+                        ) : (
+                          <TextField
+                            path={`accounts.${index}.monthlyContribution`}
+                            label={copy.fields.employeeContribution}
+                            value={account.monthlyContribution}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                monthlyContribution: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.monthlyContribution`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.monthlyContribution`,
+                            )}
+                            hint={copy.hints.employeeContribution}
+                          />
+                        )}
+                        {account.contributionBasis === "Percent" ? (
+                          <TextField
+                            path={`accounts.${index}.employerContributionPercent`}
+                            label={copy.fields.employerContributionPercent}
+                            value={account.employerContributionPercent}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                employerContributionPercent: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.employerContributionPercent`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.employerContributionPercent`,
+                            )}
+                            hint={copy.hints.employerContributionPercent}
+                          />
+                        ) : (
+                          <TextField
+                            path={`accounts.${index}.employerMonthlyContribution`}
+                            label={copy.fields.employerContribution}
+                            value={account.employerMonthlyContribution}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                employerMonthlyContribution: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.employerMonthlyContribution`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.employerMonthlyContribution`,
+                            )}
+                            hint={copy.hints.employerContribution}
+                          />
+                        )}
+                      </div>
+                      <div className={styles.row}>
+                        <SelectField
+                          path={`accounts.${index}.employerCapBasis`}
+                          label={copy.fields.employerCapBasis}
+                          value={account.employerCapBasis}
+                          options={contributionBasisOptions}
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              employerCapBasis:
+                                value as "Dollars" | "Percent",
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.employerCapBasis`,
+                            )
+                          }
+                          hint={copy.hints.employerCapBasis}
+                        />
+                        {account.employerCapBasis === "Percent" ? (
+                          <TextField
+                            path={`accounts.${index}.employerAnnualCapPercent`}
+                            label={copy.fields.employerAnnualCapPercent}
+                            value={account.employerAnnualCapPercent}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                employerAnnualCapPercent: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.employerAnnualCapPercent`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.employerAnnualCapPercent`,
+                            )}
+                            hint={copy.hints.employerAnnualCapPercent}
+                          />
+                        ) : (
+                          <TextField
+                            path={`accounts.${index}.employerAnnualCap`}
+                            label={copy.fields.employerAnnualCap}
+                            value={account.employerAnnualCap}
+                            inputMode="decimal"
+                            onChange={(value) =>
+                              updateAccount(index, {
+                                employerAnnualCap: value,
+                              })
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.employerAnnualCap`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.employerAnnualCap`,
+                            )}
+                            hint={copy.hints.employerAnnualCap}
+                          />
+                        )}
+                      </div>
+                      <div className={styles.row}>
+                        <TextField
+                          path={`accounts.${index}.annualReturn`}
+                          label={copy.fields.annualReturn}
+                          required
+                          value={account.annualReturn}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, { annualReturn: value })
+                          }
+                          onBlur={() =>
+                            markTouched(`accounts.${index}.annualReturn`)
+                          }
+                          error={errorFor(`accounts.${index}.annualReturn`)}
+                        />
+                        <SelectField
+                          path={`accounts.${index}.conversion`}
+                          label={copy.fields.dcConversion}
+                          required
+                          value={account.conversion}
+                          placeholder={copy.placeholders.dcConversion}
+                          options={[
+                            {
+                              value: "LIF",
+                              label: copy.options.dcLif,
+                            },
+                            {
+                              value: "RRSP",
+                              label: copy.options.dcRrsp,
+                            },
+                          ]}
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              conversion: value as "LIF" | "RRSP" | "",
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(`accounts.${index}.conversion`)
+                          }
+                          error={errorFor(`accounts.${index}.conversion`)}
+                          hint={copy.hints.dcConversion}
+                        />
+                      </div>
+                      {preview ? (
+                        <p className={styles.hint}>
+                          {copy.accountPreview.dc(
+                            format.money(preview.employeeMonthly),
+                            format.money(preview.employerMonthly),
+                          )}
+                          {preview.employerAnnualCap === null
+                            ? ""
+                            : capMonth
+                              ? ` ${copy.accountPreview.dcCapReached(
+                                  format.yearMonth(capMonth),
+                                )}`
+                              : ` ${copy.accountPreview.dcCapNotReached}`}
+                        </p>
+                      ) : null}
+                    </>
                   ) : null}
 
                   {account.type === "FHSA" ? (

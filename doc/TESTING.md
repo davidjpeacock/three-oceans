@@ -63,6 +63,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - parser and date behaviour, including rejection of invalid dates;
 - debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess lump
   sums, and cascading overpayment;
+- DC contributions: percentage conversion, annual employer cap and January
+  reset, mid-year start, zero caps, and basis validation;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
 - spousal RRSP attribution: the three-year window and year boundaries, the
@@ -88,6 +90,9 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   balance/flow/growth conservation; non-negative balances; two-person
   contribution stops at the owner's drawdown start; opening balances match the
   drawdown January or the horizon end.
+- **DC contributions:** annual employee amounts match salary × percent;
+  employer payments stay within the calendar-year cap; equivalent dollar and
+  percentage plans agree; derived amounts stay non-negative.
 - **Debt:** remaining-balance identity, cumulative interest, 360-month cap, and
   zero interest at 0% APR; the debt-funded target phase.
 - **Drawdown:** all account types and a DB pension; derived row counts;
