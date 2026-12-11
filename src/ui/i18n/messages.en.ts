@@ -1496,9 +1496,9 @@ export const en = {
     accountLegalHint: "This is the account's legal identity, not a label.",
     accountTypeHints: {
       RRSP: "Registered retirement savings plan. A two-person plan can name a contributor for spousal attribution.",
-      RRIF: "Registered retirement income fund.",
-      LIRA: "Locked-in retirement account.",
-      LIF: "Life income fund.",
+      RRIF: "Registered retirement income fund. Regular contributions are not modelled.",
+      LIRA: "Locked-in retirement account. Regular contributions are not modelled.",
+      LIF: "Life income fund. Regular contributions are not modelled.",
       DC: "Defined contribution pension plan. Employee and employer contributions can be dollars or a salary percentage; an optional employer annual cap applies. The balance converts at retirement.",
       TFSA: "Tax-free savings account.",
       FHSA: "First Home Savings Account. Projection-only; transfer or withdraw before drawdown.",

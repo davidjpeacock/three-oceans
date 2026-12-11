@@ -104,15 +104,15 @@ function total(
 }
 
 describe("spousal contribution ledger", () => {
-  it("records monthly contributions until the annuitant's plan start", () => {
+  it("records monthly contributions through the annuitant's RRSP conversion year", () => {
     const projection = buildProjection(scenario(), TODAY);
     const expectedMonths =
-      monthsBetween(yearMonth(2026, 2), yearMonth(2036, 1)) + 1;
+      monthsBetween(yearMonth(2026, 2), yearMonth(2041, 12)) + 1;
 
     expect(yearTotal(projection, "a_1", 2026)).toBe(11 * 100);
-    expect(yearTotal(projection, "a_1", 2035)).toBe(12 * 100);
-    expect(yearTotal(projection, "a_1", 2036)).toBe(100);
-    expect(yearTotal(projection, "a_1", 2037)).toBe(0);
+    expect(yearTotal(projection, "a_1", 2040)).toBe(12 * 100);
+    expect(yearTotal(projection, "a_1", 2041)).toBe(12 * 100);
+    expect(yearTotal(projection, "a_1", 2042)).toBe(0);
     expect(total(projection, "a_1")).toBe(expectedMonths * 100);
   });
 
@@ -143,7 +143,7 @@ describe("spousal contribution ledger", () => {
 
     expect(yearTotal(projection, "a_1", 2027)).toBe(1_200 + 5_000);
     expect(yearTotal(projection, "a_1", 2028)).toBe(1_200);
-    expect(yearTotal(projection, "a_1", 2037)).toBe(0);
+    expect(yearTotal(projection, "a_1", 2042)).toBe(0);
   });
 
   it("adds debt-rollover allocations", () => {
@@ -190,8 +190,6 @@ describe("spousal contribution ledger", () => {
         name: "RRIF",
         type: "RRIF",
         startBalance: 1_000,
-        contributionAmount: 0,
-        contributionFrequency: "Monthly",
         annualReturn: 0.05,
       }),
     ).toBeNull();

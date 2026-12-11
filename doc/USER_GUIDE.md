@@ -169,13 +169,17 @@ the sample name and description become the starting name and tagline.
 ## Accounts
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
-balance, a contribution amount with a contribution frequency, and an annual
-return. The contribution amount is the amount of each scheduled contribution:
-monthly, semi-monthly, bi-weekly, or weekly. The model uses the monthly
-equivalent and shows it in the form. A DC pension account also has pensionable
-earnings with a pay frequency, one contribution basis and contribution frequency
-for both the employee and employer shares, an optional employer annual cap, and
-a conversion target. With a partner, each account also has an **Owner** selector.
+balance, and an annual return. Accounts that accept regular contributions
+(`RRSP`, `DC`, `TFSA`, `FHSA`, and `Non-Registered`) also have a contribution
+amount with a contribution frequency. The contribution amount is the amount of
+each scheduled contribution: monthly, semi-monthly, bi-weekly, or weekly. The
+model uses the monthly equivalent and shows it in the form. `RRIF`, `LIRA`, and
+`LIF` accounts have no regular contribution fields; switching an account to one
+of those types clears its contribution amount and frequency. A DC pension
+account also has pensionable earnings with a pay frequency, one contribution
+basis and contribution frequency for both the employee and employer shares, an
+optional employer annual cap, and a conversion target. With a partner, each
+account also has an **Owner** selector.
 The vehicle is display metadata: it labels the portfolio composition series and
 is matched by an explicit debt-rollover target. It has no tax meaning and never
 replaces the legal type.
@@ -186,10 +190,12 @@ withdrawals are reported on the contributor's return when the contributor made a
 contribution in the withdrawal year or either of the two preceding years, up to
 those contributions. Amounts beyond that window cap stay with the owner. The
 model records monthly-equivalent contributions, positive dated amounts,
-debt-rollover inflows, and HBP repayments from the projection start;
-contributions before the plan start and recurring, dated, or rollover
-contributions after the annuitant's plan start are not recorded. HBP repayments continue on their repayment
-schedule. Split mixed personal and spousal contributions into two accounts. A
+debt-rollover inflows, and HBP repayments from the projection start. Recurring
+RRSP contributions stop after December of the year the owner turns the RRSP
+conversion age. Recurring contributions to other drawdown account types stop at
+the owner's plan start; projection-only accounts contribute for the projection
+length. Dated or rollover contributions after that stop are not recorded in the
+ledger. HBP repayments continue on their repayment schedule. Split mixed personal and spousal contributions into two accounts. A
 standalone RRIF has no contributor field.
 
 **Account type is required and is the account's legal identity:**
@@ -204,6 +210,11 @@ standalone RRIF has no contributor field.
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
+
+`RRIF`, `LIRA`, and `LIF` accounts do not accept regular contributions. Their
+balances grow from the starting balance, returns, transfers, and dated amounts.
+An imported plan that stored contributions on one of these types is migrated
+with those contributions dropped.
 
 The type is never inferred from the account name or vehicle. A TFSA marked "not
 retirement" contributes to portfolio balance during the pre-retirement

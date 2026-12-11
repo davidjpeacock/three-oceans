@@ -5,6 +5,34 @@ import { monthlyPaymentEquivalent } from "./payments";
 
 export type DcAccount = Extract<Account, { type: "DC" }>;
 
+/** Account types that accept regular contributions in the projection. */
+export const CONTRIBUTION_ACCOUNT_TYPES = [
+  "RRSP",
+  "DC",
+  "TFSA",
+  "FHSA",
+  "Non-Registered",
+] as const;
+
+export type ContributionAccountType =
+  (typeof CONTRIBUTION_ACCOUNT_TYPES)[number];
+
+export type ContributionAccount = Extract<
+  Account,
+  { type: ContributionAccountType }
+>;
+
+const CONTRIBUTION_TYPES: ReadonlySet<ContributionAccountType> = new Set(
+  CONTRIBUTION_ACCOUNT_TYPES,
+);
+
+/** True when the account accepts regular contributions. */
+export function isContributionAccount(
+  account: Account,
+): account is ContributionAccount {
+  return CONTRIBUTION_TYPES.has(account.type as ContributionAccountType);
+}
+
 export type ContributionFlows = {
   /** Employee contribution in the projection month. */
   readonly employeeMonthly: number;
@@ -56,11 +84,18 @@ export function dcContributionFlows(
 /**
  * Contribution flows for every account type. Non-DC accounts have no employer
  * share or cap; their employee amount is converted from the entered payment
- * frequency.
+ * frequency. RRIF, LIRA, and LIF accounts do not accept regular contributions.
  */
 export function accountContributionFlows(
   account: Account,
 ): ContributionFlows {
+  if (!isContributionAccount(account)) {
+    return {
+      employeeMonthly: 0,
+      employerMonthly: 0,
+      employerAnnualCap: null,
+    };
+  }
   if (account.type === "DC") return dcContributionFlows(account);
   return {
     employeeMonthly: monthlyPaymentEquivalent(

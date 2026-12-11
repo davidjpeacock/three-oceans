@@ -92,6 +92,12 @@ function scenarioFor(input: RegistryCase) {
       ...(type === "FHSA" ? { openedOn: "2024-05" } : {}),
     }),
   );
+  const events = accounts.map((entry, index) => ({
+    id: `e_${index + 1}`,
+    date: "2027-02-01",
+    amount: 1_000,
+    account: entry.id,
+  }));
   const debts = {
     loans: input.loans.map((entry, index) =>
       loan(`l_${index + 1}`, entry),
@@ -111,6 +117,7 @@ function scenarioFor(input: RegistryCase) {
       planStartAge: input.planStart,
       planEndAge: input.planEnd,
       accounts,
+      events,
       debts,
     });
   }
@@ -119,6 +126,7 @@ function scenarioFor(input: RegistryCase) {
     planStartAge: input.planStart,
     planEndAge: input.planEnd,
     accounts,
+    events,
     partner: {
       planStartAge: input.planStart,
       planEndAge: input.planEnd - 1,

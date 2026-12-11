@@ -5,6 +5,7 @@ import {
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
   TAGLINE_MAX_LENGTH,
+  accountAllowsContributions,
   type AccountType,
   type LifJurisdiction,
   type ProvinceCode,
@@ -2244,10 +2245,14 @@ export function ScenarioForm({
                 account.type === "DC" &&
                 (account.contributionBasis === "Percent" ||
                   account.employerCapBasis === "Percent");
-              const employeeMonthly = contributionMonthly(
-                account.contributionAmount,
-                account.contributionFrequency,
-              );
+              const employeeMonthly = accountAllowsContributions(
+                account.type,
+              )
+                ? contributionMonthly(
+                    account.contributionAmount,
+                    account.contributionFrequency,
+                  )
+                : null;
               const salaryAnnual =
                 account.type === "DC"
                   ? salaryAnnualValue(
@@ -2294,8 +2299,17 @@ export function ScenarioForm({
                       }))}
                       onChange={(value) => {
                         const type = value as AccountType | "";
+                        const contributes =
+                          type !== "" &&
+                          accountAllowsContributions(type);
                         updateAccount(index, {
                           type,
+                          contributionAmount: contributes
+                            ? account.contributionAmount
+                            : "0",
+                          contributionFrequency: contributes
+                            ? account.contributionFrequency
+                            : "Monthly",
                           retirement:
                             type === "TFSA" ? true : account.retirement,
                           conversion:
@@ -2405,7 +2419,8 @@ export function ScenarioForm({
                     />
                   </div>
 
-                  {account.type !== "DC" ? (
+                  {accountAllowsContributions(account.type) &&
+                  account.type !== "DC" ? (
                     <>
                       <div className={styles.row}>
                         <TextField

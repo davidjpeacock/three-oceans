@@ -105,6 +105,11 @@ is a design change, not a refactor.
   `termUnit` and derives the per-payment amount in `model/loan.ts`. The derived
   amount is never stored. A term over 360 months or a payment that does not
   cover interest is a validation error.
+- **Contribution eligibility is legal fact.** `RRSP`, `DC`, `TFSA`, `FHSA`,
+  and `Non-Registered` accept regular contributions. `RRIF`, `LIRA`, and `LIF`
+  do not; their schema shapes omit the fields and the projection treats them as
+  zero. Switching an account to an ineligible type clears the contribution
+  amount and frequency.
 - **Cadence is explicit.** `paymentAmount` and `contributionAmount` are the
   amount of each scheduled payment; `paymentFrequency` and
   `contributionFrequency` are `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`.
@@ -115,7 +120,9 @@ is a design change, not a refactor.
   amount the user entered, and `model/income.ts` derives annual salary, annual
   income, and the monthly-equivalent top-up live. No computed annual value is
   stored. CPP and OAS are monthly benefits, so they only offer a monthly or
-  annual entry unit.
+  annual entry unit. RRSP contributions stop after December of the year the
+  owner turns `rrspConversionAge`; other drawdown account types stop at the
+  owner's plan start, and a DC pension keeps that same plan-start stop.
 
 ## 3. Schema and validation
 

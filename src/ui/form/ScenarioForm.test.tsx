@@ -527,6 +527,41 @@ describe("ScenarioForm", () => {
     expect(screen.queryByLabelText("Employer cap basis")).toBeNull();
   });
 
+  it("shows regular contributions only on eligible account types", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "1000",
+        annualReturn: "5",
+        contributionAmount: "500",
+        contributionFrequency: "BiWeekly",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Contribution amount")).toHaveValue("500");
+    expect(screen.getByLabelText("Contribution frequency")).toHaveValue(
+      "BiWeekly",
+    );
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "LIRA" },
+    });
+    expect(screen.queryByLabelText("Contribution amount")).toBeNull();
+    expect(screen.queryByLabelText("Contribution frequency")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRSP" },
+    });
+    expect(screen.getByLabelText("Contribution amount")).toHaveValue("0");
+    expect(screen.getByLabelText("Contribution frequency")).toHaveValue(
+      "Monthly",
+    );
+  });
+
   it("shows the FHSA opening date and adds a home purchase", () => {
     const draft = blankWithIdentity();
     draft.accounts = [

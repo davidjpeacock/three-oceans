@@ -1,4 +1,9 @@
-import { scenarioSchema, type Scenario } from "./scenario";
+import {
+  accountAllowsContributions,
+  scenarioSchema,
+  type AccountType,
+  type Scenario,
+} from "./scenario";
 import {
   paymentsPerYear,
   type SalaryFrequency,
@@ -56,7 +61,14 @@ function withAmountDefaults(
     ? input["accounts"].map((item) => {
         if (!isRecord(item)) return item;
         const next = { ...item };
+        const type =
+          typeof next["type"] === "string"
+            ? (next["type"] as AccountType)
+            : null;
+        const allowsContributions =
+          type !== null && accountAllowsContributions(type);
         if (
+          allowsContributions &&
           next["contributionAmount"] === undefined &&
           next["monthlyContribution"] !== undefined
         ) {
@@ -64,6 +76,7 @@ function withAmountDefaults(
         }
         delete next["monthlyContribution"];
         if (
+          allowsContributions &&
           next["employerContributionAmount"] === undefined &&
           next["employerMonthlyContribution"] !== undefined
         ) {
@@ -71,8 +84,13 @@ function withAmountDefaults(
             next["employerMonthlyContribution"];
         }
         delete next["employerMonthlyContribution"];
-        if (next["contributionFrequency"] === undefined) {
-          next["contributionFrequency"] = "Monthly";
+        if (allowsContributions) {
+          if (next["contributionFrequency"] === undefined) {
+            next["contributionFrequency"] = "Monthly";
+          }
+        } else {
+          delete next["contributionAmount"];
+          delete next["contributionFrequency"];
         }
         if (next["type"] === "DC" && next["salaryFrequency"] === undefined) {
           next["salaryFrequency"] = "Annual";

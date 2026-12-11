@@ -108,6 +108,46 @@ describe("projection proof: closed forms", () => {
     }
   });
 
+  it("stops RRSP contributions after the conversion year", () => {
+    const projection = buildProjection(
+      baseScenario({
+        birthDate: "1955-06-15",
+        planStartAge: 75,
+        rrspConversionAge: 71,
+        horizon: { length: 10, unit: "Years" },
+        accounts: [
+          account("a_1", "RRSP", {
+            startBalance: 0,
+            contributionAmount: 100,
+            contributionFrequency: "Monthly",
+            annualReturn: 0,
+          }),
+        ],
+      }),
+      TODAY,
+    );
+    const december = projection.ymIndex.get("2026-12");
+    const january = projection.ymIndex.get("2027-01");
+    if (december === undefined || january === undefined) {
+      throw new Error("missing projection month");
+    }
+    assertProofClose(
+      projection.months[december]?.balances.a_1 ?? 0,
+      11 * 100,
+      "RRSP conversion year balance",
+    );
+    assertProofClose(
+      projection.months[january]?.balances.a_1 ?? 0,
+      11 * 100,
+      "RRSP balance after conversion",
+    );
+    assertProofClose(
+      projection.months[january]?.netFlows.a_1 ?? 0,
+      0,
+      "RRSP flow after conversion",
+    );
+  });
+
   it("matches the monthly equivalent for non-monthly contributions", () => {
     for (const frequency of PAYMENT_FREQUENCIES) {
       const monthly = monthlyPaymentEquivalent(500, frequency);

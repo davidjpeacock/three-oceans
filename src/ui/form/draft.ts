@@ -6,6 +6,7 @@ import {
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
   TAGLINE_MAX_LENGTH,
+  accountAllowsContributions,
   scenarioSchema,
   validateScenario,
   zodProblem,
@@ -523,8 +524,14 @@ function accountDraft(account: Account): AccountDraft {
     name: account.name,
     vehicle: trimOrEmpty(account.vehicle),
     startBalance: moneyText(account.startBalance),
-    contributionAmount: moneyText(account.contributionAmount),
-    contributionFrequency: account.contributionFrequency,
+    contributionAmount:
+      "contributionAmount" in account
+        ? moneyText(account.contributionAmount)
+        : "0",
+    contributionFrequency:
+      "contributionFrequency" in account
+        ? account.contributionFrequency
+        : "Monthly",
     employerContributionAmount: dc
       ? moneyText(dc.employerContributionAmount)
       : "",
@@ -824,10 +831,15 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
     owner: account.owner,
     name: account.name.trim(),
     startBalance: amountField(account.startBalance, "required"),
-    contributionAmount: amountField(account.contributionAmount, "zero"),
-    contributionFrequency: account.contributionFrequency,
     annualReturn: percentField(account.annualReturn, "required"),
   };
+  if (accountAllowsContributions(account.type)) {
+    base["contributionAmount"] = amountField(
+      account.contributionAmount,
+      "zero",
+    );
+    base["contributionFrequency"] = account.contributionFrequency;
+  }
   const vehicle = account.vehicle.trim();
   if (vehicle) base["vehicle"] = vehicle;
 
@@ -1553,17 +1565,40 @@ function upgradedDraftV2(value: Record<string, unknown>): Record<string, unknown
   };
 }
 
+function clearIneligibleContributions(draft: PlanDraft): PlanDraft {
+  let changed = false;
+  const accounts = draft.accounts.map((account) => {
+    if (accountAllowsContributions(account.type)) return account;
+    if (
+      account.contributionAmount === "0" &&
+      account.contributionFrequency === "Monthly"
+    ) {
+      return account;
+    }
+    changed = true;
+    return {
+      ...account,
+      contributionAmount: "0",
+      contributionFrequency: "Monthly" as const,
+    };
+  });
+  return changed ? { ...draft, accounts } : draft;
+}
+
 export function parsePlanDraft(value: unknown): DraftParseResult {
   const parsed = planDraftSchema.safeParse(value);
   if (parsed.success) {
-    return { ok: true, draft: parsed.data };
+    return { ok: true, draft: clearIneligibleContributions(parsed.data) };
   }
 
   const normalized = normalizeLegacyDraftFields(value);
   if (isRecord(normalized) && normalized["draftVersion"] === 1) {
     const legacy = planDraftV1Schema.safeParse(normalized);
     if (legacy.success) {
-      return { ok: true, draft: migrateDraftV1(legacy.data) };
+      return {
+        ok: true,
+        draft: clearIneligibleContributions(migrateDraftV1(legacy.data)),
+      };
     }
     const issue = legacy.error.issues[0];
     return {
@@ -1577,7 +1612,10 @@ export function parsePlanDraft(value: unknown): DraftParseResult {
   if (isRecord(normalized) && normalized["draftVersion"] === 2) {
     const upgraded = planDraftSchema.safeParse(upgradedDraftV2(normalized));
     if (upgraded.success) {
-      return { ok: true, draft: upgraded.data };
+      return {
+        ok: true,
+        draft: clearIneligibleContributions(upgraded.data),
+      };
     }
     const issue = upgraded.error.issues[0];
     return {

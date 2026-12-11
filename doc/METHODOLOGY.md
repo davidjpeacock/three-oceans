@@ -104,12 +104,26 @@ timezone.
   outside the window the engine reads is retained and warned about rather than
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
+- **Contribution eligibility:** regular contributions exist only for `RRSP`,
+  `DC`, `TFSA`, `FHSA`, and `Non-Registered` accounts. `RRIF`, `LIRA`, and
+  `LIF` accounts have no contribution amount or frequency; their balance grows
+  from the starting balance, returns, transfers, and dated amounts. A scenario
+  file that stored contributions on an ineligible type is migrated by dropping
+  them.
 - **Contribution cadence:** `contributionAmount` is the amount of each
-  scheduled contribution for every account type. `contributionFrequency` is
-  `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`, and the projection uses
+  scheduled contribution for an eligible account type. `contributionFrequency`
+  is `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`, and the projection uses
   the same monthly equivalent as the debt simulation. Monthly is the default
   and preserves existing numbers. Annual contributions continue to use the
   dated contribution inputs rather than a contribution frequency.
+- **Contribution stop:** an RRSP stops regular contributions after December of
+  the year its owner turns `rrspConversionAge` (the birth year plus that age).
+  Other account types that enter drawdown stop at the owner's plan-start
+  drawdown year, keeping the existing January convention; a DC pension keeps
+  that same plan-start stop. Projection-only accounts contribute for the
+  projection length. In a two-person plan the rule is applied per owner. The
+  RRSP stop also bounds the spousal attribution ledger for recurring
+  contributions.
 - **Income entry units:** CPP, OAS, DB pension benefits, and the desired
   after-tax income store the amount the user entered plus its unit. The model
   derives the annual value in `model/income.ts`; no annual value is stored.
@@ -641,9 +655,9 @@ the same criterion checks the higher debt years and the lower ongoing years.
   can withdraw more than its opening balance and tax is non-negative. The solve
   stops within `$1` or 60 iterations and reports the floor. The base projection
   is reused because the target does not affect accumulation.
-- **Contributions:** every account's active employee contribution is scaled by
-  the same factor, preserving the mix: `contributionAmount` for a dollar plan
-  and `employeeContributionPercent` for a percentage DC plan. Employer shares
+- **Contributions:** every eligible account's active employee contribution is
+  scaled by the same factor, preserving the mix: `contributionAmount` for a
+  dollar plan and `employeeContributionPercent` for a percentage DC plan. Employer shares
   and the employer cap stay fixed. Bisection runs on the total monthly
   contribution from `current` to `100 × current` with `$1` precision. If the plan
   has no monthly employee contributions, there is no contribution mix to scale,

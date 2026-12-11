@@ -3,7 +3,7 @@ import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths, monthKey, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
 import { householdSchedule } from "./household";
-import { projectionStartMonth } from "./parse";
+import { projectionStartMonth, parseLocalDate } from "./parse";
 import { addContribution } from "./spousal";
 import { accountContributionFlows } from "./contributions";
 
@@ -200,18 +200,34 @@ export function buildProjection(
   const personById = new Map(
     scenario.household.persons.map((person) => [person.id, person]),
   );
-  const accountContributionEndYear = new Map<string, number>();
-  if (scenario.household.persons.length > 1) {
-    accounts.forEach((account) => {
-      const owner = personById.get(account.owner);
+  const accountContributionStop = new Map<
+    string,
+    { year: number; throughDecember: boolean }
+  >();
+  accounts.forEach((account) => {
+    const owner = personById.get(account.owner);
+    if (!owner) return;
+    if (account.type === "RRSP") {
+      const birthDate = parseLocalDate(owner.birthDate);
+      if (!birthDate) return;
+      accountContributionStop.set(account.id, {
+        year: birthDate.year + owner.rrspConversionAge,
+        throughDecember: true,
+      });
+      return;
+    }
+    if (scenario.household.persons.length > 1) {
       const scheduleEntry = household.persons.find(
-        (entry) => entry.person.id === owner?.id,
+        (entry) => entry.person.id === owner.id,
       );
       if (scheduleEntry) {
-        accountContributionEndYear.set(account.id, scheduleEntry.firstYear);
+        accountContributionStop.set(account.id, {
+          year: scheduleEntry.firstYear,
+          throughDecember: false,
+        });
       }
-    });
-  }
+    }
+  });
 
   const hasCashFlow = new Map<string, boolean>();
   accounts.forEach((account) => {
@@ -266,11 +282,13 @@ export function buildProjection(
 
     accounts.forEach((account, accountIndex) => {
       const startBalance = runningBalances[accountIndex] ?? 0;
-      const contributionEndYear = accountContributionEndYear.get(account.id);
+      const contributionStop = accountContributionStop.get(account.id);
       const contributionsAllowed =
-        contributionEndYear === undefined ||
-        month.year < contributionEndYear ||
-        (month.year === contributionEndYear && month.month === 1);
+        contributionStop === undefined ||
+        (contributionStop.throughDecember
+          ? month.year <= contributionStop.year
+          : month.year < contributionStop.year ||
+            (month.year === contributionStop.year && month.month === 1));
       const flows = accountContributionFlows(account);
       let employeeContribution = flows.employeeMonthly;
       let employerContribution = 0;

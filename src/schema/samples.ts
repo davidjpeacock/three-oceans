@@ -81,8 +81,6 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           type: "LIRA",
           vehicle: "Balanced",
           startBalance: 180000,
-          contributionAmount: 0,
-          contributionFrequency: "Monthly",
           annualReturn: 0.05,
         },
       ],
@@ -712,8 +710,6 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           type: "LIRA",
           vehicle: "Balanced",
           startBalance: 210000,
-          contributionAmount: 0,
-          contributionFrequency: "Monthly",
           annualReturn: 0.052,
         },
         {
@@ -993,8 +989,6 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           type: "RRIF",
           vehicle: "Balanced",
           startBalance: 690000,
-          contributionAmount: 0,
-          contributionFrequency: "Monthly",
           annualReturn: 0.045,
         },
         {
