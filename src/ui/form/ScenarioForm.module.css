@@ -173,6 +173,12 @@
   margin-bottom: 0;
 }
 
+.allocationGroup {
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.9rem 0 0;
+  border-top: 1px dashed var(--line);
+}
+
 .field {
   display: flex;
   flex-direction: column;

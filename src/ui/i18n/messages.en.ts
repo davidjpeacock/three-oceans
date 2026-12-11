@@ -593,6 +593,11 @@ export const en = {
       retirement: "Retirement intent",
       contributor: "Contributor",
     },
+    retirementAllocation: {
+      share: "Share moved at drawdown",
+      annualReturn: "Return after the switch",
+      vehicle: "Vehicle after the switch",
+    },
     loan: {
       name: "Loan name",
       balance: "Balance",
@@ -1255,6 +1260,12 @@ export const en = {
       employerAnnualCapPercent: "Employer annual cap (%)",
       dcConversion: "At retirement, convert to",
       annualReturn: "Annual return (%)",
+      retirementAllocation: "Retirement allocation",
+      retirementAllocationShare: "Share moved at drawdown (%)",
+      retirementAllocationReturn: "Return after the switch (%)",
+      retirementAllocationVehicle: "Vehicle after the switch (optional)",
+      retirementAllocationBlend: (blended: string) =>
+        `Blended return from drawdown: ${blended}.`,
       openedOn: "First FHSA opened (YYYY-MM)",
       tfsaRetirement: "This TFSA is earmarked for retirement",
       transferFrom: "Transfer from",
@@ -1339,6 +1350,12 @@ export const en = {
         "Not used for this plan. A drawdown plan runs from today to the drawdown start; the value is kept for a projection-only plan.",
       vehicle:
         "For display and debt-rollover matching; no tax meaning.",
+      retirementAllocationShare:
+        "The share of this account that moves at the owner's drawdown start: January of the retirement year, or the first modelled year if already retired. The mix is assumed rebalanced each year; the model tracks no separate sleeve balances.",
+      retirementAllocationReturn:
+        "Annual nominal return on the moved share. The remaining share keeps the account's annual return.",
+      retirementAllocationVehicle:
+        "Display label only. Free text; not a product recommendation.",
       contributor:
         "Same as owner for a personal RRSP. A different contributor marks a spousal RRSP: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Split mixed own and spousal contributions into two accounts.",
       contributionAmount:

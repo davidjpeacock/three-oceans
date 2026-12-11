@@ -66,6 +66,9 @@ export type AccountDraft = {
   employerAnnualCap: string;
   employerAnnualCapPercent: string;
   annualReturn: string;
+  retirementAllocationShare: string;
+  retirementAllocationReturn: string;
+  retirementAllocationVehicle: string;
   retirement: boolean;
   openedOn: string;
   conversion: "LIF" | "RRSP" | "";
@@ -237,6 +240,9 @@ const accountDraftShape = {
   employerAnnualCap: text.default(""),
   employerAnnualCapPercent: text.default(""),
   annualReturn: text,
+  retirementAllocationShare: text.default(""),
+  retirementAllocationReturn: text.default(""),
+  retirementAllocationVehicle: text.default(""),
   retirement: z.boolean(),
   openedOn: text.default(""),
   conversion: z
@@ -516,6 +522,10 @@ function optionalPercentText(value: number | undefined): string {
 
 function accountDraft(account: Account): AccountDraft {
   const dc = account.type === "DC" ? account : null;
+  const allocation =
+    "retirementAllocation" in account
+      ? account.retirementAllocation
+      : undefined;
   return {
     id: account.id,
     owner: account.owner,
@@ -559,6 +569,15 @@ function accountDraft(account: Account): AccountDraft {
       ? optionalPercentText(dc.employerAnnualCapPercent)
       : "",
     annualReturn: percentText(account.annualReturn),
+    retirementAllocationShare: allocation
+      ? percentText(allocation.share)
+      : "",
+    retirementAllocationReturn: allocation
+      ? percentText(allocation.annualReturn)
+      : "",
+    retirementAllocationVehicle: allocation
+      ? trimOrEmpty(allocation.vehicle)
+      : "",
     retirement: account.type === "TFSA" ? account.retirement : false,
     openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
     conversion: dc ? dc.conversion : "",
@@ -826,6 +845,47 @@ function ageField(raw: string): number | string {
   return parseAmount(raw) ?? raw;
 }
 
+/**
+ * Drawdown membership for the form. Reuses the engine rule so allocation
+ * fields and the projection-length note follow the same accounts.
+ */
+export function draftAccountEntersDrawdown(
+  account: Pick<AccountDraft, "type" | "retirement">,
+): boolean {
+  return (
+    account.type !== "" &&
+    entersDrawdown({
+      type: account.type,
+      retirement: account.retirement,
+    } as Account)
+  );
+}
+
+export type RetirementAllocationPreview = {
+  readonly share: number;
+  readonly annualReturn: number;
+  readonly blended: number;
+};
+
+/**
+ * Derived values for the allocation preview. Invalid in-progress input is
+ * treated as absent; nothing is stored or validated here.
+ */
+export function retirementAllocationPreview(
+  account: AccountDraft,
+): RetirementAllocationPreview | null {
+  if (!draftAccountEntersDrawdown(account)) return null;
+  const share = parsePercent(account.retirementAllocationShare);
+  const moved = parsePercent(account.retirementAllocationReturn);
+  const current = parsePercent(account.annualReturn);
+  if (share === null || moved === null || current === null) return null;
+  return {
+    share,
+    annualReturn: moved,
+    blended: current + share * (moved - current),
+  };
+}
+
 function accountCandidate(account: AccountDraft): Record<string, unknown> {
   const base: Record<string, unknown> = {
     id: account.id,
@@ -843,6 +903,22 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   }
   const vehicle = account.vehicle.trim();
   if (vehicle) base["vehicle"] = vehicle;
+  if (
+    draftAccountEntersDrawdown(account) &&
+    (account.retirementAllocationShare.trim() ||
+      account.retirementAllocationReturn.trim())
+  ) {
+    const allocation: Record<string, unknown> = {
+      share: percentField(account.retirementAllocationShare, "required"),
+      annualReturn: percentField(
+        account.retirementAllocationReturn,
+        "required",
+      ),
+    };
+    const allocationVehicle = account.retirementAllocationVehicle.trim();
+    if (allocationVehicle) allocation["vehicle"] = allocationVehicle;
+    base["retirementAllocation"] = allocation;
+  }
 
   if (account.type === "DC") {
     const dc: Record<string, unknown> = {
@@ -1588,10 +1664,38 @@ function clearIneligibleContributions(draft: PlanDraft): PlanDraft {
   return changed ? { ...draft, accounts } : draft;
 }
 
+function clearIneligibleRetirementAllocations(draft: PlanDraft): PlanDraft {
+  let changed = false;
+  const accounts = draft.accounts.map((account) => {
+    if (draftAccountEntersDrawdown(account)) return account;
+    if (
+      account.retirementAllocationShare === "" &&
+      account.retirementAllocationReturn === "" &&
+      account.retirementAllocationVehicle === ""
+    ) {
+      return account;
+    }
+    changed = true;
+    return {
+      ...account,
+      retirementAllocationShare: "",
+      retirementAllocationReturn: "",
+      retirementAllocationVehicle: "",
+    };
+  });
+  return changed ? { ...draft, accounts } : draft;
+}
+
+function normalizeDraftAccounts(draft: PlanDraft): PlanDraft {
+  return clearIneligibleRetirementAllocations(
+    clearIneligibleContributions(draft),
+  );
+}
+
 export function parsePlanDraft(value: unknown): DraftParseResult {
   const parsed = planDraftSchema.safeParse(value);
   if (parsed.success) {
-    return { ok: true, draft: clearIneligibleContributions(parsed.data) };
+    return { ok: true, draft: normalizeDraftAccounts(parsed.data) };
   }
 
   const normalized = normalizeLegacyDraftFields(value);
@@ -1600,7 +1704,7 @@ export function parsePlanDraft(value: unknown): DraftParseResult {
     if (legacy.success) {
       return {
         ok: true,
-        draft: clearIneligibleContributions(migrateDraftV1(legacy.data)),
+        draft: normalizeDraftAccounts(migrateDraftV1(legacy.data)),
       };
     }
     const issue = legacy.error.issues[0];
@@ -1617,7 +1721,7 @@ export function parsePlanDraft(value: unknown): DraftParseResult {
     if (upgraded.success) {
       return {
         ok: true,
-        draft: clearIneligibleContributions(upgraded.data),
+        draft: normalizeDraftAccounts(upgraded.data),
       };
     }
     const issue = upgraded.error.issues[0];
@@ -1709,6 +1813,22 @@ export function fieldLabel(
     return index === 0
       ? label
       : `${messages.form.item.partner} · ${label}`;
+  }
+
+  const allocationMatch =
+    /^accounts\.(\d+)\.retirementAllocation\.(\w+)$/.exec(path);
+  if (allocationMatch) {
+    const index = Number(allocationMatch[1]);
+    const account = draft.accounts[index];
+    const name =
+      account?.name.trim() || messages.form.item.account(index + 1);
+    const key = allocationMatch[2] ?? "";
+    const labels: Readonly<Record<string, string>> = {
+      share: copy.retirementAllocation.share,
+      annualReturn: copy.retirementAllocation.annualReturn,
+      vehicle: copy.retirementAllocation.vehicle,
+    };
+    return `${name} · ${labels[key] ?? copy.field}`;
   }
 
   const accountMatch = /^accounts\.(\d+)\.(\w+)$/.exec(path);
@@ -1908,6 +2028,9 @@ export function newAccountDraft(
     employerAnnualCap: "",
     employerAnnualCapPercent: "",
     annualReturn: "",
+    retirementAllocationShare: "",
+    retirementAllocationReturn: "",
+    retirementAllocationVehicle: "",
     retirement: true,
     openedOn: "",
     conversion: "",
@@ -1995,14 +2118,7 @@ export function newHomePurchaseDraft(
 export function draftHasDrawdown(draft: PlanDraft): boolean {
   return (
     draft.pensions.length > 0 ||
-    draft.accounts.some(
-      (account) =>
-        account.type !== "" &&
-        entersDrawdown({
-          type: account.type,
-          retirement: account.retirement,
-        }),
-    )
+    draft.accounts.some(draftAccountEntersDrawdown)
   );
 }
 

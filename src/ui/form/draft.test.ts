@@ -21,6 +21,7 @@ import {
   percentInputText,
   removeAccountFromDraft,
   removeLoanFromDraft,
+  retirementAllocationPreview,
   salaryAnnualValue,
   type PlanDraft,
 } from "./draft";
@@ -233,6 +234,137 @@ describe("form draft evaluation", () => {
     expect(draftFromScenario(scenario).accounts[0]?.pensionableEarnings).toBe(
       "4307.69",
     );
+  });
+
+  it("round-trips a retirement allocation", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "100000",
+        annualReturn: "6.5",
+        retirementAllocationShare: "40",
+        retirementAllocationReturn: "3",
+        retirementAllocationVehicle: "Bond",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    const scenario = evaluation.scenario;
+    if (!scenario) throw new Error("missing scenario");
+    expect(scenario.accounts[0]).toMatchObject({
+      retirementAllocation: {
+        share: 0.4,
+        annualReturn: 0.03,
+        vehicle: "Bond",
+      },
+    });
+
+    const roundTrip = draftFromScenario(scenario);
+    expect(roundTrip.accounts[0]).toMatchObject({
+      retirementAllocationShare: "40",
+      retirementAllocationReturn: "3",
+      retirementAllocationVehicle: "Bond",
+    });
+  });
+
+  it("omits a retirement allocation on projection-only accounts", () => {
+    for (const type of ["FHSA", "Non-Registered"] as const) {
+      const draft = setIdentity(createBlankDraft(NOW));
+      draft.accounts = [
+        {
+          ...newAccountDraft("a_1"),
+          type,
+          name: type,
+          startBalance: "1000",
+          annualReturn: "5",
+          retirementAllocationShare: "40",
+          retirementAllocationReturn: "3",
+        },
+      ];
+
+      const evaluation = evaluateDraft(draft);
+      expect(evaluation.errors, type).toEqual([]);
+      expect(evaluation.scenario?.accounts[0], type).not.toHaveProperty(
+        "retirementAllocation",
+      );
+    }
+  });
+
+  it("omits a retirement allocation from a non-retirement TFSA", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "TFSA",
+        name: "TFSA",
+        startBalance: "1000",
+        annualReturn: "5",
+        retirement: false,
+        retirementAllocationShare: "40",
+        retirementAllocationReturn: "3",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]).not.toHaveProperty(
+      "retirementAllocation",
+    );
+  });
+
+  it("requires both legs when an allocation is present", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "1000",
+        annualReturn: "5",
+        retirementAllocationShare: "40",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors.map((error) => error.path)).toContain(
+      "accounts.0.retirementAllocation.annualReturn",
+    );
+    expect(
+      evaluation.errors.find(
+        (error) =>
+          error.path ===
+          "accounts.0.retirementAllocation.annualReturn",
+      )?.message,
+    ).toContain("Return after the switch");
+  });
+
+  it("derives the blended return for the form preview", () => {
+    const account = {
+      ...newAccountDraft("a_1"),
+      type: "RRSP" as const,
+      annualReturn: "6.5",
+      retirementAllocationShare: "40",
+      retirementAllocationReturn: "3",
+    };
+    const preview = retirementAllocationPreview(account);
+    expect(preview?.share).toBeCloseTo(0.4, 12);
+    expect(preview?.annualReturn).toBeCloseTo(0.03, 12);
+    expect(preview?.blended).toBeCloseTo(0.051, 12);
+
+    expect(
+      retirementAllocationPreview({
+        ...account,
+        type: "TFSA",
+        retirement: false,
+      }),
+    ).toBeNull();
+    expect(
+      retirementAllocationPreview({ ...account, type: "FHSA" }),
+    ).toBeNull();
   });
 
   it("keeps a short sample description as the tagline", () => {

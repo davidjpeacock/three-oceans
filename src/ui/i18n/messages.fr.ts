@@ -882,6 +882,13 @@ export const fr: Messages = {
       employerAnnualCapPercent: "Plafond annuel de l'employeur (%)",
       dcConversion: "À la retraite, convertir en",
       annualReturn: "Rendement annuel (%)",
+      retirementAllocation: "Répartition au décaissement",
+      retirementAllocationShare: "Part transférée au décaissement (%)",
+      retirementAllocationReturn: "Rendement après le transfert (%)",
+      retirementAllocationVehicle:
+        "Véhicule après le transfert (facultatif)",
+      retirementAllocationBlend: (blended: string) =>
+        `Rendement mixte au décaissement : ${blended}.`,
       openedOn: "Premier CELIAPP ouvert (AAAA-MM)",
       tfsaRetirement: "Ce CELI est réservé à la retraite",
       transferFrom: "Transfert depuis",
@@ -966,6 +973,12 @@ export const fr: Messages = {
         "Non utilisée pour ce plan. Un plan avec décaissement va d'aujourd'hui au début du décaissement ; la valeur est conservée pour un plan de projection seulement.",
       vehicle:
         "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
+      retirementAllocationShare:
+        "Part du compte transférée au début du décaissement du titulaire : janvier de l'année de retraite, ou la première année modélisée si la personne est déjà retraitée. Le mélange est supposé rééquilibré chaque année ; le modèle ne suit aucun solde de poche distinct.",
+      retirementAllocationReturn:
+        "Rendement nominal annuel de la part transférée. La part restante conserve le rendement annuel du compte.",
+      retirementAllocationVehicle:
+        "Étiquette d'affichage seulement. Texte libre ; aucune recommandation de produit.",
       contributor:
         "Même que le titulaire pour un REER personnel. Un cotisant différent indique un REER de conjoint : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Séparez les cotisations personnelles et de conjoint en deux comptes.",
       contributionAmount:
@@ -1693,6 +1706,11 @@ export const fr: Messages = {
       annualReturn: "Rendement annuel",
       retirement: "Intention de retraite",
       contributor: "Cotisant",
+    },
+    retirementAllocation: {
+      share: "Part transférée au décaissement",
+      annualReturn: "Rendement après le transfert",
+      vehicle: "Véhicule après le transfert",
     },
     loan: {
       name: "Nom du prêt",
