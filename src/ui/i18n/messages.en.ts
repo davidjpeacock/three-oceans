@@ -118,10 +118,6 @@ export const en = {
   },
   common: {
     age: (age: number) => `Age ${Math.round(age)}`,
-    today: "today",
-    notReached: "Not reached",
-    yes: "Yes",
-    no: "No",
     cancel: "Cancel",
   },
   columns: COLUMN_MESSAGES_EN,
@@ -359,20 +355,9 @@ export const en = {
     dismiss: "Dismiss",
     andMore: (count: number) => `And ${count} more.`,
     description: {
-      retirementAt: (age: number) => `retirement at ${age}`,
-      planToAge: (age: number) => `plan to age ${age}`,
       accounts: (count: number) =>
         `${count} ${count === 1 ? "account" : "accounts"}`,
       loans: (count: number) => `${count} ${count === 1 ? "loan" : "loans"}`,
-      pensions: (count: number) =>
-        `${count} DB ${count === 1 ? "pension" : "pensions"}`,
-      debtOnly: (
-        province: string,
-        loans: string,
-        total: string,
-        strategy: string,
-      ) => `${province} · ${loans} · ${total} · ${strategy}.`,
-      summary: (parts: readonly string[]) => `${parts.join(" · ")}.`,
     },
   },
   notices: {
@@ -787,8 +772,6 @@ export const en = {
       `Below target by ${amount} in today's dollars`,
     oneOffExpense: (amount: string) =>
       `One-off expense: ${amount} in today's dollars`,
-    show: "View",
-    hide: "Hide",
     showDetails: "View accounts and debts",
     hideDetails: "Hide details",
     detailToggleAria: (open: boolean, year: number) =>
@@ -953,7 +936,6 @@ export const en = {
     interestCaption: "Cumulative interest by month.",
     interestByLoanCaption:
       "Cumulative interest by loan and month, with the aggregate total.",
-    cumulativeInterest: "Cumulative interest",
     remaining: "Remaining",
     interest: "Interest",
   },
@@ -1106,9 +1088,7 @@ export const en = {
         "The app does not calculate FHSA participation room or RRSP deduction room. Transfers must fit your own room.",
       limitsNote: (hbp: string, annual: string, lifetime: string) =>
         `Guidance only: the HBP maximum is ${hbp} per participation; the FHSA annual limit is ${annual} and the lifetime limit is ${lifetime}.`,
-      none: "No home purchases or transfers.",
     },
-    assumptionsTitle: "Assumptions",
     assumptions: {
       eyebrow: "Assumptions",
       title: "What this projection is built on",
@@ -1308,7 +1288,6 @@ export const en = {
       amortizationTerm: "Loan term",
       termUnit: "Term unit",
       loanRate: "Interest rate (%)",
-      month: "Month",
       date: "Date",
       amount: "Amount",
       expenseLabel: "Label (optional)",
@@ -1388,12 +1367,6 @@ export const en = {
         "Percent of annual salary, before any annual employer cap.",
       pensionableEarnings:
         "Entered per pay frequency; the annual salary is used only for percentage contributions and a percentage cap.",
-      salaryFrequency:
-        "How often salary is paid. The model stores the annual salary and shows the per-paycheque equivalent.",
-      incomeUnit:
-        "The model stores the amount and unit you enter and derives the annual value. Annual is the default for benefits.",
-      incomeMonthly:
-        "CPP and OAS are paid monthly. Enter the annual amount you looked up; switch to monthly if that is how you know it.",
       cppMaximum: (annual: string, monthly: string) =>
         `2026 maximum: ${annual} a year (${monthly} a month). Most people receive less; replace this with your Service Canada or Retraite Québec estimate.`,
       oasMaximum: (annual: string, monthly: string) =>
@@ -1455,7 +1428,6 @@ export const en = {
       rolloverVehicle: "Use “Any” to match any vehicle.",
       rolloverPayment:
         "Uses whatever is left of the monthly payment after the last debt.",
-      month: "YYYY-MM. Applied in the selected month; days are not modelled.",
       date: "The model applies the amount in the selected month; the day is stored for reference.",
       expenseLabel: "Shown with the affected year in the results and print report.",
       eventAmount: "Positive adds; negative withdraws.",
@@ -1606,8 +1578,6 @@ export const en = {
       homePurchase: (index: number) => `Home purchase ${index}`,
       transfer: (index: number) => `Transfer ${index}`,
       partner: "Partner",
-      field: "Field",
-      plan: "Plan",
     },
   },
   gallery: {
