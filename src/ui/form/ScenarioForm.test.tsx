@@ -636,6 +636,131 @@ describe("ScenarioForm", () => {
     }
   });
 
+  it("shows retirement allocation fields only for drawdown accounts", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "100000",
+        annualReturn: "6.5",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByRole("group", { name: "Retirement allocation" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Share moved at drawdown (%)")).toBeVisible();
+    expect(screen.getByLabelText("Return after the switch (%)")).toBeVisible();
+    expect(
+      screen.getByLabelText("Vehicle after the switch (optional)"),
+    ).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "FHSA" },
+    });
+    expect(
+      screen.queryByRole("group", { name: "Retirement allocation" }),
+    ).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRIF" },
+    });
+    expect(
+      screen.getByRole("group", { name: "Retirement allocation" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "TFSA" },
+    });
+    expect(
+      screen.getByRole("group", { name: "Retirement allocation" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByLabelText("This TFSA is earmarked for retirement"),
+    );
+    expect(
+      screen.queryByRole("group", { name: "Retirement allocation" }),
+    ).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "Non-Registered" },
+    });
+    expect(
+      screen.queryByRole("group", { name: "Retirement allocation" }),
+    ).toBeNull();
+  });
+
+  it("updates the blended return preview", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "100000",
+        annualReturn: "6.5",
+        retirementAllocationShare: "40",
+        retirementAllocationReturn: "3",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByText("Blended return from drawdown: 5.1%."),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Share moved at drawdown (%)"), {
+      target: { value: "100" },
+    });
+    expect(
+      screen.getByText("Blended return from drawdown: 3%."),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Return after the switch (%)"), {
+      target: { value: "6.5" },
+    });
+    expect(
+      screen.getByText("Blended return from drawdown: 6.5%."),
+    ).toBeInTheDocument();
+  });
+
+  it("clears the allocation when the account type cannot hold one", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "RRSP",
+        startBalance: "100000",
+        annualReturn: "6.5",
+        retirementAllocationShare: "40",
+        retirementAllocationReturn: "3",
+        retirementAllocationVehicle: "Bond",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "FHSA" },
+    });
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRSP" },
+    });
+
+    expect(screen.getByLabelText("Share moved at drawdown (%)")).toHaveValue(
+      "",
+    );
+    expect(screen.getByLabelText("Return after the switch (%)")).toHaveValue(
+      "",
+    );
+    expect(
+      screen.getByLabelText("Vehicle after the switch (optional)"),
+    ).toHaveValue("");
+  });
+
   it("shows the FHSA opening date and adds a home purchase", () => {
     const draft = blankWithIdentity();
     draft.accounts = [

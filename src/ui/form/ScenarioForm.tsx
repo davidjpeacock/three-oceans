@@ -35,6 +35,7 @@ import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
 import { PlanStatus } from "./PlanStatus";
 import {
+  draftAccountEntersDrawdown,
   draftHasDrawdown,
   fieldId,
   fieldLabel,
@@ -63,6 +64,7 @@ import {
   partnerAssetCounts,
   removeAccountFromDraft,
   removeLoanFromDraft,
+  retirementAllocationPreview,
   sectionForPath,
   type AccountDraft,
   type EventDraft,
@@ -2261,6 +2263,8 @@ export function ScenarioForm({
             {draft.accounts.map((account, index) => {
               const title = account.name.trim() || copy.item.account(index + 1);
               const preview = dcContributionPreview(account);
+              const allocationPreview =
+                retirementAllocationPreview(account);
               const capMonth =
                 preview !== null && preview.employerAnnualCap !== null
                   ? dcCapReachedMonth(
@@ -2330,6 +2334,14 @@ export function ScenarioForm({
                         const contributes =
                           type !== "" &&
                           accountAllowsContributions(type);
+                        const retirement =
+                          type === "TFSA" ? true : account.retirement;
+                        const enters =
+                          type !== "" &&
+                          draftAccountEntersDrawdown({
+                            type,
+                            retirement,
+                          });
                         updateAccount(index, {
                           type,
                           contributionAmount: contributes
@@ -2338,8 +2350,16 @@ export function ScenarioForm({
                           contributionFrequency: contributes
                             ? account.contributionFrequency
                             : "Monthly",
-                          retirement:
-                            type === "TFSA" ? true : account.retirement,
+                          retirement,
+                          retirementAllocationShare: enters
+                            ? account.retirementAllocationShare
+                            : "",
+                          retirementAllocationReturn: enters
+                            ? account.retirementAllocationReturn
+                            : "",
+                          retirementAllocationVehicle: enters
+                            ? account.retirementAllocationVehicle
+                            : "",
                           conversion:
                             type === "DC" ? account.conversion : "",
                           contributor:
@@ -2463,6 +2483,87 @@ export function ScenarioForm({
                       error={errorFor(`accounts.${index}.annualReturn`)}
                     />
                   </div>
+
+                  {draftAccountEntersDrawdown(account) ? (
+                    <div
+                      className={styles.allocationGroup}
+                      role="group"
+                      aria-label={copy.fields.retirementAllocation}
+                    >
+                      <div className={styles.row}>
+                        <TextField
+                          path={`accounts.${index}.retirementAllocationShare`}
+                          label={copy.fields.retirementAllocationShare}
+                          value={account.retirementAllocationShare}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              retirementAllocationShare: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.retirementAllocationShare`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.retirementAllocationShare`,
+                          )}
+                          hint={copy.hints.retirementAllocationShare}
+                        />
+                        <TextField
+                          path={`accounts.${index}.retirementAllocationReturn`}
+                          label={copy.fields.retirementAllocationReturn}
+                          value={account.retirementAllocationReturn}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              retirementAllocationReturn: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.retirementAllocationReturn`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.retirementAllocationReturn`,
+                          )}
+                          hint={copy.hints.retirementAllocationReturn}
+                        />
+                      </div>
+                      <div
+                        className={`${styles.row} ${styles.rowSingle}`}
+                      >
+                        <TextField
+                          path={`accounts.${index}.retirementAllocationVehicle`}
+                          label={copy.fields.retirementAllocationVehicle}
+                          value={account.retirementAllocationVehicle}
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              retirementAllocationVehicle: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.retirementAllocationVehicle`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.retirementAllocationVehicle`,
+                          )}
+                          hint={copy.hints.retirementAllocationVehicle}
+                        />
+                      </div>
+                      {allocationPreview ? (
+                        <p className={styles.hint}>
+                          {copy.fields.retirementAllocationBlend(
+                            format.percent(allocationPreview.blended),
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   {accountAllowsContributions(account.type) &&
                   account.type !== "DC" ? (
