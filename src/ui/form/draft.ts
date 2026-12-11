@@ -31,6 +31,7 @@ import {
   SALARY_FREQUENCIES,
   annualIncomeAmount,
   annualSalaryFromPeriod,
+  incomeAmountInUnit,
   monthlyPaymentEquivalent,
   salaryPerPeriod,
   type IncomeUnit,
@@ -924,6 +925,44 @@ export function contributionMonthly(
     : monthlyPaymentEquivalent(amount, frequency);
 }
 
+/** Annual value of an income field displayed in the chosen unit. */
+export function incomeAnnualValue(
+  raw: string,
+  unit: IncomeUnit,
+): number | null {
+  const amount = parseAmount(raw);
+  return amount === null ? null : annualIncomeAmount(amount, unit);
+}
+
+/** Convert an income field between units without changing its annual value. */
+export function convertIncomeUnitText(
+  raw: string,
+  from: IncomeUnit,
+  to: IncomeUnit,
+): string {
+  const annual = incomeAnnualValue(raw, from);
+  return annual === null ? raw : moneyText(incomeAmountInUnit(annual, to));
+}
+
+/** Annual value of a salary displayed at the chosen pay frequency. */
+export function salaryAnnualValue(
+  raw: string,
+  frequency: SalaryFrequency,
+): number | null {
+  const amount = parseAmount(raw);
+  return amount === null ? null : annualSalaryFromPeriod(amount, frequency);
+}
+
+/** Convert salary between pay frequencies without changing the annual value. */
+export function convertSalaryFrequencyText(
+  raw: string,
+  from: SalaryFrequency,
+  to: SalaryFrequency,
+): string {
+  const annual = salaryAnnualValue(raw, from);
+  return annual === null ? raw : moneyText(salaryPerPeriod(annual, to));
+}
+
 /**
  * Derived DC flows for the form preview. Invalid in-progress input is treated
  * as zero here; nothing is stored or validated. Only the fields the flow
@@ -1500,6 +1539,7 @@ const FIXED_FIELD_KEYS: Readonly<
   "assumptions.horizon.length": "horizonLength",
   "assumptions.horizon.unit": "horizonUnit",
   "assumptions.desiredAfterTaxIncome": "desiredAfterTaxIncome",
+  "assumptions.desiredIncomeUnit": "desiredIncomeUnit",
   "debts.strategy": "debtStrategy",
   "debts.monthlyTopUp": "monthlyTopUp",
   "debts.rollover.account": "rolloverTarget",
@@ -1521,6 +1561,8 @@ const PERSON_FIELD_KEYS: Readonly<
   "cpp.startAge": "cppStartAge",
   "oas.baseAt65": "oasAt65",
   "oas.startAge": "oasStartAge",
+  cppUnit: "cppUnit",
+  oasUnit: "oasUnit",
 };
 
 function lookup<T extends Record<string, string>>(

@@ -10,6 +10,7 @@ import {
   draftFromScenario,
   evaluateDraft,
   newAccountDraft,
+  newPensionDraft,
   type PlanDraft,
 } from "./draft";
 
@@ -209,14 +210,14 @@ describe("ScenarioForm", () => {
     ];
     renderWithI18n(<Harness initial={draft} />);
 
-    expect(screen.queryByLabelText("Annual salary")).toBeNull();
+    expect(screen.queryByLabelText("Pensionable earnings")).toBeNull();
     expect(screen.getByLabelText("Your contribution amount")).toBeInTheDocument();
     expect(screen.queryByLabelText("Your contribution (%)")).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Contribution basis"), {
       target: { value: "Percent" },
     });
-    expect(screen.getByLabelText("Annual salary")).toHaveValue("112000");
+    expect(screen.getByLabelText("Pensionable earnings")).toHaveValue("112000");
     expect(screen.getByLabelText("Your contribution (%)")).toHaveValue("7.5");
     expect(screen.queryByLabelText("Your contribution amount")).toBeNull();
 
@@ -255,6 +256,96 @@ describe("ScenarioForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("converts DC salary between pay frequencies without changing the annual value", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        salaryFrequency: "Annual",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        pensionableEarnings: "112000",
+        contributionBasis: "Percent",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        employerCapBasis: "Percent",
+        employerAnnualCapPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    const frequency = screen.getByLabelText("Pay frequency");
+    expect(frequency).toHaveValue("Annual");
+    expect(frequency).toHaveAccessibleDescription(/\$112,000 a year/i);
+
+    fireEvent.change(frequency, { target: { value: "BiWeekly" } });
+    expect(frequency).toHaveValue("BiWeekly");
+    const salary = screen.getByLabelText("Pensionable earnings");
+    expect(Number((salary as HTMLInputElement).value)).toBeCloseTo(
+      112000 / 26,
+      9,
+    );
+    expect(frequency).toHaveAccessibleDescription(/\$112,000 a year/i);
+    expect(
+      screen.getByText(
+        /Per payment over 26 payments a year: \$323 employee, \$258 employer/i,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("converts CPP and OAS entry units without changing the annual value", () => {
+    const draft = blankWithIdentity();
+    const person = draft.household.persons[0];
+    if (!person) throw new Error("missing person");
+    person.cppBaseAt65 = "1000";
+    person.cppUnit = "Monthly";
+    renderWithI18n(<Harness initial={draft} />);
+
+    const cpp = screen.getByLabelText("CPP/QPP at 65");
+    const cppUnit = screen.getByLabelText("CPP/QPP amount unit");
+    expect(cpp).toHaveValue("1000");
+    expect(cppUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+
+    fireEvent.change(cppUnit, { target: { value: "Annual" } });
+    expect(cpp).toHaveValue("12000");
+    expect(cppUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+
+    fireEvent.change(cppUnit, { target: { value: "Monthly" } });
+    expect(cpp).toHaveValue("1000");
+  });
+
+  it("converts the target and pension amounts between entry units", () => {
+    const draft = blankWithIdentity();
+    draft.assumptions.desiredAfterTaxIncome = "2000";
+    draft.assumptions.desiredIncomeUnit = "Monthly";
+    draft.pensions = [
+      {
+        ...newPensionDraft("p_1"),
+        name: "DB pension",
+        annualBenefit: "1000",
+        bridgeTo65: "0",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    const targetUnit = screen.getByLabelText("Income amount unit");
+    const target = screen.getByLabelText("Desired after-tax income");
+    expect(target).toHaveValue("2000");
+    fireEvent.change(targetUnit, { target: { value: "Annual" } });
+    expect(target).toHaveValue("24000");
+    expect(targetUnit).toHaveAccessibleDescription(/\$24,000 a year/i);
+
+    const pensionUnit = screen.getByLabelText("Benefit amount unit");
+    const benefit = screen.getByLabelText("Pension benefit");
+    expect(benefit).toHaveValue("1000");
+    fireEvent.change(pensionUnit, { target: { value: "Annual" } });
+    expect(benefit).toHaveValue("12000");
+    expect(pensionUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+  });
+
   it("omits DC salary and basis fields on other account types", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
@@ -268,7 +359,7 @@ describe("ScenarioForm", () => {
     ];
     renderWithI18n(<Harness initial={draft} />);
 
-    expect(screen.queryByLabelText("Annual salary")).toBeNull();
+    expect(screen.queryByLabelText("Pensionable earnings")).toBeNull();
     expect(screen.queryByLabelText("Contribution basis")).toBeNull();
     expect(screen.queryByLabelText("Employer cap basis")).toBeNull();
   });

@@ -101,7 +101,7 @@ test("opens the workplace DC pension sample and its form fields", async ({
 
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
-  await expect(page.getByLabel("Annual salary")).toHaveValue("112000");
+  await expect(page.getByLabel("Pensionable earnings")).toHaveValue("112000");
   await expect(page.getByLabel("Contribution basis")).toHaveValue(
     "Percent",
   );

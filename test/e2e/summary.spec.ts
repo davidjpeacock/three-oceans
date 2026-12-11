@@ -6,7 +6,7 @@ async function openZeroTargetPlan(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Plans", exact: true }).click();
   await page.getByRole("button", { name: /^Edit plan/ }).click();
   await page
-    .getByLabel("Desired after-tax income (annual)")
+    .getByLabel("Desired after-tax income")
     .fill("0");
   await page.getByRole("button", { name: "View results" }).click();
   await expect(

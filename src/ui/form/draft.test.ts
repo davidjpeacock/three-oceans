@@ -4,10 +4,13 @@ import { SAMPLE_SCENARIOS } from "../../schema/samples";
 import { scenarioSchema } from "../../schema/scenario";
 import {
   clampTagline,
+  convertIncomeUnitText,
+  convertSalaryFrequencyText,
   createBlankDraft,
   dcContributionPreview,
   draftFromScenario,
   evaluateDraft,
+  incomeAnnualValue,
   newAccountDraft,
   newEventDraft,
   newLoanDraft,
@@ -15,6 +18,7 @@ import {
   parsePlanDraft,
   removeAccountFromDraft,
   removeLoanFromDraft,
+  salaryAnnualValue,
   type PlanDraft,
 } from "./draft";
 
@@ -83,6 +87,26 @@ describe("one-off expenses in the draft", () => {
     expect(evaluation.scenario?.oneOffExpenses).toEqual(
       scenario.oneOffExpenses,
     );
+  });
+});
+
+describe("input unit conversion", () => {
+  it("annualizes monthly income and converts back without drift", () => {
+    expect(incomeAnnualValue("1000", "Monthly")).toBe(12_000);
+    expect(incomeAnnualValue("12000", "Annual")).toBe(12_000);
+    expect(convertIncomeUnitText("1000", "Monthly", "Annual")).toBe(
+      "12000",
+    );
+    expect(convertIncomeUnitText("12000", "Annual", "Monthly")).toBe(
+      "1000",
+    );
+  });
+
+  it("preserves annual salary across pay frequencies", () => {
+    expect(salaryAnnualValue("2000", "BiWeekly")).toBe(52_000);
+    expect(
+      Number(convertSalaryFrequencyText("2000", "BiWeekly", "Monthly")),
+    ).toBeCloseTo(52_000 / 12, 9);
   });
 });
 

@@ -18,8 +18,11 @@ import type { AutosaveState, LastFileState } from "../app/planStatus";
 import { dcCapReachedMonth } from "../../model/contributions";
 import {
   PAYMENT_FREQUENCIES,
+  SALARY_FREQUENCIES,
   paymentsPerYear,
+  type IncomeUnit,
   type PaymentFrequency,
+  type SalaryFrequency,
 } from "../../model/payments";
 import { projectionStartMonth } from "../../model/parse";
 import { useFormatters, useMessages } from "../i18n/context";
@@ -31,7 +34,11 @@ import {
   fieldLabel,
   dcContributionPreview,
   contributionMonthly,
+  convertIncomeUnitText,
+  convertSalaryFrequencyText,
+  incomeAnnualValue,
   loanPaymentMonthly,
+  salaryAnnualValue,
   newAccountDraft,
   newEventDraft,
   newHomePurchaseDraft,
@@ -434,6 +441,20 @@ export function ScenarioForm({
       Weekly: copy.options.frequencyWeekly,
     }[frequency],
   }));
+  const salaryFrequencyOptions = SALARY_FREQUENCIES.map((frequency) => ({
+    value: frequency,
+    label: {
+      Annual: copy.options.frequencyAnnual,
+      Monthly: copy.options.frequencyMonthly,
+      SemiMonthly: copy.options.frequencySemiMonthly,
+      BiWeekly: copy.options.frequencyBiWeekly,
+      Weekly: copy.options.frequencyWeekly,
+    }[frequency],
+  }));
+  const incomeUnitOptions = [
+    { value: "Monthly", label: copy.options.unitMonthly },
+    { value: "Annual", label: copy.options.unitAnnual },
+  ];
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [attempted, setAttempted] = useState(false);
   const [open, setOpen] = useState<Record<FormSectionId, boolean>>({
@@ -617,6 +638,80 @@ export function ScenarioForm({
       ...draft,
       pensions: draft.pensions.map((pension, pensionIndex) =>
         pensionIndex === index ? { ...pension, ...patch } : pension,
+      ),
+    });
+  }
+
+  function setIncomeUnit(
+    index: number,
+    field: "cpp" | "oas",
+    unit: IncomeUnit,
+  ): void {
+    const person = draft.household.persons[index];
+    if (!person) return;
+    updatePerson(
+      index,
+      field === "cpp"
+        ? {
+            cppUnit: unit,
+            cppBaseAt65: convertIncomeUnitText(
+              person.cppBaseAt65,
+              person.cppUnit,
+              unit,
+            ),
+          }
+        : {
+            oasUnit: unit,
+            oasBaseAt65: convertIncomeUnitText(
+              person.oasBaseAt65,
+              person.oasUnit,
+              unit,
+            ),
+          },
+    );
+  }
+
+  function setDesiredIncomeUnit(unit: IncomeUnit): void {
+    updateAssumptions({
+      desiredIncomeUnit: unit,
+      desiredAfterTaxIncome: convertIncomeUnitText(
+        draft.assumptions.desiredAfterTaxIncome,
+        draft.assumptions.desiredIncomeUnit,
+        unit,
+      ),
+    });
+  }
+
+  function setPensionUnit(index: number, unit: IncomeUnit): void {
+    const pension = draft.pensions[index];
+    if (!pension) return;
+    updatePension(index, {
+      pensionUnit: unit,
+      annualBenefit: convertIncomeUnitText(
+        pension.annualBenefit,
+        pension.pensionUnit,
+        unit,
+      ),
+      bridgeTo65: convertIncomeUnitText(
+        pension.bridgeTo65,
+        pension.pensionUnit,
+        unit,
+      ),
+    });
+  }
+
+  function setSalaryFrequency(
+    index: number,
+    frequency: SalaryFrequency,
+  ): void {
+    const account = draft.accounts[index];
+    if (!account) return;
+    updateAccount(index, {
+      salaryFrequency: frequency,
+      pensionableEarnings: convertSalaryFrequencyText(
+        account.pensionableEarnings,
+        account.salaryFrequency,
+        frequency,
       ),
     });
   }
@@ -1651,7 +1746,7 @@ export function ScenarioForm({
             }))
           }
         >
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.rowSingle}`}>
             <TextField
               path="assumptions.inflationRate"
               label={copy.fields.inflationRate}
@@ -1665,6 +1760,8 @@ export function ScenarioForm({
               error={errorFor("assumptions.inflationRate")}
               hint={copy.hints.inflation}
             />
+          </div>
+          <div className={styles.row}>
             <TextField
               path="assumptions.desiredAfterTaxIncome"
               label={copy.fields.desiredIncome}
@@ -1679,6 +1776,32 @@ export function ScenarioForm({
               }
               error={errorFor("assumptions.desiredAfterTaxIncome")}
               hint={copy.hints.desiredIncome}
+            />
+            <SelectField
+              path="assumptions.desiredIncomeUnit"
+              label={copy.fields.desiredIncomeUnit}
+              value={draft.assumptions.desiredIncomeUnit}
+              options={incomeUnitOptions}
+              onChange={(value) =>
+                setDesiredIncomeUnit(value as IncomeUnit)
+              }
+              onBlur={() => markTouched("assumptions.desiredIncomeUnit")}
+              error={errorFor("assumptions.desiredIncomeUnit")}
+              hint={
+                incomeAnnualValue(
+                  draft.assumptions.desiredAfterTaxIncome,
+                  draft.assumptions.desiredIncomeUnit,
+                ) === null
+                  ? ""
+                  : copy.hints.annualEquivalent(
+                      format.money(
+                        incomeAnnualValue(
+                          draft.assumptions.desiredAfterTaxIncome,
+                          draft.assumptions.desiredIncomeUnit,
+                        ) ?? 0,
+                      ),
+                    )
+              }
             />
           </div>
 
@@ -1730,6 +1853,14 @@ export function ScenarioForm({
               `household.persons.${index}.${field}`;
             const label = (text: string) =>
               index === 0 ? text : `${copy.people.partner} · ${text}`;
+            const cppAnnual = incomeAnnualValue(
+              person.cppBaseAt65,
+              person.cppUnit,
+            );
+            const oasAnnual = incomeAnnualValue(
+              person.oasBaseAt65,
+              person.oasUnit,
+            );
             return (
               <div key={person.id}>
                 {hasPartner ? (
@@ -1749,17 +1880,23 @@ export function ScenarioForm({
                     onBlur={() => markTouched(path("cppBaseAt65"))}
                     error={errorFor(path("cppBaseAt65"))}
                   />
-                  <TextField
-                    path={path("cppStartAge")}
-                    label={label(copy.fields.cppStartAge)}
-                    required
-                    value={person.cppStartAge}
-                    inputMode="numeric"
+                  <SelectField
+                    path={path("cppUnit")}
+                    label={label(copy.fields.cppUnit)}
+                    value={person.cppUnit}
+                    options={incomeUnitOptions}
                     onChange={(value) =>
-                      updatePerson(index, { cppStartAge: value })
+                      setIncomeUnit(index, "cpp", value as IncomeUnit)
                     }
-                    onBlur={() => markTouched(path("cppStartAge"))}
-                    error={errorFor(path("cppStartAge"))}
+                    onBlur={() => markTouched(path("cppUnit"))}
+                    hint={
+                      cppAnnual === null
+                        ? ""
+                        : copy.hints.annualEquivalent(
+                            format.money(cppAnnual),
+                          )
+                    }
+                    error={errorFor(path("cppUnit"))}
                   />
                 </div>
                 <div className={styles.row}>
@@ -1773,6 +1910,38 @@ export function ScenarioForm({
                     }
                     onBlur={() => markTouched(path("oasBaseAt65"))}
                     error={errorFor(path("oasBaseAt65"))}
+                  />
+                  <SelectField
+                    path={path("oasUnit")}
+                    label={label(copy.fields.oasUnit)}
+                    value={person.oasUnit}
+                    options={incomeUnitOptions}
+                    onChange={(value) =>
+                      setIncomeUnit(index, "oas", value as IncomeUnit)
+                    }
+                    onBlur={() => markTouched(path("oasUnit"))}
+                    hint={
+                      oasAnnual === null
+                        ? ""
+                        : copy.hints.annualEquivalent(
+                            format.money(oasAnnual),
+                          )
+                    }
+                    error={errorFor(path("oasUnit"))}
+                  />
+                </div>
+                <div className={styles.row}>
+                  <TextField
+                    path={path("cppStartAge")}
+                    label={label(copy.fields.cppStartAge)}
+                    required
+                    value={person.cppStartAge}
+                    inputMode="numeric"
+                    onChange={(value) =>
+                      updatePerson(index, { cppStartAge: value })
+                    }
+                    onBlur={() => markTouched(path("cppStartAge"))}
+                    error={errorFor(path("cppStartAge"))}
                   />
                   <TextField
                     path={path("oasStartAge")}
@@ -1830,6 +1999,19 @@ export function ScenarioForm({
                 account.contributionAmount,
                 account.contributionFrequency,
               );
+              const salaryAnnual =
+                account.type === "DC"
+                  ? salaryAnnualValue(
+                      account.pensionableEarnings,
+                      account.salaryFrequency,
+                    )
+                  : null;
+              const previewPayments =
+                account.type === "DC"
+                  ? account.contributionBasis === "Percent"
+                    ? paymentsPerYear(account.salaryFrequency)
+                    : paymentsPerYear(account.contributionFrequency)
+                  : 0;
               const employerMonthly =
                 account.type === "DC" &&
                 account.contributionBasis !== "Percent"
@@ -2098,6 +2280,39 @@ export function ScenarioForm({
                           />
                         ) : null}
                       </div>
+                      {needsSalary ? (
+                        <div
+                          className={`${styles.row} ${styles.rowSingle}`}
+                        >
+                          <SelectField
+                            path={`accounts.${index}.salaryFrequency`}
+                            label={copy.fields.salaryFrequency}
+                            value={account.salaryFrequency}
+                            options={salaryFrequencyOptions}
+                            onChange={(value) =>
+                              setSalaryFrequency(
+                                index,
+                                value as SalaryFrequency,
+                              )
+                            }
+                            onBlur={() =>
+                              markTouched(
+                                `accounts.${index}.salaryFrequency`,
+                              )
+                            }
+                            error={errorFor(
+                              `accounts.${index}.salaryFrequency`,
+                            )}
+                            hint={
+                              salaryAnnual === null
+                                ? ""
+                                : copy.hints.annualEquivalent(
+                                    format.money(salaryAnnual),
+                                  )
+                            }
+                          />
+                        </div>
+                      ) : null}
                       {account.contributionBasis === "Percent" ? null : (
                         <div
                           className={`${styles.row} ${styles.rowSingle}`}
@@ -2341,6 +2556,21 @@ export function ScenarioForm({
                                   format.yearMonth(capMonth),
                                 )}`
                               : ` ${copy.accountPreview.dcCapNotReached}`}
+                        </p>
+                      ) : null}
+                      {preview && previewPayments > 12 ? (
+                        <p className={styles.hint}>
+                          {copy.accountPreview.dcPerPayment(
+                            format.money(
+                              (preview.employeeMonthly * 12) /
+                                previewPayments,
+                            ),
+                            format.money(
+                              (preview.employerMonthly * 12) /
+                                previewPayments,
+                            ),
+                            previewPayments,
+                          )}
                         </p>
                       ) : null}
                     </>
@@ -2811,6 +3041,10 @@ export function ScenarioForm({
               {draft.pensions.map((pension, index) => {
                 const title =
                   pension.name.trim() || copy.item.pension(index + 1);
+                const pensionAnnual = incomeAnnualValue(
+                  pension.annualBenefit,
+                  pension.pensionUnit,
+                );
                 return (
                   <article key={`${pension.id}-${index}`} className={styles.item}>
                     <ItemHeader
@@ -2888,6 +3122,28 @@ export function ScenarioForm({
                         }
                         error={errorFor(`pensions.${index}.annualBenefit`)}
                       />
+                      <SelectField
+                        path={`pensions.${index}.pensionUnit`}
+                        label={copy.fields.pensionUnit}
+                        value={pension.pensionUnit}
+                        options={incomeUnitOptions}
+                        onChange={(value) =>
+                          setPensionUnit(index, value as IncomeUnit)
+                        }
+                        onBlur={() =>
+                          markTouched(`pensions.${index}.pensionUnit`)
+                        }
+                        error={errorFor(`pensions.${index}.pensionUnit`)}
+                        hint={
+                          pensionAnnual === null
+                            ? ""
+                            : copy.hints.annualEquivalent(
+                                format.money(pensionAnnual),
+                              )
+                        }
+                      />
+                    </div>
+                    <div className={`${styles.row} ${styles.rowSingle}`}>
                       <TextField
                         path={`pensions.${index}.bridgeTo65`}
                         label={copy.fields.bridge}
