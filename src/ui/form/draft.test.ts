@@ -190,6 +190,37 @@ describe("form draft evaluation", () => {
     });
   });
 
+  it("stores the rounded raw salary without a derived annual value", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_dc"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "0",
+        annualReturn: "0",
+        pensionableEarnings: "4307.69",
+        salaryFrequency: "BiWeekly",
+        conversion: "LIF",
+      },
+    ];
+
+    const scenario = evaluateDraft(draft).scenario;
+    if (!scenario) throw new Error("missing scenario");
+    const account = scenario.accounts[0];
+    if (!account || account.type !== "DC") {
+      throw new Error("missing DC account");
+    }
+
+    expect(account.pensionableEarnings).toBe(4_307.69);
+    expect(account.salaryFrequency).toBe("BiWeekly");
+    expect(account).not.toHaveProperty("annualSalary");
+    expect(scenario).not.toHaveProperty("roundingNote");
+    expect(draftFromScenario(scenario).accounts[0]?.pensionableEarnings).toBe(
+      "4307.69",
+    );
+  });
+
   it("keeps a short sample description as the tagline", () => {
     expect(clampTagline("  A short sample description.  ")).toBe(
       "A short sample description.",

@@ -286,11 +286,16 @@ describe("ScenarioForm", () => {
     const salary = screen.getByLabelText("Pensionable earnings");
     expect(Number((salary as HTMLInputElement).value)).toBe(4_307.69);
     expect(frequency).toHaveAccessibleDescription(/\$111,999\.94 a year/i);
+    expect(frequency).toHaveAccessibleDescription(
+      /Rounded to cents: \$111,999\.94 a year \(was \$112,000\.00\)/i,
+    );
     expect(
       screen.getByText(
         /Per payment over 26 payments a year: \$323\.08 employee, \$258\.46 employer/i,
       ),
     ).toBeInTheDocument();
+    fireEvent.change(salary, { target: { value: "5000" } });
+    expect(frequency).not.toHaveAccessibleDescription(/Rounded to cents/i);
   });
 
   it("converts CPP and OAS entry units without changing the annual value", () => {
@@ -305,10 +310,12 @@ describe("ScenarioForm", () => {
     const cppUnit = screen.getByLabelText("CPP/QPP amount unit");
     expect(cpp).toHaveValue("1000");
     expect(cppUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
+    expect(cppUnit).not.toHaveAccessibleDescription(/Rounded to cents/i);
 
     fireEvent.change(cppUnit, { target: { value: "Annual" } });
     expect(cpp).toHaveValue("12000");
     expect(cppUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
+    expect(cppUnit).not.toHaveAccessibleDescription(/Rounded to cents/i);
 
     fireEvent.change(cppUnit, { target: { value: "Monthly" } });
     expect(cpp).toHaveValue("1000");
@@ -335,6 +342,7 @@ describe("ScenarioForm", () => {
     fireEvent.change(targetUnit, { target: { value: "Annual" } });
     expect(target).toHaveValue("24000");
     expect(targetUnit).toHaveAccessibleDescription(/\$24,000.00 a year/i);
+    expect(targetUnit).not.toHaveAccessibleDescription(/Rounded to cents/i);
 
     const pensionUnit = screen.getByLabelText("Benefit amount unit");
     const benefit = screen.getByLabelText("Pension benefit");
@@ -342,6 +350,39 @@ describe("ScenarioForm", () => {
     fireEvent.change(pensionUnit, { target: { value: "Annual" } });
     expect(benefit).toHaveValue("12000");
     expect(pensionUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
+    expect(pensionUnit).not.toHaveAccessibleDescription(/Rounded to cents/i);
+  });
+
+  it("notes when a unit conversion changes the annual value by rounding", () => {
+    const draft = blankWithIdentity();
+    draft.assumptions.desiredAfterTaxIncome = "1000";
+    draft.assumptions.desiredIncomeUnit = "Annual";
+    draft.pensions = [
+      {
+        ...newPensionDraft("p_1"),
+        name: "DB pension",
+        benefitAmount: "1000",
+        pensionUnit: "Annual",
+        bridgeTo65: "0",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    const targetUnit = screen.getByLabelText("Income amount unit");
+    const target = screen.getByLabelText("Desired after-tax income");
+    fireEvent.change(targetUnit, { target: { value: "Monthly" } });
+    expect(target).toHaveValue("83.33");
+    expect(targetUnit).toHaveAccessibleDescription(
+      /Rounded to cents: \$999\.96 a year \(was \$1,000\.00\)/i,
+    );
+
+    const pensionUnit = screen.getByLabelText("Benefit amount unit");
+    const benefit = screen.getByLabelText("Pension benefit");
+    fireEvent.change(pensionUnit, { target: { value: "Monthly" } });
+    expect(benefit).toHaveValue("83.33");
+    expect(pensionUnit).toHaveAccessibleDescription(
+      /Rounded to cents: \$999\.96 a year \(was \$1,000\.00\)/i,
+    );
   });
 
   it("omits DC salary and basis fields on other account types", () => {
@@ -785,19 +826,26 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the debt top-up cadence and monthly equivalent", () => {
+  it("shows the debt top-up cadence and notes rounding", () => {
     const draft = blankWithIdentity();
     draft.debts.topUpAmount = "100";
-    draft.debts.topUpFrequency = "BiWeekly";
+    draft.debts.topUpFrequency = "Monthly";
     renderWithI18n(<Harness initial={draft} />);
 
     expect(screen.getByLabelText("Top-up amount")).toHaveValue("100");
     const frequency = screen.getByLabelText("Top-up frequency");
+    expect(frequency).toHaveValue("Monthly");
+    expect(frequency).toHaveAccessibleDescription(/\$100\.00 a month/i);
+
+    fireEvent.change(frequency, { target: { value: "BiWeekly" } });
     expect(frequency).toHaveValue("BiWeekly");
+    expect(screen.getByLabelText("Top-up amount")).toHaveValue("46.15");
     expect(frequency).toHaveAccessibleDescription(
-      /\$216\.67 a month/i,
+      /\$99\.99 a month/i,
     );
-    expect(frequency).toHaveAccessibleDescription(/\$2,600\.00 a year/i);
+    expect(frequency).toHaveAccessibleDescription(
+      /Rounded to cents: \$99\.99 a month \(was \$100\.00\)/i,
+    );
   });
 
   it("shows survivor settings only when a partner exists", () => {
