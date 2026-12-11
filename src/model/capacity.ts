@@ -6,7 +6,10 @@ import {
 } from "./drawdown";
 import { buildHomeModel, type HomePurchaseModel } from "./home";
 import { annualDesiredIncome } from "./income";
-import { accountContributionFlows } from "./contributions";
+import {
+  accountContributionFlows,
+  isContributionAccount,
+} from "./contributions";
 import { inflationFactorForYear } from "./dates";
 import type { OutputValue } from "./output";
 import {
@@ -113,6 +116,7 @@ function withContributionTotal(
   return {
     ...scenario,
     accounts: scenario.accounts.map((account) => {
+      if (!isContributionAccount(account)) return account;
       if (
         account.type === "DC" &&
         account.contributionBasis === "Percent"

@@ -337,6 +337,31 @@ describe("form draft evaluation", () => {
     });
   });
 
+  it("omits contribution fields from ineligible account candidates", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "LIRA",
+        name: "Locked pension",
+        startBalance: "1000",
+        annualReturn: "5",
+        contributionAmount: "500",
+        contributionFrequency: "BiWeekly",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]).not.toHaveProperty(
+      "contributionAmount",
+    );
+    expect(evaluation.scenario?.accounts[0]).not.toHaveProperty(
+      "contributionFrequency",
+    );
+  });
+
   it("maps DC percentage bases and retains inactive dollar values", () => {
     const draft = createBlankDraft(NOW);
     setIdentity(draft);
@@ -478,8 +503,10 @@ describe("form draft evaluation", () => {
 
     const valid = evaluateDraft(draft);
     expect(valid.errors).toEqual([]);
-    expect(valid.scenario?.accounts[0]?.contributionAmount).toBe(0);
-    expect(valid.scenario?.accounts[0]?.annualReturn).toBe(0.065);
+    expect(valid.scenario?.accounts[0]).toMatchObject({
+      contributionAmount: 0,
+      annualReturn: 0.065,
+    });
 
     draft.accounts[0]!.startBalance = "";
     const invalid = evaluateDraft(draft);
@@ -782,10 +809,10 @@ describe("form draft evaluation", () => {
 
     const evaluation = evaluateDraft(parsed.draft);
     expect(evaluation.errors).toEqual([]);
-    expect(evaluation.scenario?.accounts[0]?.contributionAmount).toBe(250);
-    expect(evaluation.scenario?.accounts[0]?.contributionFrequency).toBe(
-      "Monthly",
-    );
+    expect(evaluation.scenario?.accounts[0]).toMatchObject({
+      contributionAmount: 250,
+      contributionFrequency: "Monthly",
+    });
     expect(evaluation.scenario?.debts.loans[0]?.paymentMode).toBe("Payment");
     const loan = evaluation.scenario?.debts.loans[0];
     expect(
@@ -830,6 +857,30 @@ describe("form draft evaluation", () => {
       termUnit: "Years",
       paymentAmount: "",
     });
+  });
+
+  it("clears stale contributions on ineligible account types", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "LIRA",
+        name: "Locked pension",
+        startBalance: "1000",
+        annualReturn: "5",
+        contributionAmount: "500",
+        contributionFrequency: "BiWeekly",
+      },
+    ];
+
+    const parsed = parsePlanDraft(JSON.parse(JSON.stringify(draft)));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.draft.accounts[0]).toMatchObject({
+        contributionAmount: "0",
+        contributionFrequency: "Monthly",
+      });
+    }
   });
 
   it("loads a pre-home draft without the new fields", () => {

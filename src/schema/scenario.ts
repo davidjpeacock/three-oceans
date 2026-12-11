@@ -2,6 +2,10 @@ import { liraUnlockCapFor } from "../model/tax-config";
 import { isValidLocalDate, turnedAgeForYear } from "../model/dates";
 import { parseLocalDate } from "../model/parse";
 import {
+  CONTRIBUTION_ACCOUNT_TYPES,
+  type ContributionAccountType,
+} from "../model/contributions";
+import {
   INCOME_UNITS,
   PAYMENT_FREQUENCIES,
   SALARY_FREQUENCIES,
@@ -22,6 +26,16 @@ export const ACCOUNT_TYPES = [
 ] as const;
 
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
+
+/** True when the legal account type accepts regular contributions. */
+export function accountAllowsContributions(
+  type: AccountType | "",
+): type is ContributionAccountType {
+  return (
+    type !== "" &&
+    (CONTRIBUTION_ACCOUNT_TYPES as readonly string[]).includes(type)
+  );
+}
 
 export const CONTRIBUTION_BASES = ["Dollars", "Percent"] as const;
 
@@ -166,14 +180,18 @@ const accountBaseShape = {
   name: z.string().min(1),
   vehicle: z.string().min(1).optional(),
   startBalance: z.number().nonnegative(),
+  annualReturn: z.number().min(-1).max(1),
+};
+
+const contributionShape = {
   contributionAmount: z.number().nonnegative(),
   contributionFrequency: paymentFrequencySchema.default("Monthly"),
-  annualReturn: z.number().min(-1).max(1),
 };
 
 const rrspAccountSchema = z
   .object({
     ...accountBaseShape,
+    ...contributionShape,
     type: z.literal("RRSP"),
     /** The person who contributed; absent means the owner is the contributor. */
     contributor: idSchema.optional(),
@@ -197,6 +215,7 @@ const contributionBasisSchema = z.enum(CONTRIBUTION_BASES);
 const dcAccountSchema = z
   .object({
     ...accountBaseShape,
+    ...contributionShape,
     type: z.literal("DC"),
     employerContributionAmount: z.number().nonnegative(),
     /** Annual earnings that percentage contributions and a percentage cap use. */
@@ -219,6 +238,7 @@ const dcAccountSchema = z
 const tfsaAccountSchema = z
   .object({
     ...accountBaseShape,
+    ...contributionShape,
     type: z.literal("TFSA"),
     retirement: z.boolean().default(true),
   })
@@ -227,6 +247,7 @@ const tfsaAccountSchema = z
 const fhsaAccountSchema = z
   .object({
     ...accountBaseShape,
+    ...contributionShape,
     type: z.literal("FHSA"),
     /** Month the first FHSA was opened; starts the 15-year clock. */
     openedOn: monthSchema.optional(),
@@ -234,7 +255,11 @@ const fhsaAccountSchema = z
   .strict();
 
 const nonRegisteredAccountSchema = z
-  .object({ ...accountBaseShape, type: z.literal("Non-Registered") })
+  .object({
+    ...accountBaseShape,
+    ...contributionShape,
+    type: z.literal("Non-Registered"),
+  })
   .strict();
 
 export const accountSchema = z.discriminatedUnion("type", [

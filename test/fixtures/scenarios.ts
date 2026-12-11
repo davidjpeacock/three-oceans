@@ -1,4 +1,5 @@
 import {
+  accountAllowsContributions,
   accountSchema,
   scenarioSchema,
   type Account,
@@ -141,6 +142,10 @@ export function account(
   if (type === "DC") {
     base["employerContributionAmount"] ??= 0;
     base["conversion"] ??= "LIF";
+  }
+  if (!accountAllowsContributions(type)) {
+    delete base["contributionAmount"];
+    delete base["contributionFrequency"];
   }
   return accountSchema.parse(base);
 }

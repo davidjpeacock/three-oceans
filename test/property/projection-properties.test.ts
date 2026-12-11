@@ -190,7 +190,7 @@ describe("projection property invariants", () => {
     );
   });
 
-  it("stops contributions at each owner's drawdown start", () => {
+  it("stops contributions at the RRSP conversion year or drawdown start", () => {
     const householdCase = fc.record({
       primaryBalance: money,
       partnerBalance: money,
@@ -247,27 +247,33 @@ describe("projection property invariants", () => {
           survivor: { spendingPercent: 0.7, cppSurvivorPercent: 0.6 },
         });
         const projection = buildProjection(inputScenario, TODAY);
-        const startYears = new Map(
+        const stopYears = new Map(
           inputScenario.household.persons.map((person) => {
             const birthDate = parseLocalDate(person.birthDate);
             if (!birthDate) throw new Error("invalid birth date");
             return [
               person.id,
-              firstDrawdownYear(birthDate, person.planStartAge),
+              {
+                drawdownYear: firstDrawdownYear(
+                  birthDate,
+                  person.planStartAge,
+                ),
+                rrspStopYear: birthDate.year + person.rrspConversionAge,
+              },
             ];
           }),
         );
 
         inputScenario.accounts.forEach((entry) => {
-          const firstYear = startYears.get(entry.owner);
-          if (firstYear === undefined) throw new Error("missing owner");
+          const stops = stopYears.get(entry.owner);
+          if (stops === undefined) throw new Error("missing owner");
           if (entry.type === "RRSP") {
             projection.contributionsByAccountYear
               .get(entry.id)
               ?.forEach((amount, year) => {
-                if (year > firstYear && amount > 1e-9) {
+                if (year > stops.rrspStopYear && amount > 1e-9) {
                   throw new Error(
-                    `contribution after drawdown start: ${entry.id} ${year}`,
+                    `contribution after RRSP conversion: ${entry.id} ${year}`,
                   );
                 }
               });
@@ -275,14 +281,16 @@ describe("projection property invariants", () => {
           projection.months.forEach((month) => {
             const year = Number(month.ym.slice(0, 4));
             const monthNumber = Number(month.ym.slice(5, 7));
-            if (
-              year > firstYear ||
-              (year === firstYear && monthNumber > 1)
-            ) {
+            const allowed =
+              entry.type === "RRSP"
+                ? year <= stops.rrspStopYear
+                : year < stops.drawdownYear ||
+                  (year === stops.drawdownYear && monthNumber === 1);
+            if (!allowed) {
               const flow = month.netFlows[entry.id] ?? 0;
               if (Math.abs(flow) > 1e-9) {
                 throw new Error(
-                  `flow after drawdown start: ${entry.id} ${month.ym}`,
+                  `flow after contribution stop: ${entry.id} ${month.ym}`,
                 );
               }
             }

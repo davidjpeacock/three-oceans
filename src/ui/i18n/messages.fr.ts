@@ -1131,9 +1131,9 @@ export const fr: Messages = {
       "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
     accountTypeHints: {
       RRSP: "Régime enregistré d'épargne-retraite. Un plan pour deux personnes peut nommer un cotisant pour l'attribution au conjoint.",
-      RRIF: "Fonds enregistré de revenu de retraite.",
-      LIRA: "Compte de retraite immobilisé.",
-      LIF: "Fonds de revenu viager.",
+      RRIF: "Fonds enregistré de revenu de retraite. Les cotisations régulières ne sont pas modélisées.",
+      LIRA: "Compte de retraite immobilisé. Les cotisations régulières ne sont pas modélisées.",
+      LIF: "Fonds de revenu viager. Les cotisations régulières ne sont pas modélisées.",
       DC: "Régime de retraite à cotisations déterminées. Les cotisations de l'employé et de l'employeur peuvent être en dollars ou en pourcentage du salaire ; un plafond annuel facultatif de l'employeur s'applique. Le solde se convertit à la retraite.",
       TFSA: "Compte d'épargne libre d'impôt.",
       FHSA:

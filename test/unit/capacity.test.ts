@@ -110,6 +110,28 @@ describe("capacity report", () => {
     expect(report?.contributions.currentMonthly).toBe(100);
   });
 
+  it("counts only eligible accounts in the contribution total", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 60_000,
+        accounts: [
+          tfsa(100_000, 100),
+          {
+            id: "a_lira",
+            owner: "person_1",
+            name: "Locked pension",
+            type: "LIRA",
+            startBalance: 200_000,
+            annualReturn: 0.04,
+          },
+        ],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    expect(report?.contributions.currentMonthly).toBe(100);
+  });
+
   it("uses the monthly equivalent of a non-monthly contribution", () => {
     const report = buildCapacityReport(
       baseScenario({

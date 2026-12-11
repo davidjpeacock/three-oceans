@@ -4,10 +4,12 @@ import { entersDrawdown } from "../model/inclusion";
 import { createEmptyScenario } from "./defaults";
 import { migrate, ScenarioMigrationError } from "./migrate";
 import {
+  accountAllowsContributions,
   accountSchema,
   scenarioSchema,
   validateScenario,
   type Account,
+  type AccountType,
   type Scenario,
 } from "./scenario";
 
@@ -42,6 +44,10 @@ function account(overrides: Record<string, unknown>): Account {
   if (base["type"] === "DC") {
     base["employerContributionAmount"] ??= 0;
     base["conversion"] ??= "LIF";
+  }
+  if (!accountAllowsContributions(base["type"] as AccountType)) {
+    delete base["contributionAmount"];
+    delete base["contributionFrequency"];
   }
   return accountSchema.parse(base);
 }
@@ -78,6 +84,43 @@ describe("scenario schema", () => {
     const parsed = account({ type: "TFSA" });
     expect(parsed.type).toBe("TFSA");
     expect(parsed).toHaveProperty("retirement", true);
+  });
+
+  it("accepts regular contributions only on eligible account types", () => {
+    const base = {
+      id: "a_1",
+      owner: "person_1",
+      name: "Account",
+      startBalance: 1000,
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
+      annualReturn: 0.05,
+    };
+    for (const type of [
+      "RRSP",
+      "TFSA",
+      "FHSA",
+      "Non-Registered",
+    ]) {
+      expect(
+        accountSchema.safeParse({ ...base, type }).success,
+        type,
+      ).toBe(true);
+    }
+    expect(
+      accountSchema.safeParse({
+        ...base,
+        type: "DC",
+        employerContributionAmount: 0,
+        conversion: "LIF",
+      }).success,
+    ).toBe(true);
+    for (const type of ["RRIF", "LIRA", "LIF"]) {
+      expect(
+        accountSchema.safeParse({ ...base, type }).success,
+        type,
+      ).toBe(false);
+    }
   });
 
   it("rejects a retirement flag on a registered account", () => {
@@ -765,6 +808,42 @@ describe("migration chain", () => {
 
     const parsed = migrate(raw);
     expect(parsed.debts.loans[0]?.paymentMode).toBe("Payment");
+  });
+
+  it("drops contributions from ineligible account types", () => {
+    const raw = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    raw["accounts"] = [
+      {
+        id: "a_1",
+        owner: "person_1",
+        name: "RRSP",
+        type: "RRSP",
+        startBalance: 1000,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
+        annualReturn: 0.05,
+      },
+      {
+        id: "a_2",
+        owner: "person_1",
+        name: "LIRA",
+        type: "LIRA",
+        startBalance: 1000,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
+        annualReturn: 0.05,
+      },
+    ];
+
+    const parsed = migrate(raw);
+    expect(parsed.accounts[0]).toMatchObject({
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
+    });
+    expect(parsed.accounts[1]).not.toHaveProperty("contributionAmount");
+    expect(parsed.accounts[1]).not.toHaveProperty("contributionFrequency");
   });
 
   it("rejects a term longer than 360 months", () => {
