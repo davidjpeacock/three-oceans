@@ -408,9 +408,25 @@ describe("sample scenarios", () => {
         ?.recycleFreedPayment,
     ).toBe(false);
     expect(payoffOrder(model)).toEqual(["l_visa", "l_car", "l_mortgage"]);
-    expect(model.freedMonthlyPool).toBe(1160);
+    expect(model.freedMonthlyPool).toBe(2000);
     expect(model.rollover.hasAnyRollover).toBe(true);
-    expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(1160);
+    expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(2000);
+
+    const mortgageOn = buildDebtModel(
+      {
+        ...sample.scenario,
+        debts: {
+          ...sample.scenario.debts,
+          loans: sample.scenario.debts.loans.map((loan) =>
+            loan.id === "l_mortgage"
+              ? { ...loan, recycleFreedPayment: true }
+              : loan,
+          ),
+        },
+      },
+      TODAY,
+    );
+    expect(mortgageOn.freedMonthlyPool).toBe(3500);
   });
 
   it("keeps the multi-loan samples sensitive to the payoff strategy", () => {
