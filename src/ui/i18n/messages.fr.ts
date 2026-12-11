@@ -848,12 +848,15 @@ export const fr: Messages = {
       rrspConversionAge: "Âge de conversion du REER",
       liraConversionAge: "Âge de conversion du CRI",
       inflationRate: "Taux d'inflation (%)",
-      desiredIncome: "Revenu après impôt souhaité (annuel)",
+      desiredIncome: "Revenu après impôt souhaité",
+      desiredIncomeUnit: "Unité du revenu",
       horizon: "Durée de projection",
       horizonUnit: "Unité de durée",
-      cppAt65: "RPC/RRQ à 65 ans (annuel)",
+      cppAt65: "RPC/RRQ à 65 ans",
+      cppUnit: "Unité du montant RPC/RRQ",
       cppStartAge: "Âge de début du RPC/RRQ",
-      oasAt65: "SV à 65 ans (annuel)",
+      oasAt65: "SV à 65 ans",
+      oasUnit: "Unité du montant SV",
       oasStartAge: "Âge de début de la SV",
       accountType: "Type de compte",
       accountName: "Nom du compte",
@@ -864,7 +867,8 @@ export const fr: Messages = {
       paymentFrequency: "Fréquence des paiements",
       employeeContribution: "Montant de votre cotisation",
       employerContribution: "Montant de la cotisation de l'employeur",
-      pensionableEarnings: "Salaire annuel",
+      pensionableEarnings: "Rémunération admissible",
+      salaryFrequency: "Fréquence de paie",
       contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
       employerContributionPercent: "Cotisation de l'employeur (%)",
@@ -900,8 +904,9 @@ export const fr: Messages = {
       applyTo: "Appliquer à",
       pensionName: "Nom de la rente",
       pensionStartAge: "Âge de début",
-      annualBenefit: "Prestation annuelle",
-      bridge: "Raccordement jusqu'à 65 ans (annuel)",
+      annualBenefit: "Prestation de retraite",
+      pensionUnit: "Unité du montant de la prestation",
+      bridge: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation à l'IPC (%)",
       account: "Compte",
     },
@@ -965,7 +970,14 @@ export const fr: Messages = {
       employerContributionPercent:
         "Pourcentage du salaire annuel, avant tout plafond annuel de l'employeur.",
       pensionableEarnings:
-        "Rémunération annuelle admissible de ce régime CD. Sert uniquement aux cotisations en pourcentage et au plafond en pourcentage; elle n'entre pas dans l'impôt, la SV ni la cible de retraite.",
+        "Saisi selon la fréquence de paie; le salaire annuel sert uniquement aux cotisations en pourcentage et au plafond en pourcentage.",
+      salaryFrequency:
+        "Fréquence de paie. Le modèle conserve le salaire annuel et affiche l'équivalent par paie.",
+      incomeUnit:
+        "Le modèle conserve la valeur annuelle; changez l'unité pour saisir le montant mensuel ou annuel que vous connaissez.",
+      incomeMonthly:
+        "Le RPC/RRQ et la SV sont payés mensuellement. L'option annuelle est seulement une commodité de saisie.",
+      annualEquivalent: (amount: string) => `= ${amount} par année.`,
       contributionBasis:
         "Les montants en dollars sont saisis par paiement prévu; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
       employerCapBasis:
@@ -1025,6 +1037,8 @@ export const fr: Messages = {
       frequencySemiMonthly: "Deux fois par mois",
       frequencyBiWeekly: "Aux deux semaines",
       frequencyWeekly: "Hebdomadaire",
+      unitMonthly: "Par mois",
+      unitAnnual: "Par année",
       proportional: "Proportionnel — réparti entre les comptes",
       allDebts: "Toutes les dettes",
       years: "Années",
@@ -1127,6 +1141,12 @@ export const fr: Messages = {
     accountPreview: {
       dc: (employee: string, employer: string) =>
         `Cotisations mensuelles : ${employee} employé, ${employer} employeur.`,
+      dcPerPayment: (
+        employee: string,
+        employer: string,
+        payments: number,
+      ) =>
+        `Par paiement sur ${payments} paiements par an : ${employee} employé, ${employer} employeur.`,
       dcCapReached: (month: string) =>
         `Le plafond de l'employeur est atteint en ${month}.`,
       dcCapNotReached:
@@ -1586,9 +1606,12 @@ export const fr: Messages = {
       horizonLength: "Durée de projection",
       horizonUnit: "Unité de durée",
       desiredAfterTaxIncome: "Revenu après impôt souhaité",
+      desiredIncomeUnit: "Unité du revenu",
       cppAt65: "RPC/RRQ à 65 ans",
+      cppUnit: "Unité du montant RPC/RRQ",
       cppStartAge: "Âge de début du RPC/RRQ",
       oasAt65: "SV à 65 ans",
+      oasUnit: "Unité du montant SV",
       oasStartAge: "Âge de début de la SV",
       debtStrategy: "Stratégie de dette",
       monthlyTopUp: "Versement supplémentaire mensuel",
@@ -1605,7 +1628,8 @@ export const fr: Messages = {
       contributionFrequency: "Fréquence des cotisations",
       paymentFrequency: "Fréquence des paiements",
       employerContributionAmount: "Cotisation de l'employeur",
-      pensionableEarnings: "Salaire annuel",
+      pensionableEarnings: "Rémunération admissible",
+      salaryFrequency: "Fréquence de paie",
       contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
       employerContributionPercent: "Cotisation de l'employeur (%)",
@@ -1632,7 +1656,8 @@ export const fr: Messages = {
     pension: {
       name: "Nom de la rente",
       startAge: "Âge de début de la rente",
-      annualBenefit: "Prestation annuelle",
+      annualBenefit: "Prestation de retraite",
+      pensionUnit: "Unité du montant de la prestation",
       bridgeTo65: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation",
       survivorPercent: "Prestation du survivant",

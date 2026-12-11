@@ -549,9 +549,12 @@ export const en = {
       horizonLength: "Projection length",
       horizonUnit: "Length unit",
       desiredAfterTaxIncome: "Desired after-tax income",
+      desiredIncomeUnit: "Income amount unit",
       cppAt65: "CPP/QPP at 65",
+      cppUnit: "CPP/QPP amount unit",
       cppStartAge: "CPP/QPP start age",
       oasAt65: "OAS at 65",
+      oasUnit: "OAS amount unit",
       oasStartAge: "OAS start age",
       debtStrategy: "Debt strategy",
       monthlyTopUp: "Monthly debt top-up",
@@ -568,7 +571,8 @@ export const en = {
       contributionFrequency: "Contribution frequency",
       paymentFrequency: "Payment frequency",
       employerContributionAmount: "Employer contribution",
-      pensionableEarnings: "Annual salary",
+      pensionableEarnings: "Pensionable earnings",
+      salaryFrequency: "Pay frequency",
       contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution",
       employerContributionPercent: "Employer contribution",
@@ -595,7 +599,8 @@ export const en = {
     pension: {
       name: "Pension name",
       startAge: "Pension start age",
-      annualBenefit: "Annual benefit",
+      annualBenefit: "Pension benefit",
+      pensionUnit: "Benefit amount unit",
       bridgeTo65: "Bridge to 65",
       indexingShare: "Indexing share",
       survivorPercent: "Survivor benefit",
@@ -1210,12 +1215,15 @@ export const en = {
       rrspConversionAge: "RRSP conversion age",
       liraConversionAge: "LIRA conversion age",
       inflationRate: "Inflation rate (%)",
-      desiredIncome: "Desired after-tax income (annual)",
+      desiredIncome: "Desired after-tax income",
+      desiredIncomeUnit: "Income amount unit",
       horizon: "Projection length",
       horizonUnit: "Length unit",
-      cppAt65: "CPP/QPP at 65 (annual)",
+      cppAt65: "CPP/QPP at 65",
+      cppUnit: "CPP/QPP amount unit",
       cppStartAge: "CPP/QPP start age",
-      oasAt65: "OAS at 65 (annual)",
+      oasAt65: "OAS at 65",
+      oasUnit: "OAS amount unit",
       oasStartAge: "OAS start age",
       accountType: "Account type",
       accountName: "Account name",
@@ -1226,7 +1234,8 @@ export const en = {
       paymentFrequency: "Payment frequency",
       employeeContribution: "Your contribution amount",
       employerContribution: "Employer contribution amount",
-      pensionableEarnings: "Annual salary",
+      pensionableEarnings: "Pensionable earnings",
+      salaryFrequency: "Pay frequency",
       contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution (%)",
       employerContributionPercent: "Employer contribution (%)",
@@ -1262,8 +1271,9 @@ export const en = {
       applyTo: "Apply to",
       pensionName: "Pension name",
       pensionStartAge: "Start age",
-      annualBenefit: "Annual benefit",
-      bridge: "Bridge to 65 (annual)",
+      annualBenefit: "Pension benefit",
+      pensionUnit: "Benefit amount unit",
+      bridge: "Bridge to 65",
       indexingShare: "Indexing share of CPI (%)",
       account: "Account",
     },
@@ -1327,7 +1337,14 @@ export const en = {
       employerContributionPercent:
         "Percent of annual salary, before any annual employer cap.",
       pensionableEarnings:
-        "Annual pensionable earnings for this DC plan. Used only for percentage contributions and a percentage cap; it does not enter tax, GIS, or the retirement target.",
+        "Entered per pay frequency; the annual salary is used only for percentage contributions and a percentage cap.",
+      salaryFrequency:
+        "How often salary is paid. The model stores the annual salary and shows the per-paycheque equivalent.",
+      incomeUnit:
+        "The model stores the annual value; switch to enter the monthly or annual figure you know.",
+      incomeMonthly:
+        "CPP and OAS are paid monthly. The annual option is only an entry convenience.",
+      annualEquivalent: (amount: string) => `= ${amount} a year.`,
       contributionBasis:
         "Dollar amounts are entered per scheduled payment; percent uses the annual salary entered above for both shares.",
       employerCapBasis:
@@ -1384,6 +1401,8 @@ export const en = {
       frequencySemiMonthly: "Semi-monthly",
       frequencyBiWeekly: "Bi-weekly",
       frequencyWeekly: "Weekly",
+      unitMonthly: "Per month",
+      unitAnnual: "Per year",
       proportional: "Proportional — spread across accounts",
       allDebts: "All debts",
       years: "Years",
@@ -1480,6 +1499,12 @@ export const en = {
     accountPreview: {
       dc: (employee: string, employer: string) =>
         `Monthly contributions: ${employee} employee, ${employer} employer.`,
+      dcPerPayment: (
+        employee: string,
+        employer: string,
+        payments: number,
+      ) =>
+        `Per payment over ${payments} payments a year: ${employee} employee, ${employer} employer.`,
       dcCapReached: (month: string) =>
         `The employer cap is reached in ${month}.`,
       dcCapNotReached: "The employer cap is not reached this year.",
