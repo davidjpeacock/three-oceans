@@ -38,6 +38,8 @@ import {
   convertSalaryFrequencyText,
   incomeAnnualValue,
   loanPaymentMonthly,
+  moneyInputText,
+  percentInputText,
   salaryAnnualValue,
   newAccountDraft,
   newEventDraft,
@@ -777,6 +779,7 @@ export function ScenarioForm({
   ): void {
     const account = draft.accounts[index];
     if (!account) return;
+    clearRoundingNote(`accounts.${index}.contributionBasis`);
     const converted = convertSalaryFrequencyText(
       account.pensionableEarnings,
       account.salaryFrequency,
@@ -815,6 +818,84 @@ export function ScenarioForm({
     updateDebts({
       topUpFrequency: frequency,
       topUpAmount: converted,
+    });
+  }
+
+  function setContributionBasis(
+    index: number,
+    basis: "Dollars" | "Percent",
+  ): void {
+    const account = draft.accounts[index];
+    if (!account || account.contributionBasis === basis) return;
+    const flows = dcContributionPreview(account);
+    const key = `accounts.${index}.contributionBasis`;
+    if (!flows) {
+      clearRoundingNote(key);
+      updateAccount(index, { contributionBasis: basis });
+      return;
+    }
+
+    const annualSalary =
+      salaryAnnualValue(
+        account.pensionableEarnings,
+        account.salaryFrequency,
+      ) ?? 0;
+    const previousMonthly = flows.employeeMonthly + flows.employerMonthly;
+
+    if (basis === "Percent") {
+      if (annualSalary <= 0) {
+        clearRoundingNote(key);
+        updateAccount(index, {
+          contributionBasis: "Percent",
+          employeeContributionPercent: "",
+          employerContributionPercent: "",
+        });
+        return;
+      }
+      const employeeText = percentInputText(
+        (flows.employeeMonthly * 12) / annualSalary,
+      );
+      const employerText = percentInputText(
+        (flows.employerMonthly * 12) / annualSalary,
+      );
+      const currentMonthly =
+        (annualSalary * (Number(employeeText) / 100)) / 12 +
+        (annualSalary * (Number(employerText) / 100)) / 12;
+      setRoundingNote(
+        key,
+        "monthly",
+        previousMonthly,
+        currentMonthly,
+      );
+      updateAccount(index, {
+        contributionBasis: "Percent",
+        employeeContributionPercent: employeeText,
+        employerContributionPercent: employerText,
+      });
+      return;
+    }
+
+    const payments = paymentsPerYear(account.contributionFrequency);
+    const employeeText = moneyInputText(
+      (flows.employeeMonthly * 12) / payments,
+    );
+    const employerText = moneyInputText(
+      (flows.employerMonthly * 12) / payments,
+    );
+    const currentMonthly =
+      (contributionMonthly(
+        employeeText,
+        account.contributionFrequency,
+      ) ?? 0) +
+      (contributionMonthly(
+        employerText,
+        account.contributionFrequency,
+      ) ?? 0);
+    setRoundingNote(key, "monthly", previousMonthly, currentMonthly);
+    updateAccount(index, {
+      contributionBasis: "Dollars",
+      contributionAmount: employeeText,
+      employerContributionAmount: employerText,
     });
   }
 
@@ -2360,17 +2441,20 @@ export function ScenarioForm({
                           value={account.contributionBasis}
                           options={contributionBasisOptions}
                           onChange={(value) =>
-                            updateAccount(index, {
-                              contributionBasis:
-                                value as "Dollars" | "Percent",
-                            })
+                            setContributionBasis(
+                              index,
+                              value as "Dollars" | "Percent",
+                            )
                           }
                           onBlur={() =>
                             markTouched(
                               `accounts.${index}.contributionBasis`,
                             )
                           }
-                          hint={copy.hints.contributionBasis}
+                          hint={roundingHint(
+                            `accounts.${index}.contributionBasis`,
+                            copy.hints.contributionBasis,
+                          )}
                         />
                         {needsSalary ? (
                           <TextField
@@ -2381,6 +2465,9 @@ export function ScenarioForm({
                             onChange={(value) => {
                               clearRoundingNote(
                                 `accounts.${index}.salaryFrequency`,
+                              );
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
                               );
                               updateAccount(index, {
                                 pensionableEarnings: value,
@@ -2441,12 +2528,15 @@ export function ScenarioForm({
                             label={copy.fields.contributionFrequency}
                             value={account.contributionFrequency}
                             options={paymentFrequencyOptions}
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
+                              );
                               updateAccount(index, {
                                 contributionFrequency:
                                   value as PaymentFrequency,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.contributionFrequency`,
@@ -2476,11 +2566,14 @@ export function ScenarioForm({
                             label={copy.fields.employeeContributionPercent}
                             value={account.employeeContributionPercent}
                             inputMode="decimal"
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
+                              );
                               updateAccount(index, {
                                 employeeContributionPercent: value,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.employeeContributionPercent`,
@@ -2497,11 +2590,14 @@ export function ScenarioForm({
                             label={copy.fields.employeeContribution}
                             value={account.contributionAmount}
                             inputMode="decimal"
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
+                              );
                               updateAccount(index, {
                                 contributionAmount: value,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.contributionAmount`,
@@ -2519,11 +2615,14 @@ export function ScenarioForm({
                             label={copy.fields.employerContributionPercent}
                             value={account.employerContributionPercent}
                             inputMode="decimal"
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
+                              );
                               updateAccount(index, {
                                 employerContributionPercent: value,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.employerContributionPercent`,
@@ -2540,11 +2639,14 @@ export function ScenarioForm({
                             label={copy.fields.employerContribution}
                             value={account.employerContributionAmount}
                             inputMode="decimal"
-                            onChange={(value) =>
+                            onChange={(value) => {
+                              clearRoundingNote(
+                                `accounts.${index}.contributionBasis`,
+                              );
                               updateAccount(index, {
                                 employerContributionAmount: value,
-                              })
-                            }
+                              });
+                            }}
                             onBlur={() =>
                               markTouched(
                                 `accounts.${index}.employerContributionAmount`,
