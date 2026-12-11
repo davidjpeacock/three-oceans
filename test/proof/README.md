@@ -44,6 +44,8 @@ rule, not by calling the engine:
   an independent recurrence for zero-floor cases.
 - `reference/drawdown.ts` — single-account first-year reference using the tax
   and LIF references.
+- `retirement-allocation.proof.test.ts` — the share-weighted drawdown blend and
+  the LIF prior-year earnings cap.
 - `reference/capacity.ts` — the annuity-due closed form for a tax-free,
   benefit-free constant income that exhausts the opening balance.
 - `reference/spousal.ts` — the three-year window, FIFO consumption, and cap,
@@ -53,6 +55,10 @@ The home-purchase proof derives the HBP start-year offset, the minimum
 repayment recurrence, and the FHSA deadline identity directly from the
 documented rules and `home-config.ts`; it does not call the engine to obtain an
 expected value.
+
+The retirement-allocation proof applies the documented share-weighted blend to
+the first drawdown year and the LIF prior-year earnings test. The blend is a
+closed-form identity, so no separate reference implementation is needed.
 
 Shared inputs are the tax data in `src/model/tax-config.ts` (the rule itself),
 the scenario types, and the date helpers. The engine entry points are the
@@ -101,6 +107,7 @@ cancellation is not held to an impossible absolute limit.
 | Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
 | Contribution eligibility | Ineligible account types return zero flows; RRSP stop at the owner's conversion year; other drawdown accounts stop at plan start | — (covered by projection proof and specification) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
+| Retirement allocation | Share-weighted drawdown return and LIF prior-year earnings cap | Blend mutant |
 | Household tax and pension split | Per-person returns, split conservation, net identity | Split-conservation mutant |
 | Spousal RRSP attribution | Independent FIFO window/cap reference, exhaustive histories, tax routing, GIS invariance, RRIF carry, survivor directions | Contributor-routing, cap, window, and conversion-reset mutants |
 | Survivor transition | Deceased zeroing, active-account rollover continuity, single-person GIS | Survivor-zeroing and rollover mutants |
@@ -121,7 +128,7 @@ cancellation is not held to an impossible absolute limit.
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains forty-seven controls. Each control runs the same
+`mutation-controls.test.ts` contains forty-eight controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records
