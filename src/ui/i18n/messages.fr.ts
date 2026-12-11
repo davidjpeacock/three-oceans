@@ -55,7 +55,7 @@ export const fr: Messages = {
     "visa-car-mortgage": {
       name: "Carte de crédit, prêt auto et hypothèque",
       description:
-        "Une carte à taux élevé, un prêt auto et une hypothèque. Avalanche rembourse la carte et le prêt auto en premier, et le paiement de l'hypothèque est libéré au lieu d'être réinvesti.",
+        "Une carte à taux élevé, un prêt auto et une hypothèque. Avalanche rembourse la carte et le prêt auto en premier ; basculez l'hypothèque pour voir le paiement libéré changer le solde de retraite.",
     },
     "already-retired": {
       name: "Déjà à la retraite",
