@@ -20,7 +20,3 @@ export function resolveLocale(
   }
   return DEFAULT_LOCALE;
 }
-
-export function htmlLanguage(locale: Locale): string {
-  return locale;
-}

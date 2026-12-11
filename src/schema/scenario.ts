@@ -496,7 +496,6 @@ export const scenarioSchema = z
   .strict();
 
 export type Scenario = z.infer<typeof scenarioSchema>;
-export type ScenarioInput = z.input<typeof scenarioSchema>;
 
 export type ValidationProblemCode =
   | "duplicateId"

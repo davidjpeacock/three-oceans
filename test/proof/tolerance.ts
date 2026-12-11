@@ -42,23 +42,3 @@ export function assertProofClose(
     );
   }
 }
-
-export function assertAtLeast(
-  actual: number,
-  minimum: number,
-  label: string,
-): void {
-  if (!Number.isFinite(actual) || actual < minimum - PROOF_TOLERANCE.identity) {
-    throw new Error(`${label}: expected at least ${minimum}, got ${actual}`);
-  }
-}
-
-export function assertAtMost(
-  actual: number,
-  maximum: number,
-  label: string,
-): void {
-  if (!Number.isFinite(actual) || actual > maximum + PROOF_TOLERANCE.identity) {
-    throw new Error(`${label}: expected at most ${maximum}, got ${actual}`);
-  }
-}

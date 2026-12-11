@@ -1726,5 +1726,3 @@ export function sampleById(
 }
 
 export const SAMPLE_SCENARIO = SAMPLE_SCENARIOS[0]!.scenario;
-export const SAMPLE_SCENARIO_NAME = SAMPLE_SCENARIOS[0]!.name;
-export const SAMPLE_SCENARIO_DESCRIPTION = SAMPLE_SCENARIOS[0]!.description;
