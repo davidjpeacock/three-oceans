@@ -1224,8 +1224,8 @@ export const en = {
       contributionAmount: "Contribution amount",
       contributionFrequency: "Contribution frequency",
       paymentFrequency: "Payment frequency",
-      employeeContribution: "Your monthly contribution",
-      employerContribution: "Employer monthly contribution",
+      employeeContribution: "Your contribution amount",
+      employerContribution: "Employer contribution amount",
       pensionableEarnings: "Annual salary",
       contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution (%)",
@@ -1317,19 +1317,19 @@ export const en = {
       contributor:
         "Same as owner for a personal RRSP. A different contributor marks a spousal RRSP: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Split mixed own and spousal contributions into two accounts.",
       contributionAmount:
-        "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
+        "Entered per scheduled payment; the model adds the monthly equivalent until retirement.",
       employeeContribution:
-        "Your own contribution, added monthly until retirement.",
+        "Your own contribution amount, entered per scheduled payment.",
       employeeContributionPercent:
         "Percent of annual salary, spread evenly over twelve months.",
       employerContribution:
-        "Paid by the employer. Included in the balance and portfolio cash flow; the extra-contribution solver leaves it fixed.",
+        "Paid by the employer at the same cadence as the employee amount. Included in the balance and portfolio cash flow; the extra-contribution solver leaves it fixed.",
       employerContributionPercent:
         "Percent of annual salary, before any annual employer cap.",
       pensionableEarnings:
         "Annual pensionable earnings for this DC plan. Used only for percentage contributions and a percentage cap; it does not enter tax, GIS, or the retirement target.",
       contributionBasis:
-        "Dollars fixes both the employee and employer monthly amounts; percent uses the annual salary entered above for both shares.",
+        "Dollar amounts are entered per scheduled payment; percent uses the annual salary entered above for both shares.",
       employerCapBasis:
         "Choose whether the cap is an annual dollar limit or a percentage of annual salary.",
       employerAnnualCap:
@@ -1343,6 +1343,11 @@ export const en = {
       monthlyTopUp: "Extra payment added to the debt pool.",
       paymentFrequency: (monthlyEquivalent: string, payments: number) =>
         `${payments} payments a year; ${monthlyEquivalent} a month.`,
+      contributionFrequency: (
+        monthlyEquivalent: string,
+        payments: number,
+      ) =>
+        `${payments} contributions a year; ${monthlyEquivalent} a month.`,
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",

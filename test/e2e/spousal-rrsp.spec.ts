@@ -26,7 +26,7 @@ test("builds a spousal RRSP, routes tax to the contributor, and round-trips it",
   await page.getByLabel("Account type").selectOption("RRSP");
   await page.getByLabel("Account name").fill("Spousal RRSP");
   await page.getByLabel("Starting balance").fill("500000");
-  await page.getByLabel("Monthly contribution").fill("500");
+  await page.getByLabel("Contribution amount").fill("500");
   await page.getByLabel("Annual return (%)").fill("4");
   await expect(page.getByLabel("Contributor")).toHaveValue("");
   await page

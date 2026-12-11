@@ -911,6 +911,20 @@ export function loanPaymentMonthly(
 }
 
 /**
+ * Derived monthly equivalent for a contribution amount. Invalid in-progress
+ * input is treated as no preview.
+ */
+export function contributionMonthly(
+  raw: string,
+  frequency: PaymentFrequency,
+): number | null {
+  const amount = parseAmount(raw);
+  return amount === null
+    ? null
+    : monthlyPaymentEquivalent(amount, frequency);
+}
+
+/**
  * Derived DC flows for the form preview. Invalid in-progress input is treated
  * as zero here; nothing is stored or validated. Only the fields the flow
  * helper reads are populated, so unrelated missing identity fields do not

@@ -7,6 +7,11 @@ import {
 } from "../../src/model/projection";
 import type { Account } from "../../src/schema/scenario";
 import {
+  PAYMENT_FREQUENCIES,
+  monthlyPaymentEquivalent,
+  type PaymentFrequency,
+} from "../../src/model/payments";
+import {
   compoundBalance,
   referenceProjectionSeries,
 } from "./reference/projection";
@@ -31,6 +36,7 @@ function oneAccountProjection(
   annualReturn: number,
   months: number,
   events: ReturnType<typeof event>[] = [],
+  contributionFrequency: PaymentFrequency = "Monthly",
 ) {
   return buildProjection(
     baseScenario({
@@ -40,6 +46,7 @@ function oneAccountProjection(
         account("a_1", "RRSP", {
           startBalance,
           contributionAmount,
+          contributionFrequency,
           annualReturn,
         }),
       ],
@@ -97,6 +104,27 @@ describe("projection proof: closed forms", () => {
             }
           }
         }
+      }
+    }
+  });
+
+  it("matches the monthly equivalent for non-monthly contributions", () => {
+    for (const frequency of PAYMENT_FREQUENCIES) {
+      const monthly = monthlyPaymentEquivalent(500, frequency);
+      const projection = oneAccountProjection(
+        0,
+        500,
+        0.06,
+        24,
+        [],
+        frequency,
+      );
+      for (let month = 1; month <= 24; month += 1) {
+        assertProofClose(
+          projection.months[month - 1]?.balances.a_1 ?? 0,
+          compoundBalance(0, monthly, 0.06, month),
+          `cadence balance ${frequency}/${month}`,
+        );
       }
     }
   });

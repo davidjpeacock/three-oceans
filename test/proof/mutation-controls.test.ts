@@ -367,6 +367,33 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "projection-contribution-frequency",
+    rule: "per-payment contribution cadence conversion",
+    check: (mutate) => {
+      const projection = buildProjection(
+        baseScenario({
+          horizon: { length: 12, unit: "Months" },
+          accounts: [
+            account("a_1", "TFSA", {
+              retirement: false,
+              startBalance: 0,
+              annualReturn: 0,
+              contributionAmount: 500,
+              contributionFrequency: "BiWeekly",
+            }),
+          ],
+        }),
+        TODAY,
+      );
+      const actual = projection.months[11]?.balances["a_1"] ?? 0;
+      assertProofClose(
+        actual,
+        mutate ? 6_000 : 13_000,
+        "contribution frequency",
+      );
+    },
+  },
+  {
     id: "debt-ordering",
     rule: "Snowball ordering",
     check: (mutate) => {

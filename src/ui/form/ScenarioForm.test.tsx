@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { useMemo, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_SCENARIO } from "../../schema/samples";
+import { SAMPLE_SCENARIO, SAMPLE_SCENARIOS } from "../../schema/samples";
 import { renderWithI18n } from "../i18n/test-support";
 import { ScenarioForm } from "./ScenarioForm";
 import {
@@ -180,9 +180,9 @@ describe("ScenarioForm", () => {
     ];
     renderWithI18n(<Harness initial={draft} />);
 
-    expect(screen.getByLabelText("Your monthly contribution")).toBeInTheDocument();
+    expect(screen.getByLabelText("Your contribution amount")).toBeInTheDocument();
     expect(
-      screen.getByLabelText("Employer monthly contribution"),
+      screen.getByLabelText("Employer contribution amount"),
     ).toHaveValue("0");
     const conversion = screen.getByLabelText("At retirement, convert to");
     expect(conversion).toHaveValue("LIF");
@@ -210,7 +210,7 @@ describe("ScenarioForm", () => {
     renderWithI18n(<Harness initial={draft} />);
 
     expect(screen.queryByLabelText("Annual salary")).toBeNull();
-    expect(screen.getByLabelText("Your monthly contribution")).toBeInTheDocument();
+    expect(screen.getByLabelText("Your contribution amount")).toBeInTheDocument();
     expect(screen.queryByLabelText("Your contribution (%)")).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Contribution basis"), {
@@ -218,7 +218,7 @@ describe("ScenarioForm", () => {
     });
     expect(screen.getByLabelText("Annual salary")).toHaveValue("112000");
     expect(screen.getByLabelText("Your contribution (%)")).toHaveValue("7.5");
-    expect(screen.queryByLabelText("Your monthly contribution")).toBeNull();
+    expect(screen.queryByLabelText("Your contribution amount")).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Employer cap basis"), {
       target: { value: "Percent" },
@@ -632,6 +632,68 @@ describe("ScenarioForm", () => {
     expect(select).toHaveValue("Weekly");
     expect(select).toHaveAccessibleDescription(/52 payments a year/i);
     expect(select).toHaveAccessibleDescription(/\$4,333 a month/i);
+  });
+
+  it("shows the contribution frequency and monthly equivalent", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    const account = draft.accounts[0];
+    if (!account) throw new Error("missing account");
+    account.contributionAmount = "500";
+    account.contributionFrequency = "BiWeekly";
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    const select = screen.getAllByLabelText("Contribution frequency")[0];
+    if (!select) throw new Error("missing contribution frequency");
+    expect(select).toHaveValue("BiWeekly");
+    expect(select).toHaveAccessibleDescription(/\$1,083 a month/i);
+    expect(select).toHaveAccessibleDescription(/26 contributions a year/i);
+    expect(
+      screen.getAllByLabelText("Contribution amount")[0],
+    ).toHaveValue("500");
+  });
+
+  it("uses one contribution frequency for both DC dollar shares", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "workplace-dc-pension",
+    );
+    if (!sample) throw new Error("missing workplace DC sample");
+    const draft = draftFromScenario(sample.scenario);
+    const dc = draft.accounts.find((account) => account.type === "DC");
+    if (!dc) throw new Error("missing DC account");
+    dc.contributionBasis = "Dollars";
+    dc.contributionAmount = "500";
+    dc.employerContributionAmount = "250";
+    dc.contributionFrequency = "BiWeekly";
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    const article = screen
+      .getByText("Workplace DC pension")
+      .closest("article");
+    if (!article) throw new Error("missing DC article");
+    const select = within(article).getByLabelText("Contribution frequency");
+    expect(select).toHaveValue("BiWeekly");
+    expect(select).toHaveAccessibleDescription(/\$1,625 a month/i);
+    expect(select).toHaveAccessibleDescription(/26 contributions a year/i);
+  });
+
+  it("hides the contribution frequency for DC percentage contributions", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "workplace-dc-pension",
+    );
+    if (!sample) throw new Error("missing workplace DC sample");
+    const draft = draftFromScenario(sample.scenario);
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    const article = screen
+      .getByText("Workplace DC pension")
+      .closest("article");
+    if (!article) throw new Error("missing DC article");
+    expect(
+      within(article).queryByLabelText("Contribution frequency"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows survivor settings only when a partner exists", () => {

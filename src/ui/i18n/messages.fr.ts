@@ -862,8 +862,8 @@ export const fr: Messages = {
       contributionAmount: "Montant de la cotisation",
       contributionFrequency: "Fréquence des cotisations",
       paymentFrequency: "Fréquence des paiements",
-      employeeContribution: "Votre cotisation mensuelle",
-      employerContribution: "Cotisation mensuelle de l'employeur",
+      employeeContribution: "Montant de votre cotisation",
+      employerContribution: "Montant de la cotisation de l'employeur",
       pensionableEarnings: "Salaire annuel",
       contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
@@ -955,19 +955,19 @@ export const fr: Messages = {
       contributor:
         "Même que le titulaire pour un REER personnel. Un cotisant différent indique un REER de conjoint : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Séparez les cotisations personnelles et de conjoint en deux comptes.",
       contributionAmount:
-        "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
+        "Saisi par paiement prévu; le modèle ajoute l'équivalent mensuel jusqu'à la retraite.",
       employeeContribution:
-        "Votre propre cotisation, ajoutée chaque mois jusqu'à la retraite.",
+        "Votre propre montant de cotisation, saisi par paiement prévu.",
       employeeContributionPercent:
         "Pourcentage du salaire annuel, réparti également sur douze mois.",
       employerContribution:
-        "Payée par l'employeur. Incluse dans le solde et les flux de trésorerie du portefeuille; le solveur de cotisation supplémentaire la laisse fixe.",
+        "Payée par l'employeur à la même fréquence que le montant de l'employé. Incluse dans le solde et les flux de trésorerie du portefeuille; le solveur de cotisation supplémentaire la laisse fixe.",
       employerContributionPercent:
         "Pourcentage du salaire annuel, avant tout plafond annuel de l'employeur.",
       pensionableEarnings:
         "Rémunération annuelle admissible de ce régime CD. Sert uniquement aux cotisations en pourcentage et au plafond en pourcentage; elle n'entre pas dans l'impôt, la SV ni la cible de retraite.",
       contributionBasis:
-        "Dollars fixe les montants mensuels de l'employé et de l'employeur; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
+        "Les montants en dollars sont saisis par paiement prévu; pourcentage utilise le salaire annuel saisi ci-dessus pour les deux parts.",
       employerCapBasis:
         "Choisissez si le plafond est un montant annuel en dollars ou un pourcentage du salaire annuel.",
       employerAnnualCap:
@@ -981,6 +981,11 @@ export const fr: Messages = {
       monthlyTopUp: "Paiement supplémentaire ajouté au bassin de remboursement.",
       paymentFrequency: (monthlyEquivalent: string, payments: number) =>
         `${payments} paiements par an ; ${monthlyEquivalent} par mois.`,
+      contributionFrequency: (
+        monthlyEquivalent: string,
+        payments: number,
+      ) =>
+        `${payments} cotisations par an ; ${monthlyEquivalent} par mois.`,
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
