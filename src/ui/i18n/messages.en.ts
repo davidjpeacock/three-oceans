@@ -1035,11 +1035,13 @@ export const en = {
     retirementAllocation: {
       title: "Retirement allocation",
       line: (
+        name: string,
         year: string,
         moved: string,
         remaining: string,
         blended: string,
-      ) => `From ${year}: ${moved} / ${remaining}; blended ${blended}.`,
+      ) =>
+        `${name} · From ${year}: ${moved} / ${remaining}; blended ${blended}.`,
       atReturn: (share: string, annualReturn: string) =>
         `${share} at ${annualReturn}`,
     },

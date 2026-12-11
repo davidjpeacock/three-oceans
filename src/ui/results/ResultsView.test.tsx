@@ -140,7 +140,7 @@ describe("ResultsView", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "From 2031: 40% Bond / 60% VEQT; blended 5.1%.",
+        "Personal RRSP · From 2031: 40% Bond / 60% VEQT; blended 5.1%.",
       ),
     ).toBeInTheDocument();
   });
