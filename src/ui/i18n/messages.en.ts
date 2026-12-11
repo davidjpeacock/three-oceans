@@ -541,8 +541,8 @@ export const en = {
       liraConversionAge: "LIRA conversion age",
       liraUnlockPercent: "LIRA unlock percentage",
       inflationRate: "Inflation rate",
-      horizonLength: "Horizon length",
-      horizonUnit: "Horizon unit",
+      horizonLength: "Projection length",
+      horizonUnit: "Length unit",
       desiredAfterTaxIncome: "Desired after-tax income",
       cppAt65: "CPP/QPP at 65",
       cppStartAge: "CPP/QPP start age",
@@ -1123,7 +1123,7 @@ export const en = {
       assumptions: {
         title: "Assumptions",
         description:
-          "Inflation, the pre-retirement horizon, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars.",
+          "Inflation, the projection length, and the after-tax income target. Benefit amounts are annual and expressed in today's dollars.",
         summary: (inflation: string, target: string) =>
           `${inflation}% inflation · target ${target}`,
       },
@@ -1198,8 +1198,8 @@ export const en = {
       liraConversionAge: "LIRA conversion age",
       inflationRate: "Inflation rate (%)",
       desiredIncome: "Desired after-tax income (annual)",
-      horizon: "Pre-retirement horizon",
-      horizonUnit: "Horizon unit",
+      horizon: "Projection length",
+      horizonUnit: "Length unit",
       cppAt65: "CPP/QPP at 65 (annual)",
       cppStartAge: "CPP/QPP start age",
       oasAt65: "OAS at 65 (annual)",
@@ -1294,7 +1294,9 @@ export const en = {
       desiredIncome:
         "Today's dollars. Use 0 for no target; results show what the plan can sustain.",
       horizon:
-        "Used for projection-only plans; a drawdown plan runs to the drawdown start.",
+        "Sets the accumulation window for a projection-only plan. Dated contributions and withdrawals outside it are not applied.",
+      horizonNotUsed:
+        "Not used for this plan. A drawdown plan runs from today to the drawdown start; the value is kept for a projection-only plan.",
       vehicle:
         "For display and debt-rollover matching; no tax meaning.",
       contributor:

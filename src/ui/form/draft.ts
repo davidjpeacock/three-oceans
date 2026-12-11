@@ -24,6 +24,7 @@ import {
   type DcContributionFlows,
 } from "../../model/dc-contributions";
 import { householdProvince } from "../../model/household";
+import { entersDrawdown } from "../../model/inclusion";
 import { en, type Messages } from "../i18n/messages";
 
 export type AccountDraft = {
@@ -1534,6 +1535,24 @@ export function newHomePurchaseDraft(
     annualAmount: "",
     repaymentAccount: "",
   };
+}
+
+/**
+ * Drawdown membership for the form. Reuses the engine rule so the projection
+ * length is only hidden when the projection itself will ignore it.
+ */
+export function draftHasDrawdown(draft: PlanDraft): boolean {
+  return (
+    draft.pensions.length > 0 ||
+    draft.accounts.some(
+      (account) =>
+        account.type !== "" &&
+        entersDrawdown({
+          type: account.type,
+          retirement: account.retirement,
+        }),
+    )
+  );
 }
 
 export function partnerAssetCounts(draft: PlanDraft): {

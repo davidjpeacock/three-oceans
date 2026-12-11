@@ -105,15 +105,15 @@ timezone.
   (`monthlyContribution`, or `employeeContributionPercent` for a percentage
   plan) and leaves the employer share and the cap fixed; only the employee share
   is treated as the user's own saving.
-- **Horizon:** the projection runs for the configured horizon but auto-extends to
-  January of the drawdown start year. For a drawdown plan the horizon cannot
-  shorten or lengthen the accumulation timeline; it controls only a
+- **Projection length (horizon):** the projection runs for the configured length
+  but auto-extends to January of the drawdown start year. For a drawdown plan it
+  cannot shorten or lengthen the accumulation timeline; it controls only a
   projection-only plan with no drawdown accounts or DB pensions.
 - **Retired plans:** once the person's age on `today` reaches `planStartAge`, a
   plan with a drawdown starts on January 1 of the next calendar year. The
   projection has no months and `openingBalances` are each account's
   `startBalance`. A retired plan with no drawdown accounts or DB pensions keeps
-  the projection-only timeline and uses the horizon.
+  the projection-only timeline and uses the projection length.
 - **Opening balances:** `openingBalances` comes from the drawdown January when a
   future drawdown is in range, today's start balance for a retired drawdown
   plan, and the last projected month for a projection-only plan.

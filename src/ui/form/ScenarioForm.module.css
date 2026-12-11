@@ -232,6 +232,20 @@
   color: var(--muted);
 }
 
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.noteLabel {
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
 .error {
   color: var(--danger);
   font-weight: 600;
