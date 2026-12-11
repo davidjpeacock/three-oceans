@@ -26,7 +26,6 @@ function simulate(
   loans: Loan[],
   options: {
     topUp?: number;
-    recycle?: boolean;
     strategy?: "Avalanche" | "Snowball";
   } = {},
 ) {
@@ -36,7 +35,6 @@ function simulate(
     options.topUp ?? 0,
     [],
     TODAY,
-    options.recycle ?? true,
   );
 }
 
@@ -44,7 +42,6 @@ function scenario(
   loans: Loan[],
   options: {
     topUp?: number;
-    recycle?: boolean;
     rollover?: boolean;
     accounts?: Account[];
   } = {},
@@ -62,7 +59,6 @@ function scenario(
       ...base.debts,
       loans,
       monthlyTopUp: options.topUp ?? 0,
-      recycleFreedPayments: options.recycle ?? true,
       rollover: {
         enabled: options.rollover ?? false,
         account: "Proportional",
@@ -98,14 +94,19 @@ describe("debt recycling specification", () => {
     expect(result.finalBudget).toBe(200);
   });
 
-  it("steps the budget down when recycling is off", () => {
-    const result = simulate(
-      [
-        loan("l_a", { balance: 100, minPayment: 100 }),
-        loan("l_b", { balance: 500, minPayment: 100 }),
-      ],
-      { recycle: false },
-    );
+  it("steps the budget down when every loan is exempt", () => {
+    const result = simulate([
+      loan("l_a", {
+        balance: 100,
+        minPayment: 100,
+        recycleFreedPayment: false,
+      }),
+      loan("l_b", {
+        balance: 500,
+        minPayment: 100,
+        recycleFreedPayment: false,
+      }),
+    ]);
 
     expect(result.rows.map((row) => row.budget)).toEqual([
       200, 100, 100, 100, 100,
@@ -135,17 +136,14 @@ describe("debt recycling specification", () => {
   });
 
   it("cascades the payoff-month overage before the exemption applies", () => {
-    const result = simulate(
-      [
-        loan("l_a", {
-          balance: 50,
-          minPayment: 100,
-          recycleFreedPayment: false,
-        }),
-        loan("l_b", { balance: 500, minPayment: 100 }),
-      ],
-      { recycle: true },
-    );
+    const result = simulate([
+      loan("l_a", {
+        balance: 50,
+        minPayment: 100,
+        recycleFreedPayment: false,
+      }),
+      loan("l_b", { balance: 500, minPayment: 100 }),
+    ]);
 
     const first = result.rows[0];
     const second = result.rows[1];
@@ -178,13 +176,21 @@ describe("debt recycling specification", () => {
     ).toBe(3000);
   });
 
-  it("still applies the top-up to the active loan when recycling is off", () => {
+  it("still applies the top-up to the active loan when every loan is exempt", () => {
     const result = simulate(
       [
-        loan("l_a", { balance: 1000, minPayment: 100 }),
-        loan("l_b", { balance: 2000, minPayment: 100 }),
+        loan("l_a", {
+          balance: 1000,
+          minPayment: 100,
+          recycleFreedPayment: false,
+        }),
+        loan("l_b", {
+          balance: 2000,
+          minPayment: 100,
+          recycleFreedPayment: false,
+        }),
       ],
-      { topUp: 300, recycle: false },
+      { topUp: 300 },
     );
 
     expect(result.rows.map((row) => row.budget)).toEqual([
@@ -194,16 +200,17 @@ describe("debt recycling specification", () => {
     expect(result.finalBudget).toBe(300);
   });
 
-  it("follows the recycling setting in the baseline comparison", () => {
+  it("follows the per-loan settings in the baseline comparison", () => {
     const loans = [
       loan("l_a", { balance: 1000, minPayment: 100 }),
       loan("l_b", { balance: 2000, minPayment: 100 }),
     ];
+    const exempt = loans.map((entry) => ({
+      ...entry,
+      recycleFreedPayment: false,
+    }));
     const on = buildDebtModel(scenario(loans, { topUp: 300 }), TODAY);
-    const off = buildDebtModel(
-      scenario(loans, { topUp: 300, recycle: false }),
-      TODAY,
-    );
+    const off = buildDebtModel(scenario(exempt, { topUp: 300 }), TODAY);
 
     expect(on.baselineSim.monthsToPayoff).toBe(15);
     expect(on.monthsSaved).toBe(9);
@@ -220,10 +227,18 @@ describe("debt recycling specification", () => {
     const model = buildDebtModel(
       scenario(
         [
-          loan("l_a", { balance: 100, minPayment: 100 }),
-          loan("l_b", { balance: 100, minPayment: 100 }),
+          loan("l_a", {
+            balance: 100,
+            minPayment: 100,
+            recycleFreedPayment: false,
+          }),
+          loan("l_b", {
+            balance: 100,
+            minPayment: 100,
+            recycleFreedPayment: false,
+          }),
         ],
-        { topUp: 50, recycle: false, rollover: true, accounts: [tfsa()] },
+        { topUp: 50, rollover: true, accounts: [tfsa()] },
       ),
       TODAY,
     );
@@ -233,14 +248,22 @@ describe("debt recycling specification", () => {
     expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(50);
   });
 
-  it("has no rollover pool when recycling and the top-up are both off", () => {
+  it("has no rollover pool when every loan is exempt and the top-up is zero", () => {
     const model = buildDebtModel(
       scenario(
         [
-          loan("l_a", { balance: 100, minPayment: 100 }),
-          loan("l_b", { balance: 100, minPayment: 100 }),
+          loan("l_a", {
+            balance: 100,
+            minPayment: 100,
+            recycleFreedPayment: false,
+          }),
+          loan("l_b", {
+            balance: 100,
+            minPayment: 100,
+            recycleFreedPayment: false,
+          }),
         ],
-        { recycle: false, rollover: true, accounts: [tfsa()] },
+        { rollover: true, accounts: [tfsa()] },
       ),
       TODAY,
     );
@@ -255,8 +278,11 @@ describe("debt recycling specification", () => {
       loan("l_a", { balance: 100, minPayment: 50 }),
       loan("l_b", { balance: 100_000, minPayment: 100, rate: 0.24 }),
     ];
-    const recyclingOn = scenario(loans, { topUp: 50, recycle: true });
-    const recyclingOff = scenario(loans, { topUp: 50, recycle: false });
+    const exempt = loans.map((entry, index) =>
+      index === 0 ? { ...entry, recycleFreedPayment: false } : entry,
+    );
+    const recyclingOn = scenario(loans, { topUp: 50 });
+    const recyclingOff = scenario(exempt, { topUp: 50 });
 
     const on = annualDebtPayments(recyclingOn, TODAY, 2060);
     const off = annualDebtPayments(recyclingOff, TODAY, 2060);

@@ -442,40 +442,59 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the recycling switches for a plan with more than one loan", () => {
+  it("keeps per-loan recycling editable and reports a mixed master", () => {
     renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
 
-    const global = screen.getByLabelText(
-      "Keep each paid-off payment in the debt budget",
+    const master = screen.getByLabelText(
+      "Keep the same monthly payment as loans are paid off",
     );
-    expect(global).toBeChecked();
-    expect(global).toHaveAccessibleDescription(
-      /accelerates the next loan/i,
+    expect(master).toBeChecked();
+    expect(master).toHaveAccessibleDescription(
+      /paid-off payments go to the remaining loans/i,
     );
-    expect(
-      screen.getAllByLabelText("Keep this payment when the loan is paid off"),
-    ).toHaveLength(2);
+    const loanBoxes = screen.getAllByLabelText(
+      "Apply this payment to the remaining loans",
+    );
+    expect(loanBoxes).toHaveLength(2);
 
-    fireEvent.click(global);
-    expect(global).not.toBeChecked();
-    expect(
-      screen.queryByLabelText("Keep this payment when the loan is paid off"),
-    ).not.toBeInTheDocument();
+    fireEvent.click(loanBoxes[0]!);
+    expect(loanBoxes[0]).not.toBeChecked();
+    expect(master).toBePartiallyChecked();
+
+    fireEvent.click(master);
+    expect(master).toBeChecked();
+    for (const box of screen.getAllByLabelText(
+      "Apply this payment to the remaining loans",
+    )) {
+      expect(box).toBeChecked();
+    }
+
+    fireEvent.click(master);
+    expect(master).not.toBeChecked();
+    for (const box of screen.getAllByLabelText(
+      "Apply this payment to the remaining loans",
+    )) {
+      expect(box).not.toBeChecked();
+    }
   });
 
-  it("keeps the global recycling switch with one loan but hides the exemption", () => {
+  it("keeps the master with one loan but hides the per-loan control", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
     draft.debts.loans = draft.debts.loans.slice(0, 1);
     draft.debts.lumpSums = [];
 
     renderWithI18n(<Harness initial={draft} />);
 
+    const master = screen.getByLabelText(
+      "Keep the same monthly payment as loans are paid off",
+    );
+    expect(master).toBeChecked();
     expect(
-      screen.getByLabelText("Keep each paid-off payment in the debt budget"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("Keep this payment when the loan is paid off"),
+      screen.queryByLabelText("Apply this payment to the remaining loans"),
     ).not.toBeInTheDocument();
+
+    fireEvent.click(master);
+    expect(master).not.toBeChecked();
   });
 
   it("shows survivor settings only when a partner exists", () => {

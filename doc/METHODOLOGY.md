@@ -20,11 +20,10 @@ timezone.
 - **Order:** Avalanche sorts by APR descending; Snowball sorts by starting
   balance ascending.
 - **Monthly budget:** starts at `total minimums + monthly top-up`. A loan that
-  settles keeps its nominal minimum in the budget only when recycling applies:
-  the debt-level `recycleFreedPayments` switch and that loan's
-  `recycleFreedPayment` must both be true. An exempt loan's minimum leaves the
-  budget from the following month, so the budget steps down and never increases.
-  The payoff month's overage still cascades, because that money is already paid.
+  settles keeps its nominal minimum in the budget only when that loan's
+  `recycleFreedPayment` is true. An exempt loan's minimum leaves the budget
+  from the following month, so the budget steps down and never increases. The
+  payoff month's overage still cascades, because that money is already paid.
   With recycling on for every loan the budget is constant and the arithmetic is
   unchanged from a fixed-budget simulation.
 - **Lump sums:** targeted sums apply to the named loan first, with excess
@@ -46,10 +45,10 @@ timezone.
   - An account/vehicle target routes 100% to matching accounts, weighted by
     starting balance. An explicit target that matches no account allocates
     nothing and is a validation warning; it never silently becomes proportional.
-- **Baseline:** the minimums-only comparison runs the same strategy, recycling
-  switches, and per-loan flags with a zero top-up and no lump sums. With
-  recycling on it keeps the fixed minimums budget, as before. With recycling off
-  it is a true minimums-only schedule, so `interestSaved` and `monthsSaved`
+- **Baseline:** the minimums-only comparison runs the same strategy and
+  per-loan recycling flags with a zero top-up and no lump sums. With recycling
+  on it keeps the fixed minimums budget, as before. With recycling off for every
+  loan it is a true minimums-only schedule, so `interestSaved` and `monthsSaved`
   compare the top-up against the same step-down behaviour.
 - Zero-balance loans are ignored before the simulation. This avoids a
   zero-balance cascade and keeps the simulation finite.
