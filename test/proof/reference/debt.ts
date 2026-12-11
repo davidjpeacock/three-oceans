@@ -10,8 +10,11 @@ export type ReferenceLoan = {
   readonly id: string;
   readonly name: string;
   readonly balance: number;
-  readonly paymentAmount: number;
+  readonly paymentMode?: "Payment" | "Term";
+  readonly paymentAmount?: number;
   readonly paymentFrequency: ReferencePaymentFrequency;
+  readonly amortizationTerm?: number;
+  readonly termUnit?: "Years" | "Months";
   readonly rate: number;
   readonly recycleFreedPayment: boolean;
 };
@@ -25,8 +28,28 @@ const REFERENCE_PAYMENTS_PER_YEAR: Readonly<
   Weekly: 52,
 };
 
+/** The scheduled per-payment amount for either loan input mode. */
+export function referenceLoanPayment(loan: ReferenceLoan): number {
+  if ((loan.paymentMode ?? "Payment") === "Payment") {
+    return loan.paymentAmount ?? 0;
+  }
+  const term = loan.amortizationTerm ?? 0;
+  const months = (loan.termUnit ?? "Years") === "Years" ? term * 12 : term;
+  if (months <= 0 || loan.balance <= 0) return 0;
+  const monthlyRate = loan.rate / 12;
+  const monthlyPayment =
+    monthlyRate === 0
+      ? loan.balance / months
+      : (loan.balance * monthlyRate) /
+        (1 - Math.pow(1 + monthlyRate, -months));
+  return monthlyPayment / (REFERENCE_PAYMENTS_PER_YEAR[loan.paymentFrequency] / 12);
+}
+
 function monthlyMinimum(loan: ReferenceLoan): number {
-  return loan.paymentAmount * (REFERENCE_PAYMENTS_PER_YEAR[loan.paymentFrequency] / 12);
+  return (
+    referenceLoanPayment(loan) *
+    (REFERENCE_PAYMENTS_PER_YEAR[loan.paymentFrequency] / 12)
+  );
 }
 
 export type ReferenceLumpSum = {

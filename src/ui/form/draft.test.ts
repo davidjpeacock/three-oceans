@@ -750,6 +750,7 @@ describe("form draft evaluation", () => {
       salaryFrequency: "Annual",
     });
     expect(parsed.draft.debts.loans[0]).toMatchObject({
+      paymentMode: "Payment",
       paymentAmount: "100",
       paymentFrequency: "Monthly",
     });
@@ -775,7 +776,11 @@ describe("form draft evaluation", () => {
     expect(evaluation.scenario?.accounts[0]?.contributionFrequency).toBe(
       "Monthly",
     );
-    expect(evaluation.scenario?.debts.loans[0]?.paymentAmount).toBe(100);
+    expect(evaluation.scenario?.debts.loans[0]?.paymentMode).toBe("Payment");
+    const loan = evaluation.scenario?.debts.loans[0];
+    expect(
+      loan?.paymentMode === "Payment" ? loan.paymentAmount : null,
+    ).toBe(100);
     expect(
       evaluation.scenario?.household.persons[0]?.cpp.baseAt65,
     ).toBe(12000);
@@ -783,6 +788,38 @@ describe("form draft evaluation", () => {
     expect(
       evaluation.scenario?.assumptions.desiredAfterTaxIncome,
     ).toBe(24000);
+  });
+
+  it("round-trips a term loan without storing the derived payment", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.debts.loans.push({
+      ...newLoanDraft("l_1"),
+      name: "Mortgage",
+      balance: "500000",
+      paymentMode: "Term",
+      amortizationTerm: "25",
+      termUnit: "Years",
+      paymentFrequency: "Monthly",
+      rate: "5",
+    });
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    const loan = evaluation.scenario?.debts.loans[0];
+    expect(loan?.paymentMode).toBe("Term");
+    if (loan?.paymentMode === "Term") {
+      expect(loan.amortizationTerm).toBe(25);
+      expect(loan.termUnit).toBe("Years");
+      expect(loan).not.toHaveProperty("paymentAmount");
+    }
+
+    const roundTripped = draftFromScenario(evaluation.scenario!);
+    expect(roundTripped.debts.loans[0]).toMatchObject({
+      paymentMode: "Term",
+      amortizationTerm: "25",
+      termUnit: "Years",
+      paymentAmount: "",
+    });
   });
 
   it("loads a pre-home draft without the new fields", () => {
@@ -828,6 +865,7 @@ describe("form draft evaluation", () => {
       ...newLoanDraft("l_1"),
       name: "Card",
       balance: "1000",
+      paymentMode: "Payment",
       paymentAmount: "100",
       paymentFrequency: "Monthly",
       rate: "10",

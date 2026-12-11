@@ -863,6 +863,44 @@ describe("ScenarioForm", () => {
     expect(box).not.toBeChecked();
   });
 
+  it("switches a loan between payment and term while keeping the payment", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = draft.debts.loans.slice(0, 1);
+    draft.debts.lumpSums = [];
+    const loan = draft.debts.loans[0];
+    if (!loan) throw new Error("missing loan");
+    loan.balance = "500000";
+    loan.rate = "5";
+    loan.paymentAmount = "2922.95";
+    loan.paymentFrequency = "Monthly";
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Loan input"), {
+      target: { value: "Term" },
+    });
+    expect(screen.getByLabelText("Loan term")).toHaveValue("25");
+    expect(screen.getByLabelText("Term unit")).toHaveValue("Years");
+    expect(screen.queryByLabelText("Payment amount")).toBeNull();
+    expect(
+      screen.getByText(
+        /Derived payment: \$2,922\.95 per payment; \$2,922\.95 a month/i,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Loan term"), {
+      target: { value: "20" },
+    });
+    expect(
+      screen.getByText(/Derived payment: \$3,299\.78 per payment/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Loan input"), {
+      target: { value: "Payment" },
+    });
+    expect(screen.getByLabelText("Payment amount")).toHaveValue("3299.78");
+  });
+
   it("shows the payment frequency and monthly equivalent for a non-monthly loan", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
     draft.debts.loans = draft.debts.loans.slice(0, 1);

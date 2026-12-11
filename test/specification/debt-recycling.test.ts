@@ -6,15 +6,16 @@ import {
   simulateDebtPayoff,
 } from "../../src/model/debt";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Account, Loan, Scenario } from "../../src/schema/scenario";
+import type { Account, Loan, PaymentLoan, Scenario } from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
-function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: id,
     balance: 1000,
+    paymentMode: "Payment",
     paymentAmount: 100,
     paymentFrequency: "Monthly",
     rate: 0,
@@ -101,12 +102,14 @@ describe("debt recycling specification", () => {
     const result = simulate([
       loan("l_a", {
         balance: 100,
+        paymentMode: "Payment",
         paymentAmount: 100,
         paymentFrequency: "Monthly",
         recycleFreedPayment: false,
       }),
       loan("l_b", {
         balance: 500,
+        paymentMode: "Payment",
         paymentAmount: 100,
         paymentFrequency: "Monthly",
         recycleFreedPayment: false,
@@ -128,6 +131,7 @@ describe("debt recycling specification", () => {
     const exempt = simulate([
       loan("l_a", {
         balance: 100,
+        paymentMode: "Payment",
         paymentAmount: 100,
         paymentFrequency: "Monthly",
         recycleFreedPayment: false,
@@ -145,6 +149,7 @@ describe("debt recycling specification", () => {
     const result = simulate([
       loan("l_a", {
         balance: 50,
+        paymentMode: "Payment",
         paymentAmount: 100,
         paymentFrequency: "Monthly",
         recycleFreedPayment: false,
@@ -188,12 +193,14 @@ describe("debt recycling specification", () => {
       [
         loan("l_a", {
           balance: 1000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           paymentFrequency: "Monthly",
           recycleFreedPayment: false,
         }),
         loan("l_b", {
           balance: 2000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           paymentFrequency: "Monthly",
           recycleFreedPayment: false,
@@ -238,12 +245,14 @@ describe("debt recycling specification", () => {
         [
           loan("l_a", {
             balance: 100,
+            paymentMode: "Payment",
             paymentAmount: 100,
             paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
           loan("l_b", {
             balance: 100,
+            paymentMode: "Payment",
             paymentAmount: 100,
             paymentFrequency: "Monthly",
             recycleFreedPayment: false,
@@ -265,12 +274,14 @@ describe("debt recycling specification", () => {
         [
           loan("l_a", {
             balance: 100,
+            paymentMode: "Payment",
             paymentAmount: 100,
             paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
           loan("l_b", {
             balance: 100,
+            paymentMode: "Payment",
             paymentAmount: 100,
             paymentFrequency: "Monthly",
             recycleFreedPayment: false,

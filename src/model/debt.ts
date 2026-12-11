@@ -2,6 +2,7 @@ import type { Account, Loan, Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths } from "./dates";
 import { monthlyDebtTopUp } from "./income";
+import { loanPaymentAmount } from "./loan";
 import {
   monthlyPaymentEquivalent,
   type PaymentFrequency,
@@ -23,8 +24,11 @@ export type DebtLoan = {
   readonly name: string;
   readonly initialBalance: number;
   balance: number;
+  readonly paymentMode: "Payment" | "Term";
   readonly paymentAmount: number;
   readonly paymentFrequency: PaymentFrequency;
+  readonly amortizationTerm?: number;
+  readonly termUnit?: "Years" | "Months";
   /** The monthly-equivalent minimum used by the budget and cascade. */
   readonly monthlyMinimum: number;
   readonly rate: number;
@@ -159,21 +163,31 @@ export function simulateDebtPayoff(
   const loans = sortLoans(
     inputLoans
       .filter((loan) => loan.balance > 0.005)
-      .map((loan) => ({
-        id: loan.id,
-        name: loan.name,
-        initialBalance: loan.balance,
-        balance: loan.balance,
-        paymentAmount: loan.paymentAmount,
-        paymentFrequency: loan.paymentFrequency,
-        monthlyMinimum: monthlyPaymentEquivalent(
-          loan.paymentAmount,
-          loan.paymentFrequency,
-        ),
-        rate: loan.rate,
-        recycleFreedPayment: loan.recycleFreedPayment,
-        totalInterestPaid: 0,
-      })),
+      .map((loan) => {
+        const paymentAmount = loanPaymentAmount(loan);
+        return {
+          id: loan.id,
+          name: loan.name,
+          initialBalance: loan.balance,
+          balance: loan.balance,
+          paymentMode: loan.paymentMode,
+          paymentAmount,
+          paymentFrequency: loan.paymentFrequency,
+          ...(loan.paymentMode === "Term"
+            ? {
+                amortizationTerm: loan.amortizationTerm,
+                termUnit: loan.termUnit,
+              }
+            : {}),
+          monthlyMinimum: monthlyPaymentEquivalent(
+            paymentAmount,
+            loan.paymentFrequency,
+          ),
+          rate: loan.rate,
+          recycleFreedPayment: loan.recycleFreedPayment,
+          totalInterestPaid: 0,
+        };
+      }),
     strategy,
   );
 

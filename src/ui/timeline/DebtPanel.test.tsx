@@ -38,6 +38,7 @@ function duplicateNameScenario(): Scenario {
           id: "l_a",
           name: "Visa",
           balance: 4000,
+          paymentMode: "Payment",
           paymentAmount: 100,
           paymentFrequency: "Monthly",
           rate: 0.2,
@@ -47,6 +48,7 @@ function duplicateNameScenario(): Scenario {
           id: "l_b",
           name: "Visa",
           balance: 800,
+          paymentMode: "Payment",
           paymentAmount: 50,
           paymentFrequency: "Monthly",
           rate: 0.05,
@@ -75,6 +77,7 @@ function singleLoanScenario(): Scenario {
           id: "l_car",
           name: "Car loan",
           balance: 6000,
+          paymentMode: "Payment",
           paymentAmount: 180,
           paymentFrequency: "Monthly",
           rate: 0.07,
@@ -124,6 +127,7 @@ describe("DebtPanel", () => {
     scenario.debts.loans = [
       {
         ...loan,
+        paymentMode: "Payment",
         paymentAmount: 500,
         paymentFrequency: "BiWeekly",
       },
@@ -136,6 +140,31 @@ describe("DebtPanel", () => {
 
     expect(within(table).getByText(/bi-weekly/i)).toBeInTheDocument();
     expect(within(table).getByText(/\$1,083\.33\/mo/)).toBeInTheDocument();
+  });
+
+  it("shows the derived payment and term for a term-mode loan", () => {
+    const scenario = singleLoanScenario();
+    scenario.debts.loans = [
+      {
+        id: "l_mortgage",
+        name: "Mortgage",
+        balance: 500_000,
+        paymentMode: "Term",
+        amortizationTerm: 25,
+        termUnit: "Years",
+        paymentFrequency: "Monthly",
+        rate: 0.05,
+        recycleFreedPayment: true,
+      },
+    ];
+
+    renderPanel(scenario);
+    const table = screen.getByRole("table", {
+      name: /Each loan's scheduled payment/i,
+    });
+
+    expect(within(table).getByText("$2,922.95")).toBeInTheDocument();
+    expect(within(table).getByText("25-year term")).toBeInTheDocument();
   });
 
   it("changes the payoff strategy from the loan card", () => {

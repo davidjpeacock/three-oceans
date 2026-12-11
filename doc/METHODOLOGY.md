@@ -22,6 +22,15 @@ timezone.
   with three bi-weekly payments are not modelled, so the payoff month is
   approximate within a month. Interest remains `balance × (APR / 12)` per
   month; semi-annual mortgage compounding is not modelled.
+- **Payment or term input:** `paymentMode` is `Payment` or `Term`. Payment
+  mode stores `paymentAmount` as the amount of each scheduled payment. Term mode
+  stores `amortizationTerm` and `termUnit` (`Years` or `Months`); the
+  per-payment amount is derived from `balance`, `rate`, the term in months, and
+  `paymentFrequency`. The monthly payment is
+  `B × r / (1 − (1 + r)^−N)` with `r = rate / 12` and `N` the term in months; a
+  zero rate is `B / N`. The monthly payment is then converted to the selected
+  cadence by the payment-cadence rule. A term over 360 months is rejected, and
+  a payment-mode payment that does not exceed the monthly interest is rejected.
 - **Interest and minimums:** each active loan accrues
   `balance × (APR / 12)` once per month. The monthly-equivalent minimum due is
   capped at `balance + interest`. Cascading overpayments do not re-accrue

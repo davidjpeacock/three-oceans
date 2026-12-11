@@ -339,6 +339,7 @@ describe("capacity proof: debt-funded target phase", () => {
         loans: [
           loan("l_zero", {
             balance: 36_000,
+            paymentMode: "Payment",
             paymentAmount: 1_000,
             paymentFrequency: "Monthly",
             rate: 0,

@@ -61,6 +61,7 @@ function scenario(
           id: "l_1",
           name: "Loan",
           balance,
+          paymentMode: "Payment",
           paymentAmount: payment,
           paymentFrequency: "Monthly",
           rate,

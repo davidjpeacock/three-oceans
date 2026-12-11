@@ -121,6 +121,10 @@ export function problemDetail(
       return copy.expenseOutsideDrawdown(param(problem, "date"));
     case "dcPercentWithoutEarnings":
       return copy.dcPercentWithoutEarnings;
+    case "loanTermTooLong":
+      return copy.loanTermTooLong;
+    case "loanPaymentTooLow":
+      return copy.loanPaymentTooLow;
     default:
       return problem.message;
   }

@@ -666,6 +666,18 @@ function LoanTable({
                       )}
                     </span>
                   )}
+                  {loan.paymentMode === "Term" &&
+                  loan.amortizationTerm !== undefined ? (
+                    <span className={styles.loanSub}>
+                      {loan.termUnit === "Months"
+                        ? copy.termMonths(
+                            String(Number(loan.amortizationTerm.toFixed(2))),
+                          )
+                        : copy.termYears(
+                            String(Number(loan.amortizationTerm.toFixed(2))),
+                          )}
+                    </span>
+                  ) : null}
                 </td>
                 <td>
                   {loan.payoffYm

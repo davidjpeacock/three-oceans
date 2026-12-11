@@ -522,6 +522,9 @@ export const en = {
         `The one-off expense in ${date} is outside the drawdown years and is not applied.`,
       dcPercentWithoutEarnings:
         "Percentage contributions need annual salary.",
+      loanTermTooLong: "A loan term cannot exceed 360 months.",
+      loanPaymentTooLow:
+        "The payment does not cover the interest, so the loan never pays off.",
     },
     field: "Field",
     plan: "Plan",
@@ -904,6 +907,8 @@ export const en = {
     frequencyBiWeekly: "bi-weekly",
     frequencyWeekly: "weekly",
     monthlyEquivalent: (amount: string) => `${amount}/mo`,
+    termYears: (term: string) => `${term}-year term`,
+    termMonths: (term: string) => `${term}-month term`,
     payoffDate: "Payoff",
     strategyLabel: "Payoff strategy",
     strategyAvalanche: "Avalanche",
@@ -1264,7 +1269,10 @@ export const en = {
       rolloverVehicle: "Rollover vehicle match",
       loanName: "Loan name",
       balance: "Balance",
+      paymentMode: "Loan input",
       paymentAmount: "Payment amount",
+      amortizationTerm: "Loan term",
+      termUnit: "Term unit",
       loanRate: "Interest rate (%)",
       month: "Month",
       date: "Date",
@@ -1364,6 +1372,17 @@ export const en = {
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
       topUpAmount: "Extra payment added to the debt pool.",
+      paymentMode:
+        "Choose whether you know the payment or the term. Switching solves for the other value so the plan stays the same.",
+      amortizationTerm:
+        "The payment is derived from the balance, rate, term, and payment frequency using monthly compounding.",
+      derivedLoanPayment: (
+        perPayment: string,
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `Derived payment: ${perPayment} per payment; ${monthlyEquivalent} a month; ${annualTotal} a year (${payments} payments).`,
       paymentFrequency: (
         monthlyEquivalent: string,
         annualTotal: string,
@@ -1430,6 +1449,8 @@ export const en = {
       dcRrsp: "RRSP — unlocked",
       dollars: "Dollars",
       percentOfSalary: "Percent of salary",
+      paymentModePayment: "Payment amount",
+      paymentModeTerm: "Loan term",
       lockedRolloverTarget:
         "locked DC pension — cannot receive rollover",
       minimum: "Minimum required",

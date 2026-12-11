@@ -62,8 +62,11 @@ export type DebtLoanSummary = {
   readonly name: string;
   readonly startingBalance: number;
   readonly rate: number;
+  readonly paymentMode: "Payment" | "Term";
   readonly paymentAmount: number;
   readonly paymentFrequency: PaymentFrequency;
+  readonly amortizationTerm?: number;
+  readonly termUnit?: "Years" | "Months";
   readonly monthlyMinimum: number;
   readonly payoffYm: string | null;
   readonly payoffOrder: number | null;
@@ -432,8 +435,15 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
       name: loan.name,
       startingBalance: loan.initialBalance,
       rate: loan.rate,
+      paymentMode: loan.paymentMode,
       paymentAmount: loan.paymentAmount,
       paymentFrequency: loan.paymentFrequency,
+      ...(loan.paymentMode === "Term"
+        ? {
+            amortizationTerm: loan.amortizationTerm,
+            termUnit: loan.termUnit,
+          }
+        : {}),
       monthlyMinimum: monthlyPaymentEquivalent(
         loan.paymentAmount,
         loan.paymentFrequency,
@@ -454,8 +464,15 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     name: loan.name,
     startingBalance: loan.startingBalance,
     rate: loan.rate,
+    paymentMode: loan.paymentMode,
     paymentAmount: loan.paymentAmount,
     paymentFrequency: loan.paymentFrequency,
+    ...(loan.paymentMode === "Term"
+      ? {
+          amortizationTerm: loan.amortizationTerm,
+          termUnit: loan.termUnit,
+        }
+      : {}),
     monthlyMinimum: loan.monthlyMinimum,
     payoffYm: loan.payoffYm,
     payoffOrder: loan.payoffYm === null ? null : index + 1,

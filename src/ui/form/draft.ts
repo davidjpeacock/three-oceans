@@ -26,6 +26,10 @@ import {
 import { householdProvince } from "../../model/household";
 import { entersDrawdown } from "../../model/inclusion";
 import {
+  amortizationMonths,
+  amortizedPaymentAmount,
+} from "../../model/loan";
+import {
   INCOME_UNITS,
   PAYMENT_FREQUENCIES,
   SALARY_FREQUENCIES,
@@ -69,8 +73,11 @@ export type LoanDraft = {
   id: string;
   name: string;
   balance: string;
+  paymentMode: "Payment" | "Term";
   paymentAmount: string;
   paymentFrequency: PaymentFrequency;
+  amortizationTerm: string;
+  termUnit: "Years" | "Months";
   rate: string;
   recycleFreedPayment: boolean;
 };
@@ -246,8 +253,11 @@ const loanDraftSchema = z
     id: text,
     name: text,
     balance: text,
+    paymentMode: z.enum(["Payment", "Term"]).default("Payment"),
     paymentAmount: text,
     paymentFrequency: z.enum(PAYMENT_FREQUENCIES).default("Monthly"),
+    amortizationTerm: text.default("25"),
+    termUnit: z.enum(["Years", "Months"]).default("Years"),
     rate: text,
     recycleFreedPayment: z.boolean().default(true),
   })
@@ -678,7 +688,19 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         id: loan.id,
         name: loan.name,
         balance: moneyText(loan.balance),
-        paymentAmount: moneyText(loan.paymentAmount),
+        ...(loan.paymentMode === "Term"
+          ? {
+              paymentMode: "Term" as const,
+              paymentAmount: "",
+              amortizationTerm: String(loan.amortizationTerm),
+              termUnit: loan.termUnit,
+            }
+          : {
+              paymentMode: "Payment" as const,
+              paymentAmount: moneyText(loan.paymentAmount),
+              amortizationTerm: "25",
+              termUnit: "Years" as const,
+            }),
         paymentFrequency: loan.paymentFrequency,
         rate: percentText(loan.rate),
         recycleFreedPayment: loan.recycleFreedPayment,
@@ -882,18 +904,60 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   return { ...base, type: account.type };
 }
 
-/**
- * Derived monthly equivalent for the loan form hint. Invalid in-progress input
- * is treated as no preview; nothing is stored or validated here.
- */
-export function loanPaymentMonthly(
-  raw: string,
-  frequency: PaymentFrequency,
+/** Derived per-payment amount for a term-mode loan draft. */
+export function loanDerivedPayment(
+  loan: LoanDraft,
 ): number | null {
-  const amount = parseAmount(raw);
-  return amount === null
-    ? null
-    : monthlyPaymentEquivalent(amount, frequency);
+  if (loan.paymentMode !== "Term") return null;
+  const balance = parseAmount(loan.balance);
+  const rate = parsePercent(loan.rate);
+  const term = parseAmount(loan.amortizationTerm);
+  if (balance === null || rate === null || term === null) return null;
+  const months = loan.termUnit === "Years" ? term * 12 : term;
+  if (months <= 0) return null;
+  return amortizedPaymentAmount(
+    balance,
+    rate,
+    months,
+    loan.paymentFrequency,
+  );
+}
+
+/** The per-payment amount a loan draft previews in either input mode. */
+export function loanPreviewPayment(loan: LoanDraft): number | null {
+  return loan.paymentMode === "Term"
+    ? loanDerivedPayment(loan)
+    : parseAmount(loan.paymentAmount);
+}
+
+/**
+ * The term that keeps the current payment when a loan switches to term mode.
+ * Returns null when the payment is missing or does not cover the interest.
+ */
+export function loanTermFromCurrentPayment(
+  loan: LoanDraft,
+): { amortizationTerm: string; termUnit: "Years" | "Months" } | null {
+  const balance = parseAmount(loan.balance);
+  const rate = parsePercent(loan.rate);
+  const payment = parseAmount(loan.paymentAmount);
+  if (balance === null || rate === null || payment === null) return null;
+  const months = amortizationMonths(
+    balance,
+    rate,
+    payment,
+    loan.paymentFrequency,
+  );
+  if (months === null || months > 360) return null;
+  if (Math.abs(months / 12 - Math.round(months / 12)) < 0.01) {
+    return {
+      amortizationTerm: String(Number((months / 12).toFixed(4))),
+      termUnit: "Years",
+    };
+  }
+  return {
+    amortizationTerm: String(Number(months.toFixed(4))),
+    termUnit: "Months",
+  };
 }
 
 /**
@@ -1100,15 +1164,32 @@ function buildCandidate(
     },
     accounts,
     debts: {
-      loans: draft.debts.loans.map((loan) => ({
-        id: loan.id,
-        name: loan.name.trim(),
-        balance: amountField(loan.balance, "required"),
-        paymentAmount: amountField(loan.paymentAmount, "zero"),
-        paymentFrequency: loan.paymentFrequency,
-        rate: percentField(loan.rate, "required"),
-        recycleFreedPayment: loan.recycleFreedPayment,
-      })),
+      loans: draft.debts.loans.map((loan) => {
+        const base = {
+          id: loan.id,
+          name: loan.name.trim(),
+          balance: amountField(loan.balance, "required"),
+          paymentFrequency: loan.paymentFrequency,
+          rate: percentField(loan.rate, "required"),
+          recycleFreedPayment: loan.recycleFreedPayment,
+        };
+        if (loan.paymentMode === "Term") {
+          return {
+            ...base,
+            paymentMode: "Term",
+            amortizationTerm: amountField(
+              loan.amortizationTerm,
+              "required",
+            ),
+            termUnit: loan.termUnit,
+          };
+        }
+        return {
+          ...base,
+          paymentMode: "Payment",
+          paymentAmount: amountField(loan.paymentAmount, "zero"),
+        };
+      }),
       strategy: draft.debts.strategy,
       topUpAmount: amountField(draft.debts.topUpAmount, "zero"),
       topUpFrequency: draft.debts.topUpFrequency,
@@ -1764,8 +1845,11 @@ export function newLoanDraft(id: string): LoanDraft {
     id,
     name: "",
     balance: "",
+    paymentMode: "Payment",
     paymentAmount: "0",
     paymentFrequency: "Monthly",
+    amortizationTerm: "25",
+    termUnit: "Years",
     rate: "",
     recycleFreedPayment: true,
   };

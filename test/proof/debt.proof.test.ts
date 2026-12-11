@@ -107,6 +107,7 @@ describe("debt proof: closed forms", () => {
   it("follows the fixed-payment amortization identity before payoff", () => {
     const input = loan("l_1", {
       balance: 20_000,
+      paymentMode: "Payment",
       paymentAmount: 650,
       paymentFrequency: "Monthly",
       rate: 0.12,
@@ -307,6 +308,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                             id: "l_1",
                             name: "l_1",
                             balance: firstBalance,
+                            paymentMode: "Payment",
                             paymentAmount: firstMin,
                             paymentFrequency: "Monthly",
                             rate: firstRate,
@@ -316,6 +318,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                             id: "l_2",
                             name: "l_2",
                             balance: secondBalance,
+                            paymentMode: "Payment",
                             paymentAmount: secondMin,
                             paymentFrequency: "Monthly",
                             rate: secondRate,
@@ -357,6 +360,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
       const loans = [
         loan("l_1", {
           balance: 20_000,
+          paymentMode: "Payment",
           paymentAmount: 650,
           paymentFrequency: frequency,
           rate: 0.06,
@@ -380,6 +384,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                 id,
                 name: id,
                 balance,
+                paymentMode: "Payment",
                 paymentAmount,
                 paymentFrequency: "Monthly",
                 rate,
@@ -419,6 +424,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         id: "l_1",
                         name: "l_1",
                         balance: firstBalance,
+                        paymentMode: "Payment",
                         paymentAmount: firstMin,
                         paymentFrequency: "Monthly",
                         rate: firstRate,
@@ -428,6 +434,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         id: "l_2",
                         name: "l_2",
                         balance: secondBalance,
+                        paymentMode: "Payment",
                         paymentAmount: secondMin,
                         paymentFrequency: "Monthly",
                         rate: secondRate,
@@ -458,5 +465,46 @@ describe("debt proof: exhaustive small loan spaces", () => {
         }
       }
     }
+  });
+});
+
+describe("debt proof: term-mode loans", () => {
+  it("matches the independent simulation for a monthly term loan", () => {
+    const loans: Loan[] = [
+      {
+        id: "l_1",
+        name: "Mortgage",
+        balance: 500_000,
+        paymentMode: "Term",
+        amortizationTerm: 25,
+        termUnit: "Years",
+        paymentFrequency: "Monthly",
+        rate: 0.05,
+        recycleFreedPayment: true,
+      },
+    ];
+    const engine = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY);
+    const reference = referenceDebt(loans, "Avalanche", 0, [], TODAY);
+    compareSimulation(engine, reference, "term monthly");
+    expect(engine.monthsToPayoff).toBe(300);
+  });
+
+  it("matches the independent simulation for a bi-weekly term loan", () => {
+    const loans: Loan[] = [
+      {
+        id: "l_1",
+        name: "Mortgage",
+        balance: 320_000,
+        paymentMode: "Term",
+        amortizationTerm: 18,
+        termUnit: "Years",
+        paymentFrequency: "BiWeekly",
+        rate: 0.0419,
+        recycleFreedPayment: true,
+      },
+    ];
+    const engine = simulateDebtPayoff(loans, "Avalanche", 250, [], TODAY);
+    const reference = referenceDebt(loans, "Avalanche", 250, [], TODAY);
+    compareSimulation(engine, reference, "term bi-weekly");
   });
 });

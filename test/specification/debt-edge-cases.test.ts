@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { buildDebtModel, simulateDebtPayoff } from "../../src/model/debt";
 import { createEmptyScenario } from "../../src/schema/defaults";
-import type { Loan, Scenario } from "../../src/schema/scenario";
+import type { Loan, PaymentLoan, Scenario } from "../../src/schema/scenario";
 
 const TODAY = "2026-01-15";
 
-function loan(id: string, overrides: Partial<Loan> = {}): Loan {
+function loan(id: string, overrides: Partial<PaymentLoan> = {}): Loan {
   return {
     id,
     name: id,
     balance: 1000,
+    paymentMode: "Payment",
     paymentAmount: 100,
     paymentFrequency: "Monthly",
     rate: 0,

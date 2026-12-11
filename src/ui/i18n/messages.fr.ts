@@ -896,7 +896,10 @@ export const fr: Messages = {
       rolloverVehicle: "Correspondance du véhicule de réaffectation",
       loanName: "Nom du prêt",
       balance: "Solde",
+      paymentMode: "Saisie du prêt",
       paymentAmount: "Montant du paiement",
+      amortizationTerm: "Durée du prêt",
+      termUnit: "Unité de durée",
       loanRate: "Taux d'intérêt (%)",
       month: "Mois",
       date: "Date",
@@ -996,6 +999,17 @@ export const fr: Messages = {
       tfsaRetirement:
         "L'intention de retraite est distincte du type légal du compte.",
       topUpAmount: "Paiement supplémentaire ajouté au bassin de remboursement.",
+      paymentMode:
+        "Choisissez si vous connaissez le paiement ou la durée. Le changement résout l'autre valeur pour conserver le plan.",
+      amortizationTerm:
+        "Le paiement est dérivé du solde, du taux, de la durée et de la fréquence de paiement avec une capitalisation mensuelle.",
+      derivedLoanPayment: (
+        perPayment: string,
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `Paiement dérivé : ${perPayment} par paiement ; ${monthlyEquivalent} par mois ; ${annualTotal} par année (${payments} paiements).`,
       paymentFrequency: (
         monthlyEquivalent: string,
         annualTotal: string,
@@ -1065,6 +1079,8 @@ export const fr: Messages = {
       dcRrsp: "REER — non immobilisé",
       dollars: "Dollars",
       percentOfSalary: "Pourcentage du salaire",
+      paymentModePayment: "Montant du paiement",
+      paymentModeTerm: "Durée du prêt",
       lockedRolloverTarget:
         "rente CD immobilisée — ne peut pas recevoir de réaffectation",
       minimum: "Minimum requis",
@@ -1420,6 +1436,8 @@ export const fr: Messages = {
     frequencyBiWeekly: "aux deux semaines",
     frequencyWeekly: "hebdomadaire",
     monthlyEquivalent: (amount: string) => `${amount}/mois`,
+    termYears: (term: string) => `durée de ${term} ans`,
+    termMonths: (term: string) => `durée de ${term} mois`,
     payoffDate: "Remboursement",
     strategyLabel: "Stratégie de remboursement",
     strategyAvalanche: "Avalanche",
@@ -1597,6 +1615,10 @@ export const fr: Messages = {
         `La dépense ponctuelle en ${date} est hors des années de décaissement et n'est pas appliquée.`,
       dcPercentWithoutEarnings:
         "Les cotisations en pourcentage nécessitent un salaire annuel.",
+      loanTermTooLong:
+        "La durée d'un prêt ne peut pas dépasser 360 mois.",
+      loanPaymentTooLow:
+        "Le paiement ne couvre pas les intérêts, donc le prêt ne sera jamais remboursé.",
     },
     fields: {
       name: "Nom du plan",
