@@ -603,6 +603,39 @@ describe("ScenarioForm", () => {
     );
   });
 
+  it("keeps the annual return field on every account type", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RRSP",
+        name: "Account",
+        startBalance: "1000",
+        annualReturn: "5",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    for (const type of [
+      "RRSP",
+      "RRIF",
+      "LIRA",
+      "LIF",
+      "DC",
+      "TFSA",
+      "FHSA",
+      "Non-Registered",
+    ]) {
+      fireEvent.change(screen.getByLabelText("Account type"), {
+        target: { value: type },
+      });
+      expect(
+        screen.getByLabelText("Annual return (%)"),
+        type,
+      ).toBeInTheDocument();
+    }
+  });
+
   it("shows the FHSA opening date and adds a home purchase", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
