@@ -1788,6 +1788,11 @@ export function ScenarioForm({
                       preview.employerMonthly,
                     )
                   : null;
+              const needsSalary =
+                account.type === "DC" &&
+                (account.employeeContributionBasis === "Percent" ||
+                  account.employerContributionBasis === "Percent" ||
+                  account.employerCapBasis === "Percent");
               return (
                 <article key={`${account.id}-${index}`} className={styles.item}>
                   <ItemHeader
@@ -1921,27 +1926,33 @@ export function ScenarioForm({
                   </div>
 
                   {account.type === "DC" ? (
-                    <div className={styles.row}>
-                      <TextField
-                        path={`accounts.${index}.pensionableEarnings`}
-                        label={copy.fields.pensionableEarnings}
-                        value={account.pensionableEarnings}
-                        inputMode="decimal"
-                        onChange={(value) =>
-                          updateAccount(index, {
-                            pensionableEarnings: value,
-                          })
-                        }
-                        onBlur={() =>
-                          markTouched(
+                    <div
+                      className={`${styles.row} ${
+                        needsSalary ? "" : styles.rowSingle
+                      }`}
+                    >
+                      {needsSalary ? (
+                        <TextField
+                          path={`accounts.${index}.pensionableEarnings`}
+                          label={copy.fields.pensionableEarnings}
+                          value={account.pensionableEarnings}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              pensionableEarnings: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.pensionableEarnings`,
+                            )
+                          }
+                          error={errorFor(
                             `accounts.${index}.pensionableEarnings`,
-                          )
-                        }
-                        error={errorFor(
-                          `accounts.${index}.pensionableEarnings`,
-                        )}
-                        hint={copy.hints.pensionableEarnings}
-                      />
+                          )}
+                          hint={copy.hints.pensionableEarnings}
+                        />
+                      ) : null}
                       <TextField
                         path={`accounts.${index}.annualReturn`}
                         label={copy.fields.annualReturn}
