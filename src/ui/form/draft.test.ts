@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_SCENARIOS } from "../../schema/samples";
 import { scenarioSchema } from "../../schema/scenario";
 import {
+  clampTagline,
   createBlankDraft,
   draftFromScenario,
   evaluateDraft,
@@ -85,6 +86,31 @@ describe("one-off expenses in the draft", () => {
 });
 
 describe("form draft evaluation", () => {
+  it("keeps a short sample description as the tagline", () => {
+    expect(clampTagline("  A short sample description.  ")).toBe(
+      "A short sample description.",
+    );
+  });
+
+  it("clamps a long sample description at a word boundary", () => {
+    const description =
+      "A high-rate card, a car loan, and a mortgage. Avalanche clears the card and car first; toggle the mortgage to see the freed payment change the retirement balance.";
+    const tagline = clampTagline(description);
+
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+    expect(tagline.endsWith(" …")).toBe(false);
+    expect(
+      description.startsWith(tagline.slice(0, -1).trimEnd()),
+    ).toBe(true);
+  });
+
+  it("clamps a long description without spaces", () => {
+    const tagline = clampTagline("x".repeat(200));
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+  });
+
   it("reports the missing identity fields on a blank draft", () => {
     const evaluation = evaluateDraft(createBlankDraft(NOW));
     const paths = evaluation.errors.map((error) => error.path);
@@ -386,6 +412,39 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");
       expect(parsed.draft.accounts[0]?.conversion).toBe("");
       expect(parsed.draft.accounts[0]?.contributor).toBe("");
+    }
+  });
+
+  it("round-trips the loan recycling flag and defaults it on", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.debts.loans.push({
+      ...newLoanDraft("l_1"),
+      name: "Card",
+      balance: "1000",
+      minPayment: "100",
+      rate: "10",
+      recycleFreedPayment: false,
+    });
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(
+      evaluation.scenario?.debts.loans[0]?.recycleFreedPayment,
+    ).toBe(false);
+
+    const roundTripped = draftFromScenario(evaluation.scenario!);
+    expect(roundTripped.debts.loans[0]?.recycleFreedPayment).toBe(false);
+
+    const legacy = JSON.parse(JSON.stringify(draft)) as Record<string, unknown>;
+    const legacyDebts = legacy["debts"] as Record<string, unknown>;
+    const legacyLoan = (legacyDebts["loans"] as Record<string, unknown>[])[0];
+    if (!legacyLoan) throw new Error("missing loan");
+    delete legacyLoan["recycleFreedPayment"];
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.draft.debts.loans[0]?.recycleFreedPayment).toBe(true);
     }
   });
 });

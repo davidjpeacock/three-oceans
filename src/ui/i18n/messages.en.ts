@@ -57,6 +57,11 @@ export const en = {
       description:
         "A mortgage still being paid after retirement, so the target is higher until it clears.",
     },
+    "visa-car-mortgage": {
+      name: "Visa, car, and mortgage",
+      description:
+        "A small remaining mortgage, a car loan, and a card. Snowball clears the mortgage first; toggle its payment to see the other debts speed up or slow down.",
+    },
     "already-retired": {
       name: "Already retired",
       description:
@@ -293,9 +298,9 @@ export const en = {
           "Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.",
       },
       {
-        term: "Lump sum and rollover",
+        term: "Lump sum, paid-off payments, and rollover",
         definition:
-          "A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.",
+          "A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once debts are paid.",
       },
       {
         term: "Today's dollars and indexing",
@@ -718,7 +723,7 @@ export const en = {
     sustainableIncome: "Sustainable income",
     sustainableIncomeSub: (endAge: number) =>
       `No after-tax target set · maximum steady income through age ${endAge}, in today's dollars`,
-    monthlyPayment: "Monthly payment",
+    monthlyPayment: "Initial monthly payment",
     minimumsTopUp: "Minimums plus top-up",
     strategy: "Strategy",
     rolloverEnabled: "Rollover enabled",
@@ -839,10 +844,21 @@ export const en = {
   debt: {
     eyebrow: "Debt",
     title: "The payoff path",
-    descriptionRollover: (strategy: string) =>
-      `${strategy} ordering, with freed payments rolled back into the plan once the balances are gone.`,
-    description: (strategy: string) =>
-      `${strategy} ordering with the configured payment pool; freed payments are not rolled into investments.`,
+    description: (
+      strategy: string,
+      recycling: "all" | "some" | "none",
+      rollover: boolean,
+    ) => {
+      const base =
+        recycling === "all"
+          ? `${strategy} ordering; paid-off payments stay in the pool and go to the remaining loans.`
+          : recycling === "some"
+            ? `${strategy} ordering; some paid-off payments stay in the pool and some are freed.`
+            : `${strategy} ordering; each paid-off payment is freed and the monthly payment drops as loans clear.`;
+      return rollover
+        ? `${base} After the last debt, the remaining payment goes to investments.`
+        : `${base} After the last debt, the remaining payment is not reinvested.`;
+    },
     startingDebt: "Starting debt",
     debtFree: "Debt-free",
     notReached: "Not reached",
@@ -1198,8 +1214,10 @@ export const en = {
       repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
       monthlyTopUp: "Monthly top-up",
+      loanRecycleFreedPayment:
+        "Keep this payment in the debt payoff pool when the loan is paid off",
       rolloverEnabled:
-        "Roll freed payments into investments once debts are paid",
+        "Send the remaining payment to investments once debts are paid",
       rolloverTarget: "Rollover target",
       rolloverVehicle: "Rollover vehicle match",
       loanName: "Loan name",
@@ -1222,7 +1240,7 @@ export const en = {
       planName:
         "Shown as the title on the results and saved plan. Leave blank for the generic title.",
       planTagline:
-        "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts.",
+        "A short sentence under the title. Leave blank to omit the description instead of repeating the plan facts. Up to 160 characters.",
       addPartner:
         "Optional. Add a second person to model a couple; leave it out for an individual plan.",
       partnerOwnsAssets: (accounts: number, pensions: number) => {
@@ -1277,6 +1295,8 @@ export const en = {
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",
+      rolloverPayment:
+        "Uses whatever is left of the monthly payment after the last debt.",
       month: "YYYY-MM. Applied in the selected month; days are not modelled.",
       date: "The model applies the amount in the selected month; the day is stored for reference.",
       expenseLabel: "Shown with the affected year in the results and print report.",
@@ -1342,6 +1362,8 @@ export const en = {
       removeTransfer: (index: number) => `Remove transfer ${index}`,
     },
     loans: "Loans",
+    loanRecyclingNote:
+      "Checked payments stay in the pool and follow the Avalanche/Snowball order. Uncheck to free this payment when the loan is paid off.",
     lumpSums: "Lump sums",
     homePurchases: "Home purchases",
     transfers: "Transfers",

@@ -61,6 +61,7 @@ function scenario(
           balance,
           minPayment: payment,
           rate,
+          recycleFreedPayment: true,
         },
       ],
       monthlyTopUp: 0,

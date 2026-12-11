@@ -25,6 +25,9 @@ function compareSimulation(
   expect(engine.effectiveBudget, `${label}: budget`).toBe(
     reference.effectiveBudget,
   );
+  expect(engine.finalBudget, `${label}: final budget`).toBe(
+    reference.finalBudget,
+  );
   expect(
     engine.totalWindfallScheduled,
     `${label}: scheduled windfalls`,
@@ -34,6 +37,11 @@ function compareSimulation(
     const actual = engine.rows[index];
     if (!actual) throw new Error(`${label}: missing row ${index}`);
     expect(actual.ym, `${label}: ym ${index}`).toBe(expected.ym);
+    assertProofClose(
+      actual.budget,
+      expected.budget,
+      `${label}: budget ${index}`,
+    );
     assertProofClose(
       actual.totalPayment,
       expected.totalPayment,
@@ -281,6 +289,65 @@ describe("debt proof: conservation and cascade", () => {
 });
 
 describe("debt proof: exhaustive small loan spaces", () => {
+  it("matches the independent simulation for every recycling combination", () => {
+    for (const firstBalance of [1, 2]) {
+      for (const secondBalance of [1, 2]) {
+        for (const firstMin of [0, 1]) {
+          for (const secondMin of [0, 1]) {
+            for (const firstRate of [0, 0.12]) {
+              for (const secondRate of [0, 0.24]) {
+                for (const topUp of [1]) {
+                  for (const strategy of ["Avalanche", "Snowball"] as const) {
+                    for (const firstRecycles of [true, false]) {
+                      for (const secondRecycles of [true, false]) {
+                        const loans: Loan[] = [
+                          {
+                            id: "l_1",
+                            name: "l_1",
+                            balance: firstBalance,
+                            minPayment: firstMin,
+                            rate: firstRate,
+                            recycleFreedPayment: firstRecycles,
+                          },
+                          {
+                            id: "l_2",
+                            name: "l_2",
+                            balance: secondBalance,
+                            minPayment: secondMin,
+                            rate: secondRate,
+                            recycleFreedPayment: secondRecycles,
+                          },
+                        ];
+                        const label = `${firstBalance}/${secondBalance}/${firstMin}/${secondMin}/${firstRate}/${secondRate}/${topUp}/${strategy}/${firstRecycles}/${secondRecycles}`;
+                        compareSimulation(
+                          simulateDebtPayoff(
+                            loans,
+                            strategy,
+                            topUp,
+                            [],
+                            TODAY,
+                          ),
+                          referenceDebt(
+                            loans,
+                            strategy,
+                            topUp,
+                            [],
+                            TODAY,
+                          ),
+                          label,
+                        );
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
   it("matches the independent simulation for one and two loans", () => {
     const singles: Loan[] = [];
     for (const balance of [0, 1, 2, 3, 4]) {
@@ -289,7 +356,14 @@ describe("debt proof: exhaustive small loan spaces", () => {
           for (const topUp of [0, 1, 2]) {
             for (const strategy of ["Avalanche", "Snowball"] as const) {
               const id = `s_${balance}_${minPayment}_${rate}_${topUp}_${strategy}`;
-              singles.push({ id, name: id, balance, minPayment, rate });
+              singles.push({
+                id,
+                name: id,
+                balance,
+                minPayment,
+                rate,
+                recycleFreedPayment: true,
+              });
               const engine = simulateDebtPayoff(
                 [singles[singles.length - 1] as Loan],
                 strategy,
@@ -326,6 +400,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         balance: firstBalance,
                         minPayment: firstMin,
                         rate: firstRate,
+                        recycleFreedPayment: true,
                       },
                       {
                         id: "l_2",
@@ -333,6 +408,7 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         balance: secondBalance,
                         minPayment: secondMin,
                         rate: secondRate,
+                        recycleFreedPayment: true,
                       },
                     ];
                     const label = `${firstBalance}/${secondBalance}/${firstMin}/${secondMin}/${firstRate}/${secondRate}/${topUp}/${strategy}`;

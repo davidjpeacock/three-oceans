@@ -442,6 +442,41 @@ describe("ScenarioForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows one checked payment choice per loan and toggles them independently", () => {
+    renderWithI18n(<Harness initial={draftFromScenario(SAMPLE_SCENARIO)} />);
+
+    expect(
+      screen.getByText(
+        /checked payments stay in the pool and follow the avalanche\/snowball order/i,
+      ),
+    ).toBeInTheDocument();
+
+    const loanBoxes = screen.getAllByLabelText(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
+    );
+    expect(loanBoxes).toHaveLength(2);
+    expect(loanBoxes[0]).toBeChecked();
+    expect(loanBoxes[1]).toBeChecked();
+
+    fireEvent.click(loanBoxes[0]!);
+    expect(loanBoxes[0]).not.toBeChecked();
+    expect(loanBoxes[1]).toBeChecked();
+  });
+
+  it("shows the per-loan payment choice for a single loan", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = draft.debts.loans.slice(0, 1);
+    draft.debts.lumpSums = [];
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    const box = screen.getByLabelText(
+      "Keep this payment in the debt payoff pool when the loan is paid off",
+    );
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(box).not.toBeChecked();
+  });
 
   it("shows survivor settings only when a partner exists", () => {
     renderWithI18n(<Harness initial={blankWithIdentity()} />);

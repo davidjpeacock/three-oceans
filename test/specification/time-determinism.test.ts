@@ -148,6 +148,7 @@ describe("dated one-off amounts", () => {
           balance: 10000,
           minPayment: 100,
           rate: 0.12,
+          recycleFreedPayment: true,
         },
       ],
     };
@@ -187,6 +188,7 @@ describe("dated one-off amounts", () => {
             balance: 1000,
             minPayment: 1000,
             rate: 0,
+            recycleFreedPayment: true,
           },
         ],
         lumpSums: [

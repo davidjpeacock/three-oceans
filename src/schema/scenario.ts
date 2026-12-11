@@ -38,6 +38,9 @@ export const LIF_JURISDICTIONS = [...PROVINCE_CODES, "FED"] as const;
 
 export type LifJurisdiction = (typeof LIF_JURISDICTIONS)[number];
 
+/** Longest tagline a plan may carry. */
+export const TAGLINE_MAX_LENGTH = 160;
+
 const idSchema = z
   .string()
   .regex(
@@ -222,6 +225,8 @@ const loanSchema = z
     balance: z.number().nonnegative(),
     minPayment: z.number().nonnegative(),
     rate: z.number().min(0).max(1),
+    /** Keep this loan's minimum in the debt budget after it is paid off. */
+    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
@@ -355,7 +360,7 @@ export const scenarioSchema = z
     schemaVersion: z.literal(7),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
-    tagline: z.string().trim().max(160).optional(),
+    tagline: z.string().trim().max(TAGLINE_MAX_LENGTH).optional(),
     settings: settingsSchema,
     household: householdSchema,
     assumptions: assumptionsSchema,

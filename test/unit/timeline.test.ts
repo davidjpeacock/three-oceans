@@ -49,6 +49,7 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     balance: 1000,
     minPayment: 100,
     rate: 0,
+    recycleFreedPayment: true,
     ...overrides,
   };
 }
@@ -521,6 +522,7 @@ describe("column registry", () => {
           balance: 1000,
           minPayment: 100,
           rate: 0.1,
+          recycleFreedPayment: true,
           totalInterestPaid: 0,
         },
       ],
