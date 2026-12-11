@@ -623,7 +623,7 @@ rules.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A top-up at the chosen cadence adds to the monthly-equivalent minimum payments. A loan's payment amount is per scheduled payment; the model converts it to a monthly equivalent.
 - **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
-- **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
+- **Today's dollars and indexing:** Indexed amounts are adjusted by the inflation assumption so they can be compared with today's spending; projected balances and table figures stay nominal. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.
 
 ## Saving and sharing

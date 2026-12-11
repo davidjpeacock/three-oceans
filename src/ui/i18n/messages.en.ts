@@ -320,7 +320,7 @@ export const en = {
       {
         term: "Today's dollars and indexing",
         definition:
-          "Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.",
+          "Indexed amounts are adjusted by the inflation assumption so they can be compared with today's spending; projected balances and table figures stay nominal. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.",
       },
       {
         term: "Nominal return",

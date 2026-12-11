@@ -416,7 +416,7 @@ export const fr: Messages = {
       {
         term: "Dollars d'aujourd'hui et indexation",
         definition:
-          "Les montants sont ajustés selon l'hypothèse d'inflation afin d'être comparables aux dépenses d'aujourd'hui. L'indexation s'applique aux barèmes d'impôt, aux prestations, à la cible et au seuil de récupération de la SV.",
+          "Les montants indexés sont ajustés selon l'hypothèse d'inflation afin d'être comparables aux dépenses d'aujourd'hui ; les soldes projetés et les chiffres des tableaux restent nominaux. L'indexation s'applique aux barèmes d'impôt, aux prestations, à la cible et au seuil de récupération de la SV.",
       },
       {
         term: "Rendement nominal",

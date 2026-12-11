@@ -49,6 +49,9 @@ describe("AboutDialog", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("OAS clawback")).toBeInTheDocument();
     expect(screen.getByText("GIS")).toBeInTheDocument();
+    expect(
+      screen.getByText(/projected balances and table figures stay nominal/),
+    ).toBeInTheDocument();
     expect(within(dialog).getAllByRole("button")).toHaveLength(1);
 
     await waitFor(() => {
@@ -104,6 +107,9 @@ describe("AboutDialog", () => {
     expect(screen.getByText("REER / FERR")).toBeInTheDocument();
     expect(screen.getByText("Récupération de la SV")).toBeInTheDocument();
     expect(screen.getByText("SRG")).toBeInTheDocument();
+    expect(
+      screen.getByText(/les soldes projetés et les chiffres des tableaux restent nominaux/),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Fermer la portée du modèle" }),
     ).toBeInTheDocument();
