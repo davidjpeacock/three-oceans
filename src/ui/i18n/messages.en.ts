@@ -720,6 +720,9 @@ export const en = {
     shortfall: (amount: string, target: string) =>
       `Shortfall ${amount} · target ${target}`,
     firstYearIncome: "First-year income",
+    sustainableIncome: "Sustainable income",
+    sustainableIncomeSub: (endAge: number) =>
+      `No after-tax target set · maximum steady income through age ${endAge}, in today's dollars`,
     monthlyPayment: "Initial monthly payment",
     minimumsTopUp: "Minimums plus top-up",
     strategy: "Strategy",
@@ -1272,7 +1275,8 @@ export const en = {
       liraConversion: "Age at which LIRAs mature into LIF/RRSP treatment.",
       inflation:
         "Indexes brackets, benefits, targets, and the OAS threshold.",
-      desiredIncome: "Today's dollars. Use 0 if there is no target.",
+      desiredIncome:
+        "Today's dollars. Use 0 for no target; results show what the plan can sustain.",
       horizon:
         "Used for projection-only plans; a drawdown plan runs to the drawdown start.",
       vehicle:

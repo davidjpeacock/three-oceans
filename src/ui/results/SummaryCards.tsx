@@ -24,6 +24,7 @@ function buildCards(
   const copy = messages.summary;
   const cards: Card[] = [];
   const { summary, markers } = view.timeline;
+  const capacity = view.capacity;
   const retired = view.timeline.retired;
   const startAge = markers.retirement.age;
 
@@ -49,7 +50,15 @@ function buildCards(
         : messages.cover.atAge(primaryPerson(view.scenario).planStartAge),
     });
 
-    if (summary.firstDrawdownProjectedIncome !== null) {
+    if (capacity !== null && !capacity.hasTarget) {
+      cards.push({
+        id: "sustainable-income",
+        label: copy.sustainableIncome,
+        value: format.money(capacity.sustainableIncome),
+        sub: copy.sustainableIncomeSub(capacity.planEndAge),
+        tone: "accent",
+      });
+    } else if (summary.firstDrawdownProjectedIncome !== null) {
       const projected = summary.firstDrawdownProjectedIncome;
       const target = summary.firstDrawdownTargetIncome;
       let sub = copy.noTarget;

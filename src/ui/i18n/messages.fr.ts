@@ -930,7 +930,7 @@ export const fr: Messages = {
       inflation:
         "Indexe les tranches, les prestations, les cibles et le seuil de la SV.",
       desiredIncome:
-        "Dollars d'aujourd'hui. Utilisez 0 s'il n'y a pas de cible.",
+        "Dollars d'aujourd'hui. Utilisez 0 s'il n'y a pas de cible; les résultats montrent ce que le plan peut soutenir.",
       horizon:
         "Utilisé pour les plans de projection seulement; un plan avec décaissement va jusqu'au début du décaissement.",
       vehicle:
@@ -1187,6 +1187,9 @@ export const fr: Messages = {
     shortfall: (amount: string, target: string) =>
       `Écart de ${amount} · cible ${target}`,
     firstYearIncome: "Revenu de la première année",
+    sustainableIncome: "Revenu durable",
+    sustainableIncomeSub: (endAge: number) =>
+      `Aucune cible après impôt établie · revenu durable maximal jusqu'à ${endAge} ans, en dollars d'aujourd'hui`,
     monthlyPayment: "Paiement mensuel initial",
     minimumsTopUp: "Minimums plus versement supplémentaire",
     strategy: "Stratégie",
