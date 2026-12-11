@@ -5,6 +5,7 @@ import {
   CONTRIBUTION_BASES,
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
+  TAGLINE_MAX_LENGTH,
   scenarioSchema,
   validateScenario,
   zodProblem,
@@ -55,6 +56,7 @@ export type LoanDraft = {
   balance: string;
   minPayment: string;
   rate: string;
+  recycleFreedPayment: boolean;
 };
 
 export type LumpSumDraft = {
@@ -224,6 +226,7 @@ const loanDraftSchema = z
     balance: text,
     minPayment: text,
     rate: text,
+    recycleFreedPayment: z.boolean().default(true),
   })
   .strict();
 
@@ -552,6 +555,19 @@ export function createBlankDraft(nowIso: string): PlanDraft {
   };
 }
 
+/**
+ * A sample description is gallery copy, not a plan tagline. Clamp it to the
+ * tagline limit at a word boundary so adopting a sample never starts invalid.
+ */
+export function clampTagline(description: string): string {
+  const trimmed = description.trim();
+  if (trimmed.length <= TAGLINE_MAX_LENGTH) return trimmed;
+  const cut = trimmed.slice(0, TAGLINE_MAX_LENGTH - 1);
+  const boundary = cut.lastIndexOf(" ");
+  const base = (boundary > 0 ? cut.slice(0, boundary) : cut).trimEnd();
+  return `${base}…`;
+}
+
 export function draftFromScenario(scenario: Scenario): PlanDraft {
   const secondPerson = scenario.household.persons[1];
   const split = scenario.household.pensionSplit;
@@ -617,6 +633,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         balance: moneyText(loan.balance),
         minPayment: moneyText(loan.minPayment),
         rate: percentText(loan.rate),
+        recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: scenario.debts.strategy,
       monthlyTopUp: moneyText(scenario.debts.monthlyTopUp),
@@ -968,6 +985,7 @@ function buildCandidate(
         balance: amountField(loan.balance, "required"),
         minPayment: amountField(loan.minPayment, "zero"),
         rate: percentField(loan.rate, "required"),
+        recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: draft.debts.strategy,
       monthlyTopUp: amountField(draft.debts.monthlyTopUp, "zero"),
@@ -1458,7 +1476,14 @@ export function newAccountDraft(
 }
 
 export function newLoanDraft(id: string): LoanDraft {
-  return { id, name: "", balance: "", minPayment: "0", rate: "" };
+  return {
+    id,
+    name: "",
+    balance: "",
+    minPayment: "0",
+    rate: "",
+    recycleFreedPayment: true,
+  };
 }
 
 export function newLumpSumDraft(id: string): LumpSumDraft {

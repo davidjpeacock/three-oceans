@@ -4,6 +4,7 @@ import {
   ACCOUNT_TYPES,
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
+  TAGLINE_MAX_LENGTH,
   type AccountType,
   type LifJurisdiction,
   type ProvinceCode,
@@ -1354,7 +1355,7 @@ export function ScenarioForm({
               error={errorFor("tagline")}
               hint={copy.hints.planTagline}
               placeholder={copy.placeholders.planTagline}
-              maxLength={160}
+              maxLength={TAGLINE_MAX_LENGTH}
               spellCheck
             />
           </div>
@@ -2401,6 +2402,7 @@ export function ScenarioForm({
                   rollover: { ...draft.debts.rollover, enabled: checked },
                 })
               }
+              hint={copy.hints.rolloverPayment}
             />
 
             {draft.debts.rollover.enabled ? (
@@ -2473,6 +2475,9 @@ export function ScenarioForm({
             ) : null}
 
             <h3 className={styles.subheading}>{copy.loans}</h3>
+            {draft.debts.loans.length > 0 ? (
+              <p className={styles.inlineNote}>{copy.loanRecyclingNote}</p>
+            ) : null}
             {draft.debts.loans.length === 0 ? (
               <p className={styles.inlineNote}>{copy.noLoans}</p>
             ) : null}
@@ -2545,6 +2550,14 @@ export function ScenarioForm({
                         error={errorFor(`debts.loans.${index}.rate`)}
                       />
                     </div>
+                    <CheckboxField
+                      path={`debts.loans.${index}.recycleFreedPayment`}
+                      label={copy.fields.loanRecycleFreedPayment}
+                      checked={loan.recycleFreedPayment}
+                      onChange={(checked) =>
+                        updateLoan(index, { recycleFreedPayment: checked })
+                      }
+                    />
                   </article>
                 );
               })}

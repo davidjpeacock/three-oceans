@@ -19,16 +19,25 @@ timezone.
   `balance + interest`. Cascading overpayments do not re-accrue interest.
 - **Order:** Avalanche sorts by APR descending; Snowball sorts by starting
   balance ascending.
+- **Monthly budget:** starts at `total minimums + monthly top-up`. A loan that
+  settles keeps its nominal minimum in the budget only when that loan's
+  `recycleFreedPayment` is true. An exempt loan's minimum leaves the budget
+  from the following month, so the budget steps down and never increases. The
+  payoff month's overage still cascades, because that money is already paid.
+  With recycling on for every loan the budget is constant and the arithmetic is
+  unchanged from a fixed-budget simulation.
 - **Lump sums:** targeted sums apply to the named loan first, with excess
   returned to the general pool. The remaining pool
-  (`total minimums + monthly top-up + general lump sums − minimums paid`) is
-  applied to the top-ranked active loan and cascades immediately when a loan is
-  settled. A lump sum is stored as a calendar date but applied in its containing
-  month. A sum before the simulation starts, after the final simulated month, or
-  when there are no active loans is retained but not applied; the model reports
-  the scheduled, applied, and unapplied totals.
-- **Rollover:** once every debt is paid off, `total minimums + monthly top-up` is
-  added to investments from the payoff month onward.
+  (`current monthly budget + general lump sums − minimums paid`) is applied to
+  the top-ranked active loan and cascades immediately when a loan is settled. A
+  lump sum is stored as a calendar date but applied in its containing month. A
+  sum before the simulation starts, after the final simulated month, or when
+  there are no active loans is retained but not applied; the model reports the
+  scheduled, applied, and unapplied totals.
+- **Rollover:** once every debt is paid off, the budget in effect after the
+  final payoff (`monthly top-up + recycled minimums`) is added to investments
+  from the payoff month onward. With recycling off for every loan, that is the
+  monthly top-up alone.
   - `Proportional` / `Any` is the explicit "no target" choice. It first fills
     TFSA capacity at up to `$7,000 / 12` per month across TFSA accounts, then
     distributes the remainder by starting balance. If every account is a TFSA, it
@@ -36,13 +45,20 @@ timezone.
   - An account/vehicle target routes 100% to matching accounts, weighted by
     starting balance. An explicit target that matches no account allocates
     nothing and is a validation warning; it never silently becomes proportional.
+- **Baseline:** the minimums-only comparison runs the same strategy and
+  per-loan recycling flags with a zero top-up and no lump sums. With recycling
+  on it keeps the fixed minimums budget, as before. With recycling off for every
+  loan it is a true minimums-only schedule, so `interestSaved` and `monthsSaved`
+  compare the top-up against the same step-down behaviour.
 - Zero-balance loans are ignored before the simulation. This avoids a
   zero-balance cascade and keeps the simulation finite.
 - **Timeline alignment:** a unified timeline period inside a debt series carries
   that series' payment, principal, interest, and ending balance. After the
   series' final row, those flow components are zero; remaining debt is zero and
   cumulative interest stays at its final total. The accelerated and
-  minimums-only series are aligned independently.
+  minimums-only series are aligned independently. When debt remains at the
+  360-month cap, `annualDebtPayments` carries the budget in effect after the
+  final row, not the initial budget.
 - **Per-loan series:** `TimelineResult.debtSeries` repeats each loan's remaining
   balance and cumulative interest from `DebtSimulationRow.perLoan`; `debtLoans`
   reports each loan's payoff month and payoff order. The order is the first month

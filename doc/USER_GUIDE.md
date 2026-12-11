@@ -45,7 +45,10 @@ renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
 retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retires
 at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
 expense, and the mortgage sample includes a debt lump sum, so the current
-one-off and lump-sum surfaces are visible without adding a field. **LIRA across
+one-off and lump-sum surfaces are visible without adding a field. **Visa, car,
+and mortgage** adds a three-debt Snowball path with a small remaining mortgage;
+toggling the mortgage payment changes how fast the card and car clear.
+**LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
@@ -264,7 +267,8 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Loans** | Name, balance, minimum payment, annual rate. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
-| **Rollover enabled** | Send freed minimums/top-up to investments once debts are paid off. |
+| **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its minimum. |
+| **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. The debt-pool choice and rollover are separate. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
 
@@ -274,10 +278,30 @@ includes that year's actual debt payments, so ordinary lifestyle spending can
 stay level until the debt is cleared. The target steps down in January after the
 debt-free month; a mid-year payoff carries only the payments made in that year.
 If debt remains through plan end, the lower phase does not start. The debt
-ordering, minimums, top-up, lump sums, and rollover rules are unchanged. When
-lump sums are entered, the debt panel shows the scheduled total, the applied
-amount, and the amount that never applies because its date falls outside the
-simulation.
+ordering, minimums, top-up, recycling, lump sums, and rollover rules are
+unchanged by drawdown. When lump sums are entered, the debt panel shows the
+scheduled total, the applied amount, and the amount that never applies because
+its date falls outside the simulation.
+
+Recycling is the within-debt rule: while at least one loan remains, a paid-off
+payment either stays in the monthly debt pool or leaves it, depending on that
+loan's own checkbox. The choices are independent. The payoff month's overage
+still cascades; an exemption starts the following month. An active loan always
+pays its minimum; these choices only change what happens after the loan is
+cleared. Rollover is the separate investment rule: once every debt is clear, the
+remaining budget (`top-up + recycled minimums`) goes to the rollover target. If
+every loan is exempt, that is the top-up alone. The minimums-only comparison
+uses the same per-loan setting, so `interestSaved` and `monthsSaved` compare like
+with like.
+
+For example, a plan with a Visa balance, a car loan, and a small remaining
+mortgage under Snowball clears the mortgage first, then the Visa, then the car. If the
+mortgage keeps its payment in the pool, its payment accelerates the other
+debts; if it is unchecked, the payment is freed and the Visa and car take
+longer. Toggling the mortgage changes the debt-free date as well as the
+rollover. Switching to Avalanche moves the mortgage last, which changes the
+order the pool follows. The **Visa, car, and mortgage** sample is set up this
+way.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
@@ -541,7 +565,7 @@ rules.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
 - **Debt strategy:** Avalanche pays the highest rate first; snowball pays the smallest balance first. A monthly top-up adds to the minimum payments.
-- **Lump sum and rollover:** A lump sum is a dated extra debt payment. Rollover reinvests the freed minimums and top-up once debts are paid.
+- **Lump sum, paid-off payments, and rollover:** A lump sum is a dated extra debt payment. A paid-off loan's payment can go to the remaining loans or leave the monthly total; rollover sends what remains to investments once every debt is paid.
 - **Today's dollars and indexing:** Amounts are adjusted by the inflation assumption so they can be compared with today's spending. Indexing applies to tax brackets, benefits, the target, and the OAS threshold.
 - **Nominal return:** The annual investment return before inflation. The model compounds it monthly and indexes targets and benefits separately.
 

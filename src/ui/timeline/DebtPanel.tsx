@@ -676,6 +676,16 @@ export function DebtPanel({
   const loans = view.timeline.debtLoans;
   const names = loanDisplayNames(loans, copy.duplicateLoanName);
   const loanSeries = buildLoanSeries(loans, names);
+  const activeLoans = view.debt.sim.loans;
+  const recyclingCount = activeLoans.filter(
+    (loan) => loan.recycleFreedPayment,
+  ).length;
+  const recyclingState =
+    recyclingCount === 0
+      ? "none"
+      : recyclingCount === activeLoans.length
+        ? "all"
+        : "some";
   const totalStartingDebt = loans.reduce(
     (sum, loan) => sum + loan.startingBalance,
     0,
@@ -690,9 +700,11 @@ export function DebtPanel({
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h2 id="debt-heading">{copy.title}</h2>
           <p className={styles.description}>
-            {view.scenario.debts.rollover.enabled
-              ? copy.descriptionRollover(view.scenario.debts.strategy)
-              : copy.description(view.scenario.debts.strategy)}
+            {copy.description(
+              view.scenario.debts.strategy,
+              recyclingState,
+              view.scenario.debts.rollover.enabled,
+            )}
           </p>
         </div>
       </header>

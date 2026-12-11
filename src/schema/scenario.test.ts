@@ -714,6 +714,47 @@ describe("migration chain", () => {
     expect(parsed.accounts[0]).not.toHaveProperty("contributor");
   });
 
+  it("fills the loan recycling default for an unreleased version 7 plan", () => {
+    const raw = JSON.parse(
+      JSON.stringify(baseScenario()),
+    ) as Record<string, unknown>;
+    const debts = raw["debts"] as Record<string, unknown>;
+    debts["loans"] = [
+      {
+        id: "l_1",
+        name: "Loan",
+        balance: 1000,
+        minPayment: 100,
+        rate: 0.1,
+      },
+    ];
+
+    const parsed = scenarioSchema.parse(raw);
+    expect(parsed.debts.loans[0]?.recycleFreedPayment).toBe(true);
+  });
+
+  it("adds the loan recycling default when migrating a version 6 plan", () => {
+    const legacy = legacyV6();
+    legacy["debts"] = {
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 1000,
+          minPayment: 100,
+          rate: 0.1,
+        },
+      ],
+      strategy: "Avalanche",
+      monthlyTopUp: 0,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(legacy);
+    expect(scenario.debts.loans[0]?.recycleFreedPayment).toBe(true);
+  });
+
   it("rejects a version from the future", () => {
     expect(() =>
       migrate({ ...baseScenario(), schemaVersion: 8 }),

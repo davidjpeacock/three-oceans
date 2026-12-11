@@ -138,6 +138,7 @@ export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     balance: 1000,
     minPayment: 100,
     rate: 0,
+    recycleFreedPayment: true,
     ...overrides,
   };
 }

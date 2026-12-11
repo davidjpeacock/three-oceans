@@ -52,6 +52,11 @@ export const fr: Messages = {
       description:
         "Un prêt hypothécaire encore en cours après la retraite, donc la cible est plus élevée jusqu'à son remboursement.",
     },
+    "visa-car-mortgage": {
+      name: "Carte de crédit, prêt auto et hypothèque",
+      description:
+        "Petite hypothèque restante, prêt auto et carte. Boule de neige rembourse l'hypothèque en premier ; basculez son paiement pour voir les autres dettes bouger.",
+    },
     "already-retired": {
       name: "Déjà à la retraite",
       description:
@@ -389,9 +394,9 @@ export const fr: Messages = {
           "Avalanche rembourse le taux le plus élevé d'abord ; boule de neige rembourse le plus petit solde d'abord. Un supplément mensuel s'ajoute aux paiements minimums.",
       },
       {
-        term: "Somme forfaitaire et réaffectation",
+        term: "Somme forfaitaire, paiements après remboursement et réaffectation",
         definition:
-          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. La réaffectation réinvestit les minimums et le supplément libérés une fois les dettes remboursées.",
+          "Une somme forfaitaire est un paiement de dette daté et supplémentaire. Le paiement d'un prêt remboursé peut aller aux prêts restants ou quitter le total mensuel ; la réaffectation envoie ce qui reste aux placements une fois les dettes remboursées.",
       },
       {
         term: "Dollars d'aujourd'hui et indexation",
@@ -871,8 +876,10 @@ export const fr: Messages = {
       repaymentAccount: "Compte de remboursement",
       debtStrategy: "Stratégie de remboursement",
       monthlyTopUp: "Versement supplémentaire mensuel",
+      loanRecycleFreedPayment:
+        "Garder ce paiement dans le bassin de remboursement lorsque le prêt est remboursé",
       rolloverEnabled:
-        "Réinvestir les paiements libérés une fois les dettes payées",
+        "Envoyer le paiement restant aux placements une fois les dettes payées",
       rolloverTarget: "Cible de réaffectation",
       rolloverVehicle: "Correspondance du véhicule de réaffectation",
       loanName: "Nom du prêt",
@@ -895,7 +902,7 @@ export const fr: Messages = {
       planName:
         "Affiché comme titre dans les résultats et pour le plan enregistré. Laissez vide pour conserver le titre générique.",
       planTagline:
-        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan.",
+        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan. Jusqu'à 160 caractères.",
       addPartner:
         "Facultatif. Ajoutez une deuxième personne pour modéliser un couple ; laissez vide pour un plan individuel.",
       partnerOwnsAssets: (accounts: number, pensions: number) => {
@@ -966,6 +973,8 @@ export const fr: Messages = {
       rolloverTarget:
         "Une cible explicite qui ne correspond à aucun compte n'alloue rien.",
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
+      rolloverPayment:
+        "Utilise ce qui reste du paiement mensuel après la dernière dette.",
       month:
         "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       date:
@@ -1040,6 +1049,8 @@ export const fr: Messages = {
         `Supprimer le transfert ${index}`,
     },
     loans: "Prêts",
+    loanRecyclingNote:
+      "Les paiements cochés restent dans le bassin et suivent l'ordre Avalanche ou Boule de neige. Décochez pour libérer ce paiement lorsque le prêt est remboursé.",
     lumpSums: "Sommes forfaitaires",
     homePurchases: "Achats de propriété",
     transfers: "Transferts",
@@ -1213,7 +1224,7 @@ export const fr: Messages = {
     sustainableIncome: "Revenu durable",
     sustainableIncomeSub: (endAge: number) =>
       `Aucune cible après impôt établie · revenu durable maximal jusqu'à ${endAge} ans, en dollars d'aujourd'hui`,
-    monthlyPayment: "Paiement mensuel",
+    monthlyPayment: "Paiement mensuel initial",
     minimumsTopUp: "Minimums plus versement supplémentaire",
     strategy: "Stratégie",
     rolloverEnabled: "Réaffectation activée",
@@ -1315,10 +1326,21 @@ export const fr: Messages = {
   debt: {
     eyebrow: "Dette",
     title: "La trajectoire de remboursement",
-    descriptionRollover: (strategy: string) =>
-      `Ordre ${strategy}, avec les paiements libérés réinvestis dans le plan une fois les soldes éteints.`,
-    description: (strategy: string) =>
-      `Ordre ${strategy} avec le bassin de paiement configuré; les paiements libérés ne sont pas réinvestis.`,
+    description: (
+      strategy: string,
+      recycling: "all" | "some" | "none",
+      rollover: boolean,
+    ) => {
+      const base =
+        recycling === "all"
+          ? `Ordre ${strategy} ; les paiements des prêts remboursés restent dans le bassin et vont aux prêts restants.`
+          : recycling === "some"
+            ? `Ordre ${strategy} ; certains paiements de prêts remboursés restent dans le bassin et d'autres sont libérés.`
+            : `Ordre ${strategy} ; chaque paiement de prêt remboursé est libéré et le paiement mensuel diminue à mesure que les prêts sont remboursés.`;
+      return rollover
+        ? `${base} Après la dernière dette, le paiement restant va aux placements.`
+        : `${base} Après la dernière dette, le paiement restant n'est pas réinvesti.`;
+    },
     startingDebt: "Dette de départ",
     debtFree: "Sans dette",
     notReached: "Non atteint",

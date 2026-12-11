@@ -34,8 +34,22 @@ function duplicateNameScenario(): Scenario {
     debts: {
       ...base.debts,
       loans: [
-        { id: "l_a", name: "Visa", balance: 4000, minPayment: 100, rate: 0.2 },
-        { id: "l_b", name: "Visa", balance: 800, minPayment: 50, rate: 0.05 },
+        {
+          id: "l_a",
+          name: "Visa",
+          balance: 4000,
+          minPayment: 100,
+          rate: 0.2,
+          recycleFreedPayment: true,
+        },
+        {
+          id: "l_b",
+          name: "Visa",
+          balance: 800,
+          minPayment: 50,
+          rate: 0.05,
+          recycleFreedPayment: true,
+        },
       ],
       monthlyTopUp: 300,
     },
@@ -60,6 +74,7 @@ function singleLoanScenario(): Scenario {
           balance: 6000,
           minPayment: 180,
           rate: 0.07,
+          recycleFreedPayment: true,
         },
       ],
       monthlyTopUp: 300,
@@ -189,6 +204,21 @@ describe("DebtPanel", () => {
     ).toBeInTheDocument();
     expect(
       within(table).getByRole("rowheader", { name: "Visa (2)" }),
+    ).toBeInTheDocument();
+  });
+
+  it("describes a mixed per-loan recycling plan", () => {
+    const scenario = duplicateNameScenario();
+    const first = scenario.debts.loans[0];
+    if (!first) throw new Error("missing loan");
+    scenario.debts.loans[0] = { ...first, recycleFreedPayment: false };
+
+    renderPanel(scenario);
+
+    expect(
+      screen.getByText(
+        /some paid-off payments stay in the pool and some are freed/i,
+      ),
     ).toBeInTheDocument();
   });
 

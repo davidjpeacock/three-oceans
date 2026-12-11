@@ -94,6 +94,12 @@ is a design change, not a refactor.
 - **Debt flows stop at payoff.** After a series' final row, payment, principal,
   and interest are zero; remaining debt is zero and cumulative interest holds
   its final total. Accelerated and minimums-only series align independently.
+- **Paid-off payments are a per-loan budget decision.**
+  `loan.recycleFreedPayment` decides whether a paid-off minimum stays in the
+  monthly debt budget. Recycling is separate from `debts.rollover`, which sends
+  the budget in effect after the final payoff to investments. An exempt loan's
+  minimum leaves the budget from the month after payoff, never in the payoff
+  month.
 
 ## 3. Schema and validation
 
