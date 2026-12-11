@@ -477,6 +477,19 @@ function moneyText(value: number): string {
     : String(value);
 }
 
+/** Draft money text for a computed basis conversion. */
+export function moneyInputText(value: number): string {
+  return moneyText(value);
+}
+
+/** Draft percent text for a computed basis conversion. */
+export function percentInputText(
+  value: number,
+  fractionDigits = 4,
+): string {
+  return String(Number((value * 100).toFixed(fractionDigits)));
+}
+
 function trimOrEmpty(value: string | undefined): string {
   return value?.trim() ?? "";
 }

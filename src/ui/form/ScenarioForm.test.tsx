@@ -191,7 +191,7 @@ describe("ScenarioForm", () => {
     expect(conversion).toHaveValue("RRSP");
   });
 
-  it("switches DC contribution fields between dollars and salary percentages", () => {
+  it("converts DC dollars to percentages when the basis changes", () => {
     const draft = blankWithIdentity();
     draft.accounts = [
       {
@@ -201,9 +201,11 @@ describe("ScenarioForm", () => {
         name: "Workplace DC",
         startBalance: "200000",
         annualReturn: "5",
+        contributionAmount: "1000",
+        employerContributionAmount: "500",
         pensionableEarnings: "112000",
-        employeeContributionPercent: "7.5",
-        employerContributionPercent: "6",
+        employeeContributionPercent: "",
+        employerContributionPercent: "",
         employerAnnualCapPercent: "5",
         conversion: "LIF",
       },
@@ -211,21 +213,143 @@ describe("ScenarioForm", () => {
     renderWithI18n(<Harness initial={draft} />);
 
     expect(screen.queryByLabelText("Pensionable earnings")).toBeNull();
-    expect(screen.getByLabelText("Your contribution amount")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Your contribution (%)")).toBeNull();
+    expect(screen.getByLabelText("Your contribution amount")).toHaveValue(
+      "1000",
+    );
 
     fireEvent.change(screen.getByLabelText("Contribution basis"), {
       target: { value: "Percent" },
     });
-    expect(screen.getByLabelText("Pensionable earnings")).toHaveValue("112000");
-    expect(screen.getByLabelText("Your contribution (%)")).toHaveValue("7.5");
+    expect(screen.getByLabelText("Pensionable earnings")).toHaveValue(
+      "112000",
+    );
+    expect(screen.getByLabelText("Your contribution (%)")).toHaveValue(
+      "10.7143",
+    );
+    expect(screen.getByLabelText("Employer contribution (%)")).toHaveValue(
+      "5.3571",
+    );
     expect(screen.queryByLabelText("Your contribution amount")).toBeNull();
+    expect(
+      screen.getByText(
+        /Monthly contributions: \$1,000\.00 employee, \$500\.00 employer/,
+      ),
+    ).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Employer cap basis"), {
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
+      target: { value: "Dollars" },
+    });
+    expect(screen.getByLabelText("Your contribution amount")).toHaveValue(
+      "1000",
+    );
+    expect(
+      screen.getByLabelText("Employer contribution amount"),
+    ).toHaveValue("500");
+  });
+
+  it("converts DC percentages to per-payment dollars at the contribution frequency", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        salaryFrequency: "Annual",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        contributionBasis: "Percent",
+        contributionFrequency: "Weekly",
+        pensionableEarnings: "100000",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
+      target: { value: "Dollars" },
+    });
+    expect(screen.getByLabelText("Your contribution amount")).toHaveValue(
+      "144.23",
+    );
+    expect(
+      screen.getByLabelText("Employer contribution amount"),
+    ).toHaveValue("115.38");
+    expect(
+      screen.getByText(
+        /Monthly contributions: \$625\.00 employee, \$499\.98 employer/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Contribution basis")).toHaveAccessibleDescription(
+      /Rounded to cents: \$1,124\.98 a month \(was \$1,125\.00\)/i,
+    );
+  });
+
+  it("clears the basis rounding note when the converted amount is edited", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        salaryFrequency: "Annual",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        contributionBasis: "Percent",
+        contributionFrequency: "Weekly",
+        pensionableEarnings: "100000",
+        employeeContributionPercent: "7.5",
+        employerContributionPercent: "6",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
+      target: { value: "Dollars" },
+    });
+    const basis = screen.getByLabelText("Contribution basis");
+    expect(basis).toHaveAccessibleDescription(/Rounded to cents/i);
+
+    fireEvent.change(screen.getByLabelText("Your contribution amount"), {
+      target: { value: "400" },
+    });
+    expect(basis).not.toHaveAccessibleDescription(/Rounded to cents/i);
+  });
+
+  it("does not invent percentages when the salary is blank", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        salaryFrequency: "Annual",
+        name: "Workplace DC",
+        startBalance: "200000",
+        annualReturn: "5",
+        contributionAmount: "1000",
+        employerContributionAmount: "500",
+        pensionableEarnings: "",
+        employeeContributionPercent: "",
+        employerContributionPercent: "",
+        conversion: "LIF",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Contribution basis"), {
       target: { value: "Percent" },
     });
-    expect(screen.getByLabelText("Employer annual cap (%)")).toHaveValue("5");
-    expect(screen.queryByLabelText("Employer annual cap")).toBeNull();
+    expect(screen.getByLabelText("Your contribution (%)")).toHaveValue("");
+    expect(screen.getByLabelText("Employer contribution (%)")).toHaveValue(
+      "",
+    );
+    expect(
+      screen.getByText(
+        /Monthly contributions: \$0\.00 employee, \$0\.00 employer/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("previews derived DC contributions and the cap month", () => {

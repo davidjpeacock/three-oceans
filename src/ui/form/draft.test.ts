@@ -11,11 +11,13 @@ import {
   draftFromScenario,
   evaluateDraft,
   incomeAnnualValue,
+  moneyInputText,
   newAccountDraft,
   newEventDraft,
   newLoanDraft,
   newPersonDraft,
   parsePlanDraft,
+  percentInputText,
   removeAccountFromDraft,
   removeLoanFromDraft,
   salaryAnnualValue,
@@ -117,6 +119,8 @@ describe("input unit conversion", () => {
     expect(convertIncomeUnitText("4.22", "Monthly", "Annual")).toBe(
       "50.64",
     );
+    expect(moneyInputText(323.076_923)).toBe("323.08");
+    expect(percentInputText(0.107_142_857)).toBe("10.7143");
   });
 });
 
