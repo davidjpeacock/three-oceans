@@ -472,7 +472,9 @@ function percentText(value: number): string {
 }
 
 function moneyText(value: number): string {
-  return String(value);
+  return Number.isFinite(value)
+    ? String(Number(value.toFixed(2)))
+    : String(value);
 }
 
 function trimOrEmpty(value: string | undefined): string {

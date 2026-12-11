@@ -106,7 +106,17 @@ describe("input unit conversion", () => {
     expect(salaryAnnualValue("2000", "BiWeekly")).toBe(52_000);
     expect(
       Number(convertSalaryFrequencyText("2000", "BiWeekly", "Monthly")),
-    ).toBeCloseTo(52_000 / 12, 9);
+    ).toBe(4_333.33);
+    expect(convertSalaryFrequencyText("100", "Annual", "BiWeekly")).toBe(
+      "3.85",
+    );
+  });
+
+  it("rounds converted money inputs to cents", () => {
+    expect(convertIncomeUnitText("50", "Annual", "Monthly")).toBe("4.17");
+    expect(convertIncomeUnitText("4.22", "Monthly", "Annual")).toBe(
+      "50.64",
+    );
   });
 });
 
