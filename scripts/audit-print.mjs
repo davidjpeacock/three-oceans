@@ -31,6 +31,10 @@ const samples = [
   { en: "Public-sector pension", fr: "Rente du secteur public" },
   { en: "Retiring with a mortgage", fr: "Retraite avec un prêt hypothécaire" },
   { en: "Couple retiring together", fr: "Couple prenant sa retraite ensemble" },
+  {
+    en: "Staggered growth to income",
+    fr: "Passage échelonné au revenu",
+  },
   { en: "First home purchase", fr: "Premier achat de propriété" },
   { en: "Debt payoff only", fr: "Remboursement de dettes seulement" },
   {

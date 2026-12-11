@@ -87,6 +87,11 @@ export const en = {
       description:
         "One person retires first while the other keeps working and contributing; household results start at the first retirement.",
     },
+    "staggered-retirement-allocation": {
+      name: "Staggered growth to income",
+      description:
+        "A couple retires seven years apart; each RRSP moves part of its balance to a lower-return mix at its own drawdown start.",
+    },
     "first-home-purchase": {
       name: "First home purchase",
       description:
