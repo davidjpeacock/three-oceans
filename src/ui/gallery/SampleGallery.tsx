@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { householdProvince, primaryPerson } from "../../model/household";
+import { entersDrawdown } from "../../model/inclusion";
 import type { SampleScenario } from "../../schema/samples";
 import type { Scenario } from "../../schema/scenario";
 import type { Formatters } from "../format";
@@ -34,6 +35,14 @@ type SampleGalleryProps = {
   readonly exportDisabled: boolean;
 };
 
+function isProjectionOnlyScenario(scenario: Scenario): boolean {
+  return (
+    scenario.accounts.length > 0 &&
+    !scenario.accounts.some(entersDrawdown) &&
+    scenario.pensions.length === 0
+  );
+}
+
 function sampleFacts(
   scenario: Scenario,
   messages: Messages,
@@ -53,6 +62,17 @@ function sampleFacts(
           ? ` · ${copy.topUp(format.money(scenario.debts.monthlyTopUp))}`
           : ""
       }`,
+    ];
+  }
+
+  if (isProjectionOnlyScenario(scenario)) {
+    const total = scenario.accounts.reduce(
+      (sum, account) => sum + account.startBalance,
+      0,
+    );
+    return [
+      `${householdProvince(scenario)} · ${copy.projectionOnly}`,
+      `${copy.accounts(scenario.accounts.length)} · ${format.money(total)}`,
     ];
   }
 
