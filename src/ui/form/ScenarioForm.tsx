@@ -4,6 +4,7 @@ import {
   ACCOUNT_TYPES,
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
+  TAGLINE_MAX_LENGTH,
   type AccountType,
   type LifJurisdiction,
   type ProvinceCode,
@@ -1346,7 +1347,7 @@ export function ScenarioForm({
               error={errorFor("tagline")}
               hint={copy.hints.planTagline}
               placeholder={copy.placeholders.planTagline}
-              maxLength={160}
+              maxLength={TAGLINE_MAX_LENGTH}
               spellCheck
             />
           </div>

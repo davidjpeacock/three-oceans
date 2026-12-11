@@ -4,6 +4,7 @@ import {
   ACCOUNT_TYPES,
   LIF_JURISDICTIONS,
   PROVINCE_CODES,
+  TAGLINE_MAX_LENGTH,
   scenarioSchema,
   validateScenario,
   zodProblem,
@@ -474,6 +475,19 @@ export function createBlankDraft(nowIso: string): PlanDraft {
     transfers: [],
     homePurchases: [],
   };
+}
+
+/**
+ * A sample description is gallery copy, not a plan tagline. Clamp it to the
+ * tagline limit at a word boundary so adopting a sample never starts invalid.
+ */
+export function clampTagline(description: string): string {
+  const trimmed = description.trim();
+  if (trimmed.length <= TAGLINE_MAX_LENGTH) return trimmed;
+  const cut = trimmed.slice(0, TAGLINE_MAX_LENGTH - 1);
+  const boundary = cut.lastIndexOf(" ");
+  const base = (boundary > 0 ? cut.slice(0, boundary) : cut).trimEnd();
+  return `${base}…`;
 }
 
 export function draftFromScenario(scenario: Scenario): PlanDraft {

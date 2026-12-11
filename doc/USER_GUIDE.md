@@ -46,8 +46,9 @@ retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retire
 at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
 expense, and the mortgage sample includes a debt lump sum, so the current
 one-off and lump-sum surfaces are visible without adding a field. **Visa, car,
-and mortgage** adds a three-debt Avalanche path and frees the mortgage payment
-from the investment rollover. **LIRA across
+and mortgage** adds a three-debt Snowball path with a small remaining mortgage;
+toggling the mortgage payment changes how fast the card and car clear.
+**LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
@@ -282,14 +283,14 @@ every loan is exempt, that is the top-up alone. The minimums-only comparison
 uses the same per-loan setting, so `interestSaved` and `monthsSaved` compare like
 with like.
 
-For example, a plan with a Visa balance, a car loan, and a mortgage under
-Avalanche clears the Visa first, then the car, then the mortgage. If the Visa
-and car keep their payments in the pool, each payoff accelerates the next loan.
-If the mortgage is unchecked, its payment is freed when the mortgage clears
-instead of being reinvested; the Visa and car still followed the strategy
-normally. The **Visa, car, and mortgage** sample is set up this way, so toggling
-its mortgage checkbox shows the difference in the rollover and retirement
-balance.
+For example, a plan with a Visa balance, a car loan, and a small remaining
+mortgage under Snowball clears the mortgage first, then the Visa, then the car. If the
+mortgage keeps its payment in the pool, its payment accelerates the other
+debts; if it is unchecked, the payment is freed and the Visa and car take
+longer. Toggling the mortgage changes the debt-free date as well as the
+rollover. Switching to Avalanche moves the mortgage last, which changes the
+order the pool follows. The **Visa, car, and mortgage** sample is set up this
+way.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**

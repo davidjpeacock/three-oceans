@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_SCENARIOS } from "../../schema/samples";
 import { scenarioSchema } from "../../schema/scenario";
 import {
+  clampTagline,
   createBlankDraft,
   draftFromScenario,
   evaluateDraft,
@@ -85,6 +86,31 @@ describe("one-off expenses in the draft", () => {
 });
 
 describe("form draft evaluation", () => {
+  it("keeps a short sample description as the tagline", () => {
+    expect(clampTagline("  A short sample description.  ")).toBe(
+      "A short sample description.",
+    );
+  });
+
+  it("clamps a long sample description at a word boundary", () => {
+    const description =
+      "A high-rate card, a car loan, and a mortgage. Avalanche clears the card and car first; toggle the mortgage to see the freed payment change the retirement balance.";
+    const tagline = clampTagline(description);
+
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+    expect(tagline.endsWith(" …")).toBe(false);
+    expect(
+      description.startsWith(tagline.slice(0, -1).trimEnd()),
+    ).toBe(true);
+  });
+
+  it("clamps a long description without spaces", () => {
+    const tagline = clampTagline("x".repeat(200));
+    expect(tagline.length).toBeLessThanOrEqual(160);
+    expect(tagline.endsWith("…")).toBe(true);
+  });
+
   it("reports the missing identity fields on a blank draft", () => {
     const evaluation = evaluateDraft(createBlankDraft(NOW));
     const paths = evaluation.errors.map((error) => error.path);

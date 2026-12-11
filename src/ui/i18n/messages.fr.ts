@@ -55,7 +55,7 @@ export const fr: Messages = {
     "visa-car-mortgage": {
       name: "Carte de crédit, prêt auto et hypothèque",
       description:
-        "Une carte à taux élevé, un prêt auto et une hypothèque. Avalanche rembourse la carte et le prêt auto en premier ; basculez l'hypothèque pour voir le paiement libéré changer le solde de retraite.",
+        "Petite hypothèque restante, prêt auto et carte. Boule de neige rembourse l'hypothèque en premier ; basculez son paiement pour voir les autres dettes bouger.",
     },
     "already-retired": {
       name: "Déjà à la retraite",
@@ -894,7 +894,7 @@ export const fr: Messages = {
       planName:
         "Affiché comme titre dans les résultats et pour le plan enregistré. Laissez vide pour conserver le titre générique.",
       planTagline:
-        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan.",
+        "Une courte phrase sous le titre. Laissez vide pour omettre la description plutôt que de répéter les faits du plan. Jusqu'à 160 caractères.",
       addPartner:
         "Facultatif. Ajoutez une deuxième personne pour modéliser un couple ; laissez vide pour un plan individuel.",
       partnerOwnsAssets: (accounts: number, pensions: number) => {
