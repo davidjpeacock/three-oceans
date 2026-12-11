@@ -648,6 +648,18 @@ export const fr: Messages = {
       description:
         "D'où vient le revenu, ce que l'impôt prélève et comment le portefeuille est dépensé.",
     },
+    retirementAllocation: {
+      title: "Répartition au décaissement",
+      line: (
+        year: string,
+        moved: string,
+        remaining: string,
+        blended: string,
+      ) =>
+        `À partir de ${year} : ${moved} / ${remaining} ; rendement mixte ${blended}.`,
+      atReturn: (share: string, annualReturn: string) =>
+        `${share} à ${annualReturn}`,
+    },
     home: {
       eyebrow: "Achats de propriété",
       title: "Régime d'accession à la propriété et CELIAPP",
