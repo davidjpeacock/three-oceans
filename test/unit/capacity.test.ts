@@ -109,6 +109,39 @@ describe("capacity report", () => {
     expect(report?.contributions.currentMonthly).toBe(100);
   });
 
+  it("uses the monthly equivalent of a non-monthly contribution", () => {
+    const report = buildCapacityReport(
+      baseScenario({
+        target: 60_000,
+        accounts: [
+          {
+            id: "a_tfsa",
+            owner: "person_1",
+            name: "TFSA",
+            type: "TFSA",
+            retirement: true,
+            startBalance: 100_000,
+            contributionAmount: 500,
+            contributionFrequency: "BiWeekly",
+            annualReturn: 0.05,
+          },
+        ],
+      }),
+      TODAY,
+    );
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+
+    expect(report.contributions.currentMonthly).toBeCloseTo(
+      1_083.333_333_333_3,
+      9,
+    );
+    expect(report.contributions.requiredMonthly).toBeGreaterThanOrEqual(
+      report.contributions.currentMonthly,
+    );
+    expect(report.contributions.extraMonthly).toBeGreaterThan(0);
+  });
+
   it("uses derived employee dollars and scales the percentage basis", () => {
     const report = buildCapacityReport(
       baseScenario({
