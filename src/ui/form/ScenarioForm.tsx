@@ -21,6 +21,7 @@ import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
 import { PlanStatus } from "./PlanStatus";
 import {
+  draftHasDrawdown,
   fieldId,
   fieldLabel,
   dcContributionPreview,
@@ -866,6 +867,12 @@ export function ScenarioForm({
   }
 
   const hasPartner = draft.household.persons.length > 1;
+  const horizonHasError = evaluation.errors.some(
+    (error) =>
+      error.path === "assumptions.horizon.length" ||
+      error.path === "assumptions.horizon.unit",
+  );
+  const showProjectionLength = !draftHasDrawdown(draft) || horizonHasError;
   const hasAnyRrsp = draft.accounts.some(
     (account) => account.type === "RRSP",
   );
@@ -1659,37 +1666,48 @@ export function ScenarioForm({
             />
           </div>
 
-          <div className={styles.row}>
-            <TextField
-              path="assumptions.horizon.length"
-              label={copy.fields.horizon}
-              required
-              value={draft.assumptions.horizonLength}
-              inputMode="numeric"
-              onChange={(value) =>
-                updateAssumptions({ horizonLength: value })
-              }
-              onBlur={() => markTouched("assumptions.horizon.length")}
-              error={errorFor("assumptions.horizon.length")}
-            />
-            <SelectField
-              path="assumptions.horizon.unit"
-              label={copy.fields.horizonUnit}
-              value={draft.assumptions.horizonUnit}
-              options={[
-                { value: "Years", label: copy.options.years },
-                { value: "Months", label: copy.options.months },
-              ]}
-              onChange={(value) =>
-                updateAssumptions({
-                  horizonUnit: value === "Months" ? "Months" : "Years",
-                })
-              }
-              onBlur={() => markTouched("assumptions.horizon.unit")}
-              error={errorFor("assumptions.horizon.unit")}
-              hint={copy.hints.horizon}
-            />
-          </div>
+          {showProjectionLength ? (
+            <div className={styles.row}>
+              <TextField
+                path="assumptions.horizon.length"
+                label={copy.fields.horizon}
+                required
+                value={draft.assumptions.horizonLength}
+                inputMode="numeric"
+                onChange={(value) =>
+                  updateAssumptions({ horizonLength: value })
+                }
+                onBlur={() => markTouched("assumptions.horizon.length")}
+                error={errorFor("assumptions.horizon.length")}
+                hint={copy.hints.horizon}
+              />
+              <SelectField
+                path="assumptions.horizon.unit"
+                label={copy.fields.horizonUnit}
+                value={draft.assumptions.horizonUnit}
+                options={[
+                  { value: "Years", label: copy.options.years },
+                  { value: "Months", label: copy.options.months },
+                ]}
+                onChange={(value) =>
+                  updateAssumptions({
+                    horizonUnit: value === "Months" ? "Months" : "Years",
+                  })
+                }
+                onBlur={() => markTouched("assumptions.horizon.unit")}
+                error={errorFor("assumptions.horizon.unit")}
+              />
+            </div>
+          ) : (
+            <div className={`${styles.row} ${styles.rowSingle}`}>
+              <div className={styles.note}>
+                <span className={styles.noteLabel}>
+                  {copy.fields.horizon}
+                </span>
+                <p className={styles.hint}>{copy.hints.horizonNotUsed}</p>
+              </div>
+            </div>
+          )}
 
           {draft.household.persons.map((person, index) => {
             const path = (field: string) =>

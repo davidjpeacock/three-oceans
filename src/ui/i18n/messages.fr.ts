@@ -768,7 +768,7 @@ export const fr: Messages = {
       assumptions: {
         title: "Hypothèses",
         description:
-          "L'inflation, l'horizon avant la retraite et le revenu après impôt visé. Les montants des prestations sont annuels et exprimés en dollars d'aujourd'hui.",
+          "L'inflation, la durée de projection et le revenu après impôt visé. Les montants des prestations sont annuels et exprimés en dollars d'aujourd'hui.",
         summary: (inflation: string, target: string) =>
           `${inflation} % d'inflation · cible ${target}`,
       },
@@ -843,8 +843,8 @@ export const fr: Messages = {
       liraConversionAge: "Âge de conversion du CRI",
       inflationRate: "Taux d'inflation (%)",
       desiredIncome: "Revenu après impôt souhaité (annuel)",
-      horizon: "Horizon avant la retraite",
-      horizonUnit: "Unité de l'horizon",
+      horizon: "Durée de projection",
+      horizonUnit: "Unité de durée",
       cppAt65: "RPC/RRQ à 65 ans (annuel)",
       cppStartAge: "Âge de début du RPC/RRQ",
       oasAt65: "SV à 65 ans (annuel)",
@@ -939,7 +939,9 @@ export const fr: Messages = {
       desiredIncome:
         "Dollars d'aujourd'hui. Utilisez 0 s'il n'y a pas de cible; les résultats montrent ce que le plan peut soutenir.",
       horizon:
-        "Utilisé pour les plans de projection seulement; un plan avec décaissement va jusqu'au début du décaissement.",
+        "Fixe la fenêtre d'accumulation d'un plan de projection seulement. Les montants datés à l'extérieur ne sont pas appliqués.",
+      horizonNotUsed:
+        "Non utilisée pour ce plan. Un plan avec décaissement va d'aujourd'hui au début du décaissement ; la valeur est conservée pour un plan de projection seulement.",
       vehicle:
         "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
       contributor:
@@ -1556,8 +1558,8 @@ export const fr: Messages = {
       liraConversionAge: "Âge de conversion du CRI",
       liraUnlockPercent: "Pourcentage de déblocage du CRI",
       inflationRate: "Taux d'inflation",
-      horizonLength: "Longueur de l'horizon",
-      horizonUnit: "Unité de l'horizon",
+      horizonLength: "Durée de projection",
+      horizonUnit: "Unité de durée",
       desiredAfterTaxIncome: "Revenu après impôt souhaité",
       cppAt65: "RPC/RRQ à 65 ans",
       cppStartAge: "Âge de début du RPC/RRQ",
