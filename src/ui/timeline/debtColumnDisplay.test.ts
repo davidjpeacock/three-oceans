@@ -23,6 +23,7 @@ const COLUMNS = buildColumnRegistry({
       balance: 1000,
       minPayment: 100,
       rate: 0.1,
+      recycleFreedPayment: false,
       totalInterestPaid: 0,
     },
   ],
