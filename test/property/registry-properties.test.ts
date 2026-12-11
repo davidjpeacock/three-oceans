@@ -25,7 +25,7 @@ type RegistryCase = {
   balance: number;
   planStart: number;
   planEnd: number;
-  loans: Array<{ balance: number; rate: number; minPayment: number }>;
+  loans: Array<{ balance: number; rate: number; paymentAmount: number }>;
 };
 
 const registryCase = fc.record({
@@ -58,7 +58,7 @@ const registryCase = fc.record({
         noNaN: true,
         noDefaultInfinity: true,
       }),
-      minPayment: fc.double({
+      paymentAmount: fc.double({
         min: 100,
         max: 2_000,
         noNaN: true,
@@ -79,12 +79,13 @@ function scenarioFor(input: RegistryCase) {
       owner:
         input.twoPeople && index % 2 === 1 ? "person_2" : "person_1",
       startBalance: type === "TFSA" ? input.balance / 2 : input.balance,
-      monthlyContribution: 100,
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
       annualReturn: 0.03,
       ...(type === "TFSA" ? { retirement: input.tfsaRetirement } : {}),
       ...(type === "DC"
         ? {
-            employerMonthlyContribution: 0,
+            employerContributionAmount: 0,
             conversion: input.dcConversion,
           }
         : {}),

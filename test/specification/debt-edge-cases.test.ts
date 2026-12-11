@@ -11,7 +11,8 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     id,
     name: id,
     balance: 1000,
-    minPayment: 100,
+    paymentAmount: 100,
+    paymentFrequency: "Monthly",
     rate: 0,
     recycleFreedPayment: true,
     ...overrides,
@@ -65,7 +66,7 @@ describe("debt edge-case specification", () => {
   });
 
   it("pays off a 0% APR loan in exactly balance / minimum months", () => {
-    const result = simulate([loan("l_1", { balance: 1000, minPayment: 100, rate: 0 })]);
+    const result = simulate([loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })]);
     expect(result.monthsToPayoff).toBe(10);
     expect(result.rows).toHaveLength(10);
     expect(result.totalInterestPaid).toBe(0);
@@ -76,7 +77,7 @@ describe("debt edge-case specification", () => {
 
   it("pays off a loan in one month when the minimum exceeds the balance plus interest", () => {
     const result = simulate([
-      loan("l_1", { balance: 500, minPayment: 1000, rate: 0.12 }),
+      loan("l_1", { balance: 500, paymentAmount: 1000, rate: 0.12 }),
     ]);
     expect(result.monthsToPayoff).toBe(1);
     expect(result.rows).toHaveLength(1);
@@ -90,7 +91,7 @@ describe("debt edge-case specification", () => {
 
   it("stops at the 360-month cap when minimums do not cover interest", () => {
     const result = simulate([
-      loan("l_1", { balance: 10000, minPayment: 100, rate: 0.24 }),
+      loan("l_1", { balance: 10000, paymentAmount: 100, rate: 0.24 }),
     ]);
     expect(result.monthsToPayoff).toBe(360);
     expect(result.rows).toHaveLength(360);
@@ -102,7 +103,7 @@ describe("debt edge-case specification", () => {
 
   it("applies a lump sum that exceeds the remaining balance", () => {
     const result = simulateDebtPayoff(
-      [loan("l_1", { balance: 1000, minPayment: 50, rate: 0.12 })],
+      [loan("l_1", { balance: 1000, paymentAmount: 50, rate: 0.12 })],
       "Avalanche",
       0,
       [{ id: "ls_1", date: "2026-02-01", amount: 2000, target: null }],
@@ -120,8 +121,8 @@ describe("debt edge-case specification", () => {
   it("does not double-count interest when a lump-sum overage cascades", () => {
     const result = simulateDebtPayoff(
       [
-        loan("l_1", { name: "A", balance: 4, minPayment: 0, rate: 0.1329 }),
-        loan("l_2", { name: "B", balance: 1, minPayment: 0, rate: 0.133 }),
+        loan("l_1", { name: "A", balance: 4, paymentAmount: 0, rate: 0.1329 }),
+        loan("l_2", { name: "B", balance: 1, paymentAmount: 0, rate: 0.133 }),
       ],
       "Avalanche",
       0,
@@ -143,7 +144,7 @@ describe("debt edge-case specification", () => {
   it("reports no rollover when debts never pay off inside the cap", () => {
     const model = buildDebtModel(
       scenario([
-        loan("l_1", { balance: 10000, minPayment: 100, rate: 0.24 }),
+        loan("l_1", { balance: 10000, paymentAmount: 100, rate: 0.24 }),
       ]),
       TODAY,
     );

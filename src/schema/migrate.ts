@@ -22,6 +22,70 @@ function mapDatedItems(value: unknown): unknown {
 }
 
 /**
+ * Version 7 was unreleased when the amount fields were renamed from the
+ * monthly-sounding names to per-payment names. Normalize both released v6
+ * documents and pre-release v7 documents in place. The cadence defaults keep
+ * every monthly plan numerically unchanged.
+ */
+function withAmountDefaults(
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  const accounts = Array.isArray(input["accounts"])
+    ? input["accounts"].map((item) => {
+        if (!isRecord(item)) return item;
+        const next = { ...item };
+        if (
+          next["contributionAmount"] === undefined &&
+          next["monthlyContribution"] !== undefined
+        ) {
+          next["contributionAmount"] = next["monthlyContribution"];
+        }
+        delete next["monthlyContribution"];
+        if (
+          next["employerContributionAmount"] === undefined &&
+          next["employerMonthlyContribution"] !== undefined
+        ) {
+          next["employerContributionAmount"] =
+            next["employerMonthlyContribution"];
+        }
+        delete next["employerMonthlyContribution"];
+        if (next["contributionFrequency"] === undefined) {
+          next["contributionFrequency"] = "Monthly";
+        }
+        if (next["type"] === "DC" && next["salaryFrequency"] === undefined) {
+          next["salaryFrequency"] = "Annual";
+        }
+        return next;
+      })
+    : input["accounts"];
+
+  const debts = isRecord(input["debts"])
+    ? {
+        ...input["debts"],
+        loans: Array.isArray(input["debts"]["loans"])
+          ? input["debts"]["loans"].map((item) => {
+              if (!isRecord(item)) return item;
+              const next = { ...item };
+              if (
+                next["paymentAmount"] === undefined &&
+                next["minPayment"] !== undefined
+              ) {
+                next["paymentAmount"] = next["minPayment"];
+              }
+              delete next["minPayment"];
+              if (next["paymentFrequency"] === undefined) {
+                next["paymentFrequency"] = "Monthly";
+              }
+              return next;
+            })
+          : input["debts"]["loans"],
+      }
+    : input["debts"];
+
+  return { ...input, accounts, debts };
+}
+
+/**
  * One function per version. An input document is upgraded step by step until it
  * reaches SCHEMA_VERSION, then validated once.
  */
@@ -158,7 +222,7 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       pensions: withPensionDefaults(input["pensions"]),
     };
     delete next["you"];
-    return next;
+    return withAmountDefaults(next);
   },
 };
 
@@ -233,5 +297,7 @@ export function migrate(input: unknown): Scenario {
     version = nextVersion;
   }
 
-  return scenarioSchema.parse(current);
+  // Pre-release version 7 documents may still carry the monthly-sounding field
+  // names. Normalization is idempotent and does not change the version.
+  return scenarioSchema.parse(withAmountDefaults(current));
 }

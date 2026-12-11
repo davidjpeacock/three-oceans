@@ -8,19 +8,19 @@ export function monthlyRate(annualReturn: number): number {
  */
 export function compoundBalance(
   initialBalance: number,
-  monthlyContribution: number,
+  contributionAmount: number,
   annualReturn: number,
   months: number,
 ): number {
   if (months <= 0) return initialBalance;
   const rate = monthlyRate(annualReturn);
   if (Math.abs(rate) < 1e-15) {
-    return initialBalance + monthlyContribution * months;
+    return initialBalance + contributionAmount * months;
   }
   const growth = Math.pow(1 + rate, months);
   return (
     initialBalance * growth +
-    monthlyContribution * (1 + rate) * ((growth - 1) / rate)
+    contributionAmount * (1 + rate) * ((growth - 1) / rate)
   );
 }
 
@@ -37,7 +37,7 @@ export type ReferenceLump = {
  */
 export function referenceProjectionBalance(
   initialBalance: number,
-  monthlyContribution: number,
+  contributionAmount: number,
   annualReturn: number,
   months: number,
   lumps: readonly ReferenceLump[] = [],
@@ -48,7 +48,7 @@ export function referenceProjectionBalance(
     const lump = lumps
       .filter((entry) => entry.month === month)
       .reduce((sum, entry) => sum + entry.amount, 0);
-    const base = Math.max(0, balance + monthlyContribution + lump);
+    const base = Math.max(0, balance + contributionAmount + lump);
     balance = base + base * rate;
   }
   return balance;
@@ -56,7 +56,7 @@ export function referenceProjectionBalance(
 
 export function referenceProjectionSeries(
   initialBalance: number,
-  monthlyContribution: number,
+  contributionAmount: number,
   annualReturn: number,
   months: number,
   lumps: readonly ReferenceLump[] = [],
@@ -68,7 +68,7 @@ export function referenceProjectionSeries(
     const lump = lumps
       .filter((entry) => entry.month === month)
       .reduce((sum, entry) => sum + entry.amount, 0);
-    const base = Math.max(0, balance + monthlyContribution + lump);
+    const base = Math.max(0, balance + contributionAmount + lump);
     balance = base + base * rate;
     series.push(balance);
   }

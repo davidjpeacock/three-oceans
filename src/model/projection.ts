@@ -5,7 +5,7 @@ import { entersDrawdown } from "./inclusion";
 import { householdSchedule } from "./household";
 import { projectionStartMonth } from "./parse";
 import { addContribution } from "./spousal";
-import { dcContributionFlows } from "./dc-contributions";
+import { accountContributionFlows } from "./contributions";
 
 export type ProjectionRolloverPlan = {
   readonly hasAnyRollover: boolean;
@@ -215,15 +215,13 @@ export function buildProjection(
 
   const hasCashFlow = new Map<string, boolean>();
   accounts.forEach((account) => {
-    const flows =
-      account.type === "DC" ? dcContributionFlows(account) : null;
+    const flows = accountContributionFlows(account);
     const hasEmployerFlow =
-      flows !== null &&
       flows.employerMonthly > 0 &&
       (flows.employerAnnualCap === null || flows.employerAnnualCap > 0);
     hasCashFlow.set(
       account.id,
-      (flows?.employeeMonthly ?? account.monthlyContribution) > 0 ||
+      flows.employeeMonthly > 0 ||
         hasEmployerFlow ||
         accountsWithLumps.has(account.id) ||
         rollover.receivesRollover.has(account.id) ||
@@ -273,12 +271,10 @@ export function buildProjection(
         contributionEndYear === undefined ||
         month.year < contributionEndYear ||
         (month.year === contributionEndYear && month.month === 1);
-      const flows =
-        account.type === "DC" ? dcContributionFlows(account) : null;
-      let employeeContribution =
-        flows?.employeeMonthly ?? account.monthlyContribution;
+      const flows = accountContributionFlows(account);
+      let employeeContribution = flows.employeeMonthly;
       let employerContribution = 0;
-      if (contributionsAllowed && flows !== null) {
+      if (contributionsAllowed) {
         employerContribution = flows.employerMonthly;
         if (flows.employerAnnualCap !== null) {
           const state = employerCapUsedByAccount.get(account.id);
@@ -313,7 +309,7 @@ export function buildProjection(
           new Map<number, number>();
         contributionsByAccountYear.set(account.id, history);
         const totalContribution = contributionsAllowed
-          ? account.monthlyContribution +
+          ? employeeContribution +
             Math.max(0, rolloverAllocations[account.id] ?? 0) +
             Math.max(0, lumpDelta) +
             (home.hbpContributionsByYm?.[ym]?.[account.id] ?? 0)

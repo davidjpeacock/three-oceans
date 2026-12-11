@@ -1,6 +1,10 @@
 import type { Account, Loan, Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths } from "./dates";
+import {
+  monthlyPaymentEquivalent,
+  type PaymentFrequency,
+} from "./payments";
 import { parseYearMonth, projectionStartMonth } from "./parse";
 import type { ProjectionRolloverPlan } from "./projection";
 
@@ -18,7 +22,10 @@ export type DebtLoan = {
   readonly name: string;
   readonly initialBalance: number;
   balance: number;
-  readonly minPayment: number;
+  readonly paymentAmount: number;
+  readonly paymentFrequency: PaymentFrequency;
+  /** The monthly-equivalent minimum used by the budget and cascade. */
+  readonly monthlyMinimum: number;
   readonly rate: number;
   readonly recycleFreedPayment: boolean;
   totalInterestPaid: number;
@@ -156,7 +163,12 @@ export function simulateDebtPayoff(
         name: loan.name,
         initialBalance: loan.balance,
         balance: loan.balance,
-        minPayment: loan.minPayment,
+        paymentAmount: loan.paymentAmount,
+        paymentFrequency: loan.paymentFrequency,
+        monthlyMinimum: monthlyPaymentEquivalent(
+          loan.paymentAmount,
+          loan.paymentFrequency,
+        ),
         rate: loan.rate,
         recycleFreedPayment: loan.recycleFreedPayment,
         totalInterestPaid: 0,
@@ -164,7 +176,10 @@ export function simulateDebtPayoff(
     strategy,
   );
 
-  const totalMin = loans.reduce((sum, loan) => sum + loan.minPayment, 0);
+  const totalMin = loans.reduce(
+    (sum, loan) => sum + loan.monthlyMinimum,
+    0,
+  );
   const topUp = Math.max(0, monthlyTopUp);
   const effectiveBudget = totalMin + topUp;
   let budget = effectiveBudget;
@@ -235,7 +250,7 @@ export function simulateDebtPayoff(
         interest[index] = balance * (loan.rate / 12);
         const minimumDue = Math.min(
           balance + (interest[index] ?? 0),
-          loan.minPayment,
+          loan.monthlyMinimum,
         );
         payments[index] = minimumDue;
         pool -= minimumDue;
@@ -307,7 +322,7 @@ export function simulateDebtPayoff(
         (balances[index] ?? 0) <= 0.005 &&
         !loan.recycleFreedPayment
       ) {
-        budget = Math.max(0, budget - loan.minPayment);
+        budget = Math.max(0, budget - loan.monthlyMinimum);
       }
     }
 

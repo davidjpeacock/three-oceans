@@ -116,7 +116,8 @@ export function account(
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.05,
     type,
     ...overrides,
@@ -125,7 +126,7 @@ export function account(
     base["retirement"] = true;
   }
   if (type === "DC") {
-    base["employerMonthlyContribution"] ??= 0;
+    base["employerContributionAmount"] ??= 0;
     base["conversion"] ??= "LIF";
   }
   return accountSchema.parse(base);
@@ -136,7 +137,8 @@ export function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     id,
     name: `Loan ${id}`,
     balance: 1000,
-    minPayment: 100,
+    paymentAmount: 100,
+    paymentFrequency: "Monthly",
     rate: 0,
     recycleFreedPayment: true,
     ...overrides,
@@ -262,32 +264,39 @@ export function comprehensiveScenario(): Scenario {
     accounts: [
       account("a_rrsp", "RRSP", {
         startBalance: 300000,
-        monthlyContribution: 500,
+        contributionAmount: 500,
+        contributionFrequency: "Monthly",
       }),
       account("a_rrif", "RRIF", {
         startBalance: 200000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
       }),
       account("a_lira", "LIRA", {
         startBalance: 150000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
       }),
       account("a_lif", "LIF", {
         startBalance: 120000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
       }),
       account("a_tfsa", "TFSA", {
         startBalance: 80000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
       }),
       account("a_tfsa_house", "TFSA", {
         startBalance: 40000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
         retirement: false,
       }),
       account("a_nonreg", "Non-Registered", {
         startBalance: 60000,
-        monthlyContribution: 100,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
       }),
     ],
     pensions: [
@@ -303,8 +312,8 @@ export function comprehensiveScenario(): Scenario {
       strategy: "Avalanche",
       monthlyTopUp: 300,
       loans: [
-        loan("l_1", { balance: 12000, minPayment: 250, rate: 0.18 }),
-        loan("l_2", { balance: 4000, minPayment: 100, rate: 0.05 }),
+        loan("l_1", { balance: 12000, paymentAmount: 250, rate: 0.18 }),
+        loan("l_2", { balance: 4000, paymentAmount: 100, rate: 0.05 }),
       ],
       rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
     },

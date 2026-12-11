@@ -15,7 +15,8 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     id,
     name: id,
     balance: 1000,
-    minPayment: 100,
+    paymentAmount: 100,
+    paymentFrequency: "Monthly",
     rate: 0,
     recycleFreedPayment: true,
     ...overrides,
@@ -76,7 +77,8 @@ function tfsa(): Account {
     type: "TFSA",
     vehicle: "VEQT",
     startBalance: 1000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.05,
     retirement: true,
   };
@@ -85,8 +87,8 @@ function tfsa(): Account {
 describe("debt recycling specification", () => {
   it("keeps the fixed minimums budget when recycling is on", () => {
     const result = simulate([
-      loan("l_a", { balance: 100, minPayment: 100 }),
-      loan("l_b", { balance: 500, minPayment: 100 }),
+      loan("l_a", { balance: 100, paymentAmount: 100 }),
+      loan("l_b", { balance: 500, paymentAmount: 100 }),
     ]);
 
     expect(result.rows.map((row) => row.budget)).toEqual([200, 200, 200]);
@@ -98,12 +100,14 @@ describe("debt recycling specification", () => {
     const result = simulate([
       loan("l_a", {
         balance: 100,
-        minPayment: 100,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
         recycleFreedPayment: false,
       }),
       loan("l_b", {
         balance: 500,
-        minPayment: 100,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
         recycleFreedPayment: false,
       }),
     ]);
@@ -117,16 +121,17 @@ describe("debt recycling specification", () => {
 
   it("keeps a recyclable loan's minimum and drops an exempt one", () => {
     const recyclable = simulate([
-      loan("l_a", { balance: 100, minPayment: 100 }),
-      loan("l_b", { balance: 300, minPayment: 100 }),
+      loan("l_a", { balance: 100, paymentAmount: 100 }),
+      loan("l_b", { balance: 300, paymentAmount: 100 }),
     ]);
     const exempt = simulate([
       loan("l_a", {
         balance: 100,
-        minPayment: 100,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
         recycleFreedPayment: false,
       }),
-      loan("l_b", { balance: 300, minPayment: 100 }),
+      loan("l_b", { balance: 300, paymentAmount: 100 }),
     ]);
 
     expect(recyclable.rows.map((row) => row.budget)).toEqual([200, 200]);
@@ -139,10 +144,11 @@ describe("debt recycling specification", () => {
     const result = simulate([
       loan("l_a", {
         balance: 50,
-        minPayment: 100,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
         recycleFreedPayment: false,
       }),
-      loan("l_b", { balance: 500, minPayment: 100 }),
+      loan("l_b", { balance: 500, paymentAmount: 100 }),
     ]);
 
     const first = result.rows[0];
@@ -159,8 +165,8 @@ describe("debt recycling specification", () => {
 
   it("reproduces the fixed-budget schedule with default settings", () => {
     const loans = [
-      loan("l_a", { balance: 1000, minPayment: 100 }),
-      loan("l_b", { balance: 2000, minPayment: 100 }),
+      loan("l_a", { balance: 1000, paymentAmount: 100 }),
+      loan("l_b", { balance: 2000, paymentAmount: 100 }),
     ];
     const result = simulate(loans, { topUp: 300 });
 
@@ -181,12 +187,14 @@ describe("debt recycling specification", () => {
       [
         loan("l_a", {
           balance: 1000,
-          minPayment: 100,
+          paymentAmount: 100,
+          paymentFrequency: "Monthly",
           recycleFreedPayment: false,
         }),
         loan("l_b", {
           balance: 2000,
-          minPayment: 100,
+          paymentAmount: 100,
+          paymentFrequency: "Monthly",
           recycleFreedPayment: false,
         }),
       ],
@@ -202,8 +210,8 @@ describe("debt recycling specification", () => {
 
   it("follows the per-loan settings in the baseline comparison", () => {
     const loans = [
-      loan("l_a", { balance: 1000, minPayment: 100 }),
-      loan("l_b", { balance: 2000, minPayment: 100 }),
+      loan("l_a", { balance: 1000, paymentAmount: 100 }),
+      loan("l_b", { balance: 2000, paymentAmount: 100 }),
     ];
     const exempt = loans.map((entry) => ({
       ...entry,
@@ -229,12 +237,14 @@ describe("debt recycling specification", () => {
         [
           loan("l_a", {
             balance: 100,
-            minPayment: 100,
+            paymentAmount: 100,
+            paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
           loan("l_b", {
             balance: 100,
-            minPayment: 100,
+            paymentAmount: 100,
+            paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
         ],
@@ -254,12 +264,14 @@ describe("debt recycling specification", () => {
         [
           loan("l_a", {
             balance: 100,
-            minPayment: 100,
+            paymentAmount: 100,
+            paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
           loan("l_b", {
             balance: 100,
-            minPayment: 100,
+            paymentAmount: 100,
+            paymentFrequency: "Monthly",
             recycleFreedPayment: false,
           }),
         ],
@@ -275,8 +287,8 @@ describe("debt recycling specification", () => {
 
   it("uses the stepped-down budget in the 360-month payment tail", () => {
     const loans = [
-      loan("l_a", { balance: 100, minPayment: 50 }),
-      loan("l_b", { balance: 100_000, minPayment: 100, rate: 0.24 }),
+      loan("l_a", { balance: 100, paymentAmount: 50 }),
+      loan("l_b", { balance: 100_000, paymentAmount: 100, rate: 0.24 }),
     ];
     const exempt = loans.map((entry, index) =>
       index === 0 ? { ...entry, recycleFreedPayment: false } : entry,

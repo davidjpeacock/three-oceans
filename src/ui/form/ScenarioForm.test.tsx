@@ -171,6 +171,7 @@ describe("ScenarioForm", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "200000",
         annualReturn: "5",
@@ -195,6 +196,7 @@ describe("ScenarioForm", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "200000",
         annualReturn: "5",
@@ -231,6 +233,7 @@ describe("ScenarioForm", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "200000",
         annualReturn: "5",

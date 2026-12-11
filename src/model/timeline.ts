@@ -9,6 +9,10 @@ import type { ProjectionResult } from "./projection";
 import { parseLocalDate } from "./parse";
 import { ageOnJanuaryFirst } from "./dates";
 import {
+  monthlyPaymentEquivalent,
+  type PaymentFrequency,
+} from "./payments";
+import {
   CRA_MINIMUM_TABLE_VERSION,
   GIS_2026,
   OAS_CLAWBACK_2026,
@@ -58,7 +62,9 @@ export type DebtLoanSummary = {
   readonly name: string;
   readonly startingBalance: number;
   readonly rate: number;
-  readonly minPayment: number;
+  readonly paymentAmount: number;
+  readonly paymentFrequency: PaymentFrequency;
+  readonly monthlyMinimum: number;
   readonly payoffYm: string | null;
   readonly payoffOrder: number | null;
   readonly totalInterest: number;
@@ -426,7 +432,12 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
       name: loan.name,
       startingBalance: loan.initialBalance,
       rate: loan.rate,
-      minPayment: loan.minPayment,
+      paymentAmount: loan.paymentAmount,
+      paymentFrequency: loan.paymentFrequency,
+      monthlyMinimum: monthlyPaymentEquivalent(
+        loan.paymentAmount,
+        loan.paymentFrequency,
+      ),
       payoffYm: payoff
         ? (debt.sim.rows[payoff.monthIndex]?.ym ?? null)
         : null,
@@ -443,7 +454,9 @@ export function buildTimeline(input: TimelineInput): TimelineResult {
     name: loan.name,
     startingBalance: loan.startingBalance,
     rate: loan.rate,
-    minPayment: loan.minPayment,
+    paymentAmount: loan.paymentAmount,
+    paymentFrequency: loan.paymentFrequency,
+    monthlyMinimum: loan.monthlyMinimum,
     payoffYm: loan.payoffYm,
     payoffOrder: loan.payoffYm === null ? null : index + 1,
     totalInterest: loan.totalInterest,

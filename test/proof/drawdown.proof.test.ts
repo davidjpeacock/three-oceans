@@ -48,7 +48,8 @@ function oneYear(
     accounts: [
       account("a_1", type, {
         startBalance,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn,
       }),
     ],
@@ -225,7 +226,8 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
       accounts: [
         account("a_1", "RRIF", {
           startBalance: 100_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -268,7 +270,8 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
       accounts: [
         account("a_1", "RRIF", {
           startBalance: 100_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0.05,
         }),
       ],
@@ -312,7 +315,8 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
         accounts: [
           account("a_1", "LIF", {
             startBalance: 100_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],
@@ -359,7 +363,8 @@ describe("drawdown proof: minimum and LIF boundaries", () => {
         accounts: [
           account("a_1", "LIF", {
             startBalance: 200_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],
@@ -407,7 +412,8 @@ describe("drawdown proof: conversion timing", () => {
       accounts: [
         account("a_1", "RRSP", {
           startBalance: 500_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -453,12 +459,14 @@ describe("drawdown proof: TFSA shield and registered overflow", () => {
       accounts: [
         account("a_1", "RRIF", {
           startBalance: 500_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
         account("a_2", "TFSA", {
           startBalance: tfsaBalance,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -710,7 +718,8 @@ describe("drawdown proof: LIRA split", () => {
       accounts: [
         account("a_1", "LIRA", {
           startBalance: 500_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -748,8 +757,9 @@ describe("drawdown proof: DC pension", () => {
         account("a_dc", "DC", {
           conversion: "LIF",
           startBalance: 500_000,
-          monthlyContribution: 0,
-          employerMonthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
+          employerContributionAmount: 0,
           annualReturn: 0,
         }),
       ],
@@ -779,8 +789,9 @@ describe("drawdown proof: DC pension", () => {
         account("a_dc", "DC", {
           conversion: "LIF",
           startBalance: 500_000,
-          monthlyContribution: 0,
-          employerMonthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
+          employerContributionAmount: 0,
           annualReturn: 0,
         }),
       ],
@@ -818,7 +829,8 @@ describe("drawdown proof: one-off retirement expenses", () => {
     const accounts = [
       account("a_1", "RRSP", {
         startBalance: 1_000_000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0.04,
       }),
     ];

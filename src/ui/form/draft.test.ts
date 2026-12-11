@@ -142,10 +142,11 @@ describe("form draft evaluation", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "1000",
         annualReturn: "5",
-        employerMonthlyContribution: "100",
+        employerContributionAmount: "100",
       },
     ];
 
@@ -167,11 +168,13 @@ describe("form draft evaluation", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "1000",
         annualReturn: "5",
-        monthlyContribution: "100",
-        employerMonthlyContribution: "50",
+        contributionAmount: "100",
+        contributionFrequency: "Monthly",
+        employerContributionAmount: "50",
         conversion: "RRSP",
       },
     ];
@@ -180,7 +183,8 @@ describe("form draft evaluation", () => {
     expect(evaluation.errors).toEqual([]);
     expect(evaluation.scenario?.accounts[0]).toMatchObject({
       type: "DC",
-      employerMonthlyContribution: 50,
+      salaryFrequency: "Annual",
+      employerContributionAmount: 50,
       conversion: "RRSP",
     });
   });
@@ -192,11 +196,13 @@ describe("form draft evaluation", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "1000",
         annualReturn: "5",
-        monthlyContribution: "999",
-        employerMonthlyContribution: "888",
+        contributionAmount: "999",
+        contributionFrequency: "Monthly",
+        employerContributionAmount: "888",
         pensionableEarnings: "112000",
         contributionBasis: "Percent",
         employeeContributionPercent: "7.5",
@@ -211,8 +217,10 @@ describe("form draft evaluation", () => {
     expect(evaluation.errors).toEqual([]);
     expect(evaluation.scenario?.accounts[0]).toMatchObject({
       type: "DC",
-      monthlyContribution: 999,
-      employerMonthlyContribution: 888,
+      salaryFrequency: "Annual",
+      contributionAmount: 999,
+      contributionFrequency: "Monthly",
+      employerContributionAmount: 888,
       pensionableEarnings: 112_000,
       contributionBasis: "Percent",
       employeeContributionPercent: 0.075,
@@ -229,10 +237,12 @@ describe("form draft evaluation", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "1000",
         annualReturn: "5",
-        monthlyContribution: "100",
+        contributionAmount: "100",
+        contributionFrequency: "Monthly",
         conversion: "LIF",
         employerAnnualCap: "",
       },
@@ -259,6 +269,7 @@ describe("form draft evaluation", () => {
       {
         ...newAccountDraft("a_1"),
         type: "DC",
+        salaryFrequency: "Annual",
         name: "Workplace DC",
         startBalance: "1000",
         annualReturn: "5",
@@ -312,13 +323,14 @@ describe("form draft evaluation", () => {
         name: "RRSP",
         startBalance: "100000",
         annualReturn: "6.5",
-        monthlyContribution: "",
+        contributionAmount: "",
+        contributionFrequency: "Monthly",
       },
     ];
 
     const valid = evaluateDraft(draft);
     expect(valid.errors).toEqual([]);
-    expect(valid.scenario?.accounts[0]?.monthlyContribution).toBe(0);
+    expect(valid.scenario?.accounts[0]?.contributionAmount).toBe(0);
     expect(valid.scenario?.accounts[0]?.annualReturn).toBe(0.065);
 
     draft.accounts[0]!.startBalance = "";
@@ -400,7 +412,7 @@ describe("form draft evaluation", () => {
 
   it("keeps a blank draft as one person", () => {
     const draft = createBlankDraft(NOW);
-    expect(draft.draftVersion).toBe(2);
+    expect(draft.draftVersion).toBe(3);
     expect(draft.household.persons).toHaveLength(1);
     expect(draft.household.persons[0]?.id).toBe("person_1");
     expect(draft.household.pensionSplit.enabled).toBe(false);
@@ -463,7 +475,8 @@ describe("form draft evaluation", () => {
           name: "RRSP",
           vehicle: "",
           startBalance: "1000",
-          monthlyContribution: "0",
+          contributionAmount: "0",
+          contributionFrequency: "Monthly",
           annualReturn: "5",
           retirement: false,
         },
@@ -489,12 +502,146 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.draft.draftVersion).toBe(2);
+    expect(parsed.draft.draftVersion).toBe(3);
     expect(parsed.draft.household.persons).toHaveLength(1);
-    expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("12000");
+    expect(parsed.draft.household.persons[0]?.cppBaseAt65).toBe("1000");
     expect(parsed.draft.accounts[0]?.owner).toBe("person_1");
     expect(parsed.draft.household.pensionSplit.enabled).toBe(false);
     expect(parsed.draft.household.survivor).toBeNull();
+  });
+
+  it("migrates a version 2 draft to per-payment fields and monthly income", () => {
+    const legacy = {
+      ...createBlankDraft(NOW),
+      draftVersion: 2,
+      accounts: [
+        {
+          id: "a_1",
+          owner: "person_1",
+          contributor: "",
+          type: "RRSP",
+          name: "RRSP",
+          vehicle: "",
+          startBalance: "1000",
+          monthlyContribution: "250",
+          employerMonthlyContribution: "",
+          pensionableEarnings: "",
+          contributionBasis: "Dollars",
+          employeeContributionPercent: "",
+          employerContributionPercent: "",
+          employerCapBasis: "Dollars",
+          employerAnnualCap: "",
+          employerAnnualCapPercent: "",
+          annualReturn: "5",
+          retirement: false,
+          openedOn: "",
+          conversion: "",
+        },
+      ],
+      debts: {
+        loans: [
+          {
+            id: "l_1",
+            name: "Loan",
+            balance: "1000",
+            minPayment: "100",
+            rate: "5",
+            recycleFreedPayment: true,
+          },
+        ],
+        strategy: "Avalanche",
+        monthlyTopUp: "0",
+        rollover: {
+          enabled: false,
+          account: "Proportional",
+          vehicle: "Any",
+        },
+        lumpSums: [],
+      },
+      household: {
+        ...createBlankDraft(NOW).household,
+        province: "ON",
+        persons: [
+          {
+            id: "person_1",
+            birthDate: "1970-06-15",
+            lifJurisdiction: "ON",
+            planStartAge: "65",
+            planEndAge: "95",
+            rrspConversionAge: "71",
+            liraConversionAge: "71",
+            liraUnlockPercent: "0",
+            cppBaseAt65: "12000",
+            cppStartAge: "65",
+            oasBaseAt65: "6000",
+            oasStartAge: "65",
+          },
+        ],
+      },
+      assumptions: {
+        inflationRate: "2.1",
+        horizonLength: "25",
+        horizonUnit: "Years",
+        desiredAfterTaxIncome: "24000",
+      },
+      pensions: [
+        {
+          id: "p_1",
+          owner: "person_1",
+          name: "Pension",
+          startAge: "65",
+          annualBenefit: "12000",
+          bridgeTo65: "0",
+          indexingShare: "100",
+          survivorPercent: "100",
+        },
+      ],
+    };
+
+    const parsed = parsePlanDraft(legacy);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(parsed.draft.draftVersion).toBe(3);
+    expect(parsed.draft.accounts[0]).toMatchObject({
+      contributionAmount: "250",
+      contributionFrequency: "Monthly",
+      salaryFrequency: "Annual",
+    });
+    expect(parsed.draft.debts.loans[0]).toMatchObject({
+      paymentAmount: "100",
+      paymentFrequency: "Monthly",
+    });
+    expect(parsed.draft.household.persons[0]).toMatchObject({
+      cppBaseAt65: "1000",
+      cppUnit: "Monthly",
+      oasBaseAt65: "500",
+      oasUnit: "Monthly",
+    });
+    expect(parsed.draft.pensions[0]).toMatchObject({
+      annualBenefit: "1000",
+      bridgeTo65: "0",
+      pensionUnit: "Monthly",
+    });
+    expect(parsed.draft.assumptions).toMatchObject({
+      desiredAfterTaxIncome: "2000",
+      desiredIncomeUnit: "Monthly",
+    });
+
+    const evaluation = evaluateDraft(parsed.draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]?.contributionAmount).toBe(250);
+    expect(evaluation.scenario?.accounts[0]?.contributionFrequency).toBe(
+      "Monthly",
+    );
+    expect(evaluation.scenario?.debts.loans[0]?.paymentAmount).toBe(100);
+    expect(
+      evaluation.scenario?.household.persons[0]?.cpp.baseAt65,
+    ).toBe(12000);
+    expect(evaluation.scenario?.pensions[0]?.annualBenefit).toBe(12000);
+    expect(
+      evaluation.scenario?.assumptions.desiredAfterTaxIncome,
+    ).toBe(24000);
   });
 
   it("loads a pre-home draft without the new fields", () => {
@@ -510,7 +657,8 @@ describe("form draft evaluation", () => {
           name: "RRSP",
           vehicle: "",
           startBalance: "1000",
-          monthlyContribution: "0",
+          contributionAmount: "0",
+          contributionFrequency: "Monthly",
           annualReturn: "5",
           retirement: false,
         },
@@ -527,7 +675,7 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);
       expect(parsed.draft.accounts[0]?.openedOn).toBe("");
-      expect(parsed.draft.accounts[0]?.employerMonthlyContribution).toBe("");
+      expect(parsed.draft.accounts[0]?.employerContributionAmount).toBe("");
       expect(parsed.draft.accounts[0]?.conversion).toBe("");
       expect(parsed.draft.accounts[0]?.contributor).toBe("");
     }
@@ -539,7 +687,8 @@ describe("form draft evaluation", () => {
       ...newLoanDraft("l_1"),
       name: "Card",
       balance: "1000",
-      minPayment: "100",
+      paymentAmount: "100",
+      paymentFrequency: "Monthly",
       rate: "10",
       recycleFreedPayment: false,
     });

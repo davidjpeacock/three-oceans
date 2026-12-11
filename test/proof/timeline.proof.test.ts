@@ -122,7 +122,7 @@ describe("timeline proof: period coverage", () => {
       baseScenario({
         accounts: [],
         debts: {
-          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
         },
       }),
     );
@@ -176,7 +176,7 @@ describe("timeline proof: age monotonicity and markers", () => {
         planEndAge: 70,
         accounts: [account("a_1", "RRSP", { startBalance: 100_000 })],
         debts: {
-          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
         },
       }),
     );
@@ -438,7 +438,7 @@ describe("timeline proof: source conservation", () => {
       expect(source).toBeDefined();
       expect(summary.startingBalance).toBe(source?.initialBalance);
       expect(summary.rate).toBe(source?.rate);
-      expect(summary.minPayment).toBe(source?.minPayment);
+      expect(summary.paymentAmount).toBe(source?.paymentAmount);
       assertProofClose(
         summary.totalInterest,
         cumulativeByLoan.get(summary.loanId) ?? 0,

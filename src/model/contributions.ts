@@ -1,9 +1,10 @@
 import type { Account } from "../schema/scenario";
 import { addMonths, type YearMonth } from "./dates";
+import { monthlyPaymentEquivalent } from "./payments";
 
 export type DcAccount = Extract<Account, { type: "DC" }>;
 
-export type DcContributionFlows = {
+export type ContributionFlows = {
   /** Employee contribution in the projection month. */
   readonly employeeMonthly: number;
   /** Employer contribution in the projection month, before the annual cap. */
@@ -12,24 +13,32 @@ export type DcContributionFlows = {
   readonly employerAnnualCap: number | null;
 };
 
+export type DcContributionFlows = ContributionFlows;
+
 /**
  * Resolve a DC account's contribution basis into monthly dollars. The employee
- * and employer shares share one basis; the cap has its own. The inactive unit is
- * retained in the scenario but is never read here. Salary and the cap are
- * nominal annual figures; percentage contributions are spread evenly over
- * twelve months.
+ * and employer shares share one basis; the cap has its own. Dollar amounts are
+ * entered per scheduled payment and converted to a monthly equivalent.
+ * Percentage contributions are shares of annual salary and are spread evenly
+ * over twelve months; the pay frequency is display metadata only.
  */
 export function dcContributionFlows(
   account: DcAccount,
-): DcContributionFlows {
+): ContributionFlows {
   const earnings = account.pensionableEarnings ?? 0;
   const percentBasis = account.contributionBasis === "Percent";
   const employeeMonthly = percentBasis
     ? (earnings * (account.employeeContributionPercent ?? 0)) / 12
-    : account.monthlyContribution;
+    : monthlyPaymentEquivalent(
+        account.contributionAmount,
+        account.contributionFrequency,
+      );
   const employerMonthly = percentBasis
     ? (earnings * (account.employerContributionPercent ?? 0)) / 12
-    : account.employerMonthlyContribution;
+    : monthlyPaymentEquivalent(
+        account.employerContributionAmount,
+        account.contributionFrequency,
+      );
 
   let employerAnnualCap: number | null = null;
   if (account.employerCapBasis === "Percent") {
@@ -41,6 +50,25 @@ export function dcContributionFlows(
   }
 
   return { employeeMonthly, employerMonthly, employerAnnualCap };
+}
+
+/**
+ * Contribution flows for every account type. Non-DC accounts have no employer
+ * share or cap; their employee amount is converted from the entered payment
+ * frequency.
+ */
+export function accountContributionFlows(
+  account: Account,
+): ContributionFlows {
+  if (account.type === "DC") return dcContributionFlows(account);
+  return {
+    employeeMonthly: monthlyPaymentEquivalent(
+      account.contributionAmount,
+      account.contributionFrequency,
+    ),
+    employerMonthly: 0,
+    employerAnnualCap: null,
+  };
 }
 
 /**

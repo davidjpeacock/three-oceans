@@ -112,7 +112,8 @@ describe("capacity proof: zero-tax annuity-due reference", () => {
           accounts: [
             account("a_1", "TFSA", {
               startBalance,
-              monthlyContribution: 0,
+              contributionAmount: 0,
+              contributionFrequency: "Monthly",
               annualReturn,
             }),
           ],
@@ -180,7 +181,8 @@ describe("capacity proof: bracket and monotonicity", () => {
         accounts: [
           account("a_tfsa", "TFSA", {
             startBalance: 300_000,
-            monthlyContribution: 250,
+            contributionAmount: 250,
+            contributionFrequency: "Monthly",
             annualReturn: 0.04,
           }),
         ],
@@ -190,7 +192,8 @@ describe("capacity proof: bracket and monotonicity", () => {
         accounts: [
           account("a_lif", "LIF", {
             startBalance: 250_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0.05,
           }),
         ],
@@ -258,7 +261,8 @@ describe("capacity proof: shortfall flags", () => {
       accounts: [
         account("a_rrsp", "RRSP", {
           startBalance: 400_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0.04,
         }),
       ],
@@ -315,7 +319,8 @@ describe("capacity proof: debt-funded target phase", () => {
       accounts: [
         account("a_tfsa", "TFSA", {
           startBalance: 300_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -325,7 +330,8 @@ describe("capacity proof: debt-funded target phase", () => {
         loans: [
           loan("l_zero", {
             balance: 36_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0,
           }),
         ],

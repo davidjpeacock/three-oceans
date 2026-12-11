@@ -642,7 +642,7 @@ function LoanTable({
                 <th scope="row">{names.get(loan.loanId) ?? loan.name}</th>
                 <td>{format.money(loan.startingBalance)}</td>
                 <td>{format.percent(loan.rate)}</td>
-                <td>{format.money(loan.minPayment)}</td>
+                <td>{format.money(loan.paymentAmount)}</td>
                 <td>
                   {loan.payoffYm
                     ? format.yearMonth(loan.payoffYm)

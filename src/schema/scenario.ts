@@ -1,6 +1,10 @@
 import { liraUnlockCapFor } from "../model/tax-config";
 import { isValidLocalDate, turnedAgeForYear } from "../model/dates";
 import { parseLocalDate } from "../model/parse";
+import {
+  PAYMENT_FREQUENCIES,
+  SALARY_FREQUENCIES,
+} from "../model/payments";
 import { z } from "zod";
 
 export const ACCOUNT_TYPES = [
@@ -19,6 +23,9 @@ export type AccountType = (typeof ACCOUNT_TYPES)[number];
 export const CONTRIBUTION_BASES = ["Dollars", "Percent"] as const;
 
 export type ContributionBasis = (typeof CONTRIBUTION_BASES)[number];
+
+const paymentFrequencySchema = z.enum(PAYMENT_FREQUENCIES);
+const salaryFrequencySchema = z.enum(SALARY_FREQUENCIES);
 
 export const PROVINCE_CODES = [
   "AB",
@@ -153,7 +160,8 @@ const accountBaseShape = {
   name: z.string().min(1),
   vehicle: z.string().min(1).optional(),
   startBalance: z.number().nonnegative(),
-  monthlyContribution: z.number().nonnegative(),
+  contributionAmount: z.number().nonnegative(),
+  contributionFrequency: paymentFrequencySchema.default("Monthly"),
   annualReturn: z.number().min(-1).max(1),
 };
 
@@ -184,9 +192,11 @@ const dcAccountSchema = z
   .object({
     ...accountBaseShape,
     type: z.literal("DC"),
-    employerMonthlyContribution: z.number().nonnegative(),
+    employerContributionAmount: z.number().nonnegative(),
     /** Annual earnings that percentage contributions and a percentage cap use. */
     pensionableEarnings: z.number().nonnegative().optional(),
+    /** How often pensionable earnings are paid; display and entry only. */
+    salaryFrequency: salaryFrequencySchema.default("Annual"),
     /** The unit for both employee and employer contributions. */
     contributionBasis: contributionBasisSchema.optional(),
     employeeContributionPercent: z.number().min(0).max(1).optional(),
@@ -239,7 +249,8 @@ const loanSchema = z
     id: idSchema,
     name: z.string().min(1),
     balance: z.number().nonnegative(),
-    minPayment: z.number().nonnegative(),
+    paymentAmount: z.number().nonnegative(),
+    paymentFrequency: paymentFrequencySchema.default("Monthly"),
     rate: z.number().min(0).max(1),
     /** Keep this loan's minimum in the debt budget after it is paid off. */
     recycleFreedPayment: z.boolean().default(true),

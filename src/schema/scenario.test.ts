@@ -33,13 +33,14 @@ function account(overrides: Record<string, unknown>): Account {
     name: "Portfolio",
     vehicle: "VEQT",
     startBalance: 250000,
-    monthlyContribution: 500,
+    contributionAmount: 500,
+    contributionFrequency: "Monthly",
     annualReturn: 0.07,
     type: "RRSP",
     ...overrides,
   };
   if (base["type"] === "DC") {
-    base["employerMonthlyContribution"] ??= 0;
+    base["employerContributionAmount"] ??= 0;
     base["conversion"] ??= "LIF";
   }
   return accountSchema.parse(base);
@@ -86,7 +87,8 @@ describe("scenario schema", () => {
       name: "Personal RRSP",
       type: "RRSP",
       startBalance: 1000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
       retirement: true,
     });
@@ -103,7 +105,8 @@ describe("scenario schema", () => {
       owner: "person_1",
       name: "Account",
       startBalance: 1000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
     };
     for (const type of [
@@ -124,7 +127,8 @@ describe("scenario schema", () => {
       accountSchema.safeParse({
         ...base,
         type: "DC",
-        employerMonthlyContribution: 0,
+        salaryFrequency: "Annual",
+        employerContributionAmount: 0,
         conversion: "LIF",
         contributor: "person_2",
       }).success,
@@ -143,9 +147,11 @@ describe("scenario schema", () => {
       owner: "person_1",
       name: "Workplace DC",
       type: "DC",
+      salaryFrequency: "Annual",
       startBalance: 1000,
-      monthlyContribution: 0,
-      employerMonthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
+      employerContributionAmount: 0,
       annualReturn: 0.05,
       conversion: "LIF",
     };
@@ -385,7 +391,8 @@ describe("scenario schema", () => {
       id: "a_1",
       name: "My retirement money",
       startBalance: 1000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
     });
     expect(result.success).toBe(false);
@@ -440,12 +447,13 @@ describe("drawdown inclusion", () => {
   it("parses a DC account with employer contributions and a conversion", () => {
     const parsed = account({
       type: "DC",
-      employerMonthlyContribution: 250,
+      salaryFrequency: "Annual",
+      employerContributionAmount: 250,
       conversion: "RRSP",
     });
     expect(parsed.type).toBe("DC");
     if (parsed.type === "DC") {
-      expect(parsed.employerMonthlyContribution).toBe(250);
+      expect(parsed.employerContributionAmount).toBe(250);
       expect(parsed.conversion).toBe("RRSP");
     }
   });
@@ -456,9 +464,11 @@ describe("drawdown inclusion", () => {
       owner: "person_1",
       name: "Workplace DC",
       type: "DC",
+      salaryFrequency: "Annual",
       startBalance: 1000,
-      monthlyContribution: 100,
-      employerMonthlyContribution: 100,
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
+      employerContributionAmount: 100,
       annualReturn: 0.05,
     });
     expect(result.success).toBe(false);
@@ -529,7 +539,8 @@ describe("home purchases and transfers", () => {
       name: "RRSP",
       type: "RRSP",
       startBalance: 1000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
       openedOn: "2024-05",
     });
@@ -722,7 +733,8 @@ describe("migration chain", () => {
         id: "l_1",
         name: "Loan",
         balance: 1000,
-        minPayment: 100,
+        paymentAmount: 100,
+        paymentFrequency: "Monthly",
         rate: 0.1,
       },
     ];
@@ -733,6 +745,49 @@ describe("migration chain", () => {
 
   it("adds the loan recycling default when migrating a version 6 plan", () => {
     const legacy = legacyV6();
+    legacy["debts"] = {
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 1000,
+          paymentAmount: 100,
+          paymentFrequency: "Monthly",
+          rate: 0.1,
+        },
+      ],
+      strategy: "Avalanche",
+      monthlyTopUp: 0,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(legacy);
+    expect(scenario.debts.loans[0]?.recycleFreedPayment).toBe(true);
+  });
+
+  it("renames the per-payment fields when migrating a version 6 plan", () => {
+    const legacy = legacyV6();
+    legacy["accounts"] = [
+      {
+        id: "a_1",
+        name: "RRSP",
+        type: "RRSP",
+        startBalance: 1000,
+        monthlyContribution: 250,
+        annualReturn: 0.05,
+      },
+      {
+        id: "a_dc",
+        name: "Workplace DC",
+        type: "DC",
+        startBalance: 1000,
+        monthlyContribution: 100,
+        employerMonthlyContribution: 50,
+        annualReturn: 0.05,
+        conversion: "LIF",
+      },
+    ];
     legacy["debts"] = {
       loans: [
         {
@@ -750,7 +805,113 @@ describe("migration chain", () => {
     };
 
     const scenario = migrate(legacy);
-    expect(scenario.debts.loans[0]?.recycleFreedPayment).toBe(true);
+    expect(scenario.accounts[0]).toMatchObject({
+      contributionAmount: 250,
+      contributionFrequency: "Monthly",
+    });
+    expect(scenario.accounts[0]).not.toHaveProperty("monthlyContribution");
+    expect(scenario.accounts[1]).toMatchObject({
+      type: "DC",
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
+      employerContributionAmount: 50,
+      salaryFrequency: "Annual",
+    });
+    expect(scenario.accounts[1]).not.toHaveProperty(
+      "employerMonthlyContribution",
+    );
+    expect(scenario.debts.loans[0]).toMatchObject({
+      paymentAmount: 100,
+      paymentFrequency: "Monthly",
+    });
+    expect(scenario.debts.loans[0]).not.toHaveProperty("minPayment");
+  });
+
+  it("normalizes pre-release version 7 amount fields", () => {
+    const raw = JSON.parse(JSON.stringify(baseScenario())) as Record<
+      string,
+      unknown
+    >;
+    raw["accounts"] = [
+      {
+        id: "a_1",
+        owner: "person_1",
+        name: "RRSP",
+        type: "RRSP",
+        startBalance: 1000,
+        monthlyContribution: 250,
+        annualReturn: 0.05,
+      },
+    ];
+    raw["debts"] = {
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 1000,
+          minPayment: 100,
+          rate: 0.1,
+          recycleFreedPayment: true,
+        },
+      ],
+      strategy: "Avalanche",
+      monthlyTopUp: 0,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(raw);
+    expect(scenario.accounts[0]).toMatchObject({
+      contributionAmount: 250,
+      contributionFrequency: "Monthly",
+    });
+    expect(scenario.debts.loans[0]).toMatchObject({
+      paymentAmount: 100,
+      paymentFrequency: "Monthly",
+    });
+  });
+
+  it("fills cadence defaults for a version 7 plan without them", () => {
+    const raw = JSON.parse(JSON.stringify(baseScenario())) as Record<
+      string,
+      unknown
+    >;
+    raw["accounts"] = [
+      {
+        id: "a_dc",
+        owner: "person_1",
+        name: "Workplace DC",
+        type: "DC",
+        startBalance: 1000,
+        contributionAmount: 100,
+        employerContributionAmount: 50,
+        annualReturn: 0.05,
+        conversion: "LIF",
+      },
+    ];
+    raw["debts"] = {
+      loans: [
+        {
+          id: "l_1",
+          name: "Loan",
+          balance: 1000,
+          paymentAmount: 100,
+          rate: 0.1,
+          recycleFreedPayment: true,
+        },
+      ],
+      strategy: "Avalanche",
+      monthlyTopUp: 0,
+      rollover: { enabled: false, account: "Proportional", vehicle: "Any" },
+      lumpSums: [],
+    };
+
+    const scenario = migrate(raw);
+    expect(scenario.accounts[0]).toMatchObject({
+      contributionFrequency: "Monthly",
+      salaryFrequency: "Annual",
+    });
+    expect(scenario.debts.loans[0]?.paymentFrequency).toBe("Monthly");
   });
 
   it("rejects a version from the future", () => {
@@ -766,9 +927,11 @@ describe("migration chain", () => {
         id: "a_dc",
         name: "Workplace DC",
         type: "DC",
+        salaryFrequency: "Annual",
         startBalance: 1000,
-        monthlyContribution: 100,
-        employerMonthlyContribution: 50,
+        contributionAmount: 100,
+        contributionFrequency: "Monthly",
+        employerContributionAmount: 50,
         annualReturn: 0.05,
         conversion: "LIF",
       },
@@ -777,8 +940,10 @@ describe("migration chain", () => {
     const scenario = migrate(legacy);
     expect(scenario.accounts[0]).toMatchObject({
       type: "DC",
-      monthlyContribution: 100,
-      employerMonthlyContribution: 50,
+      salaryFrequency: "Annual",
+      contributionAmount: 100,
+      contributionFrequency: "Monthly",
+      employerContributionAmount: 50,
     });
     expect(scenario.accounts[0]).not.toHaveProperty("pensionableEarnings");
     expect(scenario.accounts[0]).not.toHaveProperty("contributionBasis");
@@ -792,7 +957,8 @@ describe("migration chain", () => {
         name: "RRSP",
         type: "RRSP",
         startBalance: 1000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0.05,
       },
       {
@@ -800,7 +966,8 @@ describe("migration chain", () => {
         name: "RRIF",
         type: "RRIF",
         startBalance: 1000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0.05,
       },
     ];

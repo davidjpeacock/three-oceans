@@ -564,8 +564,8 @@ export const en = {
       name: "Account name",
       vehicle: "Vehicle",
       startBalance: "Starting balance",
-      monthlyContribution: "Monthly contribution",
-      employerMonthlyContribution: "Employer contribution",
+      contributionAmount: "Monthly contribution",
+      employerContributionAmount: "Employer contribution",
       pensionableEarnings: "Annual salary",
       contributionBasis: "Contribution basis",
       employeeContributionPercent: "Your contribution",
@@ -581,7 +581,7 @@ export const en = {
     loan: {
       name: "Loan name",
       balance: "Balance",
-      minPayment: "Minimum payment",
+      paymentAmount: "Minimum payment",
       rate: "Interest rate",
     },
     lumpSum: {
@@ -1213,7 +1213,7 @@ export const en = {
       accountName: "Account name",
       vehicle: "Vehicle or product (optional)",
       startBalance: "Starting balance",
-      monthlyContribution: "Monthly contribution",
+      contributionAmount: "Monthly contribution",
       employeeContribution: "Your monthly contribution",
       employerContribution: "Employer monthly contribution",
       pensionableEarnings: "Annual salary",
@@ -1243,7 +1243,7 @@ export const en = {
       rolloverVehicle: "Rollover vehicle match",
       loanName: "Loan name",
       balance: "Balance",
-      minPayment: "Minimum monthly payment",
+      paymentAmount: "Minimum monthly payment",
       loanRate: "Interest rate (%)",
       month: "Month",
       date: "Date",
@@ -1306,7 +1306,7 @@ export const en = {
         "For display and debt-rollover matching; no tax meaning.",
       contributor:
         "Same as owner for a personal RRSP. A different contributor marks a spousal RRSP: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Split mixed own and spousal contributions into two accounts.",
-      monthlyContribution:
+      contributionAmount:
         "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
       employeeContribution:
         "Your own contribution, added monthly until retirement.",

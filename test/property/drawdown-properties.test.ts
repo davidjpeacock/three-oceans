@@ -65,14 +65,16 @@ function scenario(
       account("a_1", "RRSP", {
         name: "Personal RRSP",
         startBalance: rrspBalance,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: rrspReturn,
       }),
       account("a_2", "TFSA", {
         name: "Personal TFSA",
         retirement: true,
         startBalance: tfsaBalance,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: tfsaReturn,
       }),
     ],
@@ -99,7 +101,8 @@ function allTypesScenario(input: AllTypesInput): Scenario {
     const common = {
       owner: "person_1",
       startBalance: input.balance,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly" as const,
       annualReturn: input.annualReturn,
     };
     if (type === "TFSA") {
@@ -111,7 +114,7 @@ function allTypesScenario(input: AllTypesInput): Scenario {
     if (type === "DC") {
       return account(id, "DC", {
         ...common,
-        employerMonthlyContribution: 0,
+        employerContributionAmount: 0,
         conversion: input.dcConversion,
       });
     }
