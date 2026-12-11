@@ -110,6 +110,12 @@ is a design change, not a refactor.
   do not; their schema shapes omit the fields and the projection treats them as
   zero. Switching an account to an ineligible type clears the contribution
   amount and frequency.
+- **Retirement allocation is a drawdown blend.** An account may carry one
+  `retirementAllocation` with `share`, `annualReturn`, and an optional `vehicle`.
+  Drawdown uses the share-weighted return from the account's entry year; the
+  projection keeps `annualReturn`. The model tracks one balance and does not
+  imply sleeve balances. Only RRSP, RRIF, LIRA, LIF, DC, and TFSA accept the
+  field.
 - **Cadence is explicit.** `paymentAmount` and `contributionAmount` are the
   amount of each scheduled payment; `paymentFrequency` and
   `contributionFrequency` are `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`.

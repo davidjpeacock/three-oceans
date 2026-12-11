@@ -58,7 +58,10 @@ demonstrates two
 separate returns, a DB pension, and an explicit 50% pension split. **Couple
 retiring apart** shows the
 first retirement starting the household target while the second person keeps
-working and contributing. Use **Edit plan** to change either person.
+working and contributing. **Staggered growth to income** shows the same timing
+rule for retirement allocations: each RRSP moves part of its balance to a
+lower-return mix at its own drawdown start. Use **Edit plan** to change either
+person.
 
 ## One person or a partner
 
@@ -185,6 +188,18 @@ account also has an **Owner** selector.
 The vehicle is display metadata: it labels the portfolio composition series and
 is matched by an explicit debt-rollover target. It has no tax meaning and never
 replaces the legal type.
+
+Accounts that enter drawdown also offer a **Retirement allocation**. It records
+the share moved at the account's drawdown start, the return after the switch,
+and an optional vehicle label for the moved share. The drawdown return is the
+share-weighted blend of the account's annual return and the return after the
+switch, shown live in the editor. The switch applies from the owner's drawdown
+entry year: January of the retirement year, or the first modelled year for an
+already-retired plan. Accumulation keeps the account's annual return. The mix
+is assumed rebalanced each year; the model tracks one balance, one series, and
+one vehicle label, not separate sleeve balances. The share and return fields are
+hidden for FHSA, Non-Registered, and a TFSA without retirement intent. A zero
+share is saved as an explicit no-op.
 
 An RRSP in a two-person plan also has a **Contributor** selector. **Same as
 owner** is a personal RRSP. Choosing the other person marks a spousal RRSP:
@@ -405,8 +420,11 @@ changes.
 
 The unified timeline switches from monthly pre-retirement detail to annual
 drawdown at retirement. Contributions are applied at the start of each
-projection month using their monthly equivalent; remaining balances continue to
-earn their configured annual returns during drawdown. When retirement has already begun, the timeline starts with
+projection month using their monthly equivalent; remaining balances earn each
+account's drawdown return, which is the configured annual return or the blended
+return when a retirement allocation is set. The retirement section lists each
+allocation's moved and remaining shares, its switch year, and the blended
+return. When retirement has already begun, the timeline starts with
 annual drawdown on January 1 of next year; there are no monthly rows. The
 portfolio card reads **Portfolio today**, the horizon starts at the age reached
 on that date, and the overview legend marks **Drawdown start**. The hero and
