@@ -43,6 +43,7 @@ describe("sample scenarios", () => {
     "quebec-qpp": true,
     "couple-retiring-together": true,
     "couple-retiring-apart": true,
+    "staggered-retirement-allocation": true,
     "first-home-purchase": true,
     "first-home-near-retirement": false,
     "workplace-dc-pension": true,
@@ -507,5 +508,30 @@ describe("sample scenarios", () => {
         snowball.totalInterestPaid,
       );
     }
+  });
+
+  it("switches each account in the staggered allocation sample at its own entry", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "staggered-retirement-allocation",
+    );
+    if (!sample) {
+      throw new Error("missing staggered-retirement-allocation sample");
+    }
+    const projection = buildProjection(sample.scenario, TODAY);
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+    const entries = drawdown.accounts.map((entry) => ({
+      source: entry.sourceAccountId,
+      entryYear: entry.entryYear,
+      annualReturn: entry.annualReturn,
+    }));
+
+    expect(
+      entries.map((entry) => [entry.source, entry.entryYear]),
+    ).toEqual([
+      ["a_rrsp_1", 2028],
+      ["a_rrsp_2", 2036],
+    ]);
+    expect(entries[0]?.annualReturn).toBeCloseTo(0.051, 12);
+    expect(entries[1]?.annualReturn).toBeCloseTo(0.045, 12);
   });
 });

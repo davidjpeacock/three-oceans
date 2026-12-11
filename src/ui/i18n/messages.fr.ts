@@ -82,6 +82,11 @@ export const fr: Messages = {
       description:
         "Une personne prend sa retraite en premier pendant que l'autre continue de travailler et de cotiser ; les résultats du ménage commencent à la première retraite.",
     },
+    "staggered-retirement-allocation": {
+      name: "Passage échelonné au revenu",
+      description:
+        "Un couple prend sa retraite à sept ans d'intervalle ; chaque REER transfère une partie de son solde vers un mélange à rendement plus faible au début de son propre décaissement.",
+    },
     "first-home-purchase": {
       name: "Premier achat de propriété",
       description:
