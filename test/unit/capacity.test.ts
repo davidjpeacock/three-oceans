@@ -134,6 +134,49 @@ describe("capacity report", () => {
     expect(report?.contributions.currentMonthly).toBe(100);
   });
 
+  it("applies the return delta to the post-retirement leg", () => {
+    const base = baseScenario({
+      target: 30_000,
+      accounts: [
+        {
+          id: "a_rrsp",
+          owner: "person_1",
+          name: "RRSP",
+          type: "RRSP",
+          startBalance: 500_000,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
+          annualReturn: 0.05,
+          retirementAllocation: {
+            share: 1,
+            annualReturn: 0,
+            vehicle: "Bond",
+          },
+        },
+      ],
+    });
+    const scenario: Scenario = {
+      ...base,
+      household: {
+        ...base.household,
+        persons: [
+          {
+            ...base.household.persons[0]!,
+            planStartAge: 55,
+            planEndAge: 80,
+          },
+        ],
+      },
+    };
+
+    const report = buildCapacityReport(scenario, TODAY);
+    expect(report).not.toBeNull();
+    if (!report) throw new Error("missing report");
+    expect(report.returns.reachable).toBe(true);
+    expect(report.returns.requiredDelta).toBeGreaterThan(0);
+    expect(report.returns.requiredDelta).toBeLessThanOrEqual(0.1);
+  });
+
   it("uses the monthly equivalent of a non-monthly contribution", () => {
     const report = buildCapacityReport(
       baseScenario({

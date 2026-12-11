@@ -1,4 +1,4 @@
-import type { Scenario } from "../schema/scenario";
+import type { Account, Scenario } from "../schema/scenario";
 import { buildDebtModel } from "./debt";
 import {
   buildDrawdown,
@@ -138,11 +138,38 @@ function withContributionTotal(
 function withReturnDelta(scenario: Scenario, delta: number): Scenario {
   return {
     ...scenario,
-    accounts: scenario.accounts.map((account) => ({
-      ...account,
-      annualReturn: Math.min(1, account.annualReturn + delta),
-    })),
+    accounts: scenario.accounts.map((account): Account => {
+      const annualReturn = Math.min(1, account.annualReturn + delta);
+      if ("retirementAllocation" in account && account.retirementAllocation) {
+        return {
+          ...account,
+          annualReturn,
+          retirementAllocation: {
+            ...account.retirementAllocation,
+            annualReturn: Math.min(
+              1,
+              account.retirementAllocation.annualReturn + delta,
+            ),
+          },
+        };
+      }
+      return { ...account, annualReturn };
+    }),
   };
+}
+
+/**
+ * Highest modelled return for an account, including the moved share. The
+ * capacity solver uses it to keep one uniform delta under the schema maximum.
+ */
+function highestAccountReturn(account: Account): number {
+  const allocation =
+    "retirementAllocation" in account
+      ? account.retirementAllocation
+      : undefined;
+  return allocation
+    ? Math.max(account.annualReturn, allocation.annualReturn)
+    : account.annualReturn;
 }
 
 function rebuild(
@@ -388,7 +415,7 @@ function solveReturns(
   }
 
   const highestReturn = Math.max(
-    ...scenario.accounts.map((account) => account.annualReturn),
+    ...scenario.accounts.map(highestAccountReturn),
   );
   const cap = Math.min(
     CAPACITY_SOLVER.returnDeltaCap,

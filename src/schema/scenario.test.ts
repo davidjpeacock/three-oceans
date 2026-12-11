@@ -137,6 +137,72 @@ describe("scenario schema", () => {
     }
   });
 
+  it("accepts a retirement allocation on drawdown account types", () => {
+    for (const type of ["RRSP", "RRIF", "LIRA", "LIF", "DC", "TFSA"]) {
+      const parsed = account({
+        type,
+        retirementAllocation: {
+          share: 0.6,
+          annualReturn: 0.03,
+          vehicle: "Bond",
+        },
+      });
+      expect(parsed, type).toMatchObject({
+        retirementAllocation: {
+          share: 0.6,
+          annualReturn: 0.03,
+          vehicle: "Bond",
+        },
+      });
+    }
+  });
+
+  it("rejects a retirement allocation on projection-only account types", () => {
+    for (const type of ["FHSA", "Non-Registered"]) {
+      expect(() =>
+        account({
+          type,
+          retirementAllocation: { share: 0.6, annualReturn: 0.03 },
+        }),
+        type,
+      ).toThrow();
+    }
+  });
+
+  it("validates the retirement allocation share and return", () => {
+    expect(() =>
+      account({
+        retirementAllocation: { share: 1.2, annualReturn: 0.03 },
+      }),
+    ).toThrow();
+    expect(() =>
+      account({
+        retirementAllocation: { share: -0.1, annualReturn: 0.03 },
+      }),
+    ).toThrow();
+    expect(() =>
+      account({
+        retirementAllocation: { share: 0.6, annualReturn: -1.2 },
+      }),
+    ).toThrow();
+    expect(() =>
+      account({
+        retirementAllocation: { share: 0.6 },
+      }),
+    ).toThrow();
+  });
+
+  it("leaves the retirement allocation vehicle optional", () => {
+    const parsed = account({
+      retirementAllocation: { share: 0.5, annualReturn: 0.03 },
+    });
+    expect(parsed).toHaveProperty("retirementAllocation.share", 0.5);
+    expect(
+      (parsed as { retirementAllocation?: { vehicle?: string } })
+        .retirementAllocation?.vehicle,
+    ).toBeUndefined();
+  });
+
   it("rejects a retirement flag on a registered account", () => {
     const result = accountSchema.safeParse({
       id: "a_1",
