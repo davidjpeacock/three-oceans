@@ -76,6 +76,9 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   equivalent; a bi-weekly debt top-up matches its monthly equivalent;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
+- retirement allocation: the share-weighted drawdown return, share-zero parity,
+  projection invariance, staggered account entry, and the LIF prior-year
+  earnings test;
 - spousal RRSP attribution: the three-year window and year boundaries, the
   contribution cap, the RRIF conversion year, and unchanged own-plan results;
 - home-purchase schedules: HBP start-year offsets, minimum/custom/none
@@ -112,6 +115,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - **Drawdown:** all account types and a DB pension; derived row counts;
   net = gross − tax; total ending balance equals account endings; non-negative
   balances; withdrawal caps and account continuity; `entersDrawdown` membership.
+- **Retirement allocation:** the blended return stays between both legs; share
+  zero matches an absent allocation; drawdown balances stay non-negative.
 - **Household drawdown and survivor:** two-person and staggered plans; household
   conservation; deceased zeros; target step-down; rollover continuity; the
   survivor tested as a single person for GIS.
@@ -144,6 +149,7 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 | `gis.ts` | `gis-properties` | `gis.proof` | `gis.test` |
 | `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test` |
 | `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
+| `drawdown.ts` retirement allocation | `retirement-allocation-properties` | `retirement-allocation.proof` | `retirement-allocation.test`, `allocationNotes.test`, retirement-allocation specification |
 | `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
 | `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency`, `contribution-eligibility` |
 | `loan.ts` | `debt-properties` inverse term round-trip | `debt.proof` term-mode cases | `loan-term`, `loan-frequency` |
@@ -198,6 +204,8 @@ changing an invariant.
 - **Drawdown:** single-account reference cases, CRA minimum and LIF cap
   boundaries, conversion timing, TFSA shielding and registered overflow, DB
   indexing, LIRA splits, and cash-flow/tax conservation.
+- **Retirement allocation:** the share-weighted drawdown return and the LIF
+  prior-year earnings cap.
 - **Spousal RRSP attribution:** an independent FIFO window-and-cap reference,
   exhaustive small contribution histories, tax routing against the single-person
   tax function, pension splitting after attribution, GIS invariance, RRIF carry,
@@ -212,7 +220,7 @@ changing an invariant.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** forty-seven deliberate rule mutations, each with a detector
+- **Negative controls:** forty-eight deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see

@@ -42,6 +42,7 @@ import {
   TODAY,
   account,
   baseScenario,
+  buildModel,
   householdScenario,
   loan,
   pension,
@@ -778,6 +779,37 @@ const CONTROLS: MutationControl[] = [
     },
   },
   {
+    id: "retirement-allocation-blend",
+    rule: "retirement allocation blend",
+    check: (mutate) => {
+      const start = 100_000;
+      const annualReturn = 0.06;
+      const movedReturn = 0.02;
+      const share = 0.5;
+      const blended = annualReturn + share * (movedReturn - annualReturn);
+      const model = buildModel(
+        baseScenario({
+          planStartAge: 55,
+          planEndAge: 56,
+          desiredAfterTaxIncome: 0,
+          accounts: [
+            account("a_1", "RRSP", {
+              startBalance: start,
+              annualReturn,
+              retirementAllocation: { share, annualReturn: movedReturn },
+            }),
+          ],
+        }),
+      );
+      assertProofClose(
+        valueOf(model.drawdown.rows[0], "account.a_1.endBalance"),
+        mutate ? start * (1 + annualReturn) : start * (1 + blended),
+        "retirement allocation blend",
+        "identity",
+      );
+    },
+  },
+  {
     id: "drawdown-conversion-timing",
     rule: "conversion-year minimum timing",
     check: (mutate) => {
@@ -1155,6 +1187,7 @@ describe("financial-rule negative controls", () => {
         "rollover",
         "projection",
         "drawdown",
+        "retirement",
         "capacity",
         "timeline",
         "registry",
