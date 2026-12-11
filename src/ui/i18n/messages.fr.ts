@@ -113,10 +113,6 @@ export const fr: Messages = {
   },
   common: {
     age: (age: number) => `Âge ${Math.round(age)}`,
-    today: "aujourd'hui",
-    notReached: "Non atteint",
-    yes: "Oui",
-    no: "Non",
     cancel: "Annuler",
   },
   columns: {
@@ -473,20 +469,9 @@ export const fr: Messages = {
     dismiss: "Fermer",
     andMore: (count: number) => `Et ${count} de plus.`,
     description: {
-      retirementAt: (age: number) => `retraite à ${age} ans`,
-      planToAge: (age: number) => `plan jusqu'à ${age} ans`,
       accounts: (count: number) =>
         `${count} ${count === 1 ? "compte" : "comptes"}`,
       loans: (count: number) => `${count} ${count === 1 ? "prêt" : "prêts"}`,
-      pensions: (count: number) =>
-        `${count} ${count === 1 ? "rente PD" : "rentes PD"}`,
-      debtOnly: (
-        province: string,
-        loans: string,
-        total: string,
-        strategy: string,
-      ) => `${province} · ${loans} · ${total} · ${strategy}.`,
-      summary: (parts: readonly string[]) => `${parts.join(" · ")}.`,
     },
   },
   notices: {
@@ -727,9 +712,7 @@ export const fr: Messages = {
         "L'application ne calcule pas les droits de participation CELIAPP ni les droits de déduction REER. Les transferts doivent respecter vos propres droits.",
       limitsNote: (hbp: string, annual: string, lifetime: string) =>
         `À titre indicatif : le maximum du RAP est de ${hbp} par participation; le plafond annuel du CELIAPP est de ${annual} et le plafond à vie de ${lifetime}.`,
-      none: "Aucun achat de propriété ni transfert.",
     },
-    assumptionsTitle: "Hypothèses",
     assumptions: {
       eyebrow: "Hypothèses",
       title: "Sur quoi repose cette projection",
@@ -931,7 +914,6 @@ export const fr: Messages = {
       amortizationTerm: "Durée du prêt",
       termUnit: "Unité de durée",
       loanRate: "Taux d'intérêt (%)",
-      month: "Mois",
       date: "Date",
       amount: "Montant",
       expenseLabel: "Libellé (facultatif)",
@@ -1011,12 +993,6 @@ export const fr: Messages = {
         "Pourcentage du salaire annuel, avant tout plafond annuel de l'employeur.",
       pensionableEarnings:
         "Saisi selon la fréquence de paie; le salaire annuel sert uniquement aux cotisations en pourcentage et au plafond en pourcentage.",
-      salaryFrequency:
-        "Fréquence de paie. Le modèle conserve le salaire annuel et affiche l'équivalent par paie.",
-      incomeUnit:
-        "Le modèle conserve le montant et l'unité saisis et calcule la valeur annuelle. L'unité annuelle est la valeur par défaut des prestations.",
-      incomeMonthly:
-        "Le RPC/RRQ et la SV sont payés mensuellement. Saisissez le montant annuel que vous avez vérifié; passez au mensuel si c'est ainsi que vous le connaissez.",
       cppMaximum: (annual: string, monthly: string) =>
         `Maximum de 2026 : ${annual} par année (${monthly} par mois). La plupart des gens reçoivent moins; remplacez ce montant par votre estimation de Service Canada ou de Retraite Québec.`,
       oasMaximum: (annual: string, monthly: string) =>
@@ -1078,8 +1054,6 @@ export const fr: Messages = {
       rolloverVehicle: "Utilisez « N'importe lequel » pour tout véhicule.",
       rolloverPayment:
         "Utilise ce qui reste du paiement mensuel après la dernière dette.",
-      month:
-        "AAAA-MM. Appliqué dans le mois choisi; les jours ne sont pas modélisés.",
       date:
         "Le modèle applique le montant dans le mois choisi; le jour est conservé pour référence.",
       expenseLabel:
@@ -1239,8 +1213,6 @@ export const fr: Messages = {
       homePurchase: (index: number) => `Achat de propriété ${index}`,
       transfer: (index: number) => `Transfert ${index}`,
       partner: "Partenaire",
-      field: "Champ",
-      plan: "Plan",
     },
   },
   capacity: {
@@ -1512,7 +1484,6 @@ export const fr: Messages = {
     interestCaption: "Intérêts cumulés par mois.",
     interestByLoanCaption:
       "Intérêts cumulés par prêt et par mois, avec le total.",
-    cumulativeInterest: "Intérêts cumulés",
     remaining: "Restant",
     interest: "Intérêts",
   },
@@ -1524,8 +1495,6 @@ export const fr: Messages = {
       `Sous la cible de ${amount} en dollars d'aujourd'hui`,
     oneOffExpense: (amount: string) =>
       `Dépense ponctuelle : ${amount} en dollars d'aujourd'hui`,
-    show: "Voir",
-    hide: "Masquer",
     showDetails: "Voir les comptes et les dettes",
     hideDetails: "Masquer les détails",
     detailToggleAria: (open: boolean, year: number) =>
