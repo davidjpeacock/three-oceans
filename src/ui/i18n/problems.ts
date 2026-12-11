@@ -119,6 +119,8 @@ export function problemDetail(
       return copy.lumpSumOutsideSimulation(param(problem, "date"));
     case "expenseOutsideDrawdown":
       return copy.expenseOutsideDrawdown(param(problem, "date"));
+    case "dcPercentWithoutEarnings":
+      return copy.dcPercentWithoutEarnings;
     default:
       return problem.message;
   }

@@ -5,6 +5,7 @@ import { scenarioSchema } from "../../schema/scenario";
 import {
   clampTagline,
   createBlankDraft,
+  dcContributionPreview,
   draftFromScenario,
   evaluateDraft,
   newAccountDraft,
@@ -182,6 +183,126 @@ describe("form draft evaluation", () => {
       employerMonthlyContribution: 50,
       conversion: "RRSP",
     });
+  });
+
+  it("maps DC percentage bases and retains inactive dollar values", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        monthlyContribution: "999",
+        employerMonthlyContribution: "888",
+        pensionableEarnings: "112000",
+        employeeContributionBasis: "Percent",
+        employeeContributionPercent: "7.5",
+        employerContributionBasis: "Percent",
+        employerContributionPercent: "6",
+        employerCapBasis: "Percent",
+        employerAnnualCapPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    expect(evaluation.scenario?.accounts[0]).toMatchObject({
+      type: "DC",
+      monthlyContribution: 999,
+      employerMonthlyContribution: 888,
+      pensionableEarnings: 112_000,
+      employeeContributionBasis: "Percent",
+      employeeContributionPercent: 0.075,
+      employerContributionBasis: "Percent",
+      employerContributionPercent: 0.06,
+      employerCapBasis: "Percent",
+      employerAnnualCapPercent: 0.05,
+    });
+  });
+
+  it("distinguishes a blank employer cap from an explicit zero", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        monthlyContribution: "100",
+        conversion: "LIF",
+        employerAnnualCap: "",
+      },
+    ];
+
+    const blank = evaluateDraft(draft);
+    expect(blank.errors).toEqual([]);
+    expect(blank.scenario?.accounts[0]).not.toHaveProperty(
+      "employerAnnualCap",
+    );
+
+    draft.accounts[0]!.employerAnnualCap = "0";
+    const zero = evaluateDraft(draft);
+    expect(zero.errors).toEqual([]);
+    expect(zero.scenario?.accounts[0]).toMatchObject({
+      employerAnnualCap: 0,
+    });
+  });
+
+  it("reports a percentage contribution without annual salary", () => {
+    const draft = createBlankDraft(NOW);
+    setIdentity(draft);
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "DC",
+        name: "Workplace DC",
+        startBalance: "1000",
+        annualReturn: "5",
+        employeeContributionBasis: "Percent",
+        employeeContributionPercent: "5",
+        conversion: "LIF",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual(
+      expect.arrayContaining([
+        {
+          path: "accounts.0.pensionableEarnings",
+          message: "Percentage contributions need annual salary.",
+          code: "dcPercentWithoutEarnings",
+        },
+      ]),
+    );
+  });
+
+  it("derives DC preview amounts from the draft", () => {
+    const account = {
+      ...newAccountDraft("a_1"),
+      type: "DC" as const,
+      name: "Workplace DC",
+      startBalance: "1000",
+      annualReturn: "5",
+      pensionableEarnings: "112000",
+      employeeContributionBasis: "Percent" as const,
+      employeeContributionPercent: "7.5",
+      employerContributionBasis: "Percent" as const,
+      employerContributionPercent: "6",
+      employerCapBasis: "Percent" as const,
+      employerAnnualCapPercent: "5",
+      conversion: "LIF" as const,
+    };
+
+    const preview = dcContributionPreview(account);
+    expect(preview?.employeeMonthly).toBeCloseTo(700, 9);
+    expect(preview?.employerMonthly).toBeCloseTo(560, 9);
+    expect(preview?.employerAnnualCap).toBeCloseTo(5_600, 9);
   });
 
   it("treats blank contributions as zero but requires a balance", () => {

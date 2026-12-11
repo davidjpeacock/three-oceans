@@ -50,7 +50,7 @@ export const en = {
     "workplace-dc-pension": {
       name: "Workplace DC pension",
       description:
-        "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
+        "A defined-contribution pension with percentage contributions, a salary-based employer cap, a small TFSA, and a locked LIF conversion at retirement.",
     },
     "retiring-with-mortgage": {
       name: "Retiring with a mortgage",
@@ -155,7 +155,7 @@ export const en = {
     ],
     modelsHeading: "What it models",
     models: [
-      "Accumulation: monthly compounding, employee and employer DC contributions, dated account events and transfers, and opening balances.",
+      "Accumulation: monthly compounding, employee and employer DC contributions in dollars or as a percentage of salary, an employer annual cap, dated account events and transfers, and opening balances.",
       "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, RRIF/LIF minimums and maximums, and spousal RRSP attribution when a contributor is named.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
@@ -168,7 +168,7 @@ export const en = {
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
       "Non-qualifying FHSA withdrawals, excess FHSA amounts, the 1% monthly FHSA tax, early HBP repayments, and per-year custom HBP schedules are not modelled. The age-71 HBP rule uses the spread-over-remaining-years option only.",
-      "A DC pension converts at drawdown start. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, and per-account conversion settings are not modelled.",
+      "A DC pension converts at drawdown start. Employee and employer contributions can be dollars or a salary percentage, with an optional employer annual cap. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, salary growth, employer match formulas, and per-account conversion settings are not modelled.",
       "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
       "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion. LIF maximum schedules and CRA factors use fixed tables; verify them against the applicable jurisdiction.",
       "Provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. GIS uses one linear phase-out; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
@@ -515,6 +515,8 @@ export const en = {
         `The lump sum in ${date} is not applied by the debt simulation.`,
       expenseOutsideDrawdown: (date: string) =>
         `The one-off expense in ${date} is outside the drawdown years and is not applied.`,
+      dcPercentWithoutEarnings:
+        "Percentage contributions need annual salary.",
     },
     field: "Field",
     plan: "Plan",
@@ -559,6 +561,14 @@ export const en = {
       startBalance: "Starting balance",
       monthlyContribution: "Monthly contribution",
       employerMonthlyContribution: "Employer contribution",
+      pensionableEarnings: "Annual salary",
+      employeeContributionBasis: "Your contribution basis",
+      employeeContributionPercent: "Your contribution",
+      employerContributionBasis: "Employer contribution basis",
+      employerContributionPercent: "Employer contribution",
+      employerCapBasis: "Employer cap basis",
+      employerAnnualCap: "Employer annual cap",
+      employerAnnualCapPercent: "Employer annual cap",
       conversion: "Retirement conversion",
       annualReturn: "Annual return",
       retirement: "Retirement intent",
@@ -1202,6 +1212,14 @@ export const en = {
       monthlyContribution: "Monthly contribution",
       employeeContribution: "Your monthly contribution",
       employerContribution: "Employer monthly contribution",
+      pensionableEarnings: "Annual salary",
+      employeeContributionBasis: "Your contribution basis",
+      employeeContributionPercent: "Your contribution (%)",
+      employerContributionBasis: "Employer contribution basis",
+      employerContributionPercent: "Employer contribution (%)",
+      employerCapBasis: "Employer cap basis",
+      employerAnnualCap: "Employer annual cap",
+      employerAnnualCapPercent: "Employer annual cap (%)",
       dcConversion: "At retirement, convert to",
       annualReturn: "Annual return (%)",
       openedOn: "First FHSA opened (YYYY-MM)",
@@ -1285,8 +1303,24 @@ export const en = {
         "Same as owner for a personal RRSP. A different contributor marks a spousal RRSP: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Split mixed own and spousal contributions into two accounts.",
       monthlyContribution:
         "Modelled monthly until retirement; drawdown applies growth and withdrawals.",
+      employeeContribution:
+        "Your own contribution, added monthly until retirement.",
+      employeeContributionPercent:
+        "Percent of annual salary, spread evenly over twelve months.",
       employerContribution:
         "Paid by the employer. Included in the balance and portfolio cash flow; the extra-contribution solver leaves it fixed.",
+      employerContributionPercent:
+        "Percent of annual salary, before any annual employer cap.",
+      pensionableEarnings:
+        "Annual pensionable earnings for this DC plan. Used only for percentage contributions and a percentage cap; it does not enter tax, GIS, or the retirement target.",
+      contributionBasis:
+        "Dollars uses a fixed monthly amount; percent uses the annual salary entered above.",
+      employerCapBasis:
+        "Choose whether the cap is an annual dollar limit or a percentage of annual salary.",
+      employerAnnualCap:
+        "Optional. Caps the employer share each calendar year. The employee share is not capped; blank means no cap. For a mid-year start, enter the cap remaining for that year.",
+      employerAnnualCapPercent:
+        "Optional. Caps the employer share at this percentage of annual salary each calendar year. Blank means no cap. For a mid-year start, enter the percentage that matches the remaining cap.",
       dcConversion:
         "LIF uses your LIF jurisdiction and LIRA unlock percentage. RRSP treats the balance as an unlocked RRSP until the RRSP conversion age.",
       tfsaRetirement:
@@ -1331,6 +1365,8 @@ export const en = {
       fhsa: "FHSA qualifying withdrawal",
       dcLif: "LIF — locked",
       dcRrsp: "RRSP — unlocked",
+      dollars: "Dollars",
+      percentOfSalary: "Percent of salary",
       lockedRolloverTarget:
         "locked DC pension — cannot receive rollover",
       minimum: "Minimum required",
@@ -1379,7 +1415,7 @@ export const en = {
       RRIF: "Registered retirement income fund.",
       LIRA: "Locked-in retirement account.",
       LIF: "Life income fund.",
-      DC: "Defined contribution pension plan. Employee and employer contributions accumulate; the balance converts at retirement.",
+      DC: "Defined contribution pension plan. Employee and employer contributions can be dollars or a salary percentage; an optional employer annual cap applies. The balance converts at retirement.",
       TFSA: "Tax-free savings account.",
       FHSA: "First Home Savings Account. Projection-only; transfer or withdraw before drawdown.",
       "Non-Registered": "Taxable account. Projection-only in v1.",
@@ -1414,6 +1450,13 @@ export const en = {
       `${count} linked ${count === 1 ? "dated amount" : "dated amounts"}`,
     rolloverTarget: "the debt rollover target",
     joinAnd: " and ",
+    accountPreview: {
+      dc: (employee: string, employer: string) =>
+        `Monthly contributions: ${employee} employee, ${employer} employer.`,
+      dcCapReached: (month: string) =>
+        `The employer cap is reached in ${month}.`,
+      dcCapNotReached: "The employer cap is not reached this year.",
+    },
     item: {
       account: (index: number) => `Account ${index}`,
       loan: (index: number) => `Loan ${index}`,

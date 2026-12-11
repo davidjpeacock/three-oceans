@@ -16,6 +16,10 @@ export const ACCOUNT_TYPES = [
 
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+export const CONTRIBUTION_BASES = ["Dollars", "Percent"] as const;
+
+export type ContributionBasis = (typeof CONTRIBUTION_BASES)[number];
+
 export const PROVINCE_CODES = [
   "AB",
   "BC",
@@ -174,11 +178,22 @@ const lifAccountSchema = z
   .object({ ...accountBaseShape, type: z.literal("LIF") })
   .strict();
 
+const contributionBasisSchema = z.enum(CONTRIBUTION_BASES);
+
 const dcAccountSchema = z
   .object({
     ...accountBaseShape,
     type: z.literal("DC"),
     employerMonthlyContribution: z.number().nonnegative(),
+    /** Annual earnings that percentage contributions and a percentage cap use. */
+    pensionableEarnings: z.number().nonnegative().optional(),
+    employeeContributionBasis: contributionBasisSchema.optional(),
+    employeeContributionPercent: z.number().min(0).max(1).optional(),
+    employerContributionBasis: contributionBasisSchema.optional(),
+    employerContributionPercent: z.number().min(0).max(1).optional(),
+    employerCapBasis: contributionBasisSchema.optional(),
+    employerAnnualCap: z.number().nonnegative().optional(),
+    employerAnnualCapPercent: z.number().min(0).max(1).optional(),
     /** The drawdown behaviour the plan converts into at retirement. */
     conversion: z.enum(["LIF", "RRSP"]),
   })
@@ -416,7 +431,8 @@ export type ValidationProblemCode =
   | "homeRetired"
   | "eventOutsideProjection"
   | "lumpSumOutsideSimulation"
-  | "expenseOutsideDrawdown";
+  | "expenseOutsideDrawdown"
+  | "dcPercentWithoutEarnings";
 
 export type ValidationProblem = {
   path: string;
@@ -890,6 +906,35 @@ export function validateScenario(input: unknown): ValidationResult {
       ok: false,
       data: null,
       errors: parsed.error.issues.map(zodProblem),
+      warnings: [],
+    };
+  }
+
+  const dcErrors: ValidationProblem[] = [];
+  parsed.data.accounts.forEach((account, index) => {
+    if (account.type !== "DC") return;
+    const earnings = account.pensionableEarnings ?? 0;
+    if (earnings > 0) return;
+    const needsEarnings =
+      (account.employeeContributionBasis === "Percent" &&
+        (account.employeeContributionPercent ?? 0) > 0) ||
+      (account.employerContributionBasis === "Percent" &&
+        (account.employerContributionPercent ?? 0) > 0) ||
+      (account.employerCapBasis === "Percent" &&
+        (account.employerAnnualCapPercent ?? 0) > 0);
+    if (needsEarnings) {
+      dcErrors.push({
+        path: `accounts.${index}.pensionableEarnings`,
+        message: "Percentage contributions need annual salary.",
+        code: "dcPercentWithoutEarnings",
+      });
+    }
+  });
+  if (dcErrors.length > 0) {
+    return {
+      ok: false,
+      data: null,
+      errors: dcErrors,
       warnings: [],
     };
   }

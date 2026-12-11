@@ -82,12 +82,29 @@ timezone.
   outside the window the engine reads is retained and warned about rather than
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
-- **DC contributions:** a DC pension account adds its employee
-  `monthlyContribution` and `employerMonthlyContribution` to the monthly flow.
-  Both compound together and both appear in the account and portfolio cash-flow
-  outputs. The employer share is not scaled by the capacity report's
-  extra-contribution solver; only the employee share is treated as the user's
-  own saving.
+- **DC contributions:** a DC pension account resolves its employee and employer
+  contributions from the account's basis. `Dollars` uses `monthlyContribution`
+  and `employerMonthlyContribution`; `Percent` uses
+  `pensionableEarnings × percent / 12` for each side. `pensionableEarnings` is a
+  nominal annual figure for that plan and does not enter tax, GIS, the
+  retirement target, or the capacity report. Percentages are spread evenly over
+  twelve months. Salary and percentages are flat in nominal terms; neither is
+  indexed.
+- **DC employer cap:** an optional `employerAnnualCap` (dollars) or
+  `employerAnnualCapPercent` (of `pensionableEarnings`) caps the employer share
+  in each calendar year. The cap applies after the monthly amount is resolved,
+  resets each January, and never applies to the employee share. In the first
+  projection year the full entered cap is available from the projection start
+  month, so a mid-year planner enters the remaining cap. The cap and the
+  plan-start contribution stop compose; whichever comes first wins. The model
+  does not index the cap.
+- **DC cash flow and capacity:** both shares compound together and appear in the
+  account and portfolio cash-flow outputs. A DC account whose only possible flow
+  is an employer contribution capped at zero does not create a timeline row. The
+  capacity report's extra-contribution solver scales the active employee basis
+  (`monthlyContribution`, or `employeeContributionPercent` for a percentage
+  plan) and leaves the employer share and the cap fixed; only the employee share
+  is treated as the user's own saving.
 - **Horizon:** the projection runs for the configured horizon but auto-extends to
   January of the drawdown start year. For a drawdown plan the horizon cannot
   shorten or lengthen the accumulation timeline; it controls only a
@@ -237,10 +254,17 @@ drawdown behaviour is selected by the required `conversion` setting.
   drawdown start, converting to RRIF income at the global RRSP conversion age.
   If drawdown starts after that age, the existing RRSP rule already applies RRIF
   minimums in the first year.
+- **Contributions** are expressed independently for the employee and the
+  employer. Each side is either a monthly dollar amount or a percentage of the
+  account's annual `pensionableEarnings`; the cap is either an annual dollar
+  limit or a percentage of the same earnings. A percentage cap reduces the
+  employer share once the used amount reaches the cap, then resumes in January.
+  The employee share continues. A true employer match, salary growth, payroll
+  timing, CPP/EI treatment, and contribution-room enforcement are not modelled.
 - **Not modelled:** a direct DC-to-RRIF transfer with a zero first-year minimum,
-  annuity purchases, contribution room and the pension adjustment, vesting, and
-  per-DC jurisdiction or conversion ages. Those are separate decisions, not
-  implied by the DC account.
+  annuity purchases, contribution room and the pension adjustment, vesting,
+  employer match formulas, and per-DC jurisdiction or conversion ages. Those are
+  separate decisions, not implied by the DC account.
 
 ### Debt-funded target phase
 
@@ -581,13 +605,16 @@ the same criterion checks the higher debt years and the lower ongoing years.
   can withdraw more than its opening balance and tax is non-negative. The solve
   stops within `$1` or 60 iterations and reports the floor. The base projection
   is reused because the target does not affect accumulation.
-- **Contributions:** every account's `monthlyContribution` is scaled by the same
-  factor, preserving the mix. Bisection runs on the total monthly contribution
-  from `current` to `100 × current` with `$1` precision. If the plan has no
-  monthly contributions, there is no contribution mix to scale, so the report
-  says none are entered and points to the editor instead of inventing an
-  allocation. If the cap does not meet the criterion, the report says scaling
-  current contributions within the modelled cap does not close the gap.
+- **Contributions:** every account's active employee contribution is scaled by
+  the same factor, preserving the mix: `monthlyContribution` for a dollar plan
+  and `employeeContributionPercent` for a percentage DC plan. Employer shares
+  and the employer cap stay fixed. Bisection runs on the total monthly
+  contribution from `current` to `100 × current` with `$1` precision. If the plan
+  has no monthly employee contributions, there is no contribution mix to scale,
+  so the report says none are entered and points to the editor instead of
+  inventing an allocation. If the cap does not meet the criterion, the report
+  says scaling current contributions within the modelled cap does not close the
+  gap.
 - **Return:** one nominal delta is added to every account's `annualReturn`,
   capped at `+10` percentage points and at the schema maximum of 100%. Bisection
   runs on `[0, cap]` with `0.01` percentage-point precision. If the cap does not

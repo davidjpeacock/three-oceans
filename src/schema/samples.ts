@@ -1102,7 +1102,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     id: "workplace-dc-pension",
     name: "Workplace DC pension",
     description:
-      "A defined-contribution pension with employer contributions, a small TFSA, and a locked LIF conversion at retirement.",
+      "A defined-contribution pension with percentage contributions, a salary-based employer cap, a small TFSA, and a locked LIF conversion at retirement.",
     scenario: scenarioSchema.parse({
       schemaVersion: 7,
       updatedAt: UPDATED_AT,
@@ -1140,8 +1140,15 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
           conversion: "LIF",
           vehicle: "Balanced",
           startBalance: 370000,
-          monthlyContribution: 700,
-          employerMonthlyContribution: 560,
+          monthlyContribution: 0,
+          employerMonthlyContribution: 0,
+          pensionableEarnings: 112000,
+          employeeContributionBasis: "Percent",
+          employeeContributionPercent: 0.075,
+          employerContributionBasis: "Percent",
+          employerContributionPercent: 0.06,
+          employerCapBasis: "Percent",
+          employerAnnualCapPercent: 0.05,
           annualReturn: 0.055,
         },
         {
