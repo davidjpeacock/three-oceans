@@ -3,6 +3,7 @@ import {
   type ScenarioView,
 } from "./buildView";
 import { primaryPerson } from "../../model/household";
+import { monthlyPaymentEquivalent } from "../../model/payments";
 import type { Formatters } from "../format";
 import { useFormatters, useMessages } from "../i18n/context";
 import type { Messages } from "../i18n/messages";
@@ -83,8 +84,15 @@ function buildCards(
     const loans = view.scenario.debts.loans;
     const totalDebt = loans.reduce((sum, loan) => sum + loan.balance, 0);
     const monthlyPayment =
-      loans.reduce((sum, loan) => sum + loan.minPayment, 0) +
-      view.scenario.debts.monthlyTopUp;
+      loans.reduce(
+        (sum, loan) =>
+          sum +
+          monthlyPaymentEquivalent(
+            loan.paymentAmount,
+            loan.paymentFrequency,
+          ),
+        0,
+      ) + view.scenario.debts.monthlyTopUp;
 
     cards.push({
       id: "starting-debt",

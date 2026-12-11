@@ -17,7 +17,8 @@ function tfsa(balance: number): Account {
     type: "TFSA",
     retirement: true,
     startBalance: balance,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0,
   };
 }
@@ -27,7 +28,8 @@ function loan(overrides: Partial<Loan> = {}): Loan {
     id: "l_1",
     name: "Loan",
     balance: 36_000,
-    minPayment: 1_000,
+    paymentAmount: 1_000,
+    paymentFrequency: "Monthly",
     rate: 0,
     recycleFreedPayment: true,
     ...overrides,
@@ -113,7 +115,7 @@ describe("debt-funded target phase specification", () => {
 
   it("leaves the target level when debt clears before drawdown", () => {
     const input = scenario([
-      loan({ balance: 1_000, minPayment: 1_000 }),
+      loan({ balance: 1_000, paymentAmount: 1_000 }),
     ]);
     expect(targetValues(input)).toEqual([60_000, 60_000, 60_000, 60_000]);
   });

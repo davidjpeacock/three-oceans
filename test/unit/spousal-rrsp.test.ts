@@ -30,7 +30,8 @@ function account(
     vehicle: "VEQT",
     type: "RRSP",
     startBalance: 100_000,
-    monthlyContribution: 100,
+    contributionAmount: 100,
+    contributionFrequency: "Monthly",
     annualReturn: 0.05,
     ...overrides,
   };
@@ -188,7 +189,8 @@ describe("spousal contribution ledger", () => {
         name: "RRIF",
         type: "RRIF",
         startBalance: 1_000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0.05,
       }),
     ).toBeNull();

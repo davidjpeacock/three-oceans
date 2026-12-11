@@ -49,7 +49,8 @@ function twoPersonScenario(options: {
           ? {}
           : { contributor: options.contributor }),
         startBalance: 500_000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0,
       }),
     ],

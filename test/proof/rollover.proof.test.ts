@@ -212,7 +212,7 @@ describe("rollover proof: payoff plan", () => {
       baseScenario({
         accounts,
         debts: {
-          loans: options.loans ?? [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: options.loans ?? [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
           monthlyTopUp: options.topUp ?? 0,
           rollover: {
             enabled: options.enabled ?? true,
@@ -269,7 +269,7 @@ describe("rollover proof: payoff plan", () => {
     expect(noLoans.rollover.hasAnyRollover).toBe(false);
 
     const never = model({
-      loans: [loan("l_1", { balance: 10_000, minPayment: 100, rate: 0.24 })],
+      loans: [loan("l_1", { balance: 10_000, paymentAmount: 100, rate: 0.24 })],
     });
     expect(never.paidOffMonthIdx).toBe(-1);
     expect(never.rollover.hasAnyRollover).toBe(false);
@@ -282,7 +282,7 @@ describe("rollover proof: payoff plan", () => {
         accounts,
         horizon: { length: 600, unit: "Months" },
         debts: {
-          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
           monthlyTopUp: 0,
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },

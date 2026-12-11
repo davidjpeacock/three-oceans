@@ -44,7 +44,8 @@ function customScenario({
           type: "TFSA",
           retirement: true,
           startBalance: balance,
-          monthlyContribution: contribution,
+          contributionAmount: contribution,
+          contributionFrequency: "Monthly",
           annualReturn,
         }
       : {
@@ -53,7 +54,8 @@ function customScenario({
           name: "Account",
           type: "Non-Registered",
           startBalance: balance,
-          monthlyContribution: contribution,
+          contributionAmount: contribution,
+          contributionFrequency: "Monthly",
           annualReturn,
         };
 

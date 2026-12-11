@@ -23,7 +23,8 @@ function account(): Account {
     vehicle: "VEQT",
     type: "RRSP",
     startBalance: 1_000_000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.04,
   };
 }

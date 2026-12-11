@@ -17,7 +17,8 @@ function account(
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100_000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.04,
     type,
     ...overrides,
@@ -128,7 +129,7 @@ describe("drawdown account vehicle", () => {
       scenario([
         account("a_1", "DC", {
           conversion: "RRSP",
-          employerMonthlyContribution: 0,
+          employerContributionAmount: 0,
           vehicle: "VGRO",
         }),
       ]),
@@ -146,7 +147,7 @@ describe("drawdown account vehicle", () => {
       scenario([
         account("a_2", "DC", {
           conversion: "LIF",
-          employerMonthlyContribution: 0,
+          employerContributionAmount: 0,
           vehicle: "GIC",
         }),
       ]),
@@ -167,7 +168,7 @@ describe("drawdown account vehicle", () => {
         [
           account("a_1", "DC", {
             conversion: "LIF",
-            employerMonthlyContribution: 0,
+            employerContributionAmount: 0,
             vehicle: "VGRO",
           }),
         ],

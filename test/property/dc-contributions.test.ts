@@ -4,7 +4,7 @@ import { describe, it } from "vitest";
 import {
   dcContributionFlows,
   type DcAccount,
-} from "../../src/model/dc-contributions";
+} from "../../src/model/contributions";
 import { buildProjection } from "../../src/model/projection";
 import type { Account, Scenario } from "../../src/schema/scenario";
 import { account, baseScenario } from "../fixtures/scenarios";
@@ -33,8 +33,9 @@ function dcAccount(overrides: Partial<Account> = {}): DcAccount {
   const result = account("a_dc", "DC", {
     conversion: "LIF",
     startBalance: 0,
-    monthlyContribution: 0,
-    employerMonthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
+    employerContributionAmount: 0,
     annualReturn: 0,
     ...overrides,
   });
@@ -142,7 +143,8 @@ describe("DC contribution property invariants", () => {
         const dollarPlan = buildProjection(
           scenario(
             dcAccount({
-              monthlyContribution: monthly,
+              contributionAmount: monthly,
+              contributionFrequency: "Monthly",
             }),
           ),
           "2026-12-15",

@@ -859,7 +859,7 @@ export const fr: Messages = {
       accountName: "Nom du compte",
       vehicle: "Véhicule ou produit (facultatif)",
       startBalance: "Solde de départ",
-      monthlyContribution: "Cotisation mensuelle",
+      contributionAmount: "Cotisation mensuelle",
       employeeContribution: "Votre cotisation mensuelle",
       employerContribution: "Cotisation mensuelle de l'employeur",
       pensionableEarnings: "Salaire annuel",
@@ -889,7 +889,7 @@ export const fr: Messages = {
       rolloverVehicle: "Correspondance du véhicule de réaffectation",
       loanName: "Nom du prêt",
       balance: "Solde",
-      minPayment: "Paiement mensuel minimal",
+      paymentAmount: "Paiement mensuel minimal",
       loanRate: "Taux d'intérêt (%)",
       month: "Mois",
       date: "Date",
@@ -952,7 +952,7 @@ export const fr: Messages = {
         "Pour l'affichage et la correspondance de réaffectation; aucun sens fiscal.",
       contributor:
         "Même que le titulaire pour un REER personnel. Un cotisant différent indique un REER de conjoint : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Séparez les cotisations personnelles et de conjoint en deux comptes.",
-      monthlyContribution:
+      contributionAmount:
         "Modélisée mensuellement jusqu'à la retraite; le décaissement applique la croissance et les retraits.",
       employeeContribution:
         "Votre propre cotisation, ajoutée chaque mois jusqu'à la retraite.",
@@ -1582,8 +1582,8 @@ export const fr: Messages = {
       name: "Nom du compte",
       vehicle: "Véhicule",
       startBalance: "Solde de départ",
-      monthlyContribution: "Cotisation mensuelle",
-      employerMonthlyContribution: "Cotisation de l'employeur",
+      contributionAmount: "Cotisation mensuelle",
+      employerContributionAmount: "Cotisation de l'employeur",
       pensionableEarnings: "Salaire annuel",
       contributionBasis: "Base de cotisation",
       employeeContributionPercent: "Votre cotisation (%)",
@@ -1599,7 +1599,7 @@ export const fr: Messages = {
     loan: {
       name: "Nom du prêt",
       balance: "Solde",
-      minPayment: "Paiement minimal",
+      paymentAmount: "Paiement minimal",
       rate: "Taux d'intérêt",
     },
     lumpSum: {

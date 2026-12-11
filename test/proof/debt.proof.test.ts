@@ -106,7 +106,8 @@ describe("debt proof: closed forms", () => {
   it("follows the fixed-payment amortization identity before payoff", () => {
     const input = loan("l_1", {
       balance: 20_000,
-      minPayment: 650,
+      paymentAmount: 650,
+      paymentFrequency: "Monthly",
       rate: 0.12,
     });
     const result = simulateDebtPayoff([input], "Avalanche", 0, [], TODAY);
@@ -135,8 +136,8 @@ describe("debt proof: closed forms", () => {
 
   it("pays a zero-rate balance in exactly balance / budget months", () => {
     const loans = [
-      loan("l_1", { balance: 1_200, minPayment: 100, rate: 0 }),
-      loan("l_2", { balance: 1_800, minPayment: 100, rate: 0 }),
+      loan("l_1", { balance: 1_200, paymentAmount: 100, rate: 0 }),
+      loan("l_2", { balance: 1_800, paymentAmount: 100, rate: 0 }),
     ];
     const result = simulateDebtPayoff(loans, "Avalanche", 50, [], TODAY);
     const expectedMonths = referenceZeroRateMonths(3_000, 250);
@@ -148,7 +149,7 @@ describe("debt proof: closed forms", () => {
 
   it("caps at 360 months when the budget cannot cover interest", () => {
     const result = simulateDebtPayoff(
-      [loan("l_1", { balance: 10_000, minPayment: 100, rate: 0.24 })],
+      [loan("l_1", { balance: 10_000, paymentAmount: 100, rate: 0.24 })],
       "Avalanche",
       0,
       [],
@@ -163,8 +164,8 @@ describe("debt proof: closed forms", () => {
 describe("debt proof: ordering", () => {
   it("routes the extra pool to the highest rate under avalanche", () => {
     const loans = [
-      loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
-      loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+      loan("l_high", { balance: 2_000, paymentAmount: 0, rate: 0.2 }),
+      loan("l_low", { balance: 500, paymentAmount: 0, rate: 0.05 }),
     ];
     const result = simulateDebtPayoff(loans, "Avalanche", 100, [], TODAY);
     const first = result.rows[0];
@@ -178,8 +179,8 @@ describe("debt proof: ordering", () => {
 
   it("routes the extra pool to the lowest balance under snowball", () => {
     const loans = [
-      loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
-      loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+      loan("l_high", { balance: 2_000, paymentAmount: 0, rate: 0.2 }),
+      loan("l_low", { balance: 500, paymentAmount: 0, rate: 0.05 }),
     ];
     const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY);
     const first = result.rows[0];
@@ -202,7 +203,7 @@ describe("debt proof: conservation and cascade", () => {
     ];
     for (const testCase of cases) {
       const result = simulateDebtPayoff(
-        [loan("l_1", { balance: testCase.balance, minPayment: testCase.min, rate: testCase.rate })],
+        [loan("l_1", { balance: testCase.balance, paymentAmount: testCase.min, rate: testCase.rate })],
         "Avalanche",
         testCase.topUp,
         [],
@@ -256,8 +257,8 @@ describe("debt proof: conservation and cascade", () => {
 
   it("returns a targeted excess to the general pool without double interest", () => {
     const loans = [
-      loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
-      loan("l_2", { balance: 2_000, minPayment: 50, rate: 0.06 }),
+      loan("l_1", { balance: 1_000, paymentAmount: 50, rate: 0.12 }),
+      loan("l_2", { balance: 2_000, paymentAmount: 50, rate: 0.06 }),
     ];
     const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 3_000, target: "l_1" }];
     const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
@@ -275,8 +276,8 @@ describe("debt proof: conservation and cascade", () => {
 
   it("routes an unmatched targeted sum into the general pool", () => {
     const loans = [
-      loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
-      loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
+      loan("l_1", { balance: 1_000, paymentAmount: 50, rate: 0.12 }),
+      loan("l_2", { balance: 500, paymentAmount: 50, rate: 0.06 }),
     ];
     const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 2_000, target: "missing" }];
     const engine = simulateDebtPayoff(loans, "Avalanche", 0, lumpSums, TODAY);
@@ -305,7 +306,8 @@ describe("debt proof: exhaustive small loan spaces", () => {
                             id: "l_1",
                             name: "l_1",
                             balance: firstBalance,
-                            minPayment: firstMin,
+                            paymentAmount: firstMin,
+                            paymentFrequency: "Monthly",
                             rate: firstRate,
                             recycleFreedPayment: firstRecycles,
                           },
@@ -313,7 +315,8 @@ describe("debt proof: exhaustive small loan spaces", () => {
                             id: "l_2",
                             name: "l_2",
                             balance: secondBalance,
-                            minPayment: secondMin,
+                            paymentAmount: secondMin,
+                            paymentFrequency: "Monthly",
                             rate: secondRate,
                             recycleFreedPayment: secondRecycles,
                           },
@@ -351,16 +354,17 @@ describe("debt proof: exhaustive small loan spaces", () => {
   it("matches the independent simulation for one and two loans", () => {
     const singles: Loan[] = [];
     for (const balance of [0, 1, 2, 3, 4]) {
-      for (const minPayment of [0, 1, 2, 3]) {
+      for (const paymentAmount of [0, 1, 2, 3]) {
         for (const rate of [0, 0.12, 0.24]) {
           for (const topUp of [0, 1, 2]) {
             for (const strategy of ["Avalanche", "Snowball"] as const) {
-              const id = `s_${balance}_${minPayment}_${rate}_${topUp}_${strategy}`;
+              const id = `s_${balance}_${paymentAmount}_${rate}_${topUp}_${strategy}`;
               singles.push({
                 id,
                 name: id,
                 balance,
-                minPayment,
+                paymentAmount,
+                paymentFrequency: "Monthly",
                 rate,
                 recycleFreedPayment: true,
               });
@@ -398,7 +402,8 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         id: "l_1",
                         name: "l_1",
                         balance: firstBalance,
-                        minPayment: firstMin,
+                        paymentAmount: firstMin,
+                        paymentFrequency: "Monthly",
                         rate: firstRate,
                         recycleFreedPayment: true,
                       },
@@ -406,7 +411,8 @@ describe("debt proof: exhaustive small loan spaces", () => {
                         id: "l_2",
                         name: "l_2",
                         balance: secondBalance,
-                        minPayment: secondMin,
+                        paymentAmount: secondMin,
+                        paymentFrequency: "Monthly",
                         rate: secondRate,
                         recycleFreedPayment: true,
                       },

@@ -12,7 +12,8 @@ const loanArbitrary = fc
     fc.record({
       name: fc.constantFrom("Card", "Loan", "Auto"),
       balance: fc.integer({ min: 1, max: 100000 }),
-      minPayment: fc.integer({ min: 0, max: 2000 }),
+      paymentAmount: fc.integer({ min: 0, max: 2000 }),
+      paymentFrequency: fc.constant("Monthly" as const),
       rate: fc.integer({ min: 0, max: 3000 }).map((value) => value / 10000),
       recycleFreedPayment: fc.boolean(),
     }),
@@ -271,7 +272,7 @@ describe("debt property invariants", () => {
           );
           const balances = new Map(loans.map((loan) => [loan.id, loan.balance]));
           const minimums = new Map(
-            loans.map((loan) => [loan.id, loan.minPayment]),
+            loans.map((loan) => [loan.id, loan.paymentAmount]),
           );
 
           for (const row of result.rows) {

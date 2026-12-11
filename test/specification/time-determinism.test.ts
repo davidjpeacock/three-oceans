@@ -28,7 +28,8 @@ function account(
     vehicle: "VEQT",
     type: "RRSP",
     startBalance,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.05,
     ...overrides,
   } as Account;
@@ -139,14 +140,15 @@ describe("dated one-off amounts", () => {
 
   it("applies a lump sum in its containing month regardless of the day", () => {
     const base = scenario();
-    const debts = {
+    const debts: Scenario["debts"] = {
       ...base.debts,
       loans: [
         {
           id: "l_1",
           name: "Loan",
           balance: 10000,
-          minPayment: 100,
+          paymentAmount: 100,
+          paymentFrequency: "Monthly",
           rate: 0.12,
           recycleFreedPayment: true,
         },
@@ -186,7 +188,8 @@ describe("dated one-off amounts", () => {
             id: "l_1",
             name: "Loan",
             balance: 1000,
-            minPayment: 1000,
+            paymentAmount: 1000,
+            paymentFrequency: "Monthly",
             rate: 0,
             recycleFreedPayment: true,
           },
@@ -209,7 +212,7 @@ describe("clock and timezone determinism", () => {
   it("produces identical output under Toronto, UTC, and Tokyo", () => {
     const input = scenario({
       accounts: [
-        account("a_1", 250000, { monthlyContribution: 500 }),
+        account("a_1", 250000, { contributionAmount: 500 }),
         account("a_2", 80000, { type: "TFSA", retirement: true }),
       ],
       events: [

@@ -24,7 +24,8 @@ const accountArbitrary = fc
         name: `Account ${index + 1}`,
         vehicle: entry.vehicle,
         startBalance: entry.startBalance,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0.05,
         type: entry.type,
       };

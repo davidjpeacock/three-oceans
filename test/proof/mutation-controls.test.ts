@@ -96,7 +96,8 @@ function oneYearDrawdown(
     accounts: [
       account("a_1", type, {
         startBalance,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0,
       }),
     ],
@@ -116,13 +117,15 @@ function survivorModel() {
       account("p1_rrsp", "RRSP", {
         owner: "person_1",
         startBalance: 400_000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0,
       }),
       account("p2_rrsp", "RRSP", {
         owner: "person_2",
         startBalance: 300_000,
-        monthlyContribution: 0,
+        contributionAmount: 0,
+        contributionFrequency: "Monthly",
         annualReturn: 0,
       }),
     ],
@@ -327,7 +330,7 @@ const CONTROLS: MutationControl[] = [
     id: "debt-interest",
     rule: "monthly debt interest",
     check: (mutate) => {
-      const loans = [loan("l_1", { balance: 1_000, minPayment: 500, rate: 0.12 })];
+      const loans = [loan("l_1", { balance: 1_000, paymentAmount: 500, rate: 0.12 })];
       const actual = simulateDebtPayoff(loans, "Avalanche", 0, [], TODAY)
         .totalInterestPaid;
       const expected = referenceDebt(loans, "Avalanche", 0, [], TODAY)
@@ -340,8 +343,8 @@ const CONTROLS: MutationControl[] = [
     rule: "Snowball ordering",
     check: (mutate) => {
       const loans = [
-        loan("l_high", { balance: 2_000, minPayment: 0, rate: 0.2 }),
-        loan("l_low", { balance: 500, minPayment: 0, rate: 0.05 }),
+        loan("l_high", { balance: 2_000, paymentAmount: 0, rate: 0.2 }),
+        loan("l_low", { balance: 500, paymentAmount: 0, rate: 0.05 }),
       ];
       const result = simulateDebtPayoff(loans, "Snowball", 100, [], TODAY);
       const paidToLow =
@@ -355,7 +358,7 @@ const CONTROLS: MutationControl[] = [
     rule: "360-month debt cap",
     check: (mutate) => {
       const result = simulateDebtPayoff(
-        [loan("l_1", { balance: 10_000, minPayment: 100, rate: 0.24 })],
+        [loan("l_1", { balance: 10_000, paymentAmount: 100, rate: 0.24 })],
         "Avalanche",
         0,
         [],
@@ -369,8 +372,8 @@ const CONTROLS: MutationControl[] = [
     rule: "strict targeted lump-sum handling",
     check: (mutate) => {
       const loans = [
-        loan("l_1", { balance: 1_000, minPayment: 50, rate: 0.12 }),
-        loan("l_2", { balance: 500, minPayment: 50, rate: 0.06 }),
+        loan("l_1", { balance: 1_000, paymentAmount: 50, rate: 0.12 }),
+        loan("l_2", { balance: 500, paymentAmount: 50, rate: 0.06 }),
       ];
       const lumpSums = [{ id: "ls_1", date: "2026-02-01", amount: 2_000, target: "missing" }];
       const actual = simulateDebtPayoff(
@@ -429,7 +432,7 @@ const CONTROLS: MutationControl[] = [
         baseScenario({
           accounts: [account("a_1", "TFSA", { startBalance: 1_000 })],
           debts: {
-            loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+            loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
             rollover: {
               enabled: true,
               account: "Proportional",
@@ -462,7 +465,8 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 1_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -489,7 +493,8 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 1_000,
-            monthlyContribution: 100,
+            contributionAmount: 100,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -517,7 +522,8 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 1_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -575,7 +581,8 @@ const CONTROLS: MutationControl[] = [
             owner: "person_1",
             contributor: "person_2",
             startBalance: 500_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],
@@ -662,12 +669,14 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "RRIF", {
             startBalance: 500_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
           account("a_2", "TFSA", {
             startBalance: 100_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],
@@ -724,7 +733,8 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 300_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0.05,
           }),
         ],
@@ -770,7 +780,8 @@ const CONTROLS: MutationControl[] = [
         accounts: [
           account("a_1", "TFSA", {
             startBalance: 400_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],
@@ -780,7 +791,8 @@ const CONTROLS: MutationControl[] = [
           loans: [
             loan("l_1", {
               balance: 36_000,
-              minPayment: 1_000,
+              paymentAmount: 1_000,
+              paymentFrequency: "Monthly",
               rate: 0,
             }),
           ],

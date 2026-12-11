@@ -37,8 +37,9 @@ const accountArbitrary = fc
     fc.record({
       type: fc.constantFrom(...ACCOUNT_TYPES),
       startBalance: money,
-      monthlyContribution: contribution,
-      employerMonthlyContribution: contribution,
+      contributionAmount: contribution,
+      contributionFrequency: fc.constant("Monthly" as const),
+      employerContributionAmount: contribution,
       annualReturn,
       retirement: fc.boolean(),
       conversion: fc.constantFrom("LIF" as const, "RRSP" as const),
@@ -55,7 +56,8 @@ const accountArbitrary = fc
       const common = {
         owner: "person_1",
         startBalance: entry.startBalance,
-        monthlyContribution: entry.monthlyContribution,
+        contributionAmount: entry.contributionAmount,
+        contributionFrequency: "Monthly" as const,
         annualReturn: entry.annualReturn,
       };
       if (entry.type === "TFSA") {
@@ -67,7 +69,7 @@ const accountArbitrary = fc
       if (entry.type === "DC") {
         return account(id, "DC", {
           ...common,
-          employerMonthlyContribution: entry.employerMonthlyContribution,
+          employerContributionAmount: entry.employerContributionAmount,
           conversion: entry.conversion,
         });
       }
@@ -206,33 +208,38 @@ describe("projection property invariants", () => {
             account("a_p1_rrsp", "RRSP", {
               owner: "person_1",
               startBalance: input.primaryBalance,
-              monthlyContribution: input.contribution,
+              contributionAmount: input.contribution,
+              contributionFrequency: "Monthly",
               annualReturn: 0,
             }),
             account("a_p1_dc", "DC", {
               owner: "person_1",
               startBalance: input.primaryBalance,
-              monthlyContribution: input.contribution,
-              employerMonthlyContribution: input.contribution,
+              contributionAmount: input.contribution,
+              contributionFrequency: "Monthly",
+              employerContributionAmount: input.contribution,
               annualReturn: 0,
               conversion: "LIF",
             }),
             account("a_p1_tfsa", "TFSA", {
               owner: "person_1",
               startBalance: 1_000,
-              monthlyContribution: input.contribution,
+              contributionAmount: input.contribution,
+              contributionFrequency: "Monthly",
               annualReturn: 0,
             }),
             account("a_p2_rrsp", "RRSP", {
               owner: "person_2",
               startBalance: input.partnerBalance,
-              monthlyContribution: input.contribution,
+              contributionAmount: input.contribution,
+              contributionFrequency: "Monthly",
               annualReturn: 0,
             }),
             account("a_p2_tfsa", "TFSA", {
               owner: "person_2",
               startBalance: 1_000,
-              monthlyContribution: input.contribution,
+              contributionAmount: input.contribution,
+              contributionFrequency: "Monthly",
               annualReturn: 0,
             }),
           ],

@@ -27,7 +27,7 @@ const NO_EXTENSION = {
 
 function oneAccountProjection(
   startBalance: number,
-  monthlyContribution: number,
+  contributionAmount: number,
   annualReturn: number,
   months: number,
   events: ReturnType<typeof event>[] = [],
@@ -39,7 +39,7 @@ function oneAccountProjection(
       accounts: [
         account("a_1", "RRSP", {
           startBalance,
-          monthlyContribution,
+          contributionAmount,
           annualReturn,
         }),
       ],
@@ -74,12 +74,12 @@ describe("projection proof: closed forms", () => {
 
   it("matches the annuity-due closed form for constant contributions", () => {
     for (const startBalance of [0, 1_000]) {
-      for (const monthlyContribution of [100, 500]) {
+      for (const contributionAmount of [100, 500]) {
         for (const annualReturn of [0, 0.05, 0.12]) {
           for (const months of [1, 12, 60]) {
             const projection = oneAccountProjection(
               startBalance,
-              monthlyContribution,
+              contributionAmount,
               annualReturn,
               months,
             );
@@ -88,11 +88,11 @@ describe("projection proof: closed forms", () => {
                 projection.months[month - 1]?.balances.a_1 ?? 0,
                 compoundBalance(
                   startBalance,
-                  monthlyContribution,
+                  contributionAmount,
                   annualReturn,
                   month,
                 ),
-                `annuity balance ${startBalance}/${monthlyContribution}/${annualReturn}/${month}`,
+                `annuity balance ${startBalance}/${contributionAmount}/${annualReturn}/${month}`,
               );
             }
           }
@@ -127,8 +127,9 @@ describe("projection proof: closed forms", () => {
               account("a_1", "DC", {
                 conversion: "LIF",
                 startBalance: 1_000,
-                monthlyContribution: 100,
-                employerMonthlyContribution: 50,
+                contributionAmount: 100,
+                contributionFrequency: "Monthly",
+                employerContributionAmount: 50,
                 annualReturn,
               }),
             ],
@@ -155,8 +156,9 @@ describe("projection proof: closed forms", () => {
           account("a_1", "DC", {
             conversion: "LIF",
             startBalance: 0,
-            monthlyContribution: 0,
-            employerMonthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 0,
             pensionableEarnings: 100_000,
             contributionBasis: "Percent",
             employeeContributionPercent: 0.05,
@@ -186,8 +188,9 @@ describe("projection proof: closed forms", () => {
           account("a_1", "DC", {
             conversion: "LIF",
             startBalance: 0,
-            monthlyContribution: 0,
-            employerMonthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 0,
             pensionableEarnings: 100_000,
             contributionBasis: "Percent",
             employerContributionPercent: 0.06,
@@ -254,12 +257,14 @@ describe("projection proof: rollover conservation", () => {
   const accounts: Account[] = [
     account("a_1", "TFSA", {
       startBalance: 1_000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
     }),
     account("a_2", "RRSP", {
       startBalance: 2_000,
-      monthlyContribution: 0,
+      contributionAmount: 0,
+      contributionFrequency: "Monthly",
       annualReturn: 0.05,
     }),
   ];
@@ -271,7 +276,7 @@ describe("projection proof: rollover conservation", () => {
         horizon: { length: 600, unit: "Months" },
         accounts,
         debts: {
-          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
           monthlyTopUp: 0,
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
@@ -284,7 +289,7 @@ describe("projection proof: rollover conservation", () => {
         horizon: { length: 600, unit: "Months" },
         accounts,
         debts: {
-          loans: [loan("l_1", { balance: 1_000, minPayment: 100, rate: 0 })],
+          loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
           monthlyTopUp: 0,
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
@@ -339,7 +344,8 @@ describe("projection proof: horizon and opening balances", () => {
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 1_000,
-            monthlyContribution: 100,
+            contributionAmount: 100,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -365,7 +371,8 @@ describe("projection proof: horizon and opening balances", () => {
         accounts: [
           account("a_1", "Non-Registered", {
             startBalance: 1_000,
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -393,7 +400,8 @@ describe("projection proof: horizon and opening balances", () => {
         accounts: [
           account("a_1", "RRSP", {
             startBalance: 1_000,
-            monthlyContribution: 100,
+            contributionAmount: 100,
+            contributionFrequency: "Monthly",
             annualReturn: 0.12,
           }),
         ],
@@ -410,18 +418,18 @@ describe("projection proof: horizon and opening balances", () => {
 describe("projection proof: exhaustive small spaces", () => {
   it("matches the independent recurrence for one account", () => {
     for (const startBalance of [0, 1, 2, 3]) {
-      for (const monthlyContribution of [0, 1, 2]) {
+      for (const contributionAmount of [0, 1, 2]) {
         for (const annualReturn of [0, 0.12]) {
           for (const months of [1, 2, 3, 4, 5, 6]) {
             const projection = oneAccountProjection(
               startBalance,
-              monthlyContribution,
+              contributionAmount,
               annualReturn,
               months,
             );
             const reference = referenceProjectionSeries(
               startBalance,
-              monthlyContribution,
+              contributionAmount,
               annualReturn,
               months,
             );
@@ -429,7 +437,7 @@ describe("projection proof: exhaustive small spaces", () => {
               assertProofClose(
                 projection.months[index]?.balances.a_1 ?? 0,
                 expected,
-                `one-account ${startBalance}/${monthlyContribution}/${annualReturn}/${months}/${index}`,
+                `one-account ${startBalance}/${contributionAmount}/${annualReturn}/${months}/${index}`,
               );
             });
           }
@@ -448,12 +456,14 @@ describe("projection proof: exhaustive small spaces", () => {
                 for (const months of [1, 2, 4]) {
                   const first = account("a_1", "RRSP", {
                     startBalance: firstStart,
-                    monthlyContribution: firstContribution,
+                    contributionAmount: firstContribution,
+                    contributionFrequency: "Monthly",
                     annualReturn: firstReturn,
                   });
                   const second = account("a_2", "TFSA", {
                     startBalance: secondStart,
-                    monthlyContribution: secondContribution,
+                    contributionAmount: secondContribution,
+                    contributionFrequency: "Monthly",
                     annualReturn: secondReturn,
                   });
                   const projection = buildProjection(

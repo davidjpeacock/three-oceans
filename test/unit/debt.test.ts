@@ -11,7 +11,8 @@ function account(id: string, type: Account["type"], overrides: Record<string, un
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0.05,
     type,
     ...overrides,
@@ -27,7 +28,8 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     id,
     name: `Loan ${id}`,
     balance: 5000,
-    minPayment: 100,
+    paymentAmount: 100,
+    paymentFrequency: "Monthly",
     rate: 0.1,
     recycleFreedPayment: true,
     ...overrides,
@@ -63,7 +65,7 @@ function scenario(options: {
 describe("debt simulation", () => {
   it("ignores a zero-balance loan instead of looping forever", () => {
     const model = buildDebtModel(
-      scenario({ loans: [loan("l_1", { balance: 0, minPayment: 100, rate: 0.2 })], debts: { monthlyTopUp: 500 } }),
+      scenario({ loans: [loan("l_1", { balance: 0, paymentAmount: 100, rate: 0.2 })], debts: { monthlyTopUp: 500 } }),
       "2026-01-15",
     );
     expect(model.sim.rows).toHaveLength(0);
@@ -73,8 +75,8 @@ describe("debt simulation", () => {
 
   it("orders avalanche by rate and snowball by balance", () => {
     const loans = [
-      loan("l_1", { balance: 1000, rate: 0.2, minPayment: 100 }),
-      loan("l_2", { balance: 500, rate: 0.05, minPayment: 100 }),
+      loan("l_1", { balance: 1000, rate: 0.2, paymentAmount: 100 }),
+      loan("l_2", { balance: 500, rate: 0.05, paymentAmount: 100 }),
     ];
     const avalanche = buildDebtModel(
       scenario({ loans, debts: { strategy: "Avalanche" } }),
@@ -91,7 +93,7 @@ describe("debt simulation", () => {
   it("produces baseline rows and savings scalars", () => {
     const model = buildDebtModel(
       scenario({
-        loans: [loan("l_1", { balance: 5000, minPayment: 100, rate: 0.18 })],
+        loans: [loan("l_1", { balance: 5000, paymentAmount: 100, rate: 0.18 })],
         debts: { monthlyTopUp: 300 },
       }),
       "2026-01-15",
@@ -111,7 +113,8 @@ describe("annual debt payments", () => {
         loans: [
           loan("l_1", {
             balance: 36_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0,
           }),
         ],
@@ -139,7 +142,8 @@ describe("annual debt payments", () => {
         loans: [
           loan("l_1", {
             balance: 10_000_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0.2,
           }),
         ],
@@ -158,7 +162,7 @@ describe("debt rollover", () => {
     const model = buildDebtModel(
       scenario({
         accounts: [account("a_1", "TFSA")],
-        loans: [loan("l_1", { balance: 5000, minPayment: 100, rate: 0.1 })],
+        loans: [loan("l_1", { balance: 5000, paymentAmount: 100, rate: 0.1 })],
         debts: {
           monthlyTopUp: 500,
           rollover: { enabled: true, account: "a_404", vehicle: "Any" },
@@ -175,7 +179,7 @@ describe("debt rollover", () => {
     const model = buildDebtModel(
       scenario({
         accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
-        loans: [loan("l_1", { balance: 1000, minPayment: 100, rate: 0 })],
+        loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
         debts: {
           monthlyTopUp: 500,
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
@@ -194,7 +198,7 @@ describe("debt rollover", () => {
     const model = buildDebtModel(
       scenario({
         accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
-        loans: [loan("l_1", { balance: 1000, minPayment: 100, rate: 0 })],
+        loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
         debts: {
           monthlyTopUp: 500,
           rollover: { enabled: true, account: "a_2", vehicle: "Any" },
@@ -209,7 +213,7 @@ describe("debt rollover", () => {
   it("feeds rollover allocations into the projection by account id", () => {
     const input = scenario({
       accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
-      loans: [loan("l_1", { balance: 1000, minPayment: 100, rate: 0 })],
+      loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
       debts: {
         monthlyTopUp: 500,
         rollover: { enabled: true, account: "Proportional", vehicle: "Any" },

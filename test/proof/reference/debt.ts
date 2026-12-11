@@ -1,13 +1,33 @@
 export type ReferenceStrategy = "Avalanche" | "Snowball";
 
+export type ReferencePaymentFrequency =
+  | "Monthly"
+  | "SemiMonthly"
+  | "BiWeekly"
+  | "Weekly";
+
 export type ReferenceLoan = {
   readonly id: string;
   readonly name: string;
   readonly balance: number;
-  readonly minPayment: number;
+  readonly paymentAmount: number;
+  readonly paymentFrequency: ReferencePaymentFrequency;
   readonly rate: number;
   readonly recycleFreedPayment: boolean;
 };
+
+const REFERENCE_PAYMENTS_PER_YEAR: Readonly<
+  Record<ReferencePaymentFrequency, number>
+> = {
+  Monthly: 12,
+  SemiMonthly: 24,
+  BiWeekly: 26,
+  Weekly: 52,
+};
+
+function monthlyMinimum(loan: ReferenceLoan): number {
+  return loan.paymentAmount * (REFERENCE_PAYMENTS_PER_YEAR[loan.paymentFrequency] / 12);
+}
 
 export type ReferenceLumpSum = {
   readonly date: string;
@@ -90,7 +110,7 @@ export function referenceDebt(
     inputLoans.filter((loan) => loan.balance > 0.005),
     strategy,
   );
-  const totalMin = loans.reduce((sum, loan) => sum + loan.minPayment, 0);
+  const totalMin = loans.reduce((sum, loan) => sum + monthlyMinimum(loan), 0);
   const topUp = Math.max(0, monthlyTopUp);
   const effectiveBudget = totalMin + topUp;
   const isActive = loans.map(() => true);
@@ -133,7 +153,7 @@ export function referenceDebt(
         (sum, loan, index) =>
           sum +
           (isActive[index] || loan.recycleFreedPayment
-            ? loan.minPayment
+            ? monthlyMinimum(loan)
             : 0),
         0,
       );
@@ -142,8 +162,12 @@ export function referenceDebt(
       balance > 0.005 ? balance * ((loans[index]?.rate ?? 0) / 12) : 0,
     );
     const payments = balances.map((balance, index) => {
-      if (balance <= 0.005) return 0;
-      return Math.min(balance + (interest[index] ?? 0), loans[index]?.minPayment ?? 0);
+      const loan = loans[index];
+      if (balance <= 0.005 || loan === undefined) return 0;
+      return Math.min(
+        balance + (interest[index] ?? 0),
+        monthlyMinimum(loan),
+      );
     });
     pool -= payments.reduce((sum, payment) => sum + payment, 0);
 
@@ -236,7 +260,7 @@ export function referenceDebt(
       (sum, loan, index) =>
         sum +
         (isActive[index] || loan.recycleFreedPayment
-          ? loan.minPayment
+          ? monthlyMinimum(loan)
           : 0),
       0,
     );

@@ -71,7 +71,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       accounts: [
         account("a_tfsa", "TFSA", {
           startBalance: 1_000_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0.04,
         }),
       ],
@@ -81,7 +82,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
         loans: [
           loan("l_mortgage", {
             balance: 180_000,
-            minPayment: 1_050,
+            paymentAmount: 1_050,
+            paymentFrequency: "Monthly",
             rate: 0.045,
           }),
         ],
@@ -129,7 +131,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       accounts: [
         account("a_tfsa", "TFSA", {
           startBalance: 400_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -139,7 +142,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
         loans: [
           loan("l_zero", {
             balance: 36_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0,
           }),
         ],
@@ -168,7 +172,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       accounts: [
         account("a_tfsa", "TFSA", {
           startBalance: 400_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -184,7 +189,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
         loans: [
           loan("l_small", {
             balance: 1_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0,
           }),
         ],
@@ -204,7 +210,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       accounts: [
         account("a_tfsa", "TFSA", {
           startBalance: 2_000_000,
-          monthlyContribution: 0,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
           annualReturn: 0,
         }),
       ],
@@ -214,7 +221,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
         loans: [
           loan("l_long", {
             balance: 2_000_000,
-            minPayment: 2_000,
+            paymentAmount: 2_000,
+            paymentFrequency: "Monthly",
             rate: 0.08,
           }),
         ],
@@ -234,7 +242,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
         loans: [
           loan("l_never", {
             balance: 10_000_000,
-            minPayment: 1_000,
+            paymentAmount: 1_000,
+            paymentFrequency: "Monthly",
             rate: 0.2,
           }),
         ],

@@ -10,8 +10,9 @@ function dcAccount(
   return account("a_dc", "DC", {
     conversion: "LIF",
     startBalance: 0,
-    monthlyContribution: 0,
-    employerMonthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
+    employerContributionAmount: 0,
     annualReturn: 0,
     ...overrides,
   });
@@ -127,8 +128,9 @@ describe("DC employer annual cap", () => {
       baseScenario({
         accounts: [
           dcAccount({
-            monthlyContribution: 500,
-            employerMonthlyContribution: 400,
+            contributionAmount: 500,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 400,
             employerAnnualCap: 1_000,
           }),
         ],
@@ -148,8 +150,9 @@ describe("DC employer annual cap", () => {
       baseScenario({
         accounts: [
           dcAccount({
-            monthlyContribution: 0,
-            employerMonthlyContribution: 400,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 400,
             employerAnnualCap: 0,
           }),
         ],
@@ -193,8 +196,9 @@ describe("DC employer annual cap", () => {
         planStartAge: 60,
         accounts: [
           dcAccount({
-            monthlyContribution: 500,
-            employerMonthlyContribution: 400,
+            contributionAmount: 500,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 400,
           }),
         ],
       }),
@@ -265,8 +269,9 @@ describe("DC percentage validation", () => {
       baseScenario({
         accounts: [
           dcAccount({
-            monthlyContribution: 500,
-            employerMonthlyContribution: 400,
+            contributionAmount: 500,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 400,
           }),
         ],
       }),

@@ -80,7 +80,8 @@ function scenarioFor(input: TimelineCase): Scenario {
         loan("l_1", {
           balance: input.loanBalance,
           rate: input.loanRate,
-          minPayment: input.loanPayment,
+          paymentAmount: input.loanPayment,
+          paymentFrequency: "Monthly",
         }),
       ]
     : [];

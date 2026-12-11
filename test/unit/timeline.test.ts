@@ -31,7 +31,8 @@ function account(
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 100000,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0,
     type,
     ...overrides,
@@ -47,7 +48,8 @@ function loan(id: string, overrides: Partial<Loan> = {}): Loan {
     id,
     name: `Loan ${id}`,
     balance: 1000,
-    minPayment: 100,
+    paymentAmount: 100,
+    paymentFrequency: "Monthly",
     rate: 0,
     recycleFreedPayment: true,
     ...overrides,
@@ -297,8 +299,8 @@ describe("unified timeline", () => {
     const { result } = timeline(
       scenario({
         loans: [
-          loan("l_high", { balance: 5000, minPayment: 120, rate: 0.22 }),
-          loan("l_low", { balance: 1500, minPayment: 80, rate: 0.04 }),
+          loan("l_high", { balance: 5000, paymentAmount: 120, rate: 0.22 }),
+          loan("l_low", { balance: 1500, paymentAmount: 80, rate: 0.04 }),
         ],
         monthlyTopUp: 700,
       }),
@@ -333,8 +335,8 @@ describe("unified timeline", () => {
 
   it("orders loans by the payoff focus used by the selected strategy", () => {
     const loans = [
-      loan("l_high", { balance: 5000, minPayment: 100, rate: 0.25 }),
-      loan("l_low", { balance: 1000, minPayment: 100, rate: 0.05 }),
+      loan("l_high", { balance: 5000, paymentAmount: 100, rate: 0.25 }),
+      loan("l_low", { balance: 1000, paymentAmount: 100, rate: 0.05 }),
     ];
     const avalanche = timeline(
       scenario({ loans, monthlyTopUp: 800, strategy: "Avalanche" }),
@@ -361,8 +363,8 @@ describe("unified timeline", () => {
     const { result } = timeline(
       scenario({
         loans: [
-          loan("l_a", { name: "Visa", balance: 2000, minPayment: 100, rate: 0.2 }),
-          loan("l_b", { name: "Visa", balance: 800, minPayment: 50, rate: 0.05 }),
+          loan("l_a", { name: "Visa", balance: 2000, paymentAmount: 100, rate: 0.2 }),
+          loan("l_b", { name: "Visa", balance: 800, paymentAmount: 50, rate: 0.05 }),
         ],
         monthlyTopUp: 300,
       }),
@@ -379,8 +381,8 @@ describe("unified timeline", () => {
 
   it("applies a targeted lump sum to the named loan's series", () => {
     const loans = [
-      loan("l_1", { balance: 1000, minPayment: 100, rate: 0 }),
-      loan("l_2", { balance: 1000, minPayment: 100, rate: 0 }),
+      loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 }),
+      loan("l_2", { balance: 1000, paymentAmount: 100, rate: 0 }),
     ];
     const plain = timeline(scenario({ loans })).result;
     const targeted = timeline(
@@ -520,7 +522,9 @@ describe("column registry", () => {
           name: "Loan",
           initialBalance: 1000,
           balance: 1000,
-          minPayment: 100,
+          paymentAmount: 100,
+          paymentFrequency: "Monthly",
+          monthlyMinimum: 100,
           rate: 0.1,
           recycleFreedPayment: true,
           totalInterestPaid: 0,

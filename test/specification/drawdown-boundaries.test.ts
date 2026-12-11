@@ -24,7 +24,8 @@ function account(
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance,
-    monthlyContribution: 0,
+    contributionAmount: 0,
+    contributionFrequency: "Monthly",
     annualReturn: 0,
     type,
     ...overrides,
@@ -169,7 +170,7 @@ describe("DC pension specification", () => {
         accounts: [
           account("a_dc", "DC", 100000, {
             conversion: "LIF",
-            employerMonthlyContribution: 0,
+            employerContributionAmount: 0,
           }),
         ],
         you: {
@@ -201,7 +202,7 @@ describe("DC pension specification", () => {
         accounts: [
           account("a_dc", "DC", 100000, {
             conversion: "LIF",
-            employerMonthlyContribution: 0,
+            employerContributionAmount: 0,
           }),
         ],
         you: {
@@ -235,7 +236,7 @@ describe("DC pension specification", () => {
         accounts: [
           account("a_dc", "DC", 100000, {
             conversion: "RRSP",
-            employerMonthlyContribution: 0,
+            employerContributionAmount: 0,
           }),
         ],
         you: {

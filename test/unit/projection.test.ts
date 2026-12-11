@@ -14,7 +14,8 @@ function account(id: string, overrides: Partial<Account> = {}): Account {
     name: `Account ${id}`,
     vehicle: "VEQT",
     startBalance: 1000,
-    monthlyContribution: 100,
+    contributionAmount: 100,
+    contributionFrequency: "Monthly",
     annualReturn: 0.12,
     type: "RRSP",
     ...overrides,
@@ -61,9 +62,11 @@ describe("projection engine", () => {
         accounts: [
           account("a_dc", {
             type: "DC",
+            salaryFrequency: "Annual",
             startBalance: 1000,
-            monthlyContribution: 100,
-            employerMonthlyContribution: 50,
+            contributionAmount: 100,
+            contributionFrequency: "Monthly",
+            employerContributionAmount: 50,
             annualReturn: 0,
             conversion: "LIF",
           } as Partial<Account>),
@@ -110,8 +113,8 @@ describe("projection engine", () => {
     const result = buildProjection(
       scenario({
         accounts: [
-          account("a_1", { monthlyContribution: 0 }),
-          account("a_2", { monthlyContribution: 500 }),
+          account("a_1", { contributionAmount: 0 }),
+          account("a_2", { contributionAmount: 500 }),
         ],
       }),
       "2026-01-15",
@@ -124,7 +127,7 @@ describe("projection engine", () => {
   it("applies lump sums in their month and floors a negative flow at zero", () => {
     const result = buildProjection(
       scenario({
-        accounts: [account("a_1", { monthlyContribution: 0 })],
+        accounts: [account("a_1", { contributionAmount: 0 })],
         events: [
           { id: "e_1", date: "2026-02-01", amount: -5000, account: "a_1" },
         ],
@@ -142,7 +145,7 @@ describe("projection engine", () => {
   it("ignores a lump sum dated in the month before the projection starts", () => {
     const result = buildProjection(
       scenario({
-        accounts: [account("a_1", { monthlyContribution: 0, annualReturn: 0 })],
+        accounts: [account("a_1", { contributionAmount: 0, annualReturn: 0 })],
         events: [{ id: "e_1", date: "2026-01-01", amount: 5000, account: "a_1" }],
       }),
       "2026-01-15",
@@ -177,7 +180,7 @@ describe("projection engine", () => {
   it("opens a retired plan at today's balances without accumulation months", () => {
     const result = buildProjection(
       scenario({
-        accounts: [account("a_1", { monthlyContribution: 500 })],
+        accounts: [account("a_1", { contributionAmount: 500 })],
         you: { birthDate: "1970-06-15", planStartAge: 50 },
         assumptions: {
           ...scenario().assumptions,
@@ -204,7 +207,8 @@ describe("projection engine", () => {
         accounts: [
           account("a_1", {
             type: "Non-Registered",
-            monthlyContribution: 0,
+            contributionAmount: 0,
+            contributionFrequency: "Monthly",
             annualReturn: 0,
           }),
         ],

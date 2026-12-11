@@ -15,7 +15,7 @@ import { ConfirmDialog } from "../app/ConfirmDialog";
 import { FileActions } from "../app/FileActions";
 import { SectionNav } from "../app/SectionNav";
 import type { AutosaveState, LastFileState } from "../app/planStatus";
-import { dcCapReachedMonth } from "../../model/dc-contributions";
+import { dcCapReachedMonth } from "../../model/contributions";
 import { projectionStartMonth } from "../../model/parse";
 import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
@@ -1945,24 +1945,24 @@ export function ScenarioForm({
                   {account.type !== "DC" ? (
                     <div className={styles.row}>
                       <TextField
-                        path={`accounts.${index}.monthlyContribution`}
-                        label={copy.fields.monthlyContribution}
-                        value={account.monthlyContribution}
+                        path={`accounts.${index}.contributionAmount`}
+                        label={copy.fields.contributionAmount}
+                        value={account.contributionAmount}
                         inputMode="decimal"
                         onChange={(value) =>
                           updateAccount(index, {
-                            monthlyContribution: value,
+                            contributionAmount: value,
                           })
                         }
                         onBlur={() =>
                           markTouched(
-                            `accounts.${index}.monthlyContribution`,
+                            `accounts.${index}.contributionAmount`,
                           )
                         }
                         error={errorFor(
-                          `accounts.${index}.monthlyContribution`,
+                          `accounts.${index}.contributionAmount`,
                         )}
-                        hint={copy.hints.monthlyContribution}
+                        hint={copy.hints.contributionAmount}
                       />
                       <TextField
                         path={`accounts.${index}.annualReturn`}
@@ -2053,22 +2053,22 @@ export function ScenarioForm({
                           />
                         ) : (
                           <TextField
-                            path={`accounts.${index}.monthlyContribution`}
+                            path={`accounts.${index}.contributionAmount`}
                             label={copy.fields.employeeContribution}
-                            value={account.monthlyContribution}
+                            value={account.contributionAmount}
                             inputMode="decimal"
                             onChange={(value) =>
                               updateAccount(index, {
-                                monthlyContribution: value,
+                                contributionAmount: value,
                               })
                             }
                             onBlur={() =>
                               markTouched(
-                                `accounts.${index}.monthlyContribution`,
+                                `accounts.${index}.contributionAmount`,
                               )
                             }
                             error={errorFor(
-                              `accounts.${index}.monthlyContribution`,
+                              `accounts.${index}.contributionAmount`,
                             )}
                             hint={copy.hints.employeeContribution}
                           />
@@ -2096,22 +2096,22 @@ export function ScenarioForm({
                           />
                         ) : (
                           <TextField
-                            path={`accounts.${index}.employerMonthlyContribution`}
+                            path={`accounts.${index}.employerContributionAmount`}
                             label={copy.fields.employerContribution}
-                            value={account.employerMonthlyContribution}
+                            value={account.employerContributionAmount}
                             inputMode="decimal"
                             onChange={(value) =>
                               updateAccount(index, {
-                                employerMonthlyContribution: value,
+                                employerContributionAmount: value,
                               })
                             }
                             onBlur={() =>
                               markTouched(
-                                `accounts.${index}.employerMonthlyContribution`,
+                                `accounts.${index}.employerContributionAmount`,
                               )
                             }
                             error={errorFor(
-                              `accounts.${index}.employerMonthlyContribution`,
+                              `accounts.${index}.employerContributionAmount`,
                             )}
                             hint={copy.hints.employerContribution}
                           />
@@ -2519,17 +2519,17 @@ export function ScenarioForm({
                     </div>
                     <div className={styles.row}>
                       <TextField
-                        path={`debts.loans.${index}.minPayment`}
-                        label={copy.fields.minPayment}
-                        value={loan.minPayment}
+                        path={`debts.loans.${index}.paymentAmount`}
+                        label={copy.fields.paymentAmount}
+                        value={loan.paymentAmount}
                         inputMode="decimal"
                         onChange={(value) =>
-                          updateLoan(index, { minPayment: value })
+                          updateLoan(index, { paymentAmount: value })
                         }
                         onBlur={() =>
-                          markTouched(`debts.loans.${index}.minPayment`)
+                          markTouched(`debts.loans.${index}.paymentAmount`)
                         }
-                        error={errorFor(`debts.loans.${index}.minPayment`)}
+                        error={errorFor(`debts.loans.${index}.paymentAmount`)}
                       />
                       <TextField
                         path={`debts.loans.${index}.rate`}
