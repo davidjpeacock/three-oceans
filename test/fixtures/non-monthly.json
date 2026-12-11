@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 7,
+  "updatedAt": "2026-12-11T12:00:00-05:00",
+  "name": "Non-monthly test fixture",
+  "tagline": "Bi-weekly loan, DC salary, and mixed income units",
+  "settings": {
+    "currency": "CAD"
+  },
+  "household": {
+    "persons": [
+      {
+        "id": "person_1",
+        "birthDate": "1972-04-18",
+        "lifJurisdiction": "ON",
+        "planStartAge": 63,
+        "planEndAge": 90,
+        "rrspConversionAge": 71,
+        "liraConversionAge": 71,
+        "liraUnlockPercent": 0,
+        "cpp": {
+          "baseAt65": 1200,
+          "unit": "Monthly",
+          "startAge": 65
+        },
+        "oas": {
+          "baseAt65": 8400,
+          "unit": "Annual",
+          "startAge": 65
+        }
+      }
+    ],
+    "province": "ON",
+    "pensionSplit": null,
+    "survivor": null
+  },
+  "assumptions": {
+    "inflationRate": 0.021,
+    "horizon": {
+      "length": 30,
+      "unit": "Years"
+    },
+    "desiredAfterTaxIncome": 5500,
+    "desiredIncomeUnit": "Monthly"
+  },
+  "accounts": [
+    {
+      "id": "a_rrsp",
+      "owner": "person_1",
+      "name": "RRSP",
+      "vehicle": "Balanced",
+      "startBalance": 420000,
+      "contributionAmount": 800,
+      "contributionFrequency": "Monthly",
+      "annualReturn": 0.055,
+      "type": "RRSP"
+    },
+    {
+      "id": "a_dc",
+      "owner": "person_1",
+      "name": "Workplace DC",
+      "vehicle": "Balanced",
+      "startBalance": 180000,
+      "contributionAmount": 0,
+      "contributionFrequency": "BiWeekly",
+      "employerContributionAmount": 0,
+      "pensionableEarnings": 3200,
+      "salaryFrequency": "BiWeekly",
+      "contributionBasis": "Percent",
+      "employeeContributionPercent": 0.06,
+      "employerContributionPercent": 0.05,
+      "employerCapBasis": "Dollars",
+      "employerAnnualCap": 3000,
+      "conversion": "RRSP",
+      "annualReturn": 0.05,
+      "type": "DC"
+    },
+    {
+      "id": "a_tfsa",
+      "owner": "person_1",
+      "name": "TFSA",
+      "vehicle": "Balanced",
+      "startBalance": 90000,
+      "contributionAmount": 400,
+      "contributionFrequency": "Monthly",
+      "annualReturn": 0.045,
+      "retirement": true,
+      "type": "TFSA"
+    }
+  ],
+  "debts": {
+    "loans": [
+      {
+        "id": "l_mortgage",
+        "name": "Mortgage",
+        "balance": 280000,
+        "paymentMode": "Payment",
+        "paymentAmount": 700,
+        "paymentFrequency": "BiWeekly",
+        "rate": 0.052,
+        "recycleFreedPayment": true
+      }
+    ],
+    "strategy": "Avalanche",
+    "topUpAmount": 300,
+    "topUpFrequency": "BiWeekly",
+    "rollover": {
+      "enabled": false,
+      "account": "Proportional",
+      "vehicle": "Any"
+    },
+    "lumpSums": []
+  },
+  "pensions": [
+    {
+      "id": "p_db",
+      "owner": "person_1",
+      "name": "Employer pension",
+      "startAge": 65,
+      "benefitAmount": 24000,
+      "benefitUnit": "Annual",
+      "bridgeTo65": 0,
+      "indexingShare": 1,
+      "survivorPercent": 1
+    }
+  ],
+  "events": [],
+  "oneOffExpenses": [
+    {
+      "id": "x_roof",
+      "date": "2040-06-01",
+      "amount": 1234.56,
+      "label": "Roof repair"
+    }
+  ],
+  "transfers": [],
+  "homePurchases": []
+}

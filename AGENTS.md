@@ -191,6 +191,9 @@ runs on pull requests, on `main`, and on tags.
   and a `doc/METHODOLOGY.md` update in the same change.
 - Property tests are deterministic (seed `20261130`). Record the seed and the
   shrunk counterexample when a run fails.
+- The non-monthly fixture at `test/fixtures/non-monthly.json` is test-only. It
+  feeds the print audit and end-to-end coverage; never add it to the gallery
+  samples.
 
 Full command reference: `doc/TESTING.md`.
 

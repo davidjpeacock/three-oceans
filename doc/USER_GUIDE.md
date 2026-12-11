@@ -195,8 +195,9 @@ RRSP contributions stop after December of the year the owner turns the RRSP
 conversion age. Recurring contributions to other drawdown account types stop at
 the owner's plan start; projection-only accounts contribute for the projection
 length. Dated or rollover contributions after that stop are not recorded in the
-ledger. HBP repayments continue on their repayment schedule. Split mixed personal and spousal contributions into two accounts. A
-standalone RRIF has no contributor field.
+ledger. HBP repayments continue on their repayment schedule. Split mixed personal
+and spousal contributions into two accounts. A standalone RRIF has no contributor
+field.
 
 **Account type is required and is the account's legal identity:**
 
@@ -241,8 +242,9 @@ The **Employer annual cap** is optional and caps the employer share in each
 calendar year, either as a dollar amount or as a percentage of the annual salary.
 It never caps the employee share, and it resets each January. The cap applies to
 the monthly equivalent, so changing the contribution frequency does not change
-the annual cap. If you start a plan partway through a year, enter the cap
-remaining for that year. At drawdown start the balance converts:
+the annual cap; it is not prorated per paycheque. If you start a plan partway
+through a year, enter the cap remaining for that year. At drawdown start the
+balance converts:
 
 - **LIF** — the locked share uses your LIF jurisdiction and LIRA unlock
   percentage, then follows LIF minimums and maximums. The unlocked share follows
