@@ -5,6 +5,7 @@ import { scenarioSchema } from "../../schema/scenario";
 import {
   clampTagline,
   convertIncomeUnitText,
+  convertLoanTermText,
   convertSalaryFrequencyText,
   createBlankDraft,
   dcContributionPreview,
@@ -121,6 +122,15 @@ describe("input unit conversion", () => {
     );
     expect(moneyInputText(323.076_923)).toBe("323.08");
     expect(percentInputText(0.107_142_857)).toBe("10.7143");
+  });
+
+  it("converts a loan term between years and months", () => {
+    expect(convertLoanTermText("25", "Years", "Months")).toBe("300");
+    expect(convertLoanTermText("300", "Months", "Years")).toBe("25");
+    expect(convertLoanTermText("18", "Months", "Years")).toBe("1.5");
+    expect(convertLoanTermText("25.5", "Years", "Months")).toBe("306");
+    expect(convertLoanTermText("", "Years", "Months")).toBe("");
+    expect(convertLoanTermText("abc", "Years", "Months")).toBe("abc");
   });
 });
 

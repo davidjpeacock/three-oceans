@@ -901,6 +901,57 @@ describe("ScenarioForm", () => {
     expect(screen.getByLabelText("Payment amount")).toHaveValue("3299.78");
   });
 
+  it("preserves the loan term when the unit changes", () => {
+    const draft = draftFromScenario(SAMPLE_SCENARIO);
+    draft.debts.loans = [
+      {
+        id: "l_mortgage",
+        name: "Mortgage",
+        balance: "500000",
+        paymentMode: "Term",
+        paymentAmount: "",
+        paymentFrequency: "Monthly",
+        amortizationTerm: "25",
+        termUnit: "Years",
+        rate: "5",
+        recycleFreedPayment: true,
+      },
+    ];
+    draft.debts.lumpSums = [];
+
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Loan term")).toHaveValue("25");
+    expect(screen.getByLabelText("Term unit")).toHaveValue("Years");
+    expect(
+      screen.getByText(/Derived payment: \$2,922\.95 per payment/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Term unit"), {
+      target: { value: "Months" },
+    });
+    expect(screen.getByLabelText("Loan term")).toHaveValue("300");
+    expect(screen.getByLabelText("Term unit")).toHaveValue("Months");
+    expect(
+      screen.getByText(/Derived payment: \$2,922\.95 per payment/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Loan term"), {
+      target: { value: "270" },
+    });
+    expect(
+      screen.getByText(/Derived payment: \$3,088\.31 per payment/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Term unit"), {
+      target: { value: "Years" },
+    });
+    expect(screen.getByLabelText("Loan term")).toHaveValue("22.5");
+    expect(
+      screen.getByText(/Derived payment: \$3,088\.31 per payment/i),
+    ).toBeInTheDocument();
+  });
+
   it("shows the payment frequency and monthly equivalent for a non-monthly loan", () => {
     const draft = draftFromScenario(SAMPLE_SCENARIO);
     draft.debts.loans = draft.debts.loans.slice(0, 1);
