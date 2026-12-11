@@ -1,6 +1,7 @@
 import type { Account, Loan, Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths } from "./dates";
+import { monthlyDebtTopUp } from "./income";
 import {
   monthlyPaymentEquivalent,
   type PaymentFrequency,
@@ -449,7 +450,7 @@ export function annualDebtPayments(
   const sim = simulateDebtPayoff(
     loanInputs(scenario),
     scenario.debts.strategy,
-    Math.max(0, scenario.debts.monthlyTopUp),
+    Math.max(0, monthlyDebtTopUp(scenario.debts)),
     scenario.debts.lumpSums,
     today,
   );
@@ -721,7 +722,7 @@ export function buildDebtModel(
 ): DebtModel {
   const loans = loanInputs(scenario);
   const strategy = scenario.debts.strategy;
-  const monthlyTopUp = Math.max(0, scenario.debts.monthlyTopUp);
+  const monthlyTopUp = Math.max(0, monthlyDebtTopUp(scenario.debts));
   const lumpSums: DebtLumpSum[] = scenario.debts.lumpSums.map((entry) => ({
     id: entry.id,
     date: entry.date,

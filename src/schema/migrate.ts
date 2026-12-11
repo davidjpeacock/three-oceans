@@ -1,4 +1,8 @@
 import { scenarioSchema, type Scenario } from "./scenario";
+import {
+  paymentsPerYear,
+  type SalaryFrequency,
+} from "../model/payments";
 
 export const SCHEMA_VERSION = 7;
 
@@ -21,14 +25,32 @@ function mapDatedItems(value: unknown): unknown {
   );
 }
 
+function isRawInputFormat(input: Record<string, unknown>): boolean {
+  const assumptions = isRecord(input["assumptions"])
+    ? input["assumptions"]
+    : {};
+  if (assumptions["desiredIncomeUnit"] !== undefined) return true;
+  const household = isRecord(input["household"]) ? input["household"] : {};
+  const persons = Array.isArray(household["persons"])
+    ? household["persons"]
+    : [];
+  return persons.some(
+    (person) =>
+      isRecord(person) &&
+      isRecord(person["cpp"]) &&
+      person["cpp"]["unit"] !== undefined,
+  );
+}
+
 /**
- * Version 7 was unreleased when the amount fields were renamed from the
- * monthly-sounding names to per-payment names. Normalize both released v6
- * documents and pre-release v7 documents in place. The cadence defaults keep
- * every monthly plan numerically unchanged.
+ * Version 7 was unreleased when the amount fields were renamed and the input
+ * model changed from canonical annual values to the raw amount plus unit. The
+ * presence of the new unit fields marks a raw-input document; older documents
+ * are annual and their salary is converted to the stored pay frequency.
  */
 function withAmountDefaults(
   input: Record<string, unknown>,
+  rawInputs: boolean,
 ): Record<string, unknown> {
   const accounts = Array.isArray(input["accounts"])
     ? input["accounts"].map((item) => {
@@ -55,6 +77,16 @@ function withAmountDefaults(
         if (next["type"] === "DC" && next["salaryFrequency"] === undefined) {
           next["salaryFrequency"] = "Annual";
         }
+        if (
+          !rawInputs &&
+          next["type"] === "DC" &&
+          typeof next["pensionableEarnings"] === "number" &&
+          typeof next["salaryFrequency"] === "string"
+        ) {
+          next["pensionableEarnings"] =
+            next["pensionableEarnings"] /
+            paymentsPerYear(next["salaryFrequency"] as SalaryFrequency);
+        }
         return next;
       })
     : input["accounts"];
@@ -62,6 +94,11 @@ function withAmountDefaults(
   const debts = isRecord(input["debts"])
     ? {
         ...input["debts"],
+        topUpAmount:
+          input["debts"]["topUpAmount"] ??
+          input["debts"]["monthlyTopUp"] ??
+          0,
+        topUpFrequency: input["debts"]["topUpFrequency"] ?? "Monthly",
         loans: Array.isArray(input["debts"]["loans"])
           ? input["debts"]["loans"].map((item) => {
               if (!isRecord(item)) return item;
@@ -81,8 +118,63 @@ function withAmountDefaults(
           : input["debts"]["loans"],
       }
     : input["debts"];
+  if (isRecord(debts)) {
+    delete debts["monthlyTopUp"];
+  }
 
-  return { ...input, accounts, debts };
+  const household = isRecord(input["household"])
+    ? {
+        ...input["household"],
+        persons: Array.isArray(input["household"]["persons"])
+          ? input["household"]["persons"].map((person) => {
+              if (!isRecord(person)) return person;
+              const next = { ...person };
+              const cpp = isRecord(next["cpp"]) ? { ...next["cpp"] } : null;
+              const oas = isRecord(next["oas"]) ? { ...next["oas"] } : null;
+              if (cpp && cpp["unit"] === undefined) cpp["unit"] = "Annual";
+              if (oas && oas["unit"] === undefined) oas["unit"] = "Annual";
+              if (cpp) next["cpp"] = cpp;
+              if (oas) next["oas"] = oas;
+              return next;
+            })
+          : input["household"]["persons"],
+      }
+    : input["household"];
+
+  const assumptions = isRecord(input["assumptions"])
+    ? {
+        ...input["assumptions"],
+        desiredIncomeUnit:
+          input["assumptions"]["desiredIncomeUnit"] ?? "Annual",
+      }
+    : input["assumptions"];
+
+  const pensions = Array.isArray(input["pensions"])
+    ? input["pensions"].map((item) => {
+        if (!isRecord(item)) return item;
+        const next = { ...item };
+        if (
+          next["benefitAmount"] === undefined &&
+          next["annualBenefit"] !== undefined
+        ) {
+          next["benefitAmount"] = next["annualBenefit"];
+        }
+        delete next["annualBenefit"];
+        if (next["benefitUnit"] === undefined) {
+          next["benefitUnit"] = "Annual";
+        }
+        return next;
+      })
+    : input["pensions"];
+
+  return {
+    ...input,
+    accounts,
+    debts,
+    household,
+    assumptions,
+    pensions,
+  };
 }
 
 /**
@@ -222,7 +314,7 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
       pensions: withPensionDefaults(input["pensions"]),
     };
     delete next["you"];
-    return withAmountDefaults(next);
+    return withAmountDefaults(next, false);
   },
 };
 
@@ -297,7 +389,10 @@ export function migrate(input: unknown): Scenario {
     version = nextVersion;
   }
 
-  // Pre-release version 7 documents may still carry the monthly-sounding field
-  // names. Normalization is idempotent and does not change the version.
-  return scenarioSchema.parse(withAmountDefaults(current));
+  // Pre-release version 7 documents may still carry the old field names and
+  // annual input values. Normalization is idempotent and does not change the
+  // version. New documents carry the unit fields and are left as raw inputs.
+  return scenarioSchema.parse(
+    withAmountDefaults(current, isRawInputFormat(current)),
+  );
 }

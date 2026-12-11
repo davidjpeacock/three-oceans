@@ -59,12 +59,14 @@ function scenario(loans: Loan[], target = 60_000): Scenario {
       ...base.assumptions,
       inflationRate: 0,
       desiredAfterTaxIncome: target,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [tfsa(400_000)],
     debts: {
       ...base.debts,
       loans,
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
     },
   };
 }

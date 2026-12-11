@@ -35,6 +35,10 @@ timezone.
   and never increases. The payoff month's overage still cascades, because that
   money is already paid. With recycling on for every loan the budget is constant
   and the arithmetic is unchanged from a fixed-budget simulation.
+- **Top-up cadence:** `topUpAmount` is the amount of each top-up and
+  `topUpFrequency` is `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`. The
+  engine uses `monthlyDebtTopUp` to convert it to the monthly budget amount.
+  Monthly is the default and preserves existing numbers.
 - **Lump sums:** targeted sums apply to the named loan first, with excess
   returned to the general pool. The remaining pool
   (`current monthly budget + general lump sums − minimums paid`) is applied to
@@ -44,9 +48,9 @@ timezone.
   there are no active loans is retained but not applied; the model reports the
   scheduled, applied, and unapplied totals.
 - **Rollover:** once every debt is paid off, the budget in effect after the
-  final payoff (`monthly top-up + recycled monthly-equivalent minimums`) is
-  added to investments from the payoff month onward. With recycling off for
-  every loan, that is the monthly top-up alone.
+  final payoff (`monthly-equivalent top-up + recycled monthly-equivalent
+  minimums`) is added to investments from the payoff month onward. With
+  recycling off for every loan, that is the monthly-equivalent top-up alone.
   - `Proportional` / `Any` is the explicit "no target" choice. It first fills
     TFSA capacity at up to `$7,000 / 12` per month across TFSA accounts, then
     distributes the remainder by starting balance. If every account is a TFSA, it
@@ -98,26 +102,26 @@ timezone.
   and preserves existing numbers. Annual contributions continue to use the
   dated contribution inputs rather than a contribution frequency.
 - **Income entry units:** CPP, OAS, DB pension benefits, and the desired
-  after-tax income are annual model inputs. The form offers monthly or annual
-  entry and stores the annual amount, so the result is identical. CPP and OAS
-  are monthly benefits; no other cadence is offered for them. DB pension and
-  target entry follow the same unit rule.
+  after-tax income store the amount the user entered plus its unit. The model
+  derives the annual value in `model/income.ts`; no annual value is stored.
+  CPP and OAS are monthly benefits, so they only offer a monthly or annual
+  entry unit. DB pension and target entry follow the same rule.
 - **DC contributions:** a DC pension account resolves its employee and employer
   contributions from one account-level basis. `Dollars` uses
   `contributionAmount` and `employerContributionAmount` as per-payment amounts
   converted with the account's `contributionFrequency`. `Percent` uses
-  `pensionableEarnings × percent / 12` for both shares and is therefore
-  independent of the contribution cadence. `pensionableEarnings` is a nominal
-  annual figure; `salaryFrequency` records how it was entered and drives the
-  per-paycheque preview, but the engine reads only the annual salary. Salary and
-  percentages are flat in nominal terms; neither is indexed. The salary does not
-  enter tax, GIS, the retirement target, or the capacity report.
+  `annualDcSalary(account) × percent / 12` for both shares and is therefore
+  independent of the contribution cadence. `pensionableEarnings` is the amount
+  per `salaryFrequency`; `annualDcSalary` derives the annual figure for the
+  percentage flows and the employer cap. Salary and percentages are flat in
+  nominal terms; neither is indexed. The salary does not enter tax, GIS, the
+  retirement target, or the capacity report.
 - **DC employer cap:** an optional `employerAnnualCap` (dollars) or
-  `employerAnnualCapPercent` (of `pensionableEarnings`) caps the employer share
-  in each calendar year. The cap applies after the monthly amount is resolved,
-  resets each January, and never applies to the employee share. In the first
-  projection year the full entered cap is available from the projection start
-  month, so a mid-year planner enters the remaining cap. The cap and the
+  `employerAnnualCapPercent` (of the derived annual salary) caps the employer
+  share in each calendar year. The cap applies after the monthly amount is
+  resolved, resets each January, and never applies to the employee share. In the
+  first projection year the full entered cap is available from the projection
+  start month, so a mid-year planner enters the remaining cap. The cap and the
   plan-start contribution stop compose; whichever comes first wins. The model
   does not index the cap and applies it to monthly equivalents, so the nominal
   annual cap does not change with the contribution cadence.

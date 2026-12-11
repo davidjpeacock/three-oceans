@@ -38,6 +38,7 @@ function scenario(
       ...base.assumptions,
       inflationRate: 0.02,
       desiredAfterTaxIncome: target,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [
       {
@@ -66,7 +67,8 @@ function scenario(
           recycleFreedPayment: true,
         },
       ],
-      monthlyTopUp: 0,
+      topUpAmount: 0,
+      topUpFrequency: "Monthly",
     },
   };
 }

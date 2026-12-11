@@ -213,7 +213,8 @@ describe("rollover proof: payoff plan", () => {
         accounts,
         debts: {
           loans: options.loans ?? [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
-          monthlyTopUp: options.topUp ?? 0,
+          topUpAmount: options.topUp ?? 0,
+          topUpFrequency: "Monthly",
           rollover: {
             enabled: options.enabled ?? true,
             account: options.target ?? "Proportional",
@@ -283,7 +284,8 @@ describe("rollover proof: payoff plan", () => {
         horizon: { length: 600, unit: "Months" },
         debts: {
           loans: [loan("l_1", { balance: 1_000, paymentAmount: 100, rate: 0 })],
-          monthlyTopUp: 0,
+          topUpAmount: 0,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
       }),

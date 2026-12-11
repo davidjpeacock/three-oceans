@@ -87,7 +87,7 @@ export type PensionDraft = {
   owner: string;
   name: string;
   startAge: string;
-  annualBenefit: string;
+  benefitAmount: string;
   bridgeTo65: string;
   pensionUnit: IncomeUnit;
   indexingShare: string;
@@ -179,7 +179,8 @@ export type PlanDraft = {
   debts: {
     loans: LoanDraft[];
     strategy: "Avalanche" | "Snowball";
-    monthlyTopUp: string;
+    topUpAmount: string;
+    topUpFrequency: PaymentFrequency;
     rollover: {
       enabled: boolean;
       account: string;
@@ -265,7 +266,7 @@ const pensionDraftShape = {
   id: text,
   name: text,
   startAge: text,
-  annualBenefit: text,
+  benefitAmount: text,
   bridgeTo65: text,
   pensionUnit: z.enum(INCOME_UNITS).default("Monthly"),
   indexingShare: text,
@@ -344,7 +345,8 @@ const debtsDraftSchema = z
   .object({
     loans: z.array(loanDraftSchema),
     strategy: z.enum(["Avalanche", "Snowball"]),
-    monthlyTopUp: text,
+    topUpAmount: text,
+    topUpFrequency: z.enum(PAYMENT_FREQUENCIES).default("Monthly"),
     rollover: z
       .object({
         enabled: z.boolean(),
@@ -481,13 +483,6 @@ function optionalMoneyText(value: number | undefined): string {
   return value === undefined ? "" : moneyText(value);
 }
 
-function optionalSalaryText(
-  value: number | undefined,
-  frequency: SalaryFrequency,
-): string {
-  return value === undefined ? "" : moneyText(salaryPerPeriod(value, frequency));
-}
-
 function optionalPercentText(value: number | undefined): string {
   return value === undefined ? "" : percentText(value);
 }
@@ -509,7 +504,7 @@ function accountDraft(account: Account): AccountDraft {
       ? moneyText(dc.employerContributionAmount)
       : "",
     pensionableEarnings: dc
-      ? optionalSalaryText(dc.pensionableEarnings, dc.salaryFrequency)
+      ? optionalMoneyText(dc.pensionableEarnings)
       : "",
     salaryFrequency: dc ? dc.salaryFrequency : "Annual",
     contributionBasis: dc
@@ -572,7 +567,8 @@ export function createBlankDraft(nowIso: string): PlanDraft {
     debts: {
       loans: [],
       strategy: "Avalanche",
-      monthlyTopUp: "0",
+      topUpAmount: "0",
+      topUpFrequency: "Monthly",
       rollover: {
         enabled: false,
         account: "Proportional",
@@ -644,12 +640,12 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         rrspConversionAge: String(person.rrspConversionAge),
         liraConversionAge: String(person.liraConversionAge),
         liraUnlockPercent: percentText(person.liraUnlockPercent),
-        cppBaseAt65: moneyText(person.cpp.baseAt65 / 12),
+        cppBaseAt65: moneyText(person.cpp.baseAt65),
         cppStartAge: String(person.cpp.startAge),
-        cppUnit: "Monthly",
-        oasBaseAt65: moneyText(person.oas.baseAt65 / 12),
+        cppUnit: person.cpp.unit,
+        oasBaseAt65: moneyText(person.oas.baseAt65),
         oasStartAge: String(person.oas.startAge),
-        oasUnit: "Monthly",
+        oasUnit: person.oas.unit,
       })),
     },
     assumptions: {
@@ -657,9 +653,9 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       horizonLength: String(scenario.assumptions.horizon.length),
       horizonUnit: scenario.assumptions.horizon.unit,
       desiredAfterTaxIncome: moneyText(
-        scenario.assumptions.desiredAfterTaxIncome / 12,
+        scenario.assumptions.desiredAfterTaxIncome,
       ),
-      desiredIncomeUnit: "Monthly",
+      desiredIncomeUnit: scenario.assumptions.desiredIncomeUnit,
     },
     accounts: scenario.accounts.map(accountDraft),
     debts: {
@@ -673,7 +669,8 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: scenario.debts.strategy,
-      monthlyTopUp: moneyText(scenario.debts.monthlyTopUp),
+      topUpAmount: moneyText(scenario.debts.topUpAmount),
+      topUpFrequency: scenario.debts.topUpFrequency,
       rollover: {
         enabled: scenario.debts.rollover.enabled,
         account: scenario.debts.rollover.account,
@@ -691,9 +688,9 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       owner: pension.owner,
       name: pension.name,
       startAge: String(pension.startAge),
-      annualBenefit: moneyText(pension.annualBenefit / 12),
-      bridgeTo65: moneyText(pension.bridgeTo65 / 12),
-      pensionUnit: "Monthly",
+      benefitAmount: moneyText(pension.benefitAmount),
+      bridgeTo65: moneyText(pension.bridgeTo65),
+      pensionUnit: pension.benefitUnit,
       indexingShare: percentText(pension.indexingShare),
       survivorPercent: percentText(pension.survivorPercent),
     })),
@@ -752,12 +749,6 @@ function parseAmount(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/** Convert an annual display string to the monthly form value. */
-function monthlyText(raw: string): string {
-  const amount = parseAmount(raw);
-  return amount === null ? raw : moneyText(amount / 12);
-}
-
 function parsePercent(raw: string): number | null {
   const cleaned = raw.replace(/[%,\s]/g, "");
   if (!cleaned) return null;
@@ -775,27 +766,6 @@ function parsePercent(raw: string): number | null {
 function amountField(raw: string, blank: "zero" | "required"): number | string {
   if (!raw.trim()) return blank === "zero" ? 0 : raw;
   return parseAmount(raw) ?? raw;
-}
-
-/** The form stores the displayed amount; the scenario stores the annual one. */
-function annualIncomeField(
-  raw: string,
-  unit: IncomeUnit,
-  blank: "zero" | "required",
-): number | string {
-  const parsed = amountField(raw, blank);
-  return typeof parsed === "number"
-    ? annualIncomeAmount(parsed, unit)
-    : parsed;
-}
-
-/** The form stores salary per pay period; the scenario stores annual salary. */
-function annualSalaryField(
-  raw: string,
-  frequency: SalaryFrequency,
-): number | string {
-  const parsed = parseAmount(raw);
-  return parsed === null ? raw : annualSalaryFromPeriod(parsed, frequency);
 }
 
 function percentField(
@@ -838,9 +808,9 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
       conversion: account.conversion,
     };
     if (account.pensionableEarnings.trim()) {
-      dc["pensionableEarnings"] = annualSalaryField(
+      dc["pensionableEarnings"] = amountField(
         account.pensionableEarnings,
-        account.salaryFrequency,
+        "zero",
       );
     }
     if (account.employeeContributionPercent.trim()) {
@@ -992,10 +962,7 @@ export function dcContributionPreview(
       account.employerContributionAmount,
     ),
     pensionableEarnings: account.pensionableEarnings.trim()
-      ? annualSalaryFromPeriod(
-          amount(account.pensionableEarnings),
-          account.salaryFrequency,
-        )
+      ? amount(account.pensionableEarnings)
       : undefined,
     salaryFrequency: account.salaryFrequency,
     contributionBasis: account.contributionBasis,
@@ -1025,11 +992,13 @@ function personCandidate(person: PersonDraft): Record<string, unknown> {
     liraConversionAge: ageField(person.liraConversionAge),
     liraUnlockPercent: percentField(person.liraUnlockPercent, "zero"),
     cpp: {
-      baseAt65: annualIncomeField(person.cppBaseAt65, person.cppUnit, "zero"),
+      baseAt65: amountField(person.cppBaseAt65, "zero"),
+      unit: person.cppUnit,
       startAge: ageField(person.cppStartAge),
     },
     oas: {
-      baseAt65: annualIncomeField(person.oasBaseAt65, person.oasUnit, "zero"),
+      baseAt65: amountField(person.oasBaseAt65, "zero"),
+      unit: person.oasUnit,
       startAge: ageField(person.oasStartAge),
     },
   };
@@ -1108,11 +1077,11 @@ function buildCandidate(
         length: ageField(draft.assumptions.horizonLength),
         unit: draft.assumptions.horizonUnit,
       },
-      desiredAfterTaxIncome: annualIncomeField(
+      desiredAfterTaxIncome: amountField(
         draft.assumptions.desiredAfterTaxIncome,
-        draft.assumptions.desiredIncomeUnit,
         "required",
       ),
+      desiredIncomeUnit: draft.assumptions.desiredIncomeUnit,
     },
     accounts,
     debts: {
@@ -1126,7 +1095,8 @@ function buildCandidate(
         recycleFreedPayment: loan.recycleFreedPayment,
       })),
       strategy: draft.debts.strategy,
-      monthlyTopUp: amountField(draft.debts.monthlyTopUp, "zero"),
+      topUpAmount: amountField(draft.debts.topUpAmount, "zero"),
+      topUpFrequency: draft.debts.topUpFrequency,
       rollover: {
         enabled: draft.debts.rollover.enabled,
         account: draft.debts.rollover.account,
@@ -1144,16 +1114,9 @@ function buildCandidate(
       owner: pension.owner,
       name: pension.name.trim(),
       startAge: ageField(pension.startAge),
-      annualBenefit: annualIncomeField(
-        pension.annualBenefit,
-        pension.pensionUnit,
-        "required",
-      ),
-      bridgeTo65: annualIncomeField(
-        pension.bridgeTo65,
-        pension.pensionUnit,
-        "zero",
-      ),
+      benefitAmount: amountField(pension.benefitAmount, "required"),
+      benefitUnit: pension.pensionUnit,
+      bridgeTo65: amountField(pension.bridgeTo65, "zero"),
       indexingShare: percentField(pension.indexingShare, "required"),
       survivorPercent: percentField(pension.survivorPercent, "required"),
     })),
@@ -1317,12 +1280,12 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
           rrspConversionAge: v1.identity.rrspConversionAge,
           liraConversionAge: v1.identity.liraConversionAge,
           liraUnlockPercent: v1.identity.liraUnlockPercent,
-          cppBaseAt65: monthlyText(v1.assumptions.cppBaseAt65),
+          cppBaseAt65: v1.assumptions.cppBaseAt65,
           cppStartAge: v1.assumptions.cppStartAge,
-          cppUnit: "Monthly",
-          oasBaseAt65: monthlyText(v1.assumptions.oasBaseAt65),
+          cppUnit: "Annual",
+          oasBaseAt65: v1.assumptions.oasBaseAt65,
           oasStartAge: v1.assumptions.oasStartAge,
-          oasUnit: "Monthly",
+          oasUnit: "Annual",
         },
       ],
     },
@@ -1330,10 +1293,8 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
       inflationRate: v1.assumptions.inflationRate,
       horizonLength: v1.assumptions.horizonLength,
       horizonUnit: v1.assumptions.horizonUnit,
-      desiredAfterTaxIncome: monthlyText(
-        v1.assumptions.desiredAfterTaxIncome,
-      ),
-      desiredIncomeUnit: "Monthly",
+      desiredAfterTaxIncome: v1.assumptions.desiredAfterTaxIncome,
+      desiredIncomeUnit: "Annual",
     },
     accounts: v1.accounts.map((account) => ({
       ...account,
@@ -1342,9 +1303,9 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
     debts: v1.debts,
     pensions: v1.pensions.map((pension) => ({
       ...pension,
-      annualBenefit: monthlyText(pension.annualBenefit),
-      bridgeTo65: monthlyText(pension.bridgeTo65),
-      pensionUnit: "Monthly",
+      benefitAmount: pension.benefitAmount,
+      bridgeTo65: pension.bridgeTo65,
+      pensionUnit: "Annual",
       owner: "person_1",
     })),
     events: v1.events,
@@ -1359,10 +1320,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Drafts are browser-local. Version 2 stored the annual-sounding amount fields
- * and annual income figures; version 3 stores per-payment amounts and displays
- * income in the chosen unit. Rename the fields before either legacy schema is
- * parsed, then convert the annual display values for version 2.
+ * Drafts are browser-local. Version 2 stored the old monthly-sounding amount
+ * fields and annual income figures; version 3 stores per-payment amounts and
+ * the amount plus unit the user entered. Rename the fields before either
+ * legacy schema is parsed, then add Annual units for version 2 without changing
+ * the amounts.
  */
 function normalizeLegacyDraftFields(value: unknown): unknown {
   if (!isRecord(value)) return value;
@@ -1391,10 +1353,17 @@ function normalizeLegacyDraftFields(value: unknown): unknown {
     });
   }
 
-  if (isRecord(next["debts"]) && Array.isArray(next["debts"]["loans"])) {
-    next["debts"] = {
-      ...next["debts"],
-      loans: next["debts"]["loans"].map((item) => {
+  if (isRecord(next["debts"])) {
+    const debts = { ...next["debts"] };
+    if (
+      debts["topUpAmount"] === undefined &&
+      debts["monthlyTopUp"] !== undefined
+    ) {
+      debts["topUpAmount"] = debts["monthlyTopUp"];
+    }
+    delete debts["monthlyTopUp"];
+    if (Array.isArray(debts["loans"])) {
+      debts["loans"] = debts["loans"].map((item) => {
         if (!isRecord(item)) return item;
         const loan = { ...item };
         if (
@@ -1405,8 +1374,24 @@ function normalizeLegacyDraftFields(value: unknown): unknown {
         }
         delete loan["minPayment"];
         return loan;
-      }),
-    };
+      });
+    }
+    next["debts"] = debts;
+  }
+
+  if (Array.isArray(next["pensions"])) {
+    next["pensions"] = next["pensions"].map((item) => {
+      if (!isRecord(item)) return item;
+      const pension = { ...item };
+      if (
+        pension["benefitAmount"] === undefined &&
+        pension["annualBenefit"] !== undefined
+      ) {
+        pension["benefitAmount"] = pension["annualBenefit"];
+      }
+      delete pension["annualBenefit"];
+      return pension;
+    });
   }
 
   return next;
@@ -1422,18 +1407,10 @@ function upgradedDraftV2(value: Record<string, unknown>): Record<string, unknown
       if (!isRecord(item)) return item;
       const person = { ...item };
       if (person["cppUnit"] === undefined) {
-        person["cppBaseAt65"] =
-          typeof person["cppBaseAt65"] === "string"
-            ? monthlyText(person["cppBaseAt65"])
-            : person["cppBaseAt65"];
-        person["cppUnit"] = "Monthly";
+        person["cppUnit"] = "Annual";
       }
       if (person["oasUnit"] === undefined) {
-        person["oasBaseAt65"] =
-          typeof person["oasBaseAt65"] === "string"
-            ? monthlyText(person["oasBaseAt65"])
-            : person["oasBaseAt65"];
-        person["oasUnit"] = "Monthly";
+        person["oasUnit"] = "Annual";
       }
       return person;
     });
@@ -1443,11 +1420,7 @@ function upgradedDraftV2(value: Record<string, unknown>): Record<string, unknown
     ? { ...next["assumptions"] }
     : next["assumptions"];
   if (isRecord(assumptions) && assumptions["desiredIncomeUnit"] === undefined) {
-    assumptions["desiredAfterTaxIncome"] =
-      typeof assumptions["desiredAfterTaxIncome"] === "string"
-        ? monthlyText(assumptions["desiredAfterTaxIncome"])
-        : assumptions["desiredAfterTaxIncome"];
-    assumptions["desiredIncomeUnit"] = "Monthly";
+    assumptions["desiredIncomeUnit"] = "Annual";
   }
 
   const pensions = Array.isArray(next["pensions"])
@@ -1455,15 +1428,7 @@ function upgradedDraftV2(value: Record<string, unknown>): Record<string, unknown
         if (!isRecord(item)) return item;
         const pension = { ...item };
         if (pension["pensionUnit"] === undefined) {
-          pension["annualBenefit"] =
-            typeof pension["annualBenefit"] === "string"
-              ? monthlyText(pension["annualBenefit"])
-              : pension["annualBenefit"];
-          pension["bridgeTo65"] =
-            typeof pension["bridgeTo65"] === "string"
-              ? monthlyText(pension["bridgeTo65"])
-              : pension["bridgeTo65"];
-          pension["pensionUnit"] = "Monthly";
+          pension["pensionUnit"] = "Annual";
         }
         return pension;
       })
@@ -1541,7 +1506,8 @@ const FIXED_FIELD_KEYS: Readonly<
   "assumptions.desiredAfterTaxIncome": "desiredAfterTaxIncome",
   "assumptions.desiredIncomeUnit": "desiredIncomeUnit",
   "debts.strategy": "debtStrategy",
-  "debts.monthlyTopUp": "monthlyTopUp",
+  "debts.topUpAmount": "topUpAmount",
+  "debts.topUpFrequency": "topUpFrequency",
   "debts.rollover.account": "rolloverTarget",
   "debts.rollover.vehicle": "rolloverVehicle",
   "settings.currency": "currency",
@@ -1803,7 +1769,7 @@ export function newPensionDraft(
     owner,
     name: "",
     startAge: "65",
-    annualBenefit: "",
+    benefitAmount: "",
     bridgeTo65: "0",
     pensionUnit: "Monthly",
     indexingShare: "100",

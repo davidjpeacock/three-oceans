@@ -41,9 +41,10 @@ export type ScenarioOptions = {
   liraUnlockPercent?: number;
   horizon?: Scenario["assumptions"]["horizon"];
   desiredAfterTaxIncome?: number;
+  desiredIncomeUnit?: Scenario["assumptions"]["desiredIncomeUnit"];
   inflationRate?: number;
-  cpp?: Scenario["household"]["persons"][number]["cpp"];
-  oas?: Scenario["household"]["persons"][number]["oas"];
+  cpp?: Partial<Scenario["household"]["persons"][number]["cpp"]>;
+  oas?: Partial<Scenario["household"]["persons"][number]["oas"]>;
   accounts?: Account[];
   debts?: Partial<Debts>;
   pensions?: Pension[];
@@ -77,8 +78,18 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
           rrspConversionAge: options.rrspConversionAge ?? 71,
           liraConversionAge: options.liraConversionAge ?? 71,
           liraUnlockPercent: options.liraUnlockPercent ?? 0,
-          cpp: options.cpp ?? { baseAt65: 0, startAge: 65 },
-          oas: options.oas ?? { baseAt65: 0, startAge: 65 },
+          cpp: {
+            baseAt65: 0,
+            unit: "Annual" as const,
+            startAge: 65,
+            ...options.cpp,
+          },
+          oas: {
+            baseAt65: 0,
+            unit: "Annual" as const,
+            startAge: 65,
+            ...options.oas,
+          },
         },
       ],
     },
@@ -86,6 +97,7 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
       ...base.assumptions,
       horizon: options.horizon ?? { length: 25, unit: "Years" },
       desiredAfterTaxIncome: options.desiredAfterTaxIncome ?? 0,
+      desiredIncomeUnit: options.desiredIncomeUnit ?? "Annual",
       inflationRate: options.inflationRate ?? 0.021,
     },
     accounts: options.accounts ?? [],
@@ -151,7 +163,8 @@ export function pension(id: string, overrides: Partial<Pension> = {}): Pension {
     owner: "person_1",
     name: `Pension ${id}`,
     startAge: 65,
-    annualBenefit: 30000,
+    benefitAmount: 30000,
+    benefitUnit: "Annual",
     bridgeTo65: 0,
     indexingShare: 1,
     survivorPercent: 1,
@@ -219,8 +232,8 @@ export function person(
     rrspConversionAge: 71,
     liraConversionAge: 71,
     liraUnlockPercent: 0,
-    cpp: { baseAt65: 0, startAge: 65 },
-    oas: { baseAt65: 0, startAge: 65 },
+    cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
     ...overrides,
   };
 }
@@ -259,8 +272,8 @@ export function comprehensiveScenario(): Scenario {
     liraConversionAge: 65,
     liraUnlockPercent: 0.5,
     desiredAfterTaxIncome: 90000,
-    cpp: { baseAt65: 1200, startAge: 65 },
-    oas: { baseAt65: 700, startAge: 65 },
+    cpp: { baseAt65: 1200, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 700, unit: "Annual" as const, startAge: 65 },
     accounts: [
       account("a_rrsp", "RRSP", {
         startBalance: 300000,
@@ -302,7 +315,8 @@ export function comprehensiveScenario(): Scenario {
     pensions: [
       pension("p_db", {
         startAge: 60,
-        annualBenefit: 24000,
+        benefitAmount: 24000,
+        benefitUnit: "Annual",
         bridgeTo65: 6000,
         indexingShare: 0.5,
       }),
@@ -310,7 +324,8 @@ export function comprehensiveScenario(): Scenario {
     events: [event("e_1", "2028-06", 10000, "a_rrsp")],
     debts: {
       strategy: "Avalanche",
-      monthlyTopUp: 300,
+      topUpAmount: 300,
+      topUpFrequency: "Monthly",
       loans: [
         loan("l_1", { balance: 12000, paymentAmount: 250, rate: 0.18 }),
         loan("l_2", { balance: 4000, paymentAmount: 100, rate: 0.05 }),

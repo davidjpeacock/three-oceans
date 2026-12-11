@@ -1,5 +1,6 @@
 import type { Account } from "../schema/scenario";
 import { addMonths, type YearMonth } from "./dates";
+import { annualDcSalary } from "./income";
 import { monthlyPaymentEquivalent } from "./payments";
 
 export type DcAccount = Extract<Account, { type: "DC" }>;
@@ -25,7 +26,7 @@ export type DcContributionFlows = ContributionFlows;
 export function dcContributionFlows(
   account: DcAccount,
 ): ContributionFlows {
-  const earnings = account.pensionableEarnings ?? 0;
+  const earnings = annualDcSalary(account);
   const percentBasis = account.contributionBasis === "Percent";
   const employeeMonthly = percentBasis
     ? (earnings * (account.employeeContributionPercent ?? 0)) / 12

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { annualDebtPayments } from "../../src/model/debt";
 import { inflationFactorForYear } from "../../src/model/dates";
+import { monthlyDebtTopUp } from "../../src/model/income";
 import { referenceDebt } from "./reference/debt";
 import {
   TODAY,
@@ -32,7 +33,7 @@ function referencePaymentsByYear(
   const reference = referenceDebt(
     scenario.debts.loans,
     scenario.debts.strategy,
-    scenario.debts.monthlyTopUp,
+    monthlyDebtTopUp(scenario.debts),
     scenario.debts.lumpSums,
     TODAY,
   );
@@ -67,6 +68,7 @@ describe("debt-phase proof: stepped drawdown target", () => {
       planStartAge: 65,
       planEndAge: 80,
       desiredAfterTaxIncome: 58_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0.021,
       accounts: [
         account("a_tfsa", "TFSA", {
@@ -78,7 +80,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       ],
       debts: {
         strategy: "Avalanche",
-        monthlyTopUp: 350,
+        topUpAmount: 350,
+        topUpFrequency: "Monthly",
         loans: [
           loan("l_mortgage", {
             balance: 180_000,
@@ -127,6 +130,7 @@ describe("debt-phase proof: stepped drawdown target", () => {
       planStartAge: 65,
       planEndAge: 68,
       desiredAfterTaxIncome: 60_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_tfsa", "TFSA", {
@@ -138,7 +142,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       ],
       debts: {
         strategy: "Avalanche",
-        monthlyTopUp: 0,
+        topUpAmount: 0,
+        topUpFrequency: "Monthly",
         loans: [
           loan("l_zero", {
             balance: 36_000,
@@ -168,6 +173,7 @@ describe("debt-phase proof: stepped drawdown target", () => {
       planStartAge: 65,
       planEndAge: 70,
       desiredAfterTaxIncome: 60_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_tfsa", "TFSA", {
@@ -206,6 +212,7 @@ describe("debt-phase proof: stepped drawdown target", () => {
       planStartAge: 65,
       planEndAge: 70,
       desiredAfterTaxIncome: 60_000,
+      desiredIncomeUnit: "Annual",
       inflationRate: 0,
       accounts: [
         account("a_tfsa", "TFSA", {
@@ -217,7 +224,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
       ],
       debts: {
         strategy: "Avalanche",
-        monthlyTopUp: 500,
+        topUpAmount: 500,
+        topUpFrequency: "Monthly",
         loans: [
           loan("l_long", {
             balance: 2_000_000,
@@ -238,7 +246,8 @@ describe("debt-phase proof: stepped drawdown target", () => {
     const scenario = baseScenario({
       debts: {
         strategy: "Avalanche",
-        monthlyTopUp: 0,
+        topUpAmount: 0,
+        topUpFrequency: "Monthly",
         loans: [
           loan("l_never", {
             balance: 10_000_000,

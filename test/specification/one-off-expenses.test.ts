@@ -54,6 +54,7 @@ function scenario(expenses: OneOffExpense[] = []): Scenario {
       inflationRate: INFLATION,
       horizon: { length: 10, unit: "Years" },
       desiredAfterTaxIncome: 40_000,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [account()],
     oneOffExpenses: expenses,

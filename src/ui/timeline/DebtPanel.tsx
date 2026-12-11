@@ -654,7 +654,7 @@ function LoanTable({
                 <td>{format.percent(loan.rate)}</td>
                 <td>
                   <span>
-                    {format.money(loan.paymentAmount)}
+                    {format.moneyExact(loan.paymentAmount)}
                     {loan.paymentFrequency === "Monthly"
                       ? ""
                       : ` ${frequencyLabels[loan.paymentFrequency]}`}
@@ -662,7 +662,7 @@ function LoanTable({
                   {loan.paymentFrequency === "Monthly" ? null : (
                     <span className={styles.loanSub}>
                       {copy.monthlyEquivalent(
-                        format.money(loan.monthlyMinimum),
+                        format.moneyExact(loan.monthlyMinimum),
                       )}
                     </span>
                   )}

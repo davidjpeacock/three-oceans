@@ -30,17 +30,18 @@ function twoPersonScenario(options: {
   cppOas?: boolean;
 } = {}): Scenario {
   const cpp = options.cppOas
-    ? { baseAt65: 6_000, startAge: 65 }
-    : { baseAt65: 0, startAge: 65 };
+    ? { baseAt65: 6_000, unit: "Annual" as const, startAge: 65 }
+    : { baseAt65: 0, unit: "Annual" as const, startAge: 65 };
   const oas = options.cppOas
-    ? { baseAt65: 7_000, startAge: 65 }
-    : { baseAt65: 0, startAge: 65 };
+    ? { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 }
+    : { baseAt65: 0, unit: "Annual" as const, startAge: 65 };
   const base = baseScenario({
     birthDate: "1970-06-15",
     planStartAge: options.planStartAge ?? 65,
     planEndAge: options.person1EndAge ?? 70,
     rrspConversionAge: options.rrspConversionAge ?? 71,
     desiredAfterTaxIncome: options.target ?? 0,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0,
     accounts: [
       account("a_1", "RRSP", {

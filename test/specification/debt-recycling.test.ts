@@ -59,7 +59,8 @@ function scenario(
     debts: {
       ...base.debts,
       loans,
-      monthlyTopUp: options.topUp ?? 0,
+      topUpAmount: options.topUp ?? 0,
+      topUpFrequency: "Monthly",
       rollover: {
         enabled: options.rollover ?? false,
         account: "Proportional",

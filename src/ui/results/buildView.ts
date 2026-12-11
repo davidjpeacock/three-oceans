@@ -14,6 +14,7 @@ import {
 } from "../../model/home";
 import { buildProjection } from "../../model/projection";
 import { validateDatedFlows } from "../../model/dated-flows";
+import { annualCpp, annualOas } from "../../model/income";
 import {
   buildTimeline,
   type TimelineResult,
@@ -170,7 +171,7 @@ export function buildScenarioView(
       scenario.accounts.some((account) => account.type === "FHSA"),
     hasDbPensions: drawdown.hasDbPensions,
     hasGovernmentBenefits: scenario.household.persons.some(
-      (person) => person.cpp.baseAt65 > 0 || person.oas.baseAt65 > 0,
+      (person) => annualCpp(person) > 0 || annualOas(person) > 0,
     ),
     capacity,
     debt,

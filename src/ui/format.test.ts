@@ -12,6 +12,7 @@ describe("fr-CA formatters", () => {
   it("formats currency with the French grouping and suffix", () => {
     expect(plain(fr.money(1234))).toBe("1 234 $");
     expect(plain(fr.money(1234567))).toBe("1 234 567 $");
+    expect(plain(fr.moneyExact(1083.333))).toBe("1 083,33 $");
     expect(fr.value(1234, "money")).toBe(fr.money(1234));
   });
 
@@ -32,6 +33,7 @@ describe("fr-CA formatters", () => {
   it("keeps the English formatters unchanged", () => {
     const en = formattersFor("en-CA");
     expect(en.money(1234)).toBe("$1,234");
+    expect(en.moneyExact(2166.666)).toBe("$2,166.67");
     expect(en.percent(0.0456)).toBe("4.56%");
     expect(en.yearMonth("2026-02")).toBe("Feb 2026");
     expect(en.period("2026-02")).toBe("February 2026");

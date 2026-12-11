@@ -251,7 +251,7 @@ describe("ScenarioForm", () => {
 
     expect(
       screen.getByText(
-        /Monthly contributions: \$700 employee, \$560 employer\. The employer cap is reached in Oct 2027\./,
+        /Monthly contributions: \$700\.00 employee, \$560\.00 employer\. The employer cap is reached in Oct 2027\./,
       ),
     ).toBeInTheDocument();
   });
@@ -279,7 +279,7 @@ describe("ScenarioForm", () => {
 
     const frequency = screen.getByLabelText("Pay frequency");
     expect(frequency).toHaveValue("Annual");
-    expect(frequency).toHaveAccessibleDescription(/\$112,000 a year/i);
+    expect(frequency).toHaveAccessibleDescription(/\$112,000.00 a year/i);
 
     fireEvent.change(frequency, { target: { value: "BiWeekly" } });
     expect(frequency).toHaveValue("BiWeekly");
@@ -288,10 +288,10 @@ describe("ScenarioForm", () => {
       112000 / 26,
       9,
     );
-    expect(frequency).toHaveAccessibleDescription(/\$112,000 a year/i);
+    expect(frequency).toHaveAccessibleDescription(/\$112,000.00 a year/i);
     expect(
       screen.getByText(
-        /Per payment over 26 payments a year: \$323 employee, \$258 employer/i,
+        /Per payment over 26 payments a year: \$323\.08 employee, \$258\.46 employer/i,
       ),
     ).toBeInTheDocument();
   });
@@ -307,11 +307,11 @@ describe("ScenarioForm", () => {
     const cpp = screen.getByLabelText("CPP/QPP at 65");
     const cppUnit = screen.getByLabelText("CPP/QPP amount unit");
     expect(cpp).toHaveValue("1000");
-    expect(cppUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+    expect(cppUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
 
     fireEvent.change(cppUnit, { target: { value: "Annual" } });
     expect(cpp).toHaveValue("12000");
-    expect(cppUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+    expect(cppUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
 
     fireEvent.change(cppUnit, { target: { value: "Monthly" } });
     expect(cpp).toHaveValue("1000");
@@ -325,7 +325,8 @@ describe("ScenarioForm", () => {
       {
         ...newPensionDraft("p_1"),
         name: "DB pension",
-        annualBenefit: "1000",
+        benefitAmount: "1000",
+        pensionUnit: "Monthly",
         bridgeTo65: "0",
       },
     ];
@@ -336,14 +337,14 @@ describe("ScenarioForm", () => {
     expect(target).toHaveValue("2000");
     fireEvent.change(targetUnit, { target: { value: "Annual" } });
     expect(target).toHaveValue("24000");
-    expect(targetUnit).toHaveAccessibleDescription(/\$24,000 a year/i);
+    expect(targetUnit).toHaveAccessibleDescription(/\$24,000.00 a year/i);
 
     const pensionUnit = screen.getByLabelText("Benefit amount unit");
     const benefit = screen.getByLabelText("Pension benefit");
     expect(benefit).toHaveValue("1000");
     fireEvent.change(pensionUnit, { target: { value: "Annual" } });
     expect(benefit).toHaveValue("12000");
-    expect(pensionUnit).toHaveAccessibleDescription(/\$12,000 a year/i);
+    expect(pensionUnit).toHaveAccessibleDescription(/\$12,000.00 a year/i);
   });
 
   it("omits DC salary and basis fields on other account types", () => {
@@ -715,14 +716,14 @@ describe("ScenarioForm", () => {
     const select = screen.getByLabelText("Payment frequency");
     expect(select).toHaveValue("BiWeekly");
     expect(select).toHaveAccessibleDescription(
-      /\$2,167 a month/i,
+      /\$2,166.67 a month/i,
     );
     expect(select).toHaveAccessibleDescription(/26 payments a year/i);
 
     fireEvent.change(select, { target: { value: "Weekly" } });
     expect(select).toHaveValue("Weekly");
     expect(select).toHaveAccessibleDescription(/52 payments a year/i);
-    expect(select).toHaveAccessibleDescription(/\$4,333 a month/i);
+    expect(select).toHaveAccessibleDescription(/\$4,333.33 a month/i);
   });
 
   it("shows the contribution frequency and monthly equivalent", () => {
@@ -737,7 +738,7 @@ describe("ScenarioForm", () => {
     const select = screen.getAllByLabelText("Contribution frequency")[0];
     if (!select) throw new Error("missing contribution frequency");
     expect(select).toHaveValue("BiWeekly");
-    expect(select).toHaveAccessibleDescription(/\$1,083 a month/i);
+    expect(select).toHaveAccessibleDescription(/\$1,083.33 a month/i);
     expect(select).toHaveAccessibleDescription(/26 contributions a year/i);
     expect(
       screen.getAllByLabelText("Contribution amount")[0],
@@ -765,7 +766,7 @@ describe("ScenarioForm", () => {
     if (!article) throw new Error("missing DC article");
     const select = within(article).getByLabelText("Contribution frequency");
     expect(select).toHaveValue("BiWeekly");
-    expect(select).toHaveAccessibleDescription(/\$1,625 a month/i);
+    expect(select).toHaveAccessibleDescription(/\$1,625.00 a month/i);
     expect(select).toHaveAccessibleDescription(/26 contributions a year/i);
   });
 
@@ -785,6 +786,21 @@ describe("ScenarioForm", () => {
     expect(
       within(article).queryByLabelText("Contribution frequency"),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the debt top-up cadence and monthly equivalent", () => {
+    const draft = blankWithIdentity();
+    draft.debts.topUpAmount = "100";
+    draft.debts.topUpFrequency = "BiWeekly";
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(screen.getByLabelText("Top-up amount")).toHaveValue("100");
+    const frequency = screen.getByLabelText("Top-up frequency");
+    expect(frequency).toHaveValue("BiWeekly");
+    expect(frequency).toHaveAccessibleDescription(
+      /\$216\.67 a month/i,
+    );
+    expect(frequency).toHaveAccessibleDescription(/\$2,600\.00 a year/i);
   });
 
   it("shows survivor settings only when a partner exists", () => {

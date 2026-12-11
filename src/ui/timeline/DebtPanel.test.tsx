@@ -53,7 +53,8 @@ function duplicateNameScenario(): Scenario {
           recycleFreedPayment: true,
         },
       ],
-      monthlyTopUp: 300,
+      topUpAmount: 300,
+      topUpFrequency: "Monthly",
     },
   };
 }
@@ -80,7 +81,8 @@ function singleLoanScenario(): Scenario {
           recycleFreedPayment: true,
         },
       ],
-      monthlyTopUp: 300,
+      topUpAmount: 300,
+      topUpFrequency: "Monthly",
     },
   };
 }
@@ -133,7 +135,7 @@ describe("DebtPanel", () => {
     });
 
     expect(within(table).getByText(/bi-weekly/i)).toBeInTheDocument();
-    expect(within(table).getByText(/\$1,083\/mo/)).toBeInTheDocument();
+    expect(within(table).getByText(/\$1,083\.33\/mo/)).toBeInTheDocument();
   });
 
   it("changes the payoff strategy from the loan card", () => {

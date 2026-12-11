@@ -409,8 +409,8 @@ describe("ResultsView", () => {
         persons: [
           {
             ...person,
-            cpp: { baseAt65: 0, startAge: 65 },
-            oas: { baseAt65: 0, startAge: 65 },
+            cpp: { baseAt65: 0, unit: "Annual", startAge: 65 },
+            oas: { baseAt65: 0, unit: "Annual", startAge: 65 },
           },
         ],
       },
@@ -477,8 +477,8 @@ describe("ResultsView", () => {
         persons: [
           {
             ...first,
-            cpp: { baseAt65: 0, startAge: 65 },
-            oas: { baseAt65: 0, startAge: 65 },
+            cpp: { baseAt65: 0, unit: "Annual", startAge: 65 },
+            oas: { baseAt65: 0, unit: "Annual", startAge: 65 },
           },
           couple.scenario.household.persons[1]!,
         ],
@@ -513,7 +513,6 @@ describe("ResultsView", () => {
       screen.queryByRole("columnheader", { name: "Partner tax" }),
     ).not.toBeInTheDocument();
   });
-
 
   it("shows the survivor transition for a couple with different plan ends", () => {
     const couple = SAMPLE_SCENARIOS.find(

@@ -1,6 +1,7 @@
 import type { Account, Person } from "../schema/scenario";
 import type { DebtLoan } from "./debt";
 import type { DrawdownAccount } from "./drawdown";
+import { annualCpp, annualOas } from "./income";
 
 export type ColumnFormat = "money" | "percent" | "age" | "period" | "text";
 export type ColumnChart = "line" | "bar" | "area";
@@ -532,8 +533,8 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
       if (!hasPartner || !hasDrawdown) return;
       const person = input.persons[spec.id.startsWith("person.1") ? 0 : 1];
       if (!person) return;
-      if (spec.id.endsWith(".cpp") && person.cpp.baseAt65 <= 0) return;
-      if (spec.id.endsWith(".oas") && person.oas.baseAt65 <= 0) return;
+      if (spec.id.endsWith(".cpp") && annualCpp(person) <= 0) return;
+      if (spec.id.endsWith(".oas") && annualOas(person) <= 0) return;
     }
     addCoreColumn(add, spec);
   });

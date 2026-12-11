@@ -67,6 +67,9 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
   reset, mid-year start, zero caps, basis validation, and dollar cadence;
 - contribution cadence: monthly equivalents, semi-monthly parity, bi-weekly and
   weekly charges, DC percentage invariance, and the RRSP attribution ledger;
+- input units: annual and monthly CPP/OAS, pension, and target inputs produce
+  the same annual model results; a per-pay-period DC salary matches the annual
+  equivalent; a bi-weekly debt top-up matches its monthly equivalent;
 - drawdown boundaries, RRSP conversion timing, DB indexing, LIRA splits, and
   empty/DB-only schedules;
 - spousal RRSP attribution: the three-year window and year boundaries, the
@@ -137,6 +140,7 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 | `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
 | `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
 | `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency` |
+| `income.ts` | — | — | `income.test`, `input-units` |
 | `capacity.ts` | `capacity-properties` | `capacity.proof` | `capacity.test` |
 | `home.ts` | `home-properties` | `home.proof` | home-purchase specification |
 | `spousal.ts` | `spousal-rrsp-properties` | `spousal-rrsp.proof` | spousal specification |

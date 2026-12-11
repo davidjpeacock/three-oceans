@@ -117,7 +117,7 @@ test("opens the workplace DC pension sample and its form fields", async ({
     "LIF",
   );
   await expect(
-    page.getByText(/Monthly contributions: \$700 employee, \$560 employer/),
+    page.getByText(/Monthly contributions: \$700.00 employee, \$560.00 employer/),
   ).toBeVisible();
   await expect(page.getByLabel("Pay frequency")).toHaveValue("Annual");
   await page.getByLabel("Pay frequency").selectOption("BiWeekly");
@@ -126,17 +126,20 @@ test("opens the workplace DC pension sample and its form fields", async ({
   );
   await expect(
     page.getByText(
-      /Per payment over 26 payments a year: \$323 employee, \$258 employer/,
+      /Per payment over 26 payments a year: \$323.08 employee, \$258.46 employer/,
     ),
   ).toBeVisible();
-  await expect(page.getByLabel("CPP/QPP amount unit")).toHaveValue("Monthly");
-  await expect(page.getByLabel("CPP/QPP at 65")).toHaveValue("1150");
-  await page.getByLabel("CPP/QPP amount unit").selectOption("Annual");
+  await expect(page.getByLabel("CPP/QPP amount unit")).toHaveValue("Annual");
   await expect(page.getByLabel("CPP/QPP at 65")).toHaveValue("13800");
-  await expect(page.getByLabel("Income amount unit")).toHaveValue("Monthly");
-  await page.getByLabel("Income amount unit").selectOption("Annual");
+  await page.getByLabel("CPP/QPP amount unit").selectOption("Monthly");
+  await expect(page.getByLabel("CPP/QPP at 65")).toHaveValue("1150");
+  await expect(page.getByLabel("Income amount unit")).toHaveValue("Annual");
   await expect(page.getByLabel("Desired after-tax income")).toHaveValue(
     "60000",
+  );
+  await page.getByLabel("Income amount unit").selectOption("Monthly");
+  await expect(page.getByLabel("Desired after-tax income")).toHaveValue(
+    "5000",
   );
 });
 

@@ -557,7 +557,8 @@ export const en = {
       oasUnit: "OAS amount unit",
       oasStartAge: "OAS start age",
       debtStrategy: "Debt strategy",
-      monthlyTopUp: "Monthly debt top-up",
+      topUpAmount: "Debt top-up amount",
+      topUpFrequency: "Top-up frequency",
       rolloverTarget: "Rollover target",
       rolloverVehicle: "Rollover vehicle",
       currency: "Currency",
@@ -599,7 +600,7 @@ export const en = {
     pension: {
       name: "Pension name",
       startAge: "Pension start age",
-      annualBenefit: "Pension benefit",
+      benefitAmount: "Pension benefit",
       pensionUnit: "Benefit amount unit",
       bridgeTo65: "Bridge to 65",
       indexingShare: "Indexing share",
@@ -1253,7 +1254,8 @@ export const en = {
       annualAmount: "Custom annual repayment",
       repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
-      monthlyTopUp: "Monthly top-up",
+      topUpAmount: "Top-up amount",
+      topUpFrequency: "Top-up frequency",
       loanRecycleFreedPayment:
         "Keep this payment in the debt payoff pool when the loan is paid off",
       rolloverEnabled:
@@ -1271,7 +1273,7 @@ export const en = {
       applyTo: "Apply to",
       pensionName: "Pension name",
       pensionStartAge: "Start age",
-      annualBenefit: "Pension benefit",
+      benefitAmount: "Pension benefit",
       pensionUnit: "Benefit amount unit",
       bridge: "Bridge to 65",
       indexingShare: "Indexing share of CPI (%)",
@@ -1357,14 +1359,25 @@ export const en = {
         "LIF uses your LIF jurisdiction and LIRA unlock percentage. RRSP treats the balance as an unlocked RRSP until the RRSP conversion age.",
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
-      monthlyTopUp: "Extra payment added to the debt pool.",
-      paymentFrequency: (monthlyEquivalent: string, payments: number) =>
-        `${payments} payments a year; ${monthlyEquivalent} a month.`,
-      contributionFrequency: (
+      topUpAmount: "Extra payment added to the debt pool.",
+      paymentFrequency: (
         monthlyEquivalent: string,
+        annualTotal: string,
         payments: number,
       ) =>
-        `${payments} contributions a year; ${monthlyEquivalent} a month.`,
+        `${payments} payments a year; ${monthlyEquivalent} a month; ${annualTotal} a year.`,
+      contributionFrequency: (
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `${payments} contributions a year; ${monthlyEquivalent} a month; ${annualTotal} a year.`,
+      topUpFrequency: (
+        monthlyEquivalent: string,
+        annualTotal: string,
+        payments: number,
+      ) =>
+        `${payments} top-ups a year; ${monthlyEquivalent} a month; ${annualTotal} a year.`,
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",

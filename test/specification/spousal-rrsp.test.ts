@@ -9,6 +9,7 @@ const TODAY = "2026-01-15";
 
 function scenario(options: {
   desiredAfterTaxIncome?: number;
+  desiredIncomeUnit?: Scenario["assumptions"]["desiredIncomeUnit"];
   contributor?: string;
   planStartAge?: number;
   rrspConversionAge?: number;
@@ -37,8 +38,8 @@ function scenario(options: {
           planStartAge: options.planStartAge ?? 65,
           planEndAge: 70,
           rrspConversionAge: options.rrspConversionAge ?? 71,
-          cpp: { baseAt65: 0, startAge: 65 },
-          oas: { baseAt65: 0, startAge: 65 },
+          cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+          oas: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
         },
         {
           ...first,
@@ -47,8 +48,8 @@ function scenario(options: {
           planStartAge: options.planStartAge ?? 65,
           planEndAge: 70,
           rrspConversionAge: options.rrspConversionAge ?? 71,
-          cpp: { baseAt65: 0, startAge: 65 },
-          oas: { baseAt65: 0, startAge: 65 },
+          cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+          oas: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
         },
       ],
     },
@@ -57,6 +58,7 @@ function scenario(options: {
       horizon: { length: 25, unit: "Years" },
       inflationRate: 0,
       desiredAfterTaxIncome: options.desiredAfterTaxIncome ?? 0,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [
       {
@@ -93,6 +95,7 @@ describe("spousal RRSP attribution", () => {
   it("attributes the withdrawal year and two preceding contribution years only", () => {
     const input = scenario({
       desiredAfterTaxIncome: 40_000,
+      desiredIncomeUnit: "Annual",
       contributor: "person_2",
       events: [
         { id: "e_1", date: "2033-06-15", amount: 3_000, account: "a_1" },

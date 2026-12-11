@@ -11,6 +11,13 @@ import {
   turnedAgeForYear,
 } from "./dates";
 import { parseLocalDate, todayYearMonth } from "./parse";
+import {
+  annualCpp,
+  annualDesiredIncome,
+  annualOas,
+  annualPensionBenefit,
+  annualPensionBridge,
+} from "./income";
 import { entersDrawdown } from "./inclusion";
 import {
   OAS_CLAWBACK_2026,
@@ -544,7 +551,7 @@ function buildHouseholdDrawdown(
   });
   const debtPaymentsByYear =
     debtPayments ??
-    (scenario.assumptions.desiredAfterTaxIncome > 0
+    (annualDesiredIncome(scenario.assumptions) > 0
       ? annualDebtPayments(scenario, today, lastDrawdownYear)
       : new Map<number, number>());
   const runningBalances = accounts.map((account) => account.initialBalance);
@@ -598,7 +605,7 @@ function buildHouseholdDrawdown(
       baseCalendarYear,
     );
     const indexedLifestyleTarget =
-      scenario.assumptions.desiredAfterTaxIncome *
+      annualDesiredIncome(scenario.assumptions) *
       (isSurvivorYear ? (survivorConfig?.spendingPercent ?? 1) : 1) *
       inflationFactor;
     const yearSplitOption = isSurvivorYear ? {} : splitOption;
@@ -638,11 +645,11 @@ function buildHouseholdDrawdown(
         const oasAdjustment = 1 + (person.oas.startAge - 65) * 0.072;
         const ownCpp =
           age >= person.cpp.startAge
-            ? person.cpp.baseAt65 * cppAdjustment * inflationFactor
+            ? annualCpp(person) * cppAdjustment * inflationFactor
             : 0;
         const oasBase =
           age >= person.oas.startAge
-            ? person.oas.baseAt65 * oasAdjustment * inflationFactor
+            ? annualOas(person) * oasAdjustment * inflationFactor
             : 0;
         const ownOas = age >= 75 ? oasBase * 1.1 : oasBase;
         const survivorCpp =
@@ -651,7 +658,7 @@ function buildHouseholdDrawdown(
           survivorConfig &&
           deceasedPerson &&
           age >= person.cpp.startAge
-            ? deceasedPerson.cpp.baseAt65 *
+            ? annualCpp(deceasedPerson) *
               survivorConfig.cppSurvivorPercent *
               inflationFactor
             : 0;
@@ -706,7 +713,7 @@ function buildHouseholdDrawdown(
       ) {
         if (owner.age < pension.startAge || !survivorState) return;
         const survivorLifetime =
-          pension.annualBenefit *
+          annualPensionBenefit(pension) *
           pension.survivorPercent *
           effectiveInflationFactor;
         dbLifetimeTotal += survivorLifetime;
@@ -716,9 +723,9 @@ function buildHouseholdDrawdown(
         return;
       }
       if (owner.age < pension.startAge) return;
-      const lifetime = pension.annualBenefit * effectiveInflationFactor;
+      const lifetime = annualPensionBenefit(pension) * effectiveInflationFactor;
       const bridge =
-        owner.age < 65 ? pension.bridgeTo65 * effectiveInflationFactor : 0;
+        owner.age < 65 ? annualPensionBridge(pension) * effectiveInflationFactor : 0;
       dbLifetimeTotal += lifetime;
       dbBridgeTotal += bridge;
       owner.taxableIncome += lifetime + bridge;
@@ -1296,7 +1303,7 @@ export function buildDrawdown(
   });
   const debtPaymentsByYear =
     debtPayments ??
-    (scenario.assumptions.desiredAfterTaxIncome > 0
+    (annualDesiredIncome(scenario.assumptions) > 0
       ? annualDebtPayments(scenario, today, lastDrawdownYear)
       : new Map<number, number>());
 
@@ -1322,7 +1329,7 @@ export function buildDrawdown(
     );
 
     const indexedLifestyleTarget =
-      scenario.assumptions.desiredAfterTaxIncome * inflationFactor;
+      annualDesiredIncome(scenario.assumptions) * inflationFactor;
     const debtPayment = debtPaymentsByYear.get(calendarYear) ?? 0;
     const homePayment = home.paymentsByYear.get(calendarYear) ?? 0;
     const homeTaxableIncome =
@@ -1338,11 +1345,11 @@ export function buildDrawdown(
 
     const cppBenefit =
       age >= person.cpp.startAge
-        ? person.cpp.baseAt65 * cppAdjustmentFactor * inflationFactor
+        ? annualCpp(person) * cppAdjustmentFactor * inflationFactor
         : 0;
     const oasBase =
       age >= person.oas.startAge
-        ? person.oas.baseAt65 * oasAdjustmentFactor * inflationFactor
+        ? annualOas(person) * oasAdjustmentFactor * inflationFactor
         : 0;
     const oasBenefit = age >= 75 ? oasBase * 1.1 : oasBase;
     const totalGovernmentBenefits = cppBenefit + oasBenefit;
@@ -1355,9 +1362,9 @@ export function buildDrawdown(
           1 + scenario.assumptions.inflationRate * pension.indexingShare,
           yearsFromBase,
         );
-        dbLifetimeTotal += pension.annualBenefit * effectiveInflationFactor;
+        dbLifetimeTotal += annualPensionBenefit(pension) * effectiveInflationFactor;
         if (age < 65) {
-          dbBridgeTotal += pension.bridgeTo65 * effectiveInflationFactor;
+          dbBridgeTotal += annualPensionBridge(pension) * effectiveInflationFactor;
         }
       }
     });

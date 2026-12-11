@@ -97,7 +97,8 @@ function scenarioFor(input: RegistryCase) {
       loan(`l_${index + 1}`, entry),
     ),
     strategy: "Avalanche" as const,
-    monthlyTopUp: 0,
+    topUpAmount: 0,
+    topUpFrequency: "Monthly" as const,
     rollover: {
       enabled: false,
       account: "Proportional",

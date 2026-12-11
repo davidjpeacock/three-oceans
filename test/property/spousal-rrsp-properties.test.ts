@@ -33,11 +33,11 @@ function scenario(
   });
   const first = base.household.persons[0]!;
   const cpp = options.cppOas
-    ? { baseAt65: 6_000, startAge: 65 }
-    : { baseAt65: 0, startAge: 65 };
+    ? { baseAt65: 6_000, unit: "Annual" as const, startAge: 65 }
+    : { baseAt65: 0, unit: "Annual" as const, startAge: 65 };
   const oas = options.cppOas
-    ? { baseAt65: 7_000, startAge: 65 }
-    : { baseAt65: 0, startAge: 65 };
+    ? { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 }
+    : { baseAt65: 0, unit: "Annual" as const, startAge: 65 };
   return {
     ...base,
     household: {
@@ -74,6 +74,7 @@ function scenario(
       horizon: { length: 25, unit: "Years" },
       inflationRate: 0.02,
       desiredAfterTaxIncome: inputs.target,
+      desiredIncomeUnit: "Annual",
     },
     accounts: [
       {

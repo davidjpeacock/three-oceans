@@ -65,7 +65,7 @@ function scenario(options: {
 describe("debt simulation", () => {
   it("ignores a zero-balance loan instead of looping forever", () => {
     const model = buildDebtModel(
-      scenario({ loans: [loan("l_1", { balance: 0, paymentAmount: 100, rate: 0.2 })], debts: { monthlyTopUp: 500 } }),
+      scenario({ loans: [loan("l_1", { balance: 0, paymentAmount: 100, rate: 0.2 })], debts: { topUpAmount: 500, topUpFrequency: "Monthly" } }),
       "2026-01-15",
     );
     expect(model.sim.rows).toHaveLength(0);
@@ -94,7 +94,7 @@ describe("debt simulation", () => {
     const model = buildDebtModel(
       scenario({
         loans: [loan("l_1", { balance: 5000, paymentAmount: 100, rate: 0.18 })],
-        debts: { monthlyTopUp: 300 },
+        debts: { topUpAmount: 300, topUpFrequency: "Monthly" },
       }),
       "2026-01-15",
     );
@@ -164,7 +164,8 @@ describe("debt rollover", () => {
         accounts: [account("a_1", "TFSA")],
         loans: [loan("l_1", { balance: 5000, paymentAmount: 100, rate: 0.1 })],
         debts: {
-          monthlyTopUp: 500,
+          topUpAmount: 500,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "a_404", vehicle: "Any" },
         },
       }),
@@ -181,7 +182,8 @@ describe("debt rollover", () => {
         accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
         loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
         debts: {
-          monthlyTopUp: 500,
+          topUpAmount: 500,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
         },
       }),
@@ -200,7 +202,8 @@ describe("debt rollover", () => {
         accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
         loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
         debts: {
-          monthlyTopUp: 500,
+          topUpAmount: 500,
+          topUpFrequency: "Monthly",
           rollover: { enabled: true, account: "a_2", vehicle: "Any" },
         },
       }),
@@ -215,7 +218,8 @@ describe("debt rollover", () => {
       accounts: [account("a_1", "TFSA"), account("a_2", "RRSP")],
       loans: [loan("l_1", { balance: 1000, paymentAmount: 100, rate: 0 })],
       debts: {
-        monthlyTopUp: 500,
+        topUpAmount: 500,
+        topUpFrequency: "Monthly",
         rollover: { enabled: true, account: "Proportional", vehicle: "Any" },
       },
     });

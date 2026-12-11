@@ -12,9 +12,10 @@ function singleGisScenario(): Scenario {
     planStartAge: 65,
     planEndAge: 90,
     desiredAfterTaxIncome: 25_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
-    cpp: { baseAt65: 6_000, startAge: 65 },
-    oas: { baseAt65: 8_000, startAge: 65 },
+    cpp: { baseAt65: 6_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
     accounts: [
       account("a_tfsa", "TFSA", {
         startBalance: 250_000,
@@ -30,9 +31,10 @@ function coupleGisScenario(): Scenario {
     planStartAge: 65,
     planEndAge: 90,
     desiredAfterTaxIncome: 40_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
-    cpp: { baseAt65: 6_000, startAge: 65 },
-    oas: { baseAt65: 8_000, startAge: 65 },
+    cpp: { baseAt65: 6_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
     accounts: [
       account("a_tfsa_1", "TFSA", {
         startBalance: 300_000,
@@ -44,8 +46,8 @@ function coupleGisScenario(): Scenario {
   const second = {
     ...first,
     id: "person_2",
-    cpp: { baseAt65: 5_000, startAge: 65 },
-    oas: { baseAt65: 7_000, startAge: 65 },
+    cpp: { baseAt65: 5_000, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 7_000, unit: "Annual" as const, startAge: 65 },
   };
   return {
     ...base,
@@ -74,9 +76,10 @@ function survivorResetScenario(): Scenario {
     planStartAge: 65,
     planEndAge: 80,
     desiredAfterTaxIncome: 30_000,
+    desiredIncomeUnit: "Annual",
     inflationRate: 0.02,
-    cpp: { baseAt65: 0, startAge: 65 },
-    oas: { baseAt65: 8_000, startAge: 65 },
+    cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
     accounts: [
       account("a_tfsa_1", "TFSA", {
         startBalance: 300_000,
@@ -89,8 +92,8 @@ function survivorResetScenario(): Scenario {
     ...first,
     id: "person_2",
     planEndAge: 95,
-    cpp: { baseAt65: 0, startAge: 65 },
-    oas: { baseAt65: 8_000, startAge: 65 },
+    cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+    oas: { baseAt65: 8_000, unit: "Annual" as const, startAge: 65 },
   };
   return {
     ...base,
