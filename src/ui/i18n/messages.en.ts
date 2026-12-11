@@ -1147,7 +1147,7 @@ export const en = {
       assumptions: {
         title: "Assumptions",
         description:
-          "Inflation, the projection length, and the after-tax income target. The scenario stores annual benefit amounts; the form can show them per month or per year.",
+          "Inflation, the projection length, CPP/QPP and OAS, and the after-tax income target. Benefits and the target store the amount and unit you enter; the model derives the annual value.",
         summary: (inflation: string, target: string) =>
           `${inflation}% inflation · target ${target} a year`,
       },
@@ -1351,10 +1351,19 @@ export const en = {
       salaryFrequency:
         "How often salary is paid. The model stores the annual salary and shows the per-paycheque equivalent.",
       incomeUnit:
-        "The model stores the annual value; switch to enter the monthly or annual figure you know.",
+        "The model stores the amount and unit you enter and derives the annual value. Annual is the default for benefits.",
       incomeMonthly:
-        "CPP and OAS are paid monthly. The annual option is only an entry convenience.",
+        "CPP and OAS are paid monthly. Enter the annual amount you looked up; switch to monthly if that is how you know it.",
+      cppMaximum: (annual: string, monthly: string) =>
+        `2026 maximum: ${annual} a year (${monthly} a month). Most people receive less; replace this with your Service Canada or Retraite Québec estimate.`,
+      oasMaximum: (annual: string, monthly: string) =>
+        `2026 maximum: ${annual} a year (${monthly} a month) for 40 years of residence in Canada. Most people receive less; replace this with your Service Canada estimate.`,
+      cppStartAge:
+        "60–70. The model applies the early-start or deferral adjustment.",
+      oasStartAge:
+        "65–70. The model applies the deferral adjustment.",
       annualEquivalent: (amount: string) => `= ${amount} a year.`,
+      monthlyEquivalent: (amount: string) => `= ${amount} a month.`,
       roundedAnnual: (previous: string, current: string) =>
         `Rounded to cents: ${current} a year (was ${previous}).`,
       roundedMonthly: (previous: string, current: string) =>
@@ -1573,7 +1582,7 @@ export const en = {
     sampleScenarios: "Sample scenarios",
     tryStartingPoint: "Try a starting point",
     samplesIntro:
-      "These are synthetic examples. The couple sample uses two people; the rest are single-person. They show different mixes of registered savings, debt, pensions, and locked-in plans.",
+      "These are synthetic examples. The couple sample uses two people; the rest are single-person. They show different mixes of registered savings, debt, pensions, and locked-in plans. A new plan starts with the 2026 CPP/QPP and OAS maximums; the samples use explicit amounts.",
     fromScratch: "From scratch",
     buildYourOwn: "Build your own plan",
     emptyIntro:

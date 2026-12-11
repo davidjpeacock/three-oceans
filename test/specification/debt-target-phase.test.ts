@@ -53,6 +53,8 @@ function scenario(loans: Loan[], target = 60_000): Scenario {
           ...base.household.persons[0]!,
           planStartAge: 65,
           planEndAge: 68,
+          cpp: { ...base.household.persons[0]!.cpp, baseAt65: 0 },
+          oas: { ...base.household.persons[0]!.oas, baseAt65: 0 },
         },
       ],
     },

@@ -161,9 +161,9 @@ the sample name and description become the starting name and tagline.
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Projection length** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. It also bounds which dated contributions and withdrawals are applied. A drawdown plan always runs from today to the drawdown start, so the field is not used and the form replaces it with a note once an account or DB pension enters drawdown; the stored value is kept for switching back. An already-retired drawdown plan ignores it. |
 | **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual target. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
-| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual benefit. CPP is paid monthly, so the annual view is an entry convenience. |
-| **CPP/QPP start age** | Start age used for the actuarial adjustment. |
-| **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual benefit. OAS is paid monthly, so the annual view is an entry convenience. |
+| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. A new plan prefills the 2026 maximum of $18,091.80 a year ($1,507.65 a month). Enter it per year (the default) or per month; the scenario stores the amount and unit and the model derives the annual benefit. The prefill is a reference maximum, not an estimate; most people receive less. |
+| **CPP/QPP start age** | Start age used for the actuarial adjustment (60–70 in the form). |
+| **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. A new plan prefills the 2026 maximum of $9,150.00 a year ($762.50 a month) at 65–74. Enter it per year (the default) or per month; the scenario stores the amount and unit and the model derives the annual benefit. The full amount requires 40 years of residence in Canada. |
 | **OAS start age** | OAS start age (65–70 in the form). |
 
 ## Accounts
@@ -361,8 +361,14 @@ amount.
 
 ## Government benefits
 
-CPP/QPP and OAS use the base amounts and start ages in **Assumptions**. OAS
-includes the age-75 increase and the recovery tax.
+CPP/QPP and OAS use the base amounts and start ages in **Assumptions**. A new
+plan prefills the 2026 maximums: $18,091.80 a year ($1,507.65 a month) for
+CPP/QPP, and $9,150.00 a year ($762.50 a month) for OAS at 65–74. The sample
+gallery uses explicit amounts. The prefill is a published reference maximum,
+not an estimate; most people receive less, and the full OAS amount requires 40
+years of residence in Canada. Replace the prefilled amounts with your Service
+Canada estimate for CPP, your Retraite Québec estimate for QPP, or your Service
+Canada estimate for OAS. OAS includes the age-75 increase and the recovery tax.
 
 GIS is calculated, not entered. It is available from 65 while OAS is in pay, is
 non-taxable, and counts toward the after-tax target. The test uses current-year

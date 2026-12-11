@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CPP_QPP_MAX_2026,
   OAS_CLAWBACK_2026,
+  OAS_MAX_2026,
   TAX_CONFIG_2026,
   getProvinceTaxConfig,
   liraUnlockCapFor,
@@ -31,6 +33,31 @@ describe("tax configuration", () => {
       ageAmountReductionRate: 0.15,
       creditRate: 0.14,
     });
+  });
+
+  it("stores the 2026 CPP/QPP maximum at 65", () => {
+    expect(CPP_QPP_MAX_2026).toEqual({
+      year: 2026,
+      monthly: 1507.65,
+      annual: 18091.8,
+    });
+    expect(CPP_QPP_MAX_2026.monthly * 12).toBeCloseTo(
+      CPP_QPP_MAX_2026.annual,
+      2,
+    );
+  });
+
+  it("stores the 2026 OAS maximum for ages 65 to 74", () => {
+    expect(OAS_MAX_2026).toEqual({
+      year: 2026,
+      monthly: 762.5,
+      annual: 9150,
+    });
+    expect(OAS_MAX_2026.monthly * 12).toBeCloseTo(OAS_MAX_2026.annual, 2);
+  });
+
+  it("keeps the benefit maximums on the same year", () => {
+    expect(OAS_MAX_2026.year).toBe(CPP_QPP_MAX_2026.year);
   });
 });
 

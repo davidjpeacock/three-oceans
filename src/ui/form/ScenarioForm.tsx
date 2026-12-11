@@ -27,6 +27,10 @@ import {
   type SalaryFrequency,
 } from "../../model/payments";
 import { projectionStartMonth } from "../../model/parse";
+import {
+  CPP_QPP_MAX_2026,
+  OAS_MAX_2026,
+} from "../../model/tax-config";
 import { useFormatters, useMessages } from "../i18n/context";
 import { problemDetail } from "../i18n/problems";
 import { PlanStatus } from "./PlanStatus";
@@ -2097,6 +2101,10 @@ export function ScenarioForm({
           {draft.household.persons.map((person, index) => {
             const path = (field: string) =>
               `household.persons.${index}.${field}`;
+            const schemaPath = (
+              field: "cpp" | "oas",
+              leaf: "baseAt65" | "startAge" | "unit",
+            ) => `household.persons.${index}.${field}.${leaf}`;
             const label = (text: string) =>
               index === 0 ? text : `${copy.people.partner} · ${text}`;
             const cppAnnual = incomeAnnualValue(
@@ -2107,6 +2115,26 @@ export function ScenarioForm({
               person.oasBaseAt65,
               person.oasUnit,
             );
+            const cppCompanion =
+              cppAnnual === null
+                ? ""
+                : person.cppUnit === "Annual"
+                  ? copy.hints.monthlyEquivalent(
+                      format.moneyExact(cppAnnual / 12),
+                    )
+                  : copy.hints.annualEquivalent(
+                      format.moneyExact(cppAnnual),
+                    );
+            const oasCompanion =
+              oasAnnual === null
+                ? ""
+                : person.oasUnit === "Annual"
+                  ? copy.hints.monthlyEquivalent(
+                      format.moneyExact(oasAnnual / 12),
+                    )
+                  : copy.hints.annualEquivalent(
+                      format.moneyExact(oasAnnual),
+                    );
             return (
               <div key={person.id}>
                 {hasPartner ? (
@@ -2124,8 +2152,14 @@ export function ScenarioForm({
                       clearRoundingNote(path("cppUnit"));
                       updatePerson(index, { cppBaseAt65: value });
                     }}
-                    onBlur={() => markTouched(path("cppBaseAt65"))}
-                    error={errorFor(path("cppBaseAt65"))}
+                    onBlur={() =>
+                      markTouched(schemaPath("cpp", "baseAt65"))
+                    }
+                    error={errorFor(schemaPath("cpp", "baseAt65"))}
+                    hint={copy.hints.cppMaximum(
+                      format.moneyExact(CPP_QPP_MAX_2026.annual),
+                      format.moneyExact(CPP_QPP_MAX_2026.monthly),
+                    )}
                   />
                   <SelectField
                     path={path("cppUnit")}
@@ -2135,16 +2169,9 @@ export function ScenarioForm({
                     onChange={(value) =>
                       setIncomeUnit(index, "cpp", value as IncomeUnit)
                     }
-                    onBlur={() => markTouched(path("cppUnit"))}
-                    hint={roundingHint(
-                      path("cppUnit"),
-                      cppAnnual === null
-                        ? ""
-                        : copy.hints.annualEquivalent(
-                            format.moneyExact(cppAnnual),
-                          ),
-                    )}
-                    error={errorFor(path("cppUnit"))}
+                    onBlur={() => markTouched(schemaPath("cpp", "unit"))}
+                    hint={roundingHint(path("cppUnit"), cppCompanion)}
+                    error={errorFor(schemaPath("cpp", "unit"))}
                   />
                 </div>
                 <div className={styles.row}>
@@ -2157,8 +2184,14 @@ export function ScenarioForm({
                       clearRoundingNote(path("oasUnit"));
                       updatePerson(index, { oasBaseAt65: value });
                     }}
-                    onBlur={() => markTouched(path("oasBaseAt65"))}
-                    error={errorFor(path("oasBaseAt65"))}
+                    onBlur={() =>
+                      markTouched(schemaPath("oas", "baseAt65"))
+                    }
+                    error={errorFor(schemaPath("oas", "baseAt65"))}
+                    hint={copy.hints.oasMaximum(
+                      format.moneyExact(OAS_MAX_2026.annual),
+                      format.moneyExact(OAS_MAX_2026.monthly),
+                    )}
                   />
                   <SelectField
                     path={path("oasUnit")}
@@ -2168,16 +2201,9 @@ export function ScenarioForm({
                     onChange={(value) =>
                       setIncomeUnit(index, "oas", value as IncomeUnit)
                     }
-                    onBlur={() => markTouched(path("oasUnit"))}
-                    hint={roundingHint(
-                      path("oasUnit"),
-                      oasAnnual === null
-                        ? ""
-                        : copy.hints.annualEquivalent(
-                            format.moneyExact(oasAnnual),
-                          ),
-                    )}
-                    error={errorFor(path("oasUnit"))}
+                    onBlur={() => markTouched(schemaPath("oas", "unit"))}
+                    hint={roundingHint(path("oasUnit"), oasCompanion)}
+                    error={errorFor(schemaPath("oas", "unit"))}
                   />
                 </div>
                 <div className={styles.row}>
@@ -2190,8 +2216,9 @@ export function ScenarioForm({
                     onChange={(value) =>
                       updatePerson(index, { cppStartAge: value })
                     }
-                    onBlur={() => markTouched(path("cppStartAge"))}
-                    error={errorFor(path("cppStartAge"))}
+                    onBlur={() => markTouched(schemaPath("cpp", "startAge"))}
+                    error={errorFor(schemaPath("cpp", "startAge"))}
+                    hint={copy.hints.cppStartAge}
                   />
                   <TextField
                     path={path("oasStartAge")}
@@ -2202,8 +2229,9 @@ export function ScenarioForm({
                     onChange={(value) =>
                       updatePerson(index, { oasStartAge: value })
                     }
-                    onBlur={() => markTouched(path("oasStartAge"))}
-                    error={errorFor(path("oasStartAge"))}
+                    onBlur={() => markTouched(schemaPath("oas", "startAge"))}
+                    error={errorFor(schemaPath("oas", "startAge"))}
+                    hint={copy.hints.oasStartAge}
                   />
                 </div>
               </div>

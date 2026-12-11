@@ -11,6 +11,32 @@ function serializedFile(): Record<string, unknown> {
   >;
 }
 
+function legacyV6File(): Record<string, unknown> {
+  const file = serializedFile();
+  const household = file["household"] as Record<string, unknown>;
+  const persons = household["persons"] as Array<Record<string, unknown>>;
+  const person = persons[0]!;
+  delete file["household"];
+  file["schemaVersion"] = 6;
+  file["you"] = {
+    birthDate: person["birthDate"],
+    province: household["province"],
+    lifJurisdiction: person["lifJurisdiction"],
+    planStartAge: person["planStartAge"],
+    planEndAge: person["planEndAge"],
+    rrspConversionAge: person["rrspConversionAge"],
+    liraConversionAge: person["liraConversionAge"],
+    liraUnlockPercent: person["liraUnlockPercent"],
+  };
+  const assumptions = file["assumptions"] as Record<string, unknown>;
+  file["assumptions"] = {
+    ...assumptions,
+    cpp: person["cpp"],
+    oas: { baseAt65: 9150, unit: "Annual", startAge: 72 },
+  };
+  return file;
+}
+
 describe("scenario JSON provenance", () => {
   it("writes the schema and engine versions without derived results", () => {
     const text = serializeScenario(SAMPLE_SCENARIO);
@@ -43,6 +69,28 @@ describe("scenario JSON provenance", () => {
     }
   });
 
+  it("preserves explicit zero benefits on import", () => {
+    const scenario = {
+      ...SAMPLE_SCENARIO,
+      household: {
+        ...SAMPLE_SCENARIO.household,
+        persons: SAMPLE_SCENARIO.household.persons.map((person) => ({
+          ...person,
+          cpp: { ...person.cpp, baseAt65: 0 },
+          oas: { ...person.oas, baseAt65: 0 },
+        })),
+      },
+    };
+
+    const imported = parseScenarioText(serializeScenario(scenario));
+
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.scenario.household.persons[0]?.cpp.baseAt65).toBe(0);
+      expect(imported.scenario.household.persons[0]?.oas.baseAt65).toBe(0);
+    }
+  });
+
   it("ignores malformed provenance instead of rejecting the plan", () => {
     const malformed: unknown[] = [42, null, {}, [], "x".repeat(10_000)];
 
@@ -68,5 +116,23 @@ describe("scenario JSON provenance", () => {
       kind: "migration",
       migration: { code: "futureVersion" },
     });
+  });
+
+  it("rejects a version 6 import with an out-of-range benefit start age", () => {
+    const imported = parseScenarioText(JSON.stringify(legacyV6File()));
+
+    expect(imported.ok).toBe(false);
+    if (!imported.ok) {
+      expect(imported.kind).toBe("validation");
+      expect(imported.problems).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: "household.persons.0.oas.startAge",
+            code: "tooBig",
+            params: { maximum: "70" },
+          }),
+        ]),
+      );
+    }
   });
 });

@@ -109,13 +109,23 @@ const settingsSchema = z
   })
   .strict();
 
-const governmentBenefitSchema = z
-  .object({
-    baseAt65: z.number().nonnegative(),
-    unit: incomeUnitSchema.default("Annual"),
-    startAge: z.number().int().min(55).max(75),
-  })
-  .strict();
+/**
+ * CPP/QPP can start from 60 and OAS from 65; both must start by 70 to receive
+ * the maximum deferral the model supports. The program-specific ranges keep an
+ * imported file from producing an impossible benefit.
+ */
+function governmentBenefitSchema(minAge: number, maxAge: number) {
+  return z
+    .object({
+      baseAt65: z.number().nonnegative(),
+      unit: incomeUnitSchema.default("Annual"),
+      startAge: z.number().int().min(minAge).max(maxAge),
+    })
+    .strict();
+}
+
+const cppBenefitSchema = governmentBenefitSchema(60, 70);
+const oasBenefitSchema = governmentBenefitSchema(65, 70);
 
 const personSchema = z
   .object({
@@ -127,8 +137,8 @@ const personSchema = z
     rrspConversionAge: z.number().int().min(50).max(71),
     liraConversionAge: z.number().int().min(50).max(71),
     liraUnlockPercent: z.number().min(0).max(1),
-    cpp: governmentBenefitSchema,
-    oas: governmentBenefitSchema,
+    cpp: cppBenefitSchema,
+    oas: oasBenefitSchema,
   })
   .strict();
 
