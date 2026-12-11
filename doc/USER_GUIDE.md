@@ -279,7 +279,7 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | Field | Meaning |
 | :--- | :--- |
 | **Loans** | Name, balance, loan input, payment frequency, annual rate. |
-| **Loan input** | Choose **Payment amount** when you know the scheduled payment, or **Loan term** when you know the amortization. Term mode derives the payment from the balance, rate, term, and frequency; the derived payment is shown but not stored. Switching modes solves for the other value so the plan stays the same. A term over 360 months, or a payment that does not cover the interest, is an error. |
+| **Loan input** | Choose **Payment amount** when you know the scheduled payment, or **Loan term** when you know the amortization. Term mode derives the payment from the balance, rate, term, and frequency; the derived payment is shown but not stored. Switching modes solves for the other value so the plan stays the same, and changing the term unit converts the term (25 years becomes 300 months). A term over 360 months, or a payment that does not cover the interest, is an error. |
 | **Payment frequency** | Monthly, semi-monthly, bi-weekly, or weekly. In payment mode the payment amount is the amount of each scheduled payment; in term mode it is derived. The model converts it to a monthly equivalent and shows both. Bi-weekly and weekly months are smoothed; the payoff month is approximate within a month. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Top-up amount and frequency** | Extra amount added to the debt payment pool. Enter the amount per top-up and choose monthly, semi-monthly, bi-weekly, or weekly; the model uses the monthly equivalent. |

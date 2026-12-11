@@ -36,6 +36,7 @@ import {
   dcContributionPreview,
   contributionMonthly,
   convertIncomeUnitText,
+  convertLoanTermText,
   convertSalaryFrequencyText,
   incomeAnnualValue,
   loanDerivedPayment,
@@ -716,6 +717,22 @@ export function ScenarioForm({
       ...(derived === null
         ? {}
         : { paymentAmount: moneyInputText(derived) }),
+    });
+  }
+
+  function setLoanTermUnit(
+    index: number,
+    unit: "Years" | "Months",
+  ): void {
+    const loan = draft.debts.loans[index];
+    if (!loan || loan.termUnit === unit) return;
+    updateLoan(index, {
+      termUnit: unit,
+      amortizationTerm: convertLoanTermText(
+        loan.amortizationTerm,
+        loan.termUnit,
+        unit,
+      ),
     });
   }
 
@@ -3234,9 +3251,10 @@ export function ScenarioForm({
                             value={loan.termUnit}
                             options={termUnitOptions}
                             onChange={(value) =>
-                              updateLoan(index, {
-                                termUnit: value as "Years" | "Months",
-                              })
+                              setLoanTermUnit(
+                                index,
+                                value as "Years" | "Months",
+                              )
                             }
                             onBlur={() =>
                               markTouched(

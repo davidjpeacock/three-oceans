@@ -960,6 +960,20 @@ export function loanTermFromCurrentPayment(
   };
 }
 
+/** Convert a loan term between years and months without changing its length. */
+export function convertLoanTermText(
+  raw: string,
+  from: "Years" | "Months",
+  to: "Years" | "Months",
+): string {
+  if (from === to) return raw;
+  const term = parseAmount(raw);
+  if (term === null) return raw;
+  const months = from === "Years" ? term * 12 : term;
+  const converted = to === "Years" ? months / 12 : months;
+  return String(Number(converted.toFixed(6)));
+}
+
 /**
  * Derived monthly equivalent for a contribution amount. Invalid in-progress
  * input is treated as no preview.
