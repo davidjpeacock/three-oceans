@@ -2447,6 +2447,23 @@ export function ScenarioForm({
                     />
                   </div>
 
+                  <div className={`${styles.row} ${styles.rowSingle}`}>
+                    <TextField
+                      path={`accounts.${index}.annualReturn`}
+                      label={copy.fields.annualReturn}
+                      required
+                      value={account.annualReturn}
+                      inputMode="decimal"
+                      onChange={(value) =>
+                        updateAccount(index, { annualReturn: value })
+                      }
+                      onBlur={() =>
+                        markTouched(`accounts.${index}.annualReturn`)
+                      }
+                      error={errorFor(`accounts.${index}.annualReturn`)}
+                    />
+                  </div>
+
                   {accountAllowsContributions(account.type) &&
                   account.type !== "DC" ? (
                     <>
@@ -2500,26 +2517,6 @@ export function ScenarioForm({
                                   ),
                                 )
                           }
-                        />
-                      </div>
-                      <div
-                        className={`${styles.row} ${styles.rowSingle}`}
-                      >
-                        <TextField
-                          path={`accounts.${index}.annualReturn`}
-                          label={copy.fields.annualReturn}
-                          required
-                          value={account.annualReturn}
-                          inputMode="decimal"
-                          onChange={(value) =>
-                            updateAccount(index, { annualReturn: value })
-                          }
-                          onBlur={() =>
-                            markTouched(`accounts.${index}.annualReturn`)
-                          }
-                          error={errorFor(
-                            `accounts.${index}.annualReturn`,
-                          )}
                         />
                       </div>
                     </>
@@ -2819,21 +2816,9 @@ export function ScenarioForm({
                           />
                         )}
                       </div>
-                      <div className={styles.row}>
-                        <TextField
-                          path={`accounts.${index}.annualReturn`}
-                          label={copy.fields.annualReturn}
-                          required
-                          value={account.annualReturn}
-                          inputMode="decimal"
-                          onChange={(value) =>
-                            updateAccount(index, { annualReturn: value })
-                          }
-                          onBlur={() =>
-                            markTouched(`accounts.${index}.annualReturn`)
-                          }
-                          error={errorFor(`accounts.${index}.annualReturn`)}
-                        />
+                      <div
+                        className={`${styles.row} ${styles.rowSingle}`}
+                      >
                         <SelectField
                           path={`accounts.${index}.conversion`}
                           label={copy.fields.dcConversion}
