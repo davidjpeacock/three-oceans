@@ -315,51 +315,6 @@ function CheckboxField({
   );
 }
 
-function TriStateCheckbox({
-  path,
-  label,
-  checked,
-  indeterminate,
-  onChange,
-  hint,
-}: {
-  readonly path: string;
-  readonly label: string;
-  readonly checked: boolean;
-  readonly indeterminate: boolean;
-  readonly onChange: (checked: boolean) => void;
-  readonly hint?: string;
-}) {
-  const id = fieldId(path);
-  const ref = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = indeterminate;
-  }, [indeterminate]);
-
-  return (
-    <div className={styles.checkboxField}>
-      <input
-        ref={ref}
-        id={id}
-        name={path}
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-      />
-      <div>
-        <label htmlFor={id}>{label}</label>
-        {hint ? (
-          <p id={`${id}-hint`} className={styles.hint}>
-            {hint}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 function FormSection({
   id,
   title,
@@ -620,15 +575,6 @@ export function ScenarioForm({
       loans: draft.debts.loans.map((loan, loanIndex) =>
         loanIndex === index ? { ...loan, ...patch } : loan,
       ),
-    });
-  }
-
-  function setAllLoanRecycling(checked: boolean): void {
-    updateDebts({
-      loans: draft.debts.loans.map((loan) => ({
-        ...loan,
-        recycleFreedPayment: checked,
-      })),
     });
   }
 
@@ -1131,14 +1077,6 @@ export function ScenarioForm({
     draft.debts.lumpSums.length > 0 ||
     draft.debts.rollover.enabled ||
     (Number(draft.debts.monthlyTopUp) || 0) > 0;
-  const recyclingCount = draft.debts.loans.filter(
-    (loan) => loan.recycleFreedPayment,
-  ).length;
-  const allLoansRecycle =
-    draft.debts.loans.length > 0 &&
-    recyclingCount === draft.debts.loans.length;
-  const someLoansRecycle =
-    recyclingCount > 0 && !allLoansRecycle;
   const hasPensions = draft.pensions.length > 0;
   const hasExpenses = draft.oneOffExpenses.length > 0;
   const hasEvents = draft.events.length > 0;
@@ -2288,14 +2226,7 @@ export function ScenarioForm({
 
             <h3 className={styles.subheading}>{copy.loans}</h3>
             {draft.debts.loans.length > 0 ? (
-              <TriStateCheckbox
-                path="debts.loanRecyclingMaster"
-                label={copy.fields.loanRecyclingMaster}
-                checked={allLoansRecycle}
-                indeterminate={someLoansRecycle}
-                onChange={setAllLoanRecycling}
-                hint={copy.hints.loanRecyclingMaster}
-              />
+              <p className={styles.inlineNote}>{copy.loanRecyclingNote}</p>
             ) : null}
             {draft.debts.loans.length === 0 ? (
               <p className={styles.inlineNote}>{copy.noLoans}</p>
@@ -2369,16 +2300,14 @@ export function ScenarioForm({
                         error={errorFor(`debts.loans.${index}.rate`)}
                       />
                     </div>
-                    {draft.debts.loans.length > 1 ? (
-                      <CheckboxField
-                        path={`debts.loans.${index}.recycleFreedPayment`}
-                        label={copy.fields.loanRecycleFreedPayment}
-                        checked={loan.recycleFreedPayment}
-                        onChange={(checked) =>
-                          updateLoan(index, { recycleFreedPayment: checked })
-                        }
-                      />
-                    ) : null}
+                    <CheckboxField
+                      path={`debts.loans.${index}.recycleFreedPayment`}
+                      label={copy.fields.loanRecycleFreedPayment}
+                      checked={loan.recycleFreedPayment}
+                      onChange={(checked) =>
+                        updateLoan(index, { recycleFreedPayment: checked })
+                      }
+                    />
                   </article>
                 );
               })}

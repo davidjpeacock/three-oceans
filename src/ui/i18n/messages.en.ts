@@ -57,6 +57,11 @@ export const en = {
       description:
         "A mortgage still being paid after retirement, so the target is higher until it clears.",
     },
+    "visa-car-mortgage": {
+      name: "Visa, car, and mortgage",
+      description:
+        "A high-rate card, a car loan, and a mortgage. Avalanche clears the card and car first, and the mortgage payment is freed instead of reinvested.",
+    },
     "already-retired": {
       name: "Already retired",
       description:
@@ -843,10 +848,10 @@ export const en = {
     ) => {
       const base =
         recycling === "all"
-          ? `${strategy} ordering; paid-off payments go to the remaining loans.`
+          ? `${strategy} ordering; paid-off payments stay in the pool and go to the remaining loans.`
           : recycling === "some"
-            ? `${strategy} ordering; some paid-off payments go to the remaining loans and some stop.`
-            : `${strategy} ordering; the monthly payment drops as each loan is paid off.`;
+            ? `${strategy} ordering; some paid-off payments stay in the pool and some are freed.`
+            : `${strategy} ordering; each paid-off payment is freed and the monthly payment drops as loans clear.`;
       return rollover
         ? `${base} After the last debt, the remaining payment goes to investments.`
         : `${base} After the last debt, the remaining payment is not reinvested.`;
@@ -1206,8 +1211,8 @@ export const en = {
       repaymentAccount: "Repayment account",
       debtStrategy: "Repayment strategy",
       monthlyTopUp: "Monthly top-up",
-      loanRecyclingMaster: "Keep the same monthly payment as loans are paid off",
-      loanRecycleFreedPayment: "Apply this payment to the remaining loans",
+      loanRecycleFreedPayment:
+        "Keep this payment in the debt payoff pool when the loan is paid off",
       rolloverEnabled:
         "Send the remaining payment to investments once debts are paid",
       rolloverTarget: "Rollover target",
@@ -1283,8 +1288,6 @@ export const en = {
       tfsaRetirement:
         "Retirement intent is separate from the account's legal type.",
       monthlyTopUp: "Extra payment added to the debt pool.",
-      loanRecyclingMaster:
-        "Paid-off payments go to the remaining loans, then to investments after the last debt. Turn this off to lower the monthly payment as each loan is paid off.",
       rolloverTarget:
         "An explicit target that matches no account allocates nothing.",
       rolloverVehicle: "Use “Any” to match any vehicle.",
@@ -1355,6 +1358,8 @@ export const en = {
       removeTransfer: (index: number) => `Remove transfer ${index}`,
     },
     loans: "Loans",
+    loanRecyclingNote:
+      "Checked payments stay in the pool and follow the Avalanche/Snowball order. Uncheck to free this payment when the loan is paid off.",
     lumpSums: "Lump sums",
     homePurchases: "Home purchases",
     transfers: "Transfers",

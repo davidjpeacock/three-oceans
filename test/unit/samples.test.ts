@@ -38,6 +38,7 @@ describe("sample scenarios", () => {
     "late-starter": false,
     "lira-job-change": false,
     "retiring-with-mortgage": true,
+    "visa-car-mortgage": true,
     "already-retired": true,
     "couple-retiring-together": true,
     "couple-retiring-apart": true,
@@ -387,8 +388,37 @@ describe("sample scenarios", () => {
     );
   });
 
+  it("frees the mortgage payment from the three-loan sample's rollover", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "visa-car-mortgage",
+    );
+    if (!sample) throw new Error("missing visa-car-mortgage sample");
+    const model = buildDebtModel(sample.scenario, TODAY);
+
+    expect(
+      model.sim.loans.find((loan) => loan.id === "l_visa")
+        ?.recycleFreedPayment,
+    ).toBe(true);
+    expect(
+      model.sim.loans.find((loan) => loan.id === "l_car")
+        ?.recycleFreedPayment,
+    ).toBe(true);
+    expect(
+      model.sim.loans.find((loan) => loan.id === "l_mortgage")
+        ?.recycleFreedPayment,
+    ).toBe(false);
+    expect(payoffOrder(model)).toEqual(["l_visa", "l_car", "l_mortgage"]);
+    expect(model.freedMonthlyPool).toBe(1160);
+    expect(model.rollover.hasAnyRollover).toBe(true);
+    expect(Object.values(model.rollover.rolloverByYm)[0]).toBe(1160);
+  });
+
   it("keeps the multi-loan samples sensitive to the payoff strategy", () => {
-    for (const id of ["public-sector-pension", "debt-payoff-only"]) {
+    for (const id of [
+      "public-sector-pension",
+      "debt-payoff-only",
+      "visa-car-mortgage",
+    ]) {
       const sample = SAMPLE_SCENARIOS.find((entry) => entry.id === id);
       if (!sample) throw new Error(`missing ${id} sample`);
       const withStrategy = (strategy: "Avalanche" | "Snowball") =>

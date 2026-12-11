@@ -45,7 +45,9 @@ renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
 retires at 60 with a TFSA-only portfolio, and **Early-retirement bridge** retires
 at 58 and bridges to CPP and OAS. The public-sector sample includes a dated roof
 expense, and the mortgage sample includes a debt lump sum, so the current
-one-off and lump-sum surfaces are visible without adding a field. **LIRA across
+one-off and lump-sum surfaces are visible without adding a field. **Visa, car,
+and mortgage** adds a three-debt Avalanche path and frees the mortgage payment
+from the investment rollover. **LIRA across
 a job change**, **Late starter, catch-up saver**, and **First home near
 retirement** intentionally fall short; their results show the gap and what would
 close it. **Couple retiring together** demonstrates two separate returns, a DB
@@ -253,9 +255,8 @@ not counted as an asset, so the **Portfolio balance** series falls at purchase.
 | **Loans** | Name, balance, minimum payment, annual rate. |
 | **Strategy** | `Avalanche` (highest rate first) or `Snowball` (smallest balance first). |
 | **Monthly top-up** | Extra amount added to the debt payment pool. |
-| **Keep the same monthly payment as loans are paid off** | Master checkbox above the loan cards. Checked sends every loan's payment to the remaining loans; a dash means the loans differ. Clicking it checks or unchecks every loan. |
-| **Apply this payment to the remaining loans** | Per-loan checkbox, shown when there is more than one loan. Uncheck it to let this payment leave the monthly total when the loan is paid off. An active loan always pays its minimum. |
-| **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. Recycling and rollover are separate switches. |
+| **Keep this payment in the debt payoff pool** | Per-loan checkbox on every loan, checked by default. Checked: the payment stays in the monthly debt pool after payoff and follows the Avalanche/Snowball order. Unchecked: the payment is freed. An active loan always pays its minimum. |
+| **Rollover enabled** | Send the budget in effect after the final payoff to investments once debts are paid off. The debt-pool choice and rollover are separate. |
 | **Rollover target** | `Proportional` / `Any` spreads the pool; an account/vehicle target routes it to the match. An explicit unmatched target allocates nothing. |
 | **Debt lump sums** | Calendar-dated amount, optionally targeted at a specific loan. The model applies it in the containing month; a sum before the simulation starts or after the loan is repaid is saved, warned about, and not applied. |
 
@@ -271,15 +272,24 @@ scheduled total, the applied amount, and the amount that never applies because
 its date falls outside the simulation.
 
 Recycling is the within-debt rule: while at least one loan remains, a paid-off
-payment either stays in the monthly total or leaves it, depending on that loan's
-checkbox. The master checkbox sets every loan at once and shows a dash when the
-loans differ. The payoff month's overage still cascades; an exemption starts the
-following month. An active loan always pays its minimum; these choices only
-change what happens after the loan is cleared. Rollover is the separate
-investment rule: once every debt is clear, the remaining budget (`top-up +
-recycled minimums`) goes to the rollover target. If every loan is exempt, that
-is the top-up alone. The minimums-only comparison uses the same per-loan
-setting, so `interestSaved` and `monthsSaved` compare like with like.
+payment either stays in the monthly debt pool or leaves it, depending on that
+loan's own checkbox. The choices are independent. The payoff month's overage
+still cascades; an exemption starts the following month. An active loan always
+pays its minimum; these choices only change what happens after the loan is
+cleared. Rollover is the separate investment rule: once every debt is clear, the
+remaining budget (`top-up + recycled minimums`) goes to the rollover target. If
+every loan is exempt, that is the top-up alone. The minimums-only comparison
+uses the same per-loan setting, so `interestSaved` and `monthsSaved` compare like
+with like.
+
+For example, a plan with a Visa balance, a car loan, and a mortgage under
+Avalanche clears the Visa first, then the car, then the mortgage. If the Visa
+and car keep their payments in the pool, each payoff accelerates the next loan.
+If the mortgage is unchecked, its payment is freed when the mortgage clears
+instead of being reinvested; the Visa and car still followed the strategy
+normally. The **Visa, car, and mortgage** sample is set up this way, so toggling
+its mortgage checkbox shows the difference in the rollover and retirement
+balance.
 
 The panel's loan table lists each loan's starting balance, rate, minimum
 payment, payoff date, and interest paid. The loan card's **Payoff strategy**
