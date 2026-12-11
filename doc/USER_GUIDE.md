@@ -37,8 +37,8 @@ combines an FHSA qualifying withdrawal, an RRSP Home Buyers' Plan withdrawal, a
 small FHSA rollover, and the 15-year HBP repayment schedule. The **First home
 near retirement** sample uses a larger RRSP/TFSA portfolio and an early
 retirement, so the HBP repayments overlap the drawdown. The **Workplace DC
-pension** sample shows employee and employer contributions, a locked LIF
-conversion, and a partial unlock.
+pension** sample shows percentage-based employee and employer contributions, a
+salary-based employer cap, a locked LIF conversion, and a partial unlock.
 
 Three lower-income or bridge samples fill out the gallery: **Modest-income
 renter** shows a small RRSP/TFSA meeting a frugal target, **TFSA-only saver**
