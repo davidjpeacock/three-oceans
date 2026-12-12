@@ -460,7 +460,9 @@ and the payoff charts.
   A sample is labelled **Sample plan — synthetic figures, not your plan** on
   screen and in the print masthead.
 - **Overview chart:** portfolio balance over age with retirement, debt-free, and
-  plan-end markers. The home is not counted as an asset.
+  plan-end markers. The home is not counted as an asset. Its data table labels
+  each row by period: month and year before retirement, the year in the
+  drawdown.
 - **Detail charts:** portfolio composition; income by source with the stepped
   target line and a debt-free marker, separating an unlocked LIRA share from the
   RRSP series; gross/tax/net; debt remaining vs the minimums-only baseline;
