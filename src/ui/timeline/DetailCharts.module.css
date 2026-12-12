@@ -4,6 +4,13 @@
   gap: clamp(1rem, 2vw, 1.4rem);
 }
 
+/* Opening one card's data table must not stretch the other card. */
+@media screen {
+  .grid {
+    align-items: start;
+  }
+}
+
 /* The income chart is the most detailed; keep it full width. */
 .grid > :first-child {
   grid-column: 1 / -1;

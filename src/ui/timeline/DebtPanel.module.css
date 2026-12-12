@@ -248,6 +248,13 @@
   gap: clamp(1rem, 2vw, 1.4rem);
 }
 
+/* Opening one card's data table must not stretch the other card. */
+@media screen {
+  .charts {
+    align-items: start;
+  }
+}
+
 @media (max-width: 620px) {
   .loans {
     padding: 0.9rem 0.8rem;
