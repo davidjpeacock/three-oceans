@@ -19,6 +19,7 @@ import { chartAxis, chartColors } from "./chartTheme";
 
 type OverviewPoint = {
   readonly t: number;
+  readonly key: string;
   readonly year: number;
   readonly age: number;
   readonly netWorth: number;
@@ -40,6 +41,7 @@ function buildPoints(view: ScenarioView): OverviewPoint[] {
 
     return {
       t,
+      key: row.key,
       year,
       age,
       netWorth,
@@ -51,6 +53,7 @@ function buildPoints(view: ScenarioView): OverviewPoint[] {
     const retirement = view.timeline.markers.retirement;
     points.push({
       t: retirement.year,
+      key: `retirement-${retirement.year}`,
       year: retirement.year,
       age: retirement.age,
       netWorth: view.timeline.summary.retirementBalance,
@@ -121,12 +124,17 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
       : []),
   ];
 
-  const tableRows = points.map((point) => ({
-    key: point.t,
-    year: point.year,
-    age: point.age,
-    netWorth: point.netWorth,
-  }));
+  // The retirement point anchors the line at the drawdown start. It is a
+  // marker, not a model period, so the table keeps one row per timeline row
+  // and every row has a unique month or year.
+  const tableRows = points
+    .filter((point) => point.resolution !== "retirement")
+    .map((point) => ({
+      key: point.key,
+      period: format.yearMonth(point.key),
+      age: point.age,
+      netWorth: point.netWorth,
+    }));
 
   return (
     <ChartFrame
@@ -149,8 +157,8 @@ export function OverviewChart({ view }: { readonly view: ScenarioView }) {
           : copy.captionDefault,
         columns: [
           {
-            key: "year",
-            label: messages.columns.core["timeline.year"],
+            key: "period",
+            label: messages.columns.core["timeline.period"],
           },
           {
             key: "age",
