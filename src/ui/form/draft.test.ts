@@ -17,6 +17,7 @@ import {
   newEventDraft,
   newLoanDraft,
   newPersonDraft,
+  newProvincialSupportDraft,
   parsePlanDraft,
   percentInputText,
   removeAccountFromDraft,
@@ -55,6 +56,62 @@ describe("gallery samples", () => {
       expect(evaluation.errors).toEqual([]);
       expect(evaluation.scenario).toEqual(sample.scenario);
     }
+  });
+
+  it("round-trips RDSP, CPP/QPP disability, and provincial support fields", () => {
+    const draft = setIdentity(createBlankDraft(NOW));
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_rdsp"),
+        type: "RDSP",
+        name: "RDSP",
+        startBalance: "10000",
+        contributionAmount: "100",
+        annualReturn: "5",
+        startingContributionBasis: "6000",
+        annualGrantAmount: "1200",
+        annualBondAmount: "600",
+      },
+    ];
+    const person = draft.household.persons[0]!;
+    person.cppDisabilityAmount = "1200";
+    person.cppDisabilityStartAge = "55";
+    person.cppDisabilityUnit = "Monthly";
+    draft.provincialDisabilitySupports = [
+      {
+        ...newProvincialSupportDraft("s_1"),
+        name: "ODSP",
+        benefitAmount: "1200",
+      },
+    ];
+
+    const evaluation = evaluateDraft(draft);
+    expect(evaluation.errors).toEqual([]);
+    const scenario = evaluation.scenario;
+    expect(scenario?.accounts[0]).toMatchObject({
+      type: "RDSP",
+      startingContributionBasis: 6000,
+      annualGrantAmount: 1200,
+      annualBondAmount: 600,
+    });
+    expect(scenario?.household.persons[0]?.cppDisability).toEqual({
+      benefitAmount: 1200,
+      benefitUnit: "Monthly",
+      startAge: 55,
+    });
+    expect(scenario?.provincialDisabilitySupports[0]).toMatchObject({
+      id: "s_1",
+      owner: "person_1",
+      name: "ODSP",
+      benefitAmount: 1200,
+      benefitUnit: "Monthly",
+      startAge: 65,
+      endAge: 95,
+      indexingShare: 0,
+    });
+    if (!scenario) throw new Error("draft did not produce a scenario");
+    const roundTripped = draftFromScenario(scenario);
+    expect(evaluateDraft(roundTripped).scenario).toEqual(scenario);
   });
 
   it("round-trips a plan name and tagline through the draft", () => {
@@ -1073,7 +1130,7 @@ describe("form draft evaluation", () => {
     const parsed = parsePlanDraft(legacy);
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      expect(parsed.draft.schemaVersion).toBe(7);
+      expect(parsed.draft.schemaVersion).toBe(8);
       expect(parsed.draft.transfers).toEqual([]);
       expect(parsed.draft.oneOffExpenses).toEqual([]);
       expect(parsed.draft.homePurchases).toEqual([]);
@@ -1081,6 +1138,13 @@ describe("form draft evaluation", () => {
       expect(parsed.draft.accounts[0]?.employerContributionAmount).toBe("");
       expect(parsed.draft.accounts[0]?.conversion).toBe("");
       expect(parsed.draft.accounts[0]?.contributor).toBe("");
+      expect(parsed.draft.accounts[0]?.startingContributionBasis).toBe("");
+      expect(parsed.draft.accounts[0]?.annualGrantAmount).toBe("");
+      expect(parsed.draft.accounts[0]?.annualBondAmount).toBe("");
+      expect(parsed.draft.provincialDisabilitySupports).toEqual([]);
+      expect(
+        parsed.draft.household.persons[0]?.cppDisabilityAmount,
+      ).toBe("");
     }
   });
 

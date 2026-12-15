@@ -1157,6 +1157,7 @@ export const fr: Messages = {
       TFSA: "Compte d'épargne libre d'impôt.",
       FHSA:
         "Compte d'épargne libre d'impôt pour l'achat d'une première propriété. Projection seulement; transférez ou retirez avant le décaissement.",
+      RDSP: "Régime enregistré d'épargne-invalidité. Les cotisations sont après impôt; les subventions et obligations sont saisies par l'utilisateur.",
       "Non-Registered": "Compte imposable. Projection seulement dans la v1.",
     },
     typeRequired: "Type requis",

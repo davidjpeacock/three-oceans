@@ -13,6 +13,7 @@ import {
   type ScenarioEvent,
   type ScenarioHomePurchase,
   type ScenarioTransfer,
+  type ProvincialDisabilitySupport,
 } from "../../src/schema/scenario";
 import { createEmptyScenario } from "../../src/schema/defaults";
 import { parseScenarioText } from "../../src/io/json";
@@ -49,9 +50,11 @@ export type ScenarioOptions = {
   inflationRate?: number;
   cpp?: Partial<Scenario["household"]["persons"][number]["cpp"]>;
   oas?: Partial<Scenario["household"]["persons"][number]["oas"]>;
+  cppDisability?: Scenario["household"]["persons"][number]["cppDisability"];
   accounts?: Account[];
   debts?: Partial<Debts>;
   pensions?: Pension[];
+  provincialDisabilitySupports?: Scenario["provincialDisabilitySupports"];
   events?: ScenarioEvent[];
   oneOffExpenses?: OneOffExpense[];
   homePurchases?: ScenarioHomePurchase[];
@@ -94,6 +97,7 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
             startAge: 65,
             ...options.oas,
           },
+          cppDisability: options.cppDisability ?? null,
         },
       ],
     },
@@ -114,6 +118,7 @@ export function baseScenario(options: ScenarioOptions = {}): Scenario {
       },
     },
     pensions: options.pensions ?? [],
+    provincialDisabilitySupports: options.provincialDisabilitySupports ?? [],
     events: options.events ?? [],
     oneOffExpenses: options.oneOffExpenses ?? [],
     homePurchases: options.homePurchases ?? [],
@@ -144,6 +149,11 @@ export function account(
   if (type === "DC") {
     base["employerContributionAmount"] ??= 0;
     base["conversion"] ??= "LIF";
+  }
+  if (type === "RDSP") {
+    base["startingContributionBasis"] ??= 0;
+    base["annualGrantAmount"] ??= 0;
+    base["annualBondAmount"] ??= 0;
   }
   if (!accountAllowsContributions(type)) {
     delete base["contributionAmount"];
@@ -177,6 +187,23 @@ export function pension(id: string, overrides: Partial<Pension> = {}): Pension {
     bridgeTo65: 0,
     indexingShare: 1,
     survivorPercent: 1,
+    ...overrides,
+  };
+}
+
+export function provincialSupport(
+  id: string,
+  overrides: Partial<ProvincialDisabilitySupport> = {},
+): ProvincialDisabilitySupport {
+  return {
+    id,
+    owner: "person_1",
+    name: "Provincial disability support",
+    benefitAmount: 1200,
+    benefitUnit: "Monthly",
+    startAge: 65,
+    endAge: 95,
+    indexingShare: 0,
     ...overrides,
   };
 }
@@ -243,6 +270,7 @@ export function person(
     liraUnlockPercent: 0,
     cpp: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
     oas: { baseAt65: 0, unit: "Annual" as const, startAge: 65 },
+    cppDisability: null,
     ...overrides,
   };
 }

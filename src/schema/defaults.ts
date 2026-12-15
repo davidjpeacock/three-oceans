@@ -25,6 +25,7 @@ export const DEFAULT_PERSON = {
     startAge: 65,
   },
   oas: { baseAt65: OAS_MAX_2026.annual, unit: "Annual", startAge: 65 },
+  cppDisability: null,
 } as const;
 
 export const EMPTY_DEBTS = {
@@ -50,7 +51,7 @@ export type NewScenarioIdentity = {
  */
 export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
   return {
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: identity.updatedAt,
     settings: { ...DEFAULT_SETTINGS },
     household: {
@@ -79,6 +80,7 @@ export function createEmptyScenario(identity: NewScenarioIdentity): Scenario {
       lumpSums: [],
     },
     pensions: [],
+    provincialDisabilitySupports: [],
     events: [],
     oneOffExpenses: [],
     transfers: [],

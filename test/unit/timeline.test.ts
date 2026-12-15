@@ -196,7 +196,7 @@ describe("unified timeline", () => {
       gisYear: 2026,
       gisVersion: "2026.1",
       engineVersion: ENGINE_VERSION,
-      schemaVersion: 7,
+      schemaVersion: 8,
     });
     expect(result.overviewSeries[0]?.netWorth).toBeGreaterThan(0);
     expect(

@@ -22,6 +22,7 @@ export const ACCOUNT_TYPES = [
   "DC",
   "TFSA",
   "FHSA",
+  "RDSP",
   "Non-Registered",
 ] as const;
 
@@ -127,6 +128,14 @@ function governmentBenefitSchema(minAge: number, maxAge: number) {
 const cppBenefitSchema = governmentBenefitSchema(60, 70);
 const oasBenefitSchema = governmentBenefitSchema(65, 70);
 
+const cppDisabilitySchema = z
+  .object({
+    benefitAmount: z.number().nonnegative(),
+    benefitUnit: incomeUnitSchema.default("Monthly"),
+    startAge: z.number().int().min(18).max(64),
+  })
+  .strict();
+
 const personSchema = z
   .object({
     id: idSchema,
@@ -139,6 +148,7 @@ const personSchema = z
     liraUnlockPercent: z.number().min(0).max(1),
     cpp: cppBenefitSchema,
     oas: oasBenefitSchema,
+    cppDisability: cppDisabilitySchema.nullable().default(null),
   })
   .strict();
 
@@ -294,6 +304,25 @@ const fhsaAccountSchema = z
   })
   .strict();
 
+const rdspAccountSchema = z
+  .object({
+    ...accountBaseShape,
+    ...contributionShape,
+    ...retirementAllocationShape,
+    type: z.literal("RDSP"),
+    /** Part of the starting balance that is the owner's after-tax contributions. */
+    startingContributionBasis: z.number().nonnegative(),
+    /** User-asserted annual grant and bond deposits. */
+    annualGrantAmount: z.number().nonnegative().default(0),
+    annualBondAmount: z.number().nonnegative().default(0),
+  })
+  .strict()
+  .refine((value) => value.startingContributionBasis <= value.startBalance, {
+    path: ["startingContributionBasis"],
+    message:
+      "Contributions in the starting balance cannot exceed the starting balance.",
+  });
+
 const nonRegisteredAccountSchema = z
   .object({
     ...accountBaseShape,
@@ -310,6 +339,7 @@ export const accountSchema = z.discriminatedUnion("type", [
   dcAccountSchema,
   tfsaAccountSchema,
   fhsaAccountSchema,
+  rdspAccountSchema,
   nonRegisteredAccountSchema,
 ]);
 
@@ -397,6 +427,27 @@ const pensionSchema = z
 
 export type Pension = z.infer<typeof pensionSchema>;
 
+const provincialDisabilitySupportSchema = z
+  .object({
+    id: idSchema,
+    owner: idSchema,
+    name: z.string().min(1),
+    benefitAmount: z.number().nonnegative(),
+    benefitUnit: incomeUnitSchema.default("Annual"),
+    startAge: z.number().int().min(18).max(109),
+    endAge: z.number().int().min(19).max(110),
+    indexingShare: z.number().min(0).max(1).default(0),
+  })
+  .strict()
+  .refine((value) => value.endAge > value.startAge, {
+    path: ["endAge"],
+    message: "End age must be later than start age.",
+  });
+
+export type ProvincialDisabilitySupport = z.infer<
+  typeof provincialDisabilitySupportSchema
+>;
+
 const eventSchema = z
   .object({
     id: idSchema,
@@ -478,7 +529,7 @@ export type ScenarioHomePurchase = z.infer<typeof homePurchaseSchema>;
 
 export const scenarioSchema = z
   .object({
-    schemaVersion: z.literal(7),
+    schemaVersion: z.literal(8),
     updatedAt: updatedAtSchema,
     name: z.string().trim().max(80).optional(),
     tagline: z.string().trim().max(TAGLINE_MAX_LENGTH).optional(),
@@ -488,6 +539,9 @@ export const scenarioSchema = z
     accounts: z.array(accountSchema),
     debts: debtsSchema,
     pensions: z.array(pensionSchema),
+    provincialDisabilitySupports: z
+      .array(provincialDisabilitySupportSchema)
+      .default([]),
     events: z.array(eventSchema),
     oneOffExpenses: z.array(oneOffExpenseSchema),
     transfers: z.array(transferSchema),
@@ -539,7 +593,8 @@ export type ValidationProblemCode =
   | "eventOutsideProjection"
   | "lumpSumOutsideSimulation"
   | "expenseOutsideDrawdown"
-  | "dcPercentWithoutEarnings";
+  | "dcPercentWithoutEarnings"
+  | "cppDisabilityOverlap";
 
 export type ValidationProblem = {
   path: string;
@@ -600,6 +655,10 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
     ...duplicateIds(scenario.accounts, "accounts"),
     ...duplicateIds(scenario.debts.loans, "debts.loans"),
     ...duplicateIds(scenario.pensions, "pensions"),
+    ...duplicateIds(
+      scenario.provincialDisabilitySupports,
+      "provincialDisabilitySupports",
+    ),
     ...duplicateIds(scenario.events, "events"),
     ...duplicateIds(scenario.oneOffExpenses, "oneOffExpenses"),
     ...duplicateIds(scenario.debts.lumpSums, "debts.lumpSums"),
@@ -637,6 +696,17 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
         message: `Unknown person id "${pension.owner}".`,
         code: "unknownOwner",
         params: { id: pension.owner },
+      });
+    }
+  });
+
+  scenario.provincialDisabilitySupports.forEach((support, index) => {
+    if (!personIds.has(support.owner)) {
+      warnings.push({
+        path: `provincialDisabilitySupports.${index}.owner`,
+        message: `Unknown person id "${support.owner}".`,
+        code: "unknownOwner",
+        params: { id: support.owner },
       });
     }
   });
@@ -882,6 +952,15 @@ function collectWarnings(scenario: Scenario): ValidationProblem[] {
         path: `household.persons.${personIndex}.planEndAge`,
         message: "Plan end age must be later than the plan start age.",
         code: "planEnd",
+      });
+    }
+
+    if (person.cppDisability && person.cpp.startAge < 65) {
+      warnings.push({
+        path: `household.persons.${personIndex}.cpp.startAge`,
+        message:
+          "CPP/QPP retirement starts at 65 when CPP/QPP disability is present.",
+        code: "cppDisabilityOverlap",
       });
     }
 

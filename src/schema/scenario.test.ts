@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { entersDrawdown } from "../model/inclusion";
 import { createEmptyScenario } from "./defaults";
 import { migrate, ScenarioMigrationError } from "./migrate";
+import { provincialSupport } from "../../test/fixtures/scenarios";
 import {
   accountAllowsContributions,
   accountSchema,
@@ -55,7 +56,7 @@ function account(overrides: Record<string, unknown>): Account {
 describe("scenario schema", () => {
   it("parses a canonical empty scenario", () => {
     const scenario = scenarioSchema.parse(baseScenario());
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.debts.rollover).toEqual({
       enabled: false,
@@ -560,6 +561,124 @@ describe("scenario schema", () => {
       ]),
     );
   });
+
+  it("parses an RDSP account with a contribution basis and grant/bond defaults", () => {
+    expect(accountAllowsContributions("RDSP")).toBe(true);
+    const parsed = account({
+      type: "RDSP",
+      startingContributionBasis: 60_000,
+    });
+    expect(parsed).toMatchObject({
+      type: "RDSP",
+      startingContributionBasis: 60_000,
+      annualGrantAmount: 0,
+      annualBondAmount: 0,
+    });
+    expect(
+      account({
+        type: "RDSP",
+        startingContributionBasis: 10_000,
+        annualGrantAmount: 1_500,
+        annualBondAmount: 1_000,
+      }),
+    ).toMatchObject({
+      annualGrantAmount: 1_500,
+      annualBondAmount: 1_000,
+    });
+  });
+
+  it("rejects an RDSP contribution basis above the starting balance", () => {
+    expect(() =>
+      account({ type: "RDSP", startingContributionBasis: 250_001 }),
+    ).toThrow();
+    expect(() =>
+      account({
+        type: "RDSP",
+        startingContributionBasis: 0,
+        annualGrantAmount: -1,
+      }),
+    ).toThrow();
+  });
+
+  it("defaults CPP/QPP disability to absent and validates its age range", () => {
+    expect(person(baseScenario()).cppDisability).toBeNull();
+    const scenario = baseScenario();
+    person(scenario).cppDisability = {
+      benefitAmount: 1_200,
+      benefitUnit: "Monthly",
+      startAge: 55,
+    };
+    expect(scenarioSchema.parse(scenario).household.persons[0]?.cppDisability)
+      .toEqual({
+        benefitAmount: 1_200,
+        benefitUnit: "Monthly",
+        startAge: 55,
+      });
+    person(scenario).cppDisability = {
+      benefitAmount: 1_200,
+      benefitUnit: "Monthly",
+      startAge: 65,
+    };
+    expect(scenarioSchema.safeParse(scenario).success).toBe(false);
+  });
+
+  it("warns when CPP/QPP retirement starts before 65 with CPP/QPP disability", () => {
+    const scenario = baseScenario();
+    person(scenario).cppDisability = {
+      benefitAmount: 1_200,
+      benefitUnit: "Monthly",
+      startAge: 55,
+    };
+    person(scenario).cpp.startAge = 60;
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "cppDisabilityOverlap",
+    );
+    person(scenario).cpp.startAge = 65;
+    expect(
+      validateScenario(scenario).warnings.map((warning) => warning.code),
+    ).not.toContain("cppDisabilityOverlap");
+  });
+
+  it("defaults provincial disability supports to empty and validates entries", () => {
+    expect(baseScenario().provincialDisabilitySupports).toEqual([]);
+    const scenario = baseScenario();
+    scenario.provincialDisabilitySupports = [
+      provincialSupport("s_1", {
+        benefitAmount: 1_500,
+        benefitUnit: "Monthly",
+        startAge: 60,
+        endAge: 90,
+      }),
+    ];
+    const parsed = scenarioSchema.parse(scenario);
+    expect(parsed.provincialDisabilitySupports[0]).toMatchObject({
+      id: "s_1",
+      benefitAmount: 1_500,
+      benefitUnit: "Monthly",
+      startAge: 60,
+      endAge: 90,
+      indexingShare: 0,
+    });
+    scenario.provincialDisabilitySupports = [
+      provincialSupport("s_1", { startAge: 70, endAge: 65 }),
+    ];
+    expect(scenarioSchema.safeParse(scenario).success).toBe(false);
+  });
+
+  it("warns about unknown owners and duplicate provincial support ids", () => {
+    const scenario = baseScenario();
+    scenario.provincialDisabilitySupports = [
+      provincialSupport("s_1", { owner: "missing" }),
+      provincialSupport("s_1"),
+    ];
+    const result = validateScenario(scenario);
+    expect(result.ok).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toEqual(
+      expect.arrayContaining(["unknownOwner", "duplicateId"]),
+    );
+  });
 });
 
 describe("drawdown inclusion", () => {
@@ -859,7 +978,14 @@ function legacyV6(): Record<string, unknown> {
 describe("migration chain", () => {
   it("accepts the current version", () => {
     const scenario = migrate(baseScenario());
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
+  });
+
+  it("migrates version 7 with empty disability income fields", () => {
+    const scenario = migrate({ ...baseScenario(), schemaVersion: 7 });
+    expect(scenario.schemaVersion).toBe(8);
+    expect(scenario.provincialDisabilitySupports).toEqual([]);
+    expect(scenario.household.persons[0]?.cppDisability).toBeNull();
   });
 
   it("accepts an unreleased version 7 RRSP without a contributor", () => {
@@ -1326,7 +1452,7 @@ describe("migration chain", () => {
 
   it("rejects a version from the future", () => {
     expect(() =>
-      migrate({ ...baseScenario(), schemaVersion: 8 }),
+      migrate({ ...baseScenario(), schemaVersion: 9 }),
     ).toThrow(ScenarioMigrationError);
   });
 
@@ -1394,7 +1520,7 @@ describe("migration chain", () => {
     ];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.household.province).toBe("ON");
     expect(scenario.household.pensionSplit).toBeNull();
     expect(scenario.household.survivor).toBeNull();
@@ -1428,7 +1554,7 @@ describe("migration chain", () => {
     delete legacy["homePurchases"];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.transfers).toEqual([]);
     expect(scenario.homePurchases).toEqual([]);
   });
@@ -1438,7 +1564,7 @@ describe("migration chain", () => {
     legacy["schemaVersion"] = 3;
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.accounts).toEqual([]);
     expect(scenario.oneOffExpenses).toEqual([]);
   });
@@ -1475,7 +1601,7 @@ describe("migration chain", () => {
     ];
 
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.events[0]?.date).toBe("2027-03-01");
     expect(scenario.debts.lumpSums[0]?.date).toBe("2027-04-01");
     expect(scenario.transfers[0]?.date).toBe("2027-05-01");
@@ -1489,7 +1615,7 @@ describe("migration chain", () => {
       schemaVersion: 5,
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.name).toBeUndefined();
     expect(scenario.tagline).toBeUndefined();
   });
@@ -1501,7 +1627,7 @@ describe("migration chain", () => {
       settings: { currency: "CAD", locale: "fr-CA" },
     };
     const scenario = migrate(legacy);
-    expect(scenario.schemaVersion).toBe(7);
+    expect(scenario.schemaVersion).toBe(8);
     expect(scenario.settings).toEqual({ currency: "CAD" });
   });
 

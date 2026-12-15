@@ -22,7 +22,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-benefit pension, registered savings, a locked-in plan, and two debts that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -150,7 +150,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A modest portfolio, regular contributions, and a car loan to clear before retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -245,7 +245,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A small RRSP and TFSA, CPP and OAS, and no home or debt; a frugal target the plan can meet.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -319,7 +319,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Retires at 60 with a TFSA-only portfolio and bridges five years to CPP and OAS.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -382,7 +382,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A taxable index fund and a TFSA not earmarked for retirement; accumulation only, so the projection length sets the timeline.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -456,7 +456,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Retires at 58 and uses RRSP and TFSA withdrawals to bridge seven years to CPP and OAS.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -530,7 +530,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "No investments or pension — a high-rate credit card and a low-balance car loan that clear in different orders.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -599,7 +599,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Starts in their early fifties with a small RRSP, a high monthly contribution, and no debt; the plan falls just short at the end.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -674,7 +674,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A locked-in pension from a former employer, a new RRSP, and a small TFSA; the target is not met and the report shows the gap.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -757,7 +757,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A mortgage still being paid after retirement, so the target is higher until it clears.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -848,7 +848,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A small remaining mortgage, a car loan, and a card. Snowball clears the mortgage first; toggle its payment to see the other debts speed up or slow down.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -953,7 +953,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A RRIF, CPP, and OAS already in force, with drawdown starting from today's balances.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1025,7 +1025,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "An FHSA and an RRSP Home Buyers' Plan withdrawal fund a first home, with a small FHSA rollover and a 15-year HBP repayment schedule.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1135,7 +1135,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A late first home funded by an FHSA and a $60,000 HBP withdrawal; the repayments overlap an early retirement and the plan falls short.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1245,7 +1245,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A defined-contribution pension with percentage contributions, a salary-based employer cap, a small TFSA, and a locked LIF conversion at retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1328,7 +1328,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A small RRSP and TFSA, QPP and OAS, and no home or debt; Quebec tax and a frugal target the plan can meet.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1402,7 +1402,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "Two people, a spousal RRSP contributor, CPP and OAS, a DB pension, an explicit 50% pension split, and a survivor transition; household results.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1531,7 +1531,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "One person retires first while the other keeps working and contributing; household results start at the first retirement.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {
@@ -1619,7 +1619,7 @@ export const SAMPLE_SCENARIOS: readonly SampleScenario[] = [
     description:
       "A couple retires seven years apart; each RRSP moves part of its balance to a lower-return mix at its own drawdown start.",
     scenario: scenarioSchema.parse({
-      schemaVersion: 7,
+      schemaVersion: 8,
       updatedAt: UPDATED_AT,
       settings: { currency: "CAD" },
       household: {

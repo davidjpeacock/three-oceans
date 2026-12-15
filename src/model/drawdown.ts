@@ -447,7 +447,13 @@ function buildDrawdownAccounts(
     }
 
     const type = account.type;
-    if (type === "Non-Registered" || type === "FHSA") return;
+    if (
+      type === "Non-Registered" ||
+      type === "FHSA" ||
+      type === "RDSP"
+    ) {
+      return;
+    }
     const conversionTurnAge =
       type === "RRSP"
         ? rrspConversionAge

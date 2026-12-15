@@ -32,6 +32,9 @@ export function entersDrawdown(account: DrawdownMembership): boolean {
       return ALWAYS_IN_DRAWDOWN.has(account.type);
     case "TFSA":
       return account.retirement === true;
+    case "RDSP":
+      // RDSP drawdown is added with its LDAP rules in a follow-up commit.
+      return false;
     case "FHSA":
     case "Non-Registered":
       return false;
