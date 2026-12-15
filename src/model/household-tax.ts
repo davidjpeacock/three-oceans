@@ -22,6 +22,11 @@ export type HouseholdTaxPerson = {
   readonly gisNetWorldIncome?: number;
   /** Non-taxable cash counted in after-tax income, such as provincial support. */
   readonly nonTaxableIncome?: number;
+  /**
+   * Non-taxable withdrawal cash already received (for example, the RDSP basis
+   * portion). Counted in after-tax income but in no benefit income test.
+   */
+  readonly taxFreeIncome?: number;
   readonly oasReceived: number;
   readonly eligiblePensionIncome: number;
 };
@@ -246,6 +251,7 @@ export function computeHouseholdTax(
         (person.gisNetWorldIncome ?? person.netWorldIncome) + splitAdjustment,
       ),
       nonTaxableIncome: person.nonTaxableIncome ?? 0,
+      taxFreeIncome: person.taxFreeIncome ?? 0,
     };
   });
 
@@ -278,7 +284,11 @@ export function computeHouseholdTax(
       id: entry.person.id,
       tax,
       netIncome:
-        entry.adjustedIncome - tax + gis + entry.nonTaxableIncome,
+        entry.adjustedIncome -
+        tax +
+        gis +
+        entry.nonTaxableIncome +
+        entry.taxFreeIncome,
       gis,
       splitReceived: entry.splitReceived,
       splitTransferred: entry.splitTransferred,

@@ -13,10 +13,12 @@ import {
 import { parseLocalDate, todayYearMonth } from "./parse";
 import {
   annualCpp,
+  annualCppDisability,
   annualDesiredIncome,
   annualOas,
   annualPensionBenefit,
   annualPensionBridge,
+  annualProvincialSupport,
 } from "./income";
 import { entersDrawdown } from "./inclusion";
 import {
@@ -31,6 +33,7 @@ import {
 } from "./tax";
 import {
   projectionBalanceAt,
+  projectionBasisAt,
   type ProjectionResult,
 } from "./projection";
 import {
@@ -52,7 +55,13 @@ import {
   spousalContributor,
 } from "./spousal";
 
-export type DrawdownAccountType = "RRSP" | "RRIF" | "LIRA" | "LIF" | "TFSA";
+export type DrawdownAccountType =
+  | "RRSP"
+  | "RRIF"
+  | "LIRA"
+  | "LIF"
+  | "RDSP"
+  | "TFSA";
 export type DrawdownQualifier = "locked" | "unlocked" | null;
 
 export type DrawdownAccount = {
@@ -81,6 +90,8 @@ export type DrawdownAccount = {
    */
   readonly annualReturn: number;
   readonly initialBalance: number;
+  /** RDSP after-tax contribution basis at drawdown entry; 0 for other types. */
+  readonly initialContributionBasis: number;
   /** First calendar year the account is available to the household. */
   readonly entryYear: number;
   readonly conversionTurnAge: number | null;
@@ -144,15 +155,19 @@ export type DrawdownResult = {
   >;
 };
 
-type DrawGroup = "LIF" | "RRIF" | "RRSP";
+type DrawGroup = "LIF" | "RRIF" | "RRSP" | "RDSP";
 
 type AccountState = {
   readonly account: DrawdownAccount;
   readonly startingBalance: number;
+  readonly startingBasis: number;
+  /** Share of a gross withdrawal that is taxable income. */
+  readonly taxableShare: number;
   readonly available: boolean;
   readonly isLif: boolean;
   readonly isRrifAccount: boolean;
   readonly isRrspAccount: boolean;
+  readonly isRdspAccount: boolean;
   readonly isRrifIncome: boolean;
   readonly drawGroup: DrawGroup | null;
   readonly minimumRate: number;
@@ -167,7 +182,53 @@ type AccountState = {
   endingBalance: number;
 };
 
-const DRAW_GROUPS: readonly DrawGroup[] = ["LIF", "RRIF", "RRSP"];
+const DRAW_GROUPS: readonly DrawGroup[] = ["LIF", "RRIF", "RRSP", "RDSP"];
+
+/** ITA s.146.4 LDAP formula factor: A / (max(80, age) + 3 - age). */
+export function rdspLdapRate(age: number): number {
+  return 1 / (Math.max(80, age) + 3 - age);
+}
+
+export function rdspTaxableShare(
+  balance: number,
+  basis: number,
+): number {
+  if (!(balance > 0)) return 0;
+  return Math.min(1, Math.max(0, 1 - basis / balance));
+}
+
+function effectiveCppStartAge(person: Person): number {
+  return person.cppDisability
+    ? Math.max(65, person.cpp.startAge)
+    : person.cpp.startAge;
+}
+
+function cppDisabilityBenefitFor(
+  person: Person,
+  age: number,
+  inflationFactor: number,
+): number {
+  const disability = person.cppDisability;
+  if (!disability || age < disability.startAge || age >= 65) return 0;
+  return annualCppDisability(person) * inflationFactor;
+}
+
+function provincialSupportForPerson(
+  scenario: Scenario,
+  personId: string,
+  age: number,
+  yearsFromBase: number,
+): number {
+  return scenario.provincialDisabilitySupports.reduce((sum, support) => {
+    if (support.owner !== personId) return sum;
+    if (age < support.startAge || age >= support.endAge) return sum;
+    const factor = Math.pow(
+      1 + scenario.assumptions.inflationRate * support.indexingShare,
+      yearsFromBase,
+    );
+    return sum + annualProvincialSupport(support) * factor;
+  }, 0);
+}
 
 type SplitQualifiers = {
   readonly locked: DrawdownQualifier;
@@ -222,6 +283,7 @@ function splitLockedBalance(
       vehicle: account.vehicle,
       annualReturn: drawdownAnnualReturn(account),
       initialBalance: startingBalance * lockedShare,
+      initialContributionBasis: 0,
       entryYear,
       conversionTurnAge: lockedConversionTurnAge,
       availableFromTurnAge,
@@ -239,6 +301,7 @@ function splitLockedBalance(
     vehicle: account.vehicle,
     annualReturn: drawdownAnnualReturn(account),
     initialBalance: startingBalance * unlockShare,
+    initialContributionBasis: 0,
     entryYear,
     conversionTurnAge: unlockedConversionTurnAge,
     availableFromTurnAge,
@@ -249,6 +312,7 @@ function splitLockedBalance(
 function accountState(
   account: DrawdownAccount,
   startingBalance: number,
+  startingBasis: number,
   age: number,
   yearIndex: number,
   turnedAge: number,
@@ -261,6 +325,12 @@ function accountState(
   const isLif = account.type === "LIF" || (isLira && available);
   const isRrifAccount = account.type === "RRIF";
   const isRrspAccount = account.type === "RRSP";
+  const isRdspAccount = account.type === "RDSP";
+  const taxableShare = isRdspAccount
+    ? rdspTaxableShare(startingBalance, startingBasis)
+    : account.type === "TFSA"
+      ? 0
+      : 1;
   const isRrifIncome =
     isRrifAccount ||
     (isRrspAccount &&
@@ -274,12 +344,32 @@ function accountState(
         account.conversionTurnAge !== null &&
         turnedAge > account.conversionTurnAge));
 
-  const minimumRate = rrifMinimumApplies ? getCraMinimumRate(age) : 0;
-  const minimumDraw = available
+  let minimumRate = rrifMinimumApplies ? getCraMinimumRate(age) : 0;
+  let minimumDraw = available
     ? Math.min(startingBalance, startingBalance * minimumRate)
     : 0;
   let maximumRate = available ? 1 : 0;
   let maximumDraw = available ? startingBalance : 0;
+
+  if (isRdspAccount) {
+    if (available) {
+      minimumRate = rdspLdapRate(age);
+      minimumDraw = Math.min(
+        startingBalance,
+        startingBalance * minimumRate,
+      );
+      maximumRate = Math.max(minimumRate, 0.1);
+      maximumDraw = Math.min(
+        startingBalance,
+        startingBalance * maximumRate,
+      );
+    } else {
+      minimumRate = 0;
+      minimumDraw = 0;
+      maximumRate = 0;
+      maximumDraw = 0;
+    }
+  }
 
   if (isLif) {
     maximumRate = getLifMaxRateByJurisdiction(age, lifJurisdiction);
@@ -304,7 +394,9 @@ function accountState(
       ? "RRIF"
       : isRrspAccount
         ? "RRSP"
-        : null;
+        : isRdspAccount
+          ? "RDSP"
+          : null;
   const availableRoom = available
     ? Math.max(0, maximumDraw - minimumDraw)
     : 0;
@@ -312,10 +404,13 @@ function accountState(
   return {
     account,
     startingBalance,
+    startingBasis,
+    taxableShare,
     available,
     isLif,
     isRrifAccount,
     isRrspAccount,
+    isRdspAccount,
     isRrifIncome,
     drawGroup,
     minimumRate,
@@ -420,6 +515,7 @@ function buildDrawdownAccounts(
           vehicle: account.vehicle,
           annualReturn: drawdownAnnualReturn(account),
           initialBalance: startingBalance,
+          initialContributionBasis: 0,
           entryYear,
           conversionTurnAge: ownerFirstTurnedAge,
           availableFromTurnAge: ownerFirstTurnedAge,
@@ -439,6 +535,7 @@ function buildDrawdownAccounts(
         vehicle: account.vehicle,
         annualReturn: drawdownAnnualReturn(account),
         initialBalance: startingBalance,
+        initialContributionBasis: 0,
         entryYear,
         conversionTurnAge: rrspConversionAge,
         availableFromTurnAge: ownerFirstTurnedAge,
@@ -446,12 +543,36 @@ function buildDrawdownAccounts(
       return;
     }
 
+    if (account.type === "RDSP") {
+      const projectedBasis =
+        projectionBasisAt(projection, account.id, `${entryYear}-01`) ??
+        projection.openingBasisBalances[account.id] ??
+        account.startingContributionBasis;
+      accounts.push({
+        key: account.id,
+        ownerId: owner.id,
+        contributorId: null,
+        sourceAccountId: account.id,
+        sourceType: account.type,
+        qualifier: null,
+        name: account.name,
+        type: "RDSP",
+        vehicle: account.vehicle,
+        annualReturn: drawdownAnnualReturn(account),
+        initialBalance: startingBalance,
+        initialContributionBasis: Math.min(
+          Math.max(0, projectedBasis),
+          Math.max(0, startingBalance),
+        ),
+        entryYear,
+        conversionTurnAge: null,
+        availableFromTurnAge: 60,
+      });
+      return;
+    }
+
     const type = account.type;
-    if (
-      type === "Non-Registered" ||
-      type === "FHSA" ||
-      type === "RDSP"
-    ) {
+    if (type === "Non-Registered" || type === "FHSA") {
       return;
     }
     const conversionTurnAge =
@@ -477,6 +598,7 @@ function buildDrawdownAccounts(
       vehicle: account.vehicle,
       annualReturn: drawdownAnnualReturn(account),
       initialBalance: startingBalance,
+      initialContributionBasis: 0,
       entryYear,
       conversionTurnAge,
       availableFromTurnAge,
@@ -583,6 +705,10 @@ function buildHouseholdDrawdown(
       ? annualDebtPayments(scenario, today, lastDrawdownYear)
       : new Map<number, number>());
   const runningBalances = accounts.map((account) => account.initialBalance);
+  const runningBasis = accounts.map(
+    (account) => account.initialContributionBasis,
+  );
+  const endedRdspIndexes = new Set<number>();
   const previousLifStartingBalances = accounts.map(() => 0);
   const previousLifTotalDraws = accounts.map(() => 0);
   const contributionHistories = accounts.map((account) => {
@@ -606,7 +732,13 @@ function buildHouseholdDrawdown(
     readonly turnedAge: number;
     readonly cpp: number;
     readonly oas: number;
+    readonly cppDisability: number;
+    readonly provincialSupport: number;
     taxableIncome: number;
+    oasNetWorldIncome: number;
+    gisNetWorldIncome: number;
+    nonTaxableIncome: number;
+    rdspTaxFreeCash: number;
     eligiblePensionIncome: number;
     dbIncome: number;
     taxableWithdrawals: number;
@@ -621,7 +753,13 @@ function buildHouseholdDrawdown(
     if (isSurvivorYear && !survivorRolloverDone && survivorInfo) {
       accounts.forEach((account, index) => {
         if (account.ownerId === survivorInfo.deceasedId) {
-          accountOwnerIds[index] = survivorInfo.survivorId;
+          if (account.type === "RDSP") {
+            endedRdspIndexes.add(index);
+            runningBalances[index] = 0;
+            runningBasis[index] = 0;
+          } else {
+            accountOwnerIds[index] = survivorInfo.survivorId;
+          }
         }
       });
       survivorRolloverDone = true;
@@ -666,13 +804,14 @@ function buildHouseholdDrawdown(
         const turnedAge = turnedAgeForYear(birthDate, age);
         const isDeceased =
           isSurvivorYear && survivorInfo?.deceasedId === person.id;
+        const cppStartAge = effectiveCppStartAge(person);
         const cppAdjustment =
-          person.cpp.startAge < 65
-            ? 1 - (65 - person.cpp.startAge) * 0.072
-            : 1 + (person.cpp.startAge - 65) * 0.084;
+          cppStartAge < 65
+            ? 1 - (65 - cppStartAge) * 0.072
+            : 1 + (cppStartAge - 65) * 0.084;
         const oasAdjustment = 1 + (person.oas.startAge - 65) * 0.072;
         const ownCpp =
-          age >= person.cpp.startAge
+          age >= cppStartAge
             ? annualCpp(person) * cppAdjustment * inflationFactor
             : 0;
         const oasBase =
@@ -685,20 +824,37 @@ function buildHouseholdDrawdown(
           survivorInfo?.survivorId === person.id &&
           survivorConfig &&
           deceasedPerson &&
-          age >= person.cpp.startAge
+          age >= cppStartAge
             ? annualCpp(deceasedPerson) *
               survivorConfig.cppSurvivorPercent *
               inflationFactor
             : 0;
         const cpp = isDeceased ? 0 : ownCpp + survivorCpp;
         const oas = isDeceased ? 0 : ownOas;
+        const cppDisability = isDeceased
+          ? 0
+          : cppDisabilityBenefitFor(person, age, inflationFactor);
+        const provincialSupport = isDeceased
+          ? 0
+          : provincialSupportForPerson(
+              scenario,
+              person.id,
+              age,
+              yearsFromBase,
+            );
         return {
           person,
           age,
           turnedAge,
           cpp,
           oas,
-          taxableIncome: cpp + oas,
+          cppDisability,
+          provincialSupport,
+          taxableIncome: cpp + oas + cppDisability,
+          oasNetWorldIncome: cpp + oas + cppDisability + provincialSupport,
+          gisNetWorldIncome: cpp + oas + cppDisability,
+          nonTaxableIncome: provincialSupport,
+          rdspTaxFreeCash: 0,
           eligiblePensionIncome: 0,
           dbIncome: 0,
           taxableWithdrawals: 0,
@@ -746,6 +902,8 @@ function buildHouseholdDrawdown(
           effectiveInflationFactor;
         dbLifetimeTotal += survivorLifetime;
         survivorState.taxableIncome += survivorLifetime;
+        survivorState.oasNetWorldIncome += survivorLifetime;
+        survivorState.gisNetWorldIncome += survivorLifetime;
         survivorState.eligiblePensionIncome += survivorLifetime;
         survivorState.dbIncome += survivorLifetime;
         return;
@@ -757,6 +915,8 @@ function buildHouseholdDrawdown(
       dbLifetimeTotal += lifetime;
       dbBridgeTotal += bridge;
       owner.taxableIncome += lifetime + bridge;
+      owner.oasNetWorldIncome += lifetime + bridge;
+      owner.gisNetWorldIncome += lifetime + bridge;
       owner.eligiblePensionIncome += lifetime + bridge;
       owner.dbIncome += lifetime + bridge;
     });
@@ -770,6 +930,8 @@ function buildHouseholdDrawdown(
         : personStates[0];
     if (homeState && homeTaxableIncome > 0) {
       homeState.taxableIncome += homeTaxableIncome;
+      homeState.oasNetWorldIncome += homeTaxableIncome;
+      homeState.gisNetWorldIncome += homeTaxableIncome;
     }
 
     const ownerStateFor = (index: number): PersonState =>
@@ -797,6 +959,7 @@ function buildHouseholdDrawdown(
       index: number,
       amount: number,
       eligibleSource: boolean,
+      taxableShare = 1,
     ): number => {
       if (amount <= 0) return 0;
       const owner = ownerStateFor(index);
@@ -809,16 +972,25 @@ function buildHouseholdDrawdown(
           )
         : 0;
       const own = amount - attributed;
-      owner.taxableIncome += own;
+      const account = accounts[index]!;
+      owner.taxableIncome += own * taxableShare;
+      if (account.type !== "RDSP") {
+        owner.oasNetWorldIncome += own;
+        owner.gisNetWorldIncome += own;
+      }
+      if (account.type === "RDSP") {
+        owner.rdspTaxFreeCash += own * (1 - taxableShare);
+      }
       if (eligibleSource && owner.turnedAge >= 65) {
         owner.eligiblePensionIncome += own;
       }
       if (contributor && attributed > 0) {
         contributor.taxableIncome += attributed;
+        contributor.oasNetWorldIncome += attributed;
+        contributor.gisNetWorldIncome += attributed;
         if (eligibleSource && contributor.turnedAge >= 65) {
           contributor.eligiblePensionIncome += attributed;
         }
-        const account = accounts[index]!;
         const yearRecord = attributionByYear.get(calendarYear) ?? {};
         yearRecord[account.sourceAccountId] =
           (yearRecord[account.sourceAccountId] ?? 0) + attributed;
@@ -834,14 +1006,14 @@ function buildHouseholdDrawdown(
       const owner = ownerStateFor(index);
       const ownerRoom =
         owner.oas > 0
-          ? Math.max(0, threshold - owner.taxableIncome)
+          ? Math.max(0, threshold - owner.oasNetWorldIncome)
           : Infinity;
       const contributor = livingContributorFor(index);
       if (!contributor) return ownerRoom;
       const room = remainingAttributionFor(index);
       const contributorRoom =
         contributor.oas > 0
-          ? Math.max(0, threshold - contributor.taxableIncome)
+          ? Math.max(0, threshold - contributor.oasNetWorldIncome)
           : Infinity;
       if (contributorRoom < room) return contributorRoom;
       return Number.isFinite(ownerRoom) ? room + ownerRoom : Infinity;
@@ -854,7 +1026,12 @@ function buildHouseholdDrawdown(
       const pending = account.entryYear > calendarYear;
       const state = accountState(
         account,
-        pending ? 0 : (runningBalances[index] ?? 0),
+        pending || endedRdspIndexes.has(index)
+          ? 0
+          : (runningBalances[index] ?? 0),
+        pending || endedRdspIndexes.has(index)
+          ? 0
+          : (runningBasis[index] ?? 0),
         annuitant.age,
         yearIndex,
         annuitant.turnedAge,
@@ -867,13 +1044,18 @@ function buildHouseholdDrawdown(
           index,
           state.minimumDraw,
           state.isRrifIncome || state.isLif,
+          state.taxableShare,
         );
       }
       return state;
     });
 
-    const totalGovernmentBenefits = personStates.reduce(
-      (sum, state) => sum + state.cpp + state.oas,
+    const totalTaxableGovernmentBenefits = personStates.reduce(
+      (sum, state) => sum + state.cpp + state.oas + state.cppDisability,
+      0,
+    );
+    const totalProvincialSupport = personStates.reduce(
+      (sum, state) => sum + state.provincialSupport,
       0,
     );
     const taxPersons = () =>
@@ -883,6 +1065,10 @@ function buildHouseholdDrawdown(
           id: state.person.id,
           age: state.age,
           netWorldIncome: state.taxableIncome,
+          oasNetWorldIncome: state.oasNetWorldIncome,
+          gisNetWorldIncome: state.gisNetWorldIncome,
+          nonTaxableIncome: state.nonTaxableIncome,
+          taxFreeIncome: state.rdspTaxFreeCash,
           oasReceived: state.oas,
           eligiblePensionIncome: state.eligiblePensionIncome,
         }));
@@ -897,10 +1083,9 @@ function buildHouseholdDrawdown(
             state.availableRoom - state.extraDraw,
           );
           if (availableRoom <= 0) return;
-          const clawbackRoom = clawbackRoomFor(
-            index,
-            indexedClawbackThreshold,
-          );
+          const clawbackRoom = state.isRdspAccount
+            ? availableRoom
+            : clawbackRoomFor(index, indexedClawbackThreshold);
           if (clawbackRoom <= 0) return;
           const eligibleSource = state.isRrifIncome || state.isLif;
           const eligibleWithdrawal =
@@ -916,6 +1101,15 @@ function buildHouseholdDrawdown(
             provinceCode: householdProvince(scenario),
             ...yearSplitOption,
             eligibleWithdrawal,
+            ...(state.isRdspAccount
+              ? {
+                  withdrawalShares: {
+                    taxableShare: state.taxableShare,
+                    oasShare: 0,
+                    gisShare: 0,
+                  },
+                }
+              : {}),
             ...(contributor
               ? {
                   attribution: {
@@ -939,6 +1133,7 @@ function buildHouseholdDrawdown(
             index,
             withdrawalAmount,
             eligibleSource,
+            state.taxableShare,
           );
         });
       });
@@ -993,6 +1188,15 @@ function buildHouseholdDrawdown(
             provinceCode: householdProvince(scenario),
             ...yearSplitOption,
             eligibleWithdrawal,
+            ...(state.isRdspAccount
+              ? {
+                  withdrawalShares: {
+                    taxableShare: state.taxableShare,
+                    oasShare: 0,
+                    gisShare: 0,
+                  },
+                }
+              : {}),
             ...(contributor
               ? {
                   attribution: {
@@ -1012,6 +1216,7 @@ function buildHouseholdDrawdown(
             index,
             withdrawalAmount,
             eligibleSource,
+            state.taxableShare,
           );
         });
       });
@@ -1020,10 +1225,12 @@ function buildHouseholdDrawdown(
     let lifDrawTotal = 0;
     let rrifDrawTotal = 0;
     let rrspDrawTotal = 0;
+    let rdspDrawTotal = 0;
     let unlockedLiraDrawTotal = 0;
     let lifEndingBalanceTotal = 0;
     let rrifEndingBalanceTotal = 0;
     let rrspEndingBalanceTotal = 0;
+    let rdspEndingBalanceTotal = 0;
     let unlockedLiraEndingBalanceTotal = 0;
     let tfsaEndingBalanceTotal = 0;
     let totalEndingBalance = 0;
@@ -1034,7 +1241,12 @@ function buildHouseholdDrawdown(
       "timeline.age": primaryState.age,
       "gov.cpp": personStates.reduce((sum, state) => sum + state.cpp, 0),
       "gov.oas": personStates.reduce((sum, state) => sum + state.oas, 0),
-      "gov.total": totalGovernmentBenefits,
+      "gov.cppDisability": personStates.reduce(
+        (sum, state) => sum + state.cppDisability,
+        0,
+      ),
+      "gov.provincialSupport": totalProvincialSupport,
+      "gov.total": totalTaxableGovernmentBenefits,
     };
 
     if (hasDbPensions) {
@@ -1075,6 +1287,12 @@ function buildHouseholdDrawdown(
       const owner = ownerStateFor(index);
       if (state.account.type === "TFSA") {
         owner.taxFreeWithdrawals += state.withdrawal;
+      } else if (state.account.type === "RDSP") {
+        const ownWithdrawal =
+          totalWithdrawal - state.attributedWithdrawal;
+        owner.taxableWithdrawals += ownWithdrawal * state.taxableShare;
+        owner.taxFreeWithdrawals +=
+          ownWithdrawal * (1 - state.taxableShare);
       } else {
         owner.taxableWithdrawals +=
           totalWithdrawal - state.attributedWithdrawal;
@@ -1137,6 +1355,31 @@ function buildHouseholdDrawdown(
         values[`${base}.extraDraw`] = state.extraDraw;
         values[`${base}.overflowDraw`] = state.overflowDraw;
         values[`${base}.endBalance`] = state.endingBalance;
+      } else if (state.account.type === "RDSP") {
+        state.endingBalance = Math.max(
+          0,
+          (state.startingBalance - totalWithdrawal) *
+            (1 + state.account.annualReturn),
+        );
+        rdspDrawTotal += totalWithdrawal;
+        rdspEndingBalanceTotal += state.endingBalance;
+        const basisAfter =
+          state.startingBalance > 0
+            ? state.startingBasis *
+              Math.max(0, 1 - totalWithdrawal / state.startingBalance)
+            : 0;
+        runningBasis[index] = Math.max(
+          0,
+          Math.min(basisAfter, state.endingBalance),
+        );
+        values[`${base}.startBalance`] = state.startingBalance;
+        values[`${base}.ldapMinRate`] = state.minimumRate;
+        values[`${base}.ldapMin`] = state.minimumDraw;
+        values[`${base}.ldapMaxRate`] = state.maximumRate;
+        values[`${base}.ldapMax`] = state.maximumDraw;
+        values[`${base}.extraDraw`] = state.extraDraw;
+        values[`${base}.overflowDraw`] = state.overflowDraw;
+        values[`${base}.endBalance`] = state.endingBalance;
       } else {
         state.endingBalance = Math.max(
           0,
@@ -1157,6 +1400,7 @@ function buildHouseholdDrawdown(
       lifDrawTotal +
       rrifDrawTotal +
       rrspDrawTotal +
+      rdspDrawTotal +
       unlockedLiraDrawTotal +
       tfsaTotalWithdrawal;
     const taxResult = computeHouseholdTax({
@@ -1167,16 +1411,21 @@ function buildHouseholdDrawdown(
       includeGis: true,
     });
     const totalGis = taxResult.totalGis;
+    const totalGovernmentTotal =
+      totalTaxableGovernmentBenefits +
+      totalProvincialSupport +
+      totalGis;
     const totalGross =
       portfolioWithdrawal +
-      totalGovernmentBenefits +
+      totalTaxableGovernmentBenefits +
+      totalProvincialSupport +
       totalDbPension +
       totalGis;
     const estimatedTax = taxResult.totalTax;
     const netIncome = totalGross - estimatedTax;
 
     values["gov.gis"] = totalGis;
-    values["gov.total"] = totalGovernmentBenefits + totalGis;
+    values["gov.total"] = totalGovernmentTotal;
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
     values["summary.totalGross"] = totalGross;
     values["summary.tax"] = estimatedTax;
@@ -1193,6 +1442,8 @@ function buildHouseholdDrawdown(
         const personGross =
           state.cpp +
           state.oas +
+          state.cppDisability +
+          state.provincialSupport +
           state.dbIncome +
           state.taxableWithdrawals +
           state.taxFreeWithdrawals;
@@ -1203,13 +1454,14 @@ function buildHouseholdDrawdown(
           personGross + personGis - personTax;
       });
     }
-    values["series.government"] = totalGovernmentBenefits + totalGis;
+    values["series.government"] = totalGovernmentTotal;
     if (hasDbPensions) {
       values["series.dbPension"] = totalDbPension;
     }
     values["series.lifDraw"] = lifDrawTotal;
     values["series.rrifDraw"] = rrifDrawTotal;
     values["series.rrspDraw"] = rrspDrawTotal;
+    values["series.rdspDraw"] = rdspDrawTotal;
     if (hasUnlockedLira) {
       values["series.unlockedLiraDraw"] = unlockedLiraDrawTotal;
     }
@@ -1222,6 +1474,7 @@ function buildHouseholdDrawdown(
     values["series.lifEndBalance"] = lifEndingBalanceTotal;
     values["series.rrifEndBalance"] = rrifEndingBalanceTotal;
     values["series.rrspEndBalance"] = rrspEndingBalanceTotal;
+    values["series.rdspEndBalance"] = rdspEndingBalanceTotal;
     if (hasUnlockedLira) {
       values["series.unlockedLiraEndBalance"] =
         unlockedLiraEndingBalanceTotal;
@@ -1335,13 +1588,17 @@ export function buildDrawdown(
       ? annualDebtPayments(scenario, today, lastDrawdownYear)
       : new Map<number, number>());
 
+  const cppStartAge = effectiveCppStartAge(person);
   const cppAdjustmentFactor =
-    person.cpp.startAge < 65
-      ? 1 - (65 - person.cpp.startAge) * 0.072
-      : 1 + (person.cpp.startAge - 65) * 0.084;
+    cppStartAge < 65
+      ? 1 - (65 - cppStartAge) * 0.072
+      : 1 + (cppStartAge - 65) * 0.084;
   const oasAdjustmentFactor = 1 + (person.oas.startAge - 65) * 0.072;
 
   const runningBalances = accounts.map((account) => account.initialBalance);
+  const runningBasis = accounts.map(
+    (account) => account.initialContributionBasis,
+  );
   const previousLifStartingBalances = accounts.map(() => 0);
   const previousLifTotalDraws = accounts.map(() => 0);
   const rows: AnnualOutputRow[] = [];
@@ -1372,15 +1629,27 @@ export function buildDrawdown(
       OAS_CLAWBACK_2026.threshold * inflationFactor;
 
     const cppBenefit =
-      age >= person.cpp.startAge
+      age >= cppStartAge
         ? annualCpp(person) * cppAdjustmentFactor * inflationFactor
         : 0;
+    const cppDisabilityBenefit = cppDisabilityBenefitFor(
+      person,
+      age,
+      inflationFactor,
+    );
+    const provincialSupportBenefit = provincialSupportForPerson(
+      scenario,
+      person.id,
+      age,
+      yearsFromBase,
+    );
     const oasBase =
       age >= person.oas.startAge
         ? annualOas(person) * oasAdjustmentFactor * inflationFactor
         : 0;
     const oasBenefit = age >= 75 ? oasBase * 1.1 : oasBase;
-    const totalGovernmentBenefits = cppBenefit + oasBenefit;
+    const totalTaxableGovernmentBenefits =
+      cppBenefit + oasBenefit + cppDisabilityBenefit;
 
     let dbLifetimeTotal = 0;
     let dbBridgeTotal = 0;
@@ -1399,14 +1668,14 @@ export function buildDrawdown(
     const totalDbPension = dbLifetimeTotal + dbBridgeTotal;
 
     const turnedAge = turnedAgeForYear(birthDate, age);
-    const gisAt = (taxable: number): number =>
+    const gisAt = (gisMeasure: number): number =>
       computeGis(
         [
           {
             id: person.id,
             age,
             oasReceived: oasBenefit,
-            netWorldIncome: taxable,
+            netWorldIncome: gisMeasure,
           },
         ],
         inflationFactor,
@@ -1415,6 +1684,7 @@ export function buildDrawdown(
       accountState(
         account,
         runningBalances[index] ?? 0,
+        runningBasis[index] ?? 0,
         age,
         yearIndex,
         turnedAge,
@@ -1425,9 +1695,38 @@ export function buildDrawdown(
     );
 
     let taxableIncome =
-      totalGovernmentBenefits + totalDbPension + homeTaxableIncome;
+      totalTaxableGovernmentBenefits + totalDbPension + homeTaxableIncome;
+    let oasNetWorldIncome =
+      totalTaxableGovernmentBenefits +
+      totalDbPension +
+      homeTaxableIncome +
+      provincialSupportBenefit;
+    let gisNetWorldIncome =
+      totalTaxableGovernmentBenefits + totalDbPension + homeTaxableIncome;
+    const nonTaxableIncome = provincialSupportBenefit;
+    let rdspTaxFreeCash = 0;
+
+    const applyDrawEffect = (state: AccountState, amount: number): void => {
+      if (amount <= 0) return;
+      taxableIncome += amount * state.taxableShare;
+      if (!state.isRdspAccount) {
+        oasNetWorldIncome += amount;
+        gisNetWorldIncome += amount;
+      }
+      rdspTaxFreeCash += amount * (1 - state.taxableShare);
+    };
+
+    const measuresFor = (state: AccountState) => ({
+      oasNetWorldIncome,
+      gisNetWorldIncome,
+      nonTaxableIncome,
+      taxableShare: state.taxableShare,
+      oasShare: state.isRdspAccount ? 0 : 1,
+      gisShare: state.isRdspAccount ? 0 : 1,
+    });
+
     states.forEach((state) => {
-      taxableIncome += state.minimumDraw;
+      applyDrawEffect(state, state.minimumDraw);
     });
 
     if (indexedTargetIncome > 0) {
@@ -1440,9 +1739,10 @@ export function buildDrawdown(
           );
           if (availableRoom <= 0) return;
 
-          const clawbackRoom =
-            oasBenefit > 0
-              ? Math.max(0, indexedClawbackThreshold - taxableIncome)
+          const clawbackRoom = state.isRdspAccount
+            ? availableRoom
+            : oasBenefit > 0
+              ? Math.max(0, indexedClawbackThreshold - oasNetWorldIncome)
               : availableRoom;
           if (clawbackRoom <= 0) return;
 
@@ -1450,12 +1750,13 @@ export function buildDrawdown(
             taxableIncome,
             oasBenefit,
             indexedTargetIncome,
-            0,
+            rdspTaxFreeCash,
             inflationFactor,
             householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
             gisAt,
+            measuresFor(state),
           );
           const withdrawalAmount = Math.min(
             availableRoom,
@@ -1463,7 +1764,7 @@ export function buildDrawdown(
             grossNeeded,
           );
           state.extraDraw = withdrawalAmount;
-          taxableIncome += withdrawalAmount;
+          applyDrawEffect(state, withdrawalAmount);
         });
       });
     }
@@ -1474,17 +1775,20 @@ export function buildDrawdown(
         if (state.account.type !== "TFSA") return;
         const currentTax = computeCanadianTaxAndClawback({
           netWorldIncome: taxableIncome,
+          oasNetWorldIncome,
           oasReceived: oasBenefit,
           inflationFactor,
           provinceCode: householdProvince(scenario),
           age: turnedAge,
         });
         const currentNet =
-          taxableIncome -
+          taxableIncome +
+          nonTaxableIncome -
           homeTaxableIncome -
           currentTax +
           tfsaTotalWithdrawal +
-          gisAt(taxableIncome);
+          rdspTaxFreeCash +
+          gisAt(gisNetWorldIncome);
         const netShortfall = Math.max(0, indexedTargetIncome - currentNet);
         const withdrawalAmount = Math.min(
           state.startingBalance,
@@ -1509,19 +1813,20 @@ export function buildDrawdown(
             taxableIncome,
             oasBenefit,
             indexedTargetIncome,
-            tfsaTotalWithdrawal,
+            rdspTaxFreeCash + tfsaTotalWithdrawal,
             inflationFactor,
             householdProvince(scenario),
             turnedAge,
             homeTaxableIncome,
             gisAt,
+            measuresFor(state),
           );
           const withdrawalAmount = Math.min(
             availableOverflow,
             grossNeeded,
           );
           state.overflowDraw = withdrawalAmount;
-          taxableIncome += withdrawalAmount;
+          applyDrawEffect(state, withdrawalAmount);
         });
       });
     }
@@ -1529,10 +1834,12 @@ export function buildDrawdown(
     let lifDrawTotal = 0;
     let rrifDrawTotal = 0;
     let rrspDrawTotal = 0;
+    let rdspDrawTotal = 0;
     let unlockedLiraDrawTotal = 0;
     let lifEndingBalanceTotal = 0;
     let rrifEndingBalanceTotal = 0;
     let rrspEndingBalanceTotal = 0;
+    let rdspEndingBalanceTotal = 0;
     let unlockedLiraEndingBalanceTotal = 0;
     let tfsaEndingBalanceTotal = 0;
     let totalEndingBalance = 0;
@@ -1542,7 +1849,9 @@ export function buildDrawdown(
       "timeline.age": age,
       "gov.cpp": cppBenefit,
       "gov.oas": oasBenefit,
-      "gov.total": totalGovernmentBenefits,
+      "gov.cppDisability": cppDisabilityBenefit,
+      "gov.provincialSupport": provincialSupportBenefit,
+      "gov.total": totalTaxableGovernmentBenefits,
     };
 
     if (hasDbPensions) {
@@ -1611,6 +1920,31 @@ export function buildDrawdown(
         values[`${base}.extraDraw`] = state.extraDraw;
         values[`${base}.overflowDraw`] = state.overflowDraw;
         values[`${base}.endBalance`] = state.endingBalance;
+      } else if (state.account.type === "RDSP") {
+        state.endingBalance = Math.max(
+          0,
+          (state.startingBalance - totalWithdrawal) *
+            (1 + state.account.annualReturn),
+        );
+        rdspDrawTotal += totalWithdrawal;
+        rdspEndingBalanceTotal += state.endingBalance;
+        const basisAfter =
+          state.startingBalance > 0
+            ? state.startingBasis *
+              Math.max(0, 1 - totalWithdrawal / state.startingBalance)
+            : 0;
+        runningBasis[index] = Math.max(
+          0,
+          Math.min(basisAfter, state.endingBalance),
+        );
+        values[`${base}.startBalance`] = state.startingBalance;
+        values[`${base}.ldapMinRate`] = state.minimumRate;
+        values[`${base}.ldapMin`] = state.minimumDraw;
+        values[`${base}.ldapMaxRate`] = state.maximumRate;
+        values[`${base}.ldapMax`] = state.maximumDraw;
+        values[`${base}.extraDraw`] = state.extraDraw;
+        values[`${base}.overflowDraw`] = state.overflowDraw;
+        values[`${base}.endBalance`] = state.endingBalance;
       } else {
         state.endingBalance = Math.max(
           0,
@@ -1632,16 +1966,23 @@ export function buildDrawdown(
       lifDrawTotal +
       rrifDrawTotal +
       rrspDrawTotal +
+      rdspDrawTotal +
       unlockedLiraDrawTotal +
       tfsaTotalWithdrawal;
-    const gisBenefit = gisAt(taxableIncome);
+    const gisBenefit = gisAt(gisNetWorldIncome);
+    const totalGovernmentTotal =
+      totalTaxableGovernmentBenefits +
+      provincialSupportBenefit +
+      gisBenefit;
     const totalGross =
       portfolioWithdrawal +
-      totalGovernmentBenefits +
+      totalTaxableGovernmentBenefits +
+      provincialSupportBenefit +
       totalDbPension +
       gisBenefit;
     const estimatedTax = computeCanadianTaxAndClawback({
       netWorldIncome: taxableIncome,
+      oasNetWorldIncome,
       oasReceived: oasBenefit,
       inflationFactor,
       provinceCode: householdProvince(scenario),
@@ -1650,20 +1991,21 @@ export function buildDrawdown(
     const netIncome = totalGross - estimatedTax;
 
     values["gov.gis"] = gisBenefit;
-    values["gov.total"] = totalGovernmentBenefits + gisBenefit;
+    values["gov.total"] = totalGovernmentTotal;
     values["summary.portfolioWithdrawal"] = portfolioWithdrawal;
     values["summary.totalGross"] = totalGross;
     values["summary.tax"] = estimatedTax;
     values["summary.netIncome"] = netIncome;
     values["summary.totalEndBalance"] = totalEndingBalance;
 
-    values["series.government"] = totalGovernmentBenefits + gisBenefit;
+    values["series.government"] = totalGovernmentTotal;
     if (hasDbPensions) {
       values["series.dbPension"] = totalDbPension;
     }
     values["series.lifDraw"] = lifDrawTotal;
     values["series.rrifDraw"] = rrifDrawTotal;
     values["series.rrspDraw"] = rrspDrawTotal;
+    values["series.rdspDraw"] = rdspDrawTotal;
     if (hasUnlockedLira) {
       values["series.unlockedLiraDraw"] = unlockedLiraDrawTotal;
     }
@@ -1676,6 +2018,7 @@ export function buildDrawdown(
     values["series.lifEndBalance"] = lifEndingBalanceTotal;
     values["series.rrifEndBalance"] = rrifEndingBalanceTotal;
     values["series.rrspEndBalance"] = rrspEndingBalanceTotal;
+    values["series.rdspEndBalance"] = rdspEndingBalanceTotal;
     if (hasUnlockedLira) {
       values["series.unlockedLiraEndBalance"] =
         unlockedLiraEndingBalanceTotal;

@@ -43,6 +43,8 @@ export type CoreColumnKey =
   | "summary.totalEndBalance"
   | "gov.cpp"
   | "gov.oas"
+  | "gov.cppDisability"
+  | "gov.provincialSupport"
   | "gov.gis"
   | "gov.total"
   | "person.1.cpp"
@@ -58,6 +60,7 @@ export type CoreColumnKey =
   | "series.lifDraw"
   | "series.rrifDraw"
   | "series.rrspDraw"
+  | "series.rdspDraw"
   | "series.unlockedLiraDraw"
   | "series.tfsaDraw"
   | "series.totalGross"
@@ -67,6 +70,7 @@ export type CoreColumnKey =
   | "series.lifEndBalance"
   | "series.rrifEndBalance"
   | "series.rrspEndBalance"
+  | "series.rdspEndBalance"
   | "series.unlockedLiraEndBalance"
   | "series.tfsaEndBalance"
   | "pension.lifetime"
@@ -89,6 +93,10 @@ export type AccountDrawField =
   | "startBalance"
   | "craMinRate"
   | "craMin"
+  | "ldapMinRate"
+  | "ldapMin"
+  | "ldapMaxRate"
+  | "ldapMax"
   | "lifMaxRate"
   | "minDraw"
   | "maxDraw"
@@ -368,6 +376,24 @@ const CORE_COLUMN_SPECS: readonly CoreColumnSpec[] = [
     defaultVisible: true,
   },
   {
+    id: "gov.cppDisability",
+    group: "government",
+    section: "drawdown",
+    format: "money",
+    mobile: 2,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
+    id: "gov.provincialSupport",
+    group: "government",
+    section: "drawdown",
+    format: "money",
+    mobile: 2,
+    print: 2,
+    defaultVisible: true,
+  },
+  {
     id: "gov.gis",
     group: "government",
     section: "drawdown",
@@ -482,6 +508,18 @@ function drawFields(type: DrawdownAccount["type"]): AccountDrawField[] {
       "endBalance",
     ];
   }
+  if (type === "RDSP") {
+    return [
+      "startBalance",
+      "ldapMinRate",
+      "ldapMin",
+      "ldapMaxRate",
+      "ldapMax",
+      "extraDraw",
+      "overflowDraw",
+      "endBalance",
+    ];
+  }
   return ["startBalance", "withdrawal", "endBalance"];
 }
 
@@ -494,6 +532,7 @@ const SERIES_COLUMNS: ReadonlyArray<
   ["series.rrifDraw", "bar"],
   ["series.rrspDraw", "bar"],
   ["series.unlockedLiraDraw", "bar"],
+  ["series.rdspDraw", "bar"],
   ["series.tfsaDraw", "bar"],
   ["series.totalGross", "bar"],
   ["series.tax", "bar"],
@@ -504,6 +543,7 @@ const SERIES_COLUMNS: ReadonlyArray<
   ["series.rrifEndBalance", "line"],
   ["series.rrspEndBalance", "line"],
   ["series.unlockedLiraEndBalance", "line"],
+  ["series.rdspEndBalance", "line"],
   ["series.tfsaEndBalance", "line"],
 ];
 
@@ -633,7 +673,10 @@ export function buildColumnRegistry(input: ColumnRegistryInput): Column[] {
         group: { kind: "account", id: account.key, name: account.name },
         section: "drawdown",
         format:
-          field === "craMinRate" || field === "lifMaxRate"
+          field === "craMinRate" ||
+          field === "lifMaxRate" ||
+          field === "ldapMinRate" ||
+          field === "ldapMaxRate"
             ? "percent"
             : "money",
         ...(field === "endBalance" ? { chart: "line" as const } : {}),

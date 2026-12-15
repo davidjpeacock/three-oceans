@@ -3,6 +3,7 @@ import type {
   Debts,
   Pension,
   Person,
+  ProvincialDisabilitySupport,
   Scenario,
 } from "../schema/scenario";
 import {
@@ -22,6 +23,25 @@ export function annualCpp(person: Pick<Person, "cpp">): number {
 
 export function annualOas(person: Pick<Person, "oas">): number {
   return annualIncomeAmount(person.oas.baseAt65, person.oas.unit);
+}
+
+export function annualCppDisability(
+  person: Pick<Person, "cppDisability">,
+): number {
+  if (!person.cppDisability) return 0;
+  return annualIncomeAmount(
+    person.cppDisability.benefitAmount,
+    person.cppDisability.benefitUnit,
+  );
+}
+
+export function annualProvincialSupport(
+  support: Pick<
+    ProvincialDisabilitySupport,
+    "benefitAmount" | "benefitUnit"
+  >,
+): number {
+  return annualIncomeAmount(support.benefitAmount, support.benefitUnit);
 }
 
 export function annualDcSalary(
