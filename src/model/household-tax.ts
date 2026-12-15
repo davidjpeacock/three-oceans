@@ -1,5 +1,8 @@
 import { computeGis } from "./gis";
-import { computeCanadianTaxAndClawback } from "./tax";
+import {
+  computeCanadianTaxAndClawback,
+  type WithdrawalTaxShares,
+} from "./tax";
 
 /**
  * The caller supplies eligible pension income after the age rules have been
@@ -10,6 +13,15 @@ export type HouseholdTaxPerson = {
   readonly id: string;
   readonly age: number;
   readonly netWorldIncome: number;
+  /** Net world income for the OAS recovery tax. Defaults to `netWorldIncome`. */
+  readonly oasNetWorldIncome?: number;
+  /**
+   * Net world income for GIS before OAS is removed. Defaults to
+   * `netWorldIncome`; RDSP payments and social assistance are excluded.
+   */
+  readonly gisNetWorldIncome?: number;
+  /** Non-taxable cash counted in after-tax income, such as provincial support. */
+  readonly nonTaxableIncome?: number;
   readonly oasReceived: number;
   readonly eligiblePensionIncome: number;
 };
@@ -78,6 +90,8 @@ export type HouseholdGrossUpInput = {
   };
   readonly nonCashTaxableIncome?: number;
   readonly includeGis?: boolean;
+  /** How each gross withdrawal dollar affects the three income measures. */
+  readonly withdrawalShares?: WithdrawalTaxShares;
 };
 
 /**
@@ -103,7 +117,11 @@ export function solveHouseholdGrossNeededForNet(
     attribution,
     nonCashTaxableIncome = 0,
     includeGis = false,
+    withdrawalShares,
   } = input;
+  const taxableShare = withdrawalShares?.taxableShare ?? 1;
+  const oasShare = withdrawalShares?.oasShare ?? 1;
+  const gisShare = withdrawalShares?.gisShare ?? 1;
   const owner = persons.find((person) => person.id === ownerId);
   if (!owner) throw new Error("The withdrawal owner is not in the household.");
   if (availableRoom <= 0) return 0;
@@ -130,10 +148,17 @@ export function solveHouseholdGrossNeededForNet(
           ? attributed
           : 0;
       if (ownShare === 0 && attributedShare === 0) return person;
+      const share = ownShare + attributedShare;
       return {
         ...person,
-        netWorldIncome:
-          person.netWorldIncome + ownShare + attributedShare,
+        netWorldIncome: person.netWorldIncome + share * taxableShare,
+        oasNetWorldIncome:
+          (person.oasNetWorldIncome ??
+            person.netWorldIncome + (person.nonTaxableIncome ?? 0)) +
+          share * oasShare,
+        gisNetWorldIncome:
+          (person.gisNetWorldIncome ?? person.netWorldIncome) +
+          share * gisShare,
         eligiblePensionIncome:
           person.eligiblePensionIncome +
           (eligibleWithdrawal ? ownShare : 0) +
@@ -149,7 +174,8 @@ export function solveHouseholdGrossNeededForNet(
         includeGis,
       }).totalNetIncome -
       nonCashTaxableIncome +
-      taxFreeNet
+      taxFreeNet +
+      withdrawal * (1 - taxableShare)
     );
   };
 
@@ -203,14 +229,23 @@ export function computeHouseholdTax(
       split && person.id === split.fromPersonId ? transfer : 0;
     const splitReceived =
       split && person.id === split.toPersonId ? transfer : 0;
+    const splitAdjustment = -splitTransferred + splitReceived;
     return {
       person,
       splitReceived,
       splitTransferred,
-      adjustedIncome: Math.max(
+      adjustedIncome: Math.max(0, person.netWorldIncome + splitAdjustment),
+      adjustedOasIncome: Math.max(
         0,
-        person.netWorldIncome - splitTransferred + splitReceived,
+        (person.oasNetWorldIncome ??
+          person.netWorldIncome + (person.nonTaxableIncome ?? 0)) +
+          splitAdjustment,
       ),
+      adjustedGisIncome: Math.max(
+        0,
+        (person.gisNetWorldIncome ?? person.netWorldIncome) + splitAdjustment,
+      ),
+      nonTaxableIncome: person.nonTaxableIncome ?? 0,
     };
   });
 
@@ -220,7 +255,7 @@ export function computeHouseholdTax(
           id: entry.person.id,
           age: entry.person.age,
           oasReceived: entry.person.oasReceived,
-          netWorldIncome: entry.adjustedIncome,
+          netWorldIncome: entry.adjustedGisIncome,
         })),
         inflationFactor,
       )
@@ -232,6 +267,7 @@ export function computeHouseholdTax(
   const results = adjustedIncomes.map((entry) => {
     const tax = computeCanadianTaxAndClawback({
       netWorldIncome: entry.adjustedIncome,
+      oasNetWorldIncome: entry.adjustedOasIncome,
       oasReceived: entry.person.oasReceived,
       inflationFactor,
       provinceCode,
@@ -241,7 +277,8 @@ export function computeHouseholdTax(
     return {
       id: entry.person.id,
       tax,
-      netIncome: entry.adjustedIncome - tax + gis,
+      netIncome:
+        entry.adjustedIncome - tax + gis + entry.nonTaxableIncome,
       gis,
       splitReceived: entry.splitReceived,
       splitTransferred: entry.splitTransferred,
