@@ -11,6 +11,7 @@ export const CONTRIBUTION_ACCOUNT_TYPES = [
   "DC",
   "TFSA",
   "FHSA",
+  "RDSP",
   "Non-Registered",
 ] as const;
 

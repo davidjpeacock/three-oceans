@@ -9,7 +9,7 @@ import {
   type SalaryFrequency,
 } from "../model/payments";
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 type Migration = (input: Record<string, unknown>) => Record<string, unknown>;
 
@@ -337,6 +337,12 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
     delete next["you"];
     return withAmountDefaults(next, false);
   },
+  // Version 8 adds optional disability income and the RDSP account type.
+  // Existing documents need no rewriting; new fields default on validation.
+  7: (input) => ({
+    ...input,
+    schemaVersion: 8,
+  }),
 };
 
 export type MigrationProblemCode =

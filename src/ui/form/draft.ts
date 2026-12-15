@@ -72,6 +72,9 @@ export type AccountDraft = {
   retirement: boolean;
   openedOn: string;
   conversion: "LIF" | "RRSP" | "";
+  startingContributionBasis: string;
+  annualGrantAmount: string;
+  annualBondAmount: string;
 };
 
 export type LoanDraft = {
@@ -154,6 +157,20 @@ export type PersonDraft = {
   oasBaseAt65: string;
   oasStartAge: string;
   oasUnit: IncomeUnit;
+  cppDisabilityAmount: string;
+  cppDisabilityStartAge: string;
+  cppDisabilityUnit: IncomeUnit;
+};
+
+export type ProvincialDisabilitySupportDraft = {
+  id: string;
+  owner: string;
+  name: string;
+  benefitAmount: string;
+  benefitUnit: IncomeUnit;
+  startAge: string;
+  endAge: string;
+  indexingShare: string;
 };
 
 export type PensionSplitDraft = {
@@ -170,7 +187,7 @@ export type SurvivorDraft = {
 
 export type PlanDraft = {
   draftVersion: 3;
-  schemaVersion: 7;
+  schemaVersion: 8;
   updatedAt: string;
   name: string;
   tagline: string;
@@ -201,6 +218,7 @@ export type PlanDraft = {
     lumpSums: LumpSumDraft[];
   };
   pensions: PensionDraft[];
+  provincialDisabilitySupports: ProvincialDisabilitySupportDraft[];
   events: EventDraft[];
   oneOffExpenses: OneOffExpenseDraft[];
   transfers: TransferDraft[];
@@ -249,6 +267,9 @@ const accountDraftShape = {
     .union([z.literal("LIF"), z.literal("RRSP"), z.literal("")])
     .default(""),
   contributor: text.default(""),
+  startingContributionBasis: text.default(""),
+  annualGrantAmount: text.default(""),
+  annualBondAmount: text.default(""),
 };
 
 const accountDraftV1Schema = z.object(accountDraftShape).strict();
@@ -294,6 +315,19 @@ const pensionDraftShape = {
 const pensionDraftV1Schema = z.object(pensionDraftShape).strict();
 const pensionDraftSchema = z
   .object({ ...pensionDraftShape, owner: text })
+  .strict();
+
+const provincialDisabilitySupportDraftSchema = z
+  .object({
+    id: text,
+    owner: text,
+    name: text,
+    benefitAmount: text,
+    benefitUnit: z.enum(INCOME_UNITS).default("Annual"),
+    startAge: text,
+    endAge: text,
+    indexingShare: text.default("0"),
+  })
   .strict();
 
 const eventDraftSchema = z
@@ -346,8 +380,9 @@ const draftSchemaVersion = z
     z.literal(5),
     z.literal(6),
     z.literal(7),
+    z.literal(8),
   ])
-  .transform(() => 7 as const);
+  .transform(() => 8 as const);
 
 const assumptionsDraftSchema = z
   .object({
@@ -392,6 +427,9 @@ const personDraftSchema = z
     oasBaseAt65: text,
     oasStartAge: text,
     oasUnit: z.enum(INCOME_UNITS).default("Annual"),
+    cppDisabilityAmount: text.default(""),
+    cppDisabilityStartAge: text.default("60"),
+    cppDisabilityUnit: z.enum(INCOME_UNITS).default("Monthly"),
   })
   .strict();
 
@@ -476,6 +514,9 @@ const planDraftSchema = z
     accounts: z.array(accountDraftSchema),
     debts: debtsDraftSchema,
     pensions: z.array(pensionDraftSchema),
+    provincialDisabilitySupports: z
+      .array(provincialDisabilitySupportDraftSchema)
+      .default([]),
     events: z.array(eventDraftSchema),
     oneOffExpenses: z.array(oneOffExpenseDraftSchema).default([]),
     transfers: z.array(transferDraftSchema).default([]),
@@ -522,6 +563,7 @@ function optionalPercentText(value: number | undefined): string {
 
 function accountDraft(account: Account): AccountDraft {
   const dc = account.type === "DC" ? account : null;
+  const rdsp = account.type === "RDSP" ? account : null;
   const allocation =
     "retirementAllocation" in account
       ? account.retirementAllocation
@@ -581,6 +623,11 @@ function accountDraft(account: Account): AccountDraft {
     retirement: account.type === "TFSA" ? account.retirement : false,
     openedOn: account.type === "FHSA" ? (account.openedOn ?? "") : "",
     conversion: dc ? dc.conversion : "",
+    startingContributionBasis: rdsp
+      ? moneyText(rdsp.startingContributionBasis)
+      : "",
+    annualGrantAmount: rdsp ? moneyText(rdsp.annualGrantAmount) : "",
+    annualBondAmount: rdsp ? moneyText(rdsp.annualBondAmount) : "",
   };
 }
 
@@ -593,7 +640,7 @@ function accountDraft(account: Account): AccountDraft {
 export function createBlankDraft(nowIso: string): PlanDraft {
   return {
     draftVersion: 3,
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: nowIso,
     name: "",
     tagline: "",
@@ -629,6 +676,7 @@ export function createBlankDraft(nowIso: string): PlanDraft {
       lumpSums: [],
     },
     pensions: [],
+    provincialDisabilitySupports: [],
     events: [],
     oneOffExpenses: [],
     transfers: [],
@@ -654,7 +702,7 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
   const split = scenario.household.pensionSplit;
   return {
     draftVersion: 3,
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: scenario.updatedAt,
     name: scenario.name ?? "",
     tagline: scenario.tagline ?? "",
@@ -698,6 +746,15 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
         oasBaseAt65: moneyText(person.oas.baseAt65),
         oasStartAge: String(person.oas.startAge),
         oasUnit: person.oas.unit,
+        cppDisabilityAmount: person.cppDisability
+          ? moneyText(person.cppDisability.benefitAmount)
+          : "",
+        cppDisabilityStartAge: person.cppDisability
+          ? String(person.cppDisability.startAge)
+          : "60",
+        cppDisabilityUnit: person.cppDisability
+          ? person.cppDisability.benefitUnit
+          : "Monthly",
       })),
     },
     assumptions: {
@@ -758,6 +815,18 @@ export function draftFromScenario(scenario: Scenario): PlanDraft {
       indexingShare: percentText(pension.indexingShare),
       survivorPercent: percentText(pension.survivorPercent),
     })),
+    provincialDisabilitySupports: scenario.provincialDisabilitySupports.map(
+      (support) => ({
+        id: support.id,
+        owner: support.owner,
+        name: support.name,
+        benefitAmount: moneyText(support.benefitAmount),
+        benefitUnit: support.benefitUnit,
+        startAge: String(support.startAge),
+        endAge: String(support.endAge),
+        indexingShare: percentText(support.indexingShare),
+      }),
+    ),
     events: scenario.events.map((event) => ({
       id: event.id,
       date: event.date,
@@ -990,6 +1059,19 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
     };
   }
 
+  if (account.type === "RDSP") {
+    return {
+      ...base,
+      type: "RDSP",
+      startingContributionBasis: amountField(
+        account.startingContributionBasis,
+        "zero",
+      ),
+      annualGrantAmount: amountField(account.annualGrantAmount, "zero"),
+      annualBondAmount: amountField(account.annualBondAmount, "zero"),
+    };
+  }
+
   return { ...base, type: account.type };
 }
 
@@ -1183,6 +1265,13 @@ function personCandidate(person: PersonDraft): Record<string, unknown> {
       unit: person.oasUnit,
       startAge: ageField(person.oasStartAge),
     },
+    cppDisability: person.cppDisabilityAmount.trim()
+      ? {
+          benefitAmount: amountField(person.cppDisabilityAmount, "zero"),
+          benefitUnit: person.cppDisabilityUnit,
+          startAge: ageField(person.cppDisabilityStartAge),
+        }
+      : null,
   };
 }
 
@@ -1228,7 +1317,7 @@ function buildCandidate(
   });
 
   const candidate = {
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: draft.updatedAt,
     ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
     ...(draft.tagline.trim() ? { tagline: draft.tagline.trim() } : {}),
@@ -1319,6 +1408,18 @@ function buildCandidate(
       indexingShare: percentField(pension.indexingShare, "required"),
       survivorPercent: percentField(pension.survivorPercent, "required"),
     })),
+    provincialDisabilitySupports: draft.provincialDisabilitySupports.map(
+      (support) => ({
+        id: support.id,
+        owner: support.owner,
+        name: support.name.trim(),
+        benefitAmount: amountField(support.benefitAmount, "required"),
+        benefitUnit: support.benefitUnit,
+        startAge: ageField(support.startAge),
+        endAge: ageField(support.endAge),
+        indexingShare: percentField(support.indexingShare, "zero"),
+      }),
+    ),
     events: draft.events.map((event) => ({
       id: event.id,
       date: event.date.trim(),
@@ -1458,7 +1559,7 @@ export function evaluateDraft(
 function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
   return {
     draftVersion: 3,
-    schemaVersion: 7,
+    schemaVersion: 8,
     updatedAt: v1.updatedAt,
     name: v1.name,
     tagline: v1.tagline,
@@ -1487,6 +1588,9 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
           oasBaseAt65: v1.assumptions.oasBaseAt65,
           oasStartAge: v1.assumptions.oasStartAge,
           oasUnit: "Annual",
+          cppDisabilityAmount: "",
+          cppDisabilityStartAge: "60",
+          cppDisabilityUnit: "Monthly",
         },
       ],
     },
@@ -1509,6 +1613,7 @@ function migrateDraftV1(v1: PlanDraftV1): PlanDraft {
       pensionUnit: "Annual",
       owner: "person_1",
     })),
+    provincialDisabilitySupports: [],
     events: v1.events,
     oneOffExpenses: v1.oneOffExpenses,
     transfers: v1.transfers,
@@ -2001,6 +2106,9 @@ export function newPersonDraft(id: string): PersonDraft {
     oasBaseAt65: moneyText(OAS_MAX_2026.annual),
     oasStartAge: "65",
     oasUnit: "Annual",
+    cppDisabilityAmount: "",
+    cppDisabilityStartAge: "60",
+    cppDisabilityUnit: "Monthly",
   };
 }
 
@@ -2034,6 +2142,25 @@ export function newAccountDraft(
     retirement: true,
     openedOn: "",
     conversion: "",
+    startingContributionBasis: "0",
+    annualGrantAmount: "0",
+    annualBondAmount: "0",
+  };
+}
+
+export function newProvincialSupportDraft(
+  id: string,
+  owner = "person_1",
+): ProvincialDisabilitySupportDraft {
+  return {
+    id,
+    owner,
+    name: "",
+    benefitAmount: "",
+    benefitUnit: "Monthly",
+    startAge: "65",
+    endAge: "95",
+    indexingShare: "0",
   };
 }
 

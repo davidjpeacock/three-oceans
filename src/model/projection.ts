@@ -1,4 +1,4 @@
-import type { Scenario } from "../schema/scenario";
+import type { Account, Scenario } from "../schema/scenario";
 import type { MonthlyOutputRow, OutputValue } from "./output";
 import { addMonths, monthKey, monthsBetween, yearMonth } from "./dates";
 import { entersDrawdown } from "./inclusion";
@@ -72,6 +72,11 @@ export type ProjectionResult = {
   /** Balances by account id, aligned with `months`. */
   readonly accountBalances: ReadonlyMap<string, readonly number[]>;
   /**
+   * RDSP contribution-basis balances by account id, aligned with `months`.
+   * Only RDSP accounts have entries.
+   */
+  readonly accountBasisBalances: ReadonlyMap<string, readonly number[]>;
+  /**
    * Positive contributions by RRSP account id and calendar year. This is the
    * spousal-attribution ledger; it is derived from monthly, dated, rollover,
    * and HBP repayment inflows.
@@ -87,6 +92,8 @@ export type ProjectionResult = {
    * first.
    */
   readonly openingBalances: Readonly<Record<string, number>>;
+  /** RDSP contribution basis at the opening date, by account id. */
+  readonly openingBasisBalances: Readonly<Record<string, number>>;
   readonly openingBalanceSource: OpeningBalanceSource;
   readonly firstDrawdownYear: number;
   readonly monthsToDrawdown: number;
@@ -104,6 +111,22 @@ export function projectionBalanceAt(
   const index = projection.ymIndex.get(ym);
   if (index === undefined) return undefined;
   return projection.accountBalances.get(accountId)?.[index];
+}
+
+export function projectionBasisAt(
+  projection: ProjectionResult,
+  accountId: string,
+  ym: string,
+): number | undefined {
+  const index = projection.ymIndex.get(ym);
+  if (index === undefined) return undefined;
+  return projection.accountBasisBalances.get(accountId)?.[index];
+}
+
+type RdspAccount = Extract<Account, { type: "RDSP" }>;
+
+function isRdspAccount(account: Account): account is RdspAccount {
+  return account.type === "RDSP";
 }
 
 export function projectionMonthCount(scenario: Scenario): number {
@@ -139,9 +162,11 @@ export function buildProjection(
       rows: [],
       scalars: { "projection.empty": true },
       accountBalances: new Map(),
+      accountBasisBalances: new Map(),
       contributionsByAccountYear: new Map(),
       ymIndex: new Map(),
       openingBalances: {},
+      openingBasisBalances: {},
       openingBalanceSource: "none",
       firstDrawdownYear: drawdownYear,
       monthsToDrawdown: 0,
@@ -166,10 +191,23 @@ export function buildProjection(
       accountBalances: new Map(
         accounts.map((account) => [account.id, []]),
       ),
+      accountBasisBalances: new Map(
+        accounts
+          .filter(isRdspAccount)
+          .map((account) => [account.id, []]),
+      ),
       contributionsByAccountYear: new Map(),
       ymIndex: new Map(),
       openingBalances: Object.fromEntries(
         accounts.map((account) => [account.id, account.startBalance]),
+      ),
+      openingBasisBalances: Object.fromEntries(
+        accounts
+          .filter(isRdspAccount)
+          .map((account) => [
+            account.id,
+            account.startingContributionBasis,
+          ]),
       ),
       openingBalanceSource: "today",
       firstDrawdownYear: drawdownYear,
@@ -216,6 +254,15 @@ export function buildProjection(
       });
       return;
     }
+    if (account.type === "RDSP") {
+      const birthDate = parseLocalDate(owner.birthDate);
+      if (!birthDate) return;
+      accountContributionStop.set(account.id, {
+        year: birthDate.year + 59,
+        throughDecember: true,
+      });
+      return;
+    }
     if (scenario.household.persons.length > 1) {
       const scheduleEntry = household.persons.find(
         (entry) => entry.person.id === owner.id,
@@ -235,10 +282,20 @@ export function buildProjection(
     const hasEmployerFlow =
       flows.employerMonthly > 0 &&
       (flows.employerAnnualCap === null || flows.employerAnnualCap > 0);
+    const rdspDepositCashFlow = (() => {
+      if (!isRdspAccount(account)) return false;
+      if (account.annualGrantAmount + account.annualBondAmount <= 0) {
+        return false;
+      }
+      const owner = personById.get(account.owner);
+      const birthDate = owner ? parseLocalDate(owner.birthDate) : null;
+      return birthDate !== null && startMonth.year <= birthDate.year + 49;
+    })();
     hasCashFlow.set(
       account.id,
       flows.employeeMonthly > 0 ||
         hasEmployerFlow ||
+        rdspDepositCashFlow ||
         accountsWithLumps.has(account.id) ||
         rollover.receivesRollover.has(account.id) ||
         home.accounts.has(account.id),
@@ -246,11 +303,19 @@ export function buildProjection(
   });
 
   const runningBalances = accounts.map((account) => account.startBalance);
+  const runningBasis = accounts.map((account) =>
+    isRdspAccount(account) ? account.startingContributionBasis : 0,
+  );
   const monthlyRates = accounts.map(
     (account) => Math.pow(1 + account.annualReturn, 1 / 12) - 1,
   );
   const accountBalances = new Map<string, number[]>(
     accounts.map((account) => [account.id, []]),
+  );
+  const accountBasisBalances = new Map<string, number[]>(
+    accounts
+      .filter(isRdspAccount)
+      .map((account) => [account.id, []]),
   );
   const contributionsByAccountYear = new Map<
     string,
@@ -282,6 +347,7 @@ export function buildProjection(
 
     accounts.forEach((account, accountIndex) => {
       const startBalance = runningBalances[accountIndex] ?? 0;
+      const startBasis = runningBasis[accountIndex] ?? 0;
       const contributionStop = accountContributionStop.get(account.id);
       const contributionsAllowed =
         contributionStop === undefined ||
@@ -320,6 +386,15 @@ export function buildProjection(
         (rolloverAllocations[account.id] ?? 0) +
         (homeAllocations[account.id] ?? 0);
       const lumpDelta = lumps?.get(account.id) ?? 0;
+      let grantBond = 0;
+      if (account.type === "RDSP") {
+        const owner = personById.get(account.owner);
+        const birthDate = owner ? parseLocalDate(owner.birthDate) : null;
+        if (birthDate !== null && month.year <= birthDate.year + 49) {
+          grantBond =
+            (account.annualGrantAmount + account.annualBondAmount) / 12;
+        }
+      }
 
       if (account.type === "RRSP") {
         const history =
@@ -338,13 +413,36 @@ export function buildProjection(
       }
       const effectiveBase = Math.max(
         0,
-        startBalance + contribution + lumpDelta,
+        startBalance + contribution + lumpDelta + grantBond,
       );
       const netFlow = effectiveBase - startBalance;
       const growth = effectiveBase * (monthlyRates[accountIndex] ?? 0);
       const endBalance = effectiveBase + growth;
 
+      let basisAfter = startBasis;
+      if (account.type === "RDSP") {
+        const withdrawal = Math.max(0, -lumpDelta);
+        const balanceBeforeWithdrawal =
+          startBalance +
+          contribution +
+          Math.max(0, lumpDelta) +
+          grantBond;
+        const basisBeforeWithdrawal = Math.min(
+          balanceBeforeWithdrawal,
+          startBasis +
+            Math.max(0, contribution) +
+            Math.max(0, lumpDelta),
+        );
+        const reducedBasis =
+          withdrawal > 0 && balanceBeforeWithdrawal > 0
+            ? basisBeforeWithdrawal *
+              Math.max(0, 1 - withdrawal / balanceBeforeWithdrawal)
+            : basisBeforeWithdrawal;
+        basisAfter = Math.max(0, Math.min(reducedBasis, endBalance));
+      }
+
       runningBalances[accountIndex] = endBalance;
+      runningBasis[accountIndex] = basisAfter;
       balances[account.id] = endBalance;
       netFlows[account.id] = netFlow;
       growthValues[account.id] = growth;
@@ -360,6 +458,9 @@ export function buildProjection(
       values[`account.${account.id}.growth`] = growth;
 
       accountBalances.get(account.id)?.push(endBalance);
+      if (account.type === "RDSP") {
+        accountBasisBalances.get(account.id)?.push(basisAfter);
+      }
     });
 
     values["portfolio.balance"] = portfolioBalance;
@@ -388,6 +489,14 @@ export function buildProjection(
       ? matchingJanIndex
       : Math.max(0, months.length - 1);
   const openingBalances = months[openingMonthIndex]?.balances ?? {};
+  const openingBasisBalances = Object.fromEntries(
+    accounts
+      .filter(isRdspAccount)
+      .map((account) => [
+        account.id,
+        accountBasisBalances.get(account.id)?.[openingMonthIndex] ?? 0,
+      ]),
+  );
   const openingBalanceSource: OpeningBalanceSource = hasDrawdown
     ? matchingJanIndex >= 0
       ? "drawdown"
@@ -407,9 +516,11 @@ export function buildProjection(
       "projection.matchingJanIndex": matchingJanIndex,
     },
     accountBalances,
+    accountBasisBalances,
     contributionsByAccountYear,
     ymIndex,
     openingBalances,
+    openingBasisBalances,
     openingBalanceSource,
     firstDrawdownYear: drawdownYear,
     monthsToDrawdown,

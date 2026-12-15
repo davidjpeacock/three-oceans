@@ -1523,6 +1523,7 @@ export const en = {
       DC: "Defined contribution pension plan. Employee and employer contributions can be dollars or a salary percentage; an optional employer annual cap applies. The balance converts at retirement.",
       TFSA: "Tax-free savings account.",
       FHSA: "First Home Savings Account. Projection-only; transfer or withdraw before drawdown.",
+      RDSP: "Registered Disability Savings Plan. Contributions are after tax; grants and bonds are user-asserted.",
       "Non-Registered": "Taxable account. Projection-only in v1.",
     },
     typeRequired: "Type required",
