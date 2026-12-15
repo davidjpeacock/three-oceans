@@ -47,11 +47,41 @@ export function calculateOntarioHealthPremium(income: number): number {
 
 export type TaxReturnInput = {
   readonly netWorldIncome: number;
+  /**
+   * Net world income used for the OAS recovery tax. Defaults to
+   * `netWorldIncome`; RDSP income is excluded from this base.
+   */
+  readonly oasNetWorldIncome?: number;
   readonly oasReceived: number;
   readonly inflationFactor: number;
   readonly provinceCode: string;
   /** Age turned during the calendar year; the age credit starts at 65. */
   readonly age: number;
+};
+
+/**
+ * Optional measure switches for a gross-up solve. Existing plans use fully
+ * taxable withdrawals and one income measure for all three tests.
+ */
+export type GrossUpMeasures = {
+  /** Net world income for the OAS recovery tax. Defaults to `baseTaxable`. */
+  readonly oasNetWorldIncome?: number;
+  /** Net world income for GIS before OAS is removed. Defaults to `baseTaxable`. */
+  readonly gisNetWorldIncome?: number;
+  /** Non-taxable cash already counted in after-tax income. */
+  readonly nonTaxableIncome?: number;
+  /** Share of each gross withdrawal dollar added to taxable income. */
+  readonly taxableShare?: number;
+  /** Share of each gross withdrawal dollar added to OAS net world income. */
+  readonly oasShare?: number;
+  /** Share of each gross withdrawal dollar added to GIS net world income. */
+  readonly gisShare?: number;
+};
+
+export type WithdrawalTaxShares = {
+  readonly taxableShare?: number;
+  readonly oasShare?: number;
+  readonly gisShare?: number;
 };
 
 /**
@@ -65,6 +95,7 @@ export function computeCanadianTaxAndClawback(
 ): number {
   const {
     netWorldIncome,
+    oasNetWorldIncome = netWorldIncome,
     oasReceived,
     inflationFactor,
     provinceCode,
@@ -77,9 +108,10 @@ export function computeCanadianTaxAndClawback(
 
   const clawbackThreshold = OAS_CLAWBACK_2026.threshold * factor;
   const income = Math.max(0, netWorldIncome);
+  const oasIncome = Math.max(0, oasNetWorldIncome);
   const clawback = Math.min(
     oasReceived,
-    OAS_CLAWBACK_2026.rate * Math.max(0, income - clawbackThreshold),
+    OAS_CLAWBACK_2026.rate * Math.max(0, oasIncome - clawbackThreshold),
   );
   const taxableIncome = Math.max(0, income - clawback);
   if (taxableIncome <= 0) return Math.max(0, clawback);
@@ -225,20 +257,40 @@ export function solveGrossNeededForNet(
   age: number,
   nonCashTaxableIncome = 0,
   netAdjustment?: NetAdjustment,
+  measures?: GrossUpMeasures,
 ): number {
-  const baseTax = computeCanadianTaxAndClawback({
-    netWorldIncome: baseTaxable,
-    oasReceived,
-    inflationFactor,
-    provinceCode,
-    age,
-  });
-  const currentTotalNet =
-    baseTaxable -
-    nonCashTaxableIncome -
-    baseTax +
-    currentTaxFreeNet +
-    (netAdjustment?.(baseTaxable) ?? 0);
+  const nonTaxableIncome = measures?.nonTaxableIncome ?? 0;
+  const oasBase =
+    measures?.oasNetWorldIncome ?? baseTaxable + nonTaxableIncome;
+  const gisBase = measures?.gisNetWorldIncome ?? baseTaxable;
+  const taxableShare = measures?.taxableShare ?? 1;
+  const oasShare = measures?.oasShare ?? 1;
+  const gisShare = measures?.gisShare ?? 1;
+
+  const netAt = (withdrawal: number): number => {
+    const testTaxable = baseTaxable + withdrawal * taxableShare;
+    const testOas = oasBase + withdrawal * oasShare;
+    const testGis = gisBase + withdrawal * gisShare;
+    const testTax = computeCanadianTaxAndClawback({
+      netWorldIncome: testTaxable,
+      oasNetWorldIncome: testOas,
+      oasReceived,
+      inflationFactor,
+      provinceCode,
+      age,
+    });
+    return (
+      baseTaxable -
+      nonCashTaxableIncome -
+      testTax +
+      nonTaxableIncome +
+      currentTaxFreeNet +
+      withdrawal +
+      (netAdjustment?.(testGis) ?? 0)
+    );
+  };
+
+  const currentTotalNet = netAt(0);
   const netGap = targetNet - currentTotalNet;
   if (netGap <= 0.005) return 0;
 
@@ -247,21 +299,7 @@ export function solveGrossNeededForNet(
   let high = netGap * 3 + 50000 * (inflationFactor || 1);
   for (let iteration = 0; iteration < 40; iteration += 1) {
     const mid = 0.5 * (low + high);
-    const testTaxable = baseTaxable + mid;
-    const testTax = computeCanadianTaxAndClawback({
-      netWorldIncome: testTaxable,
-      oasReceived,
-      inflationFactor,
-      provinceCode,
-      age,
-    });
-    const testNet =
-      testTaxable -
-      nonCashTaxableIncome -
-      testTax +
-      currentTaxFreeNet +
-      (netAdjustment?.(testTaxable) ?? 0);
-    if (testNet < targetNet) {
+    if (netAt(mid) < targetNet) {
       low = mid;
     } else {
       high = mid;

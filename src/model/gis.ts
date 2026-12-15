@@ -10,6 +10,11 @@ export type GisPerson = {
   readonly age: number;
   readonly oasReceived: number;
   readonly netWorldIncome: number;
+  /**
+   * Net world income for GIS before OAS is removed. Defaults to
+   * `netWorldIncome`; RDSP payments and social assistance are excluded.
+   */
+  readonly gisNetWorldIncome?: number;
 };
 
 export type GisPersonResult = {
@@ -23,7 +28,10 @@ export type GisResult = {
 };
 
 function gisIncome(person: GisPerson): number {
-  return Math.max(0, person.netWorldIncome - person.oasReceived);
+  return Math.max(
+    0,
+    (person.gisNetWorldIncome ?? person.netWorldIncome) - person.oasReceived,
+  );
 }
 
 function linearGis(
