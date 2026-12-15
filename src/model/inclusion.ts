@@ -6,6 +6,7 @@ const ALWAYS_IN_DRAWDOWN: ReadonlySet<AccountType> = new Set([
   "LIRA",
   "LIF",
   "DC",
+  "RDSP",
 ]);
 
 /**
@@ -29,12 +30,10 @@ export function entersDrawdown(account: DrawdownMembership): boolean {
     case "LIRA":
     case "LIF":
     case "DC":
+    case "RDSP":
       return ALWAYS_IN_DRAWDOWN.has(account.type);
     case "TFSA":
       return account.retirement === true;
-    case "RDSP":
-      // RDSP drawdown is added with its LDAP rules in a follow-up commit.
-      return false;
     case "FHSA":
     case "Non-Registered":
       return false;
