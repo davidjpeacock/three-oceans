@@ -82,6 +82,7 @@ export function referenceTax(
   inflationFactor: number,
   provinceCode: string,
   age: number,
+  oasNetWorldIncome = netWorldIncome,
 ): number {
   const factor = inflationFactor || 1;
   const code = String(provinceCode || "ON").toUpperCase();
@@ -89,10 +90,11 @@ export function referenceTax(
   const federal = TAX_CONFIG_2026.FEDERAL;
 
   const income = Math.max(0, netWorldIncome);
+  const oasIncome = Math.max(0, oasNetWorldIncome);
   const clawbackThreshold = OAS_CLAWBACK_2026.threshold * factor;
   const clawback = Math.min(
     oasReceived,
-    OAS_CLAWBACK_2026.rate * Math.max(0, income - clawbackThreshold),
+    OAS_CLAWBACK_2026.rate * Math.max(0, oasIncome - clawbackThreshold),
   );
   const taxableIncome = Math.max(0, income - clawback);
   if (taxableIncome <= 0) return Math.max(0, clawback);
