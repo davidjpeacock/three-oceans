@@ -308,7 +308,6 @@ const rdspAccountSchema = z
   .object({
     ...accountBaseShape,
     ...contributionShape,
-    ...retirementAllocationShape,
     type: z.literal("RDSP"),
     /** Part of the starting balance that is the owner's after-tax contributions. */
     startingContributionBasis: z.number().nonnegative(),
@@ -596,7 +595,9 @@ export type ValidationProblemCode =
   | "dcPercentWithoutEarnings"
   | "cppDisabilityOverlap"
   | "rdspBasisExceedsBalance"
-  | "supportEndAge";
+  | "supportEndAge"
+  | "rdspGrantLimit"
+  | "rdspBondLimit";
 
 export type ValidationProblem = {
   path: string;

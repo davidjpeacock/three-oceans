@@ -17,6 +17,7 @@ const LEGAL_TYPE_TERMS: Readonly<Record<string, readonly string[]>> = {
   LIF: ["LIF", "FRV"],
   DC: ["DC", "CD"],
   TFSA: ["TFSA", "CELI"],
+  RDSP: ["RDSP", "REEI"],
 };
 
 type AccountLabelInput = {

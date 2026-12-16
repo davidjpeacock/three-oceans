@@ -97,6 +97,11 @@ export const fr: Messages = {
       description:
         "Un premier achat tardif financé par un CELIAPP et un retrait de 60 000 $ du RAP ; les remboursements chevauchent une retraite anticipée et le plan manque de peu.",
     },
+    "rdsp-disability-income": {
+      name: "REEI et revenu d'invalidité",
+      description:
+        "Un REEI avec subventions et obligations, une prestation d'invalidité RPC/RRQ et un soutien provincial à l'invalidité qui comblent l'écart jusqu'à la retraite à 60 ans.",
+    },
   },
   meta: {
     title: "Three Oceans — Guide canadien de la retraite et de l'endettement",
@@ -270,23 +275,26 @@ export const fr: Messages = {
     ],
     modelsHeading: "Ce que le modèle couvre",
     models: [
-      "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD en dollars ou en pourcentage du salaire, plafond annuel de l'employeur, montants datés et transferts, et soldes d'ouverture.",
-      "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, hausse de la SV à 75 ans et récupération, minimums et maximums du FERR et du FRV, et attribution du REER de conjoint lorsqu'un cotisant est nommé.",
+      "Accumulation : composition mensuelle, cotisations de l'employé et de l'employeur pour une rente CD en dollars ou en pourcentage du salaire, plafond annuel de l'employeur, base de cotisation après impôt du REEI avec subventions et obligations saisies par l'utilisateur jusqu'à 49 ans, montants datés et transferts, et soldes d'ouverture.",
+      "Revenu de retraite : REER/FERR, CRI/FRV, conversion d'une rente CD, minimums et plafonds PVID du REEI dès 60 ans, intention de retraite du CELI, rentes PD, ajustements selon l'âge de début du RPC/RRQ et de la SV, invalidité RPC/RRQ jusqu'à 64 ans, soutien provincial à l'invalidité, hausse de la SV à 75 ans et récupération, minimums et maximums du FERR et du FRV, et attribution du REER de conjoint lorsqu'un cotisant est nommé.",
       "Dépenses et dettes : cible après impôt indexée, paiements de dette tant qu'il en reste, dépenses ponctuelles de retraite, remboursements du RAP, remboursement avalanche ou boule de neige, sommes forfaitaires et réaffectation après le remboursement.",
       "Achats de résidence : retraits RAP et CELIAPP, transferts directs, échéancier de remboursement du RAP et échéance de participation du CELIAPP.",
-      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension, SRG et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
+      "Impôt et capacité : impôt fédéral et provincial/territorial de 2026, crédit fédéral en raison de l'âge, déclarations pour deux personnes, fractionnement du revenu de pension, mesures distinctes du revenu imposable, de la récupération de la SV et du SRG, SRG et transition au survivant lorsqu'un partenaire est ajouté, surtaxe et prime de santé de l'Ontario, récupération de la SV, revenu durable, solutions de cotisations et de rendement, et années de manque.",
     ],
     scopeHeading: "Ce que le modèle ne fait pas",
     scope: [
       "L'attribution du REER de conjoint est modélisée pour un REER avec un cotisant nommé : les retraits sont déclarés sur la déclaration du cotisant lorsque celui-ci a cotisé l'année du retrait ou l'une des deux années précédentes, jusqu'à concurrence de ces cotisations. Les cotisations antérieures au début du plan et les cotisations mensuelles, datées ou de réaffectation après le début du plan du rentier ne sont pas enregistrées ; les remboursements du RAP continuent selon leur échéancier. Les comptes conjoints, l'attribution générale du revenu et la planification successorale ne sont pas modélisés. Ajoutez un partenaire pour calculer un plan pour deux personnes.",
-      "Le décaissement couvre les comptes de retraite enregistrés, les CELI marqués pour la retraite, les rentes CD et les rentes PD. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
+      "Le décaissement couvre les comptes de retraite enregistrés, les REEI, les CELI marqués pour la retraite, les rentes CD, les rentes PD, l'invalidité RPC/RRQ et le soutien provincial à l'invalidité saisi par l'utilisateur. Les comptes non enregistrés ne servent qu'à la projection ; les gains en capital, les dividendes et l'ordre des intérêts sont hors du modèle.",
+      "Les subventions et obligations REEI sont des affirmations de l'utilisateur. L'admissibilité, les tests de revenu, les formules de jumelage et les plafonds viagers ne sont pas appliqués, mais des subventions projetées de plus de 70 000 $ ou des obligations de plus de 20 000 $ produisent des avertissements. Les règles de retenue avant 60 ans et de PVID, la récupération des subventions et obligations, le versement à la succession, l'impôt successoral et le roulement du REEI au survivant ne sont pas modélisés.",
+      "L'admissibilité à l'invalidité RPC/RRQ, l'adjudication médicale, les prestations pour enfants et les paiements rétroactifs ne sont pas modélisés. La retraite RPC/RRQ ne peut pas commencer avant 65 ans en présence d'une invalidité RPC/RRQ ; un âge de début antérieur est signalé et traité comme 65 ans.",
+      "Le soutien provincial à l'invalidité est neutre quant à la province et saisi par l'utilisateur. L'admissibilité aux programmes, les tests de revenu et d'actifs, les formules de prestation et les paiements rétroactifs ne sont pas modélisés.",
       "Les achats de résidence ont lieu avant le décaissement seulement. La résidence n'est pas un actif : le solde du portefeuille baisse à l'achat et exclut la résidence et l'hypothèque.",
       "L'admissibilité au RAP et au CELIAPP, les droits de participation, les droits de cotisation, le statut de premier acheteur et les plafonds légaux sont des affirmations de l'utilisateur. L'application ne les vérifie pas.",
       "Les retraits CELIAPP non admissibles, les montants CELIAPP excédentaires, l'impôt mensuel de 1 %, les remboursements anticipés du RAP et les échéanciers annuels personnalisés du RAP ne sont pas modélisés. La règle du RAP à 71 ans utilise seulement l'option d'étalement sur les années restantes.",
       "Une rente CD se convertit au début du décaissement. Les cotisations de l'employé et de l'employeur peuvent être en dollars ou en pourcentage du salaire, avec un plafond annuel facultatif de l'employeur. Les soldes CD immobilisés utilisent la juridiction du FRV et le pourcentage de déblocage du CRI ; les soldes CD non immobilisés suivent le traitement REER jusqu'à l'âge de conversion du REER. Les transferts directs d'une rente CD vers un FERR, l'achat de rentes, les droits de cotisation, le facteur d'équivalence, l'acquisition des droits, la croissance du salaire, les formules de contrepartie de l'employeur et les conversions par compte ne sont pas modélisés.",
       "Le déblocage d'un CRI et d'une rente CD immobilisée est modélisé comme un transfert REER à impôt différé. Les voies de déblocage en espèces, pour petit solde, pour difficulté financière et pour espérance de vie réduite ne sont pas modélisées.",
       "L'année de conversion est une année civile complète ; les maximums de FRV de la première année ne sont pas proratisés pour une conversion en cours d'année. Les barèmes de maximums de FRV et les facteurs de l'ARC utilisent des tables fixes ; vérifiez-les auprès de la juridiction applicable.",
-      "Les suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Le SRG utilise une seule réduction linéaire ; la phase de supplément distincte, l'exonération de revenu d'emploi, l'Allocation et le test fondé sur le revenu de l'année précédente ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
+      "Les autres suppléments provinciaux, les crédits provinciaux en raison de l'âge, le crédit pour revenu de pension et les réductions provinciales pour faible revenu ne sont pas modélisés. Le SRG utilise une seule réduction linéaire ; la phase de supplément distincte, l'exonération de revenu d'emploi, l'Allocation et le test fondé sur le revenu de l'année précédente ne sont pas modélisés. Les seuils de la prime de santé de l'Ontario sont nominaux et ne sont pas indexés.",
       "Les rendements et l'inflation sont des hypothèses fixes : un rendement annuel nominal par compte et un taux d'inflation. Il n'y a ni volatilité des marchés, ni risque de séquence des rendements, ni frais de compte, ni taux variable, ni nouvel emprunt, ni changement des paiements minimums.",
       "Le rapport de capacité est déterministe et fondé sur des hypothèses. Il ne nomme aucun produit, fournisseur ni répartition de véhicules, et ne constitue pas un conseil financier, fiscal ou juridique.",
     ],
@@ -333,6 +341,21 @@ export const fr: Messages = {
           "Un compte imposable. Il est projeté avant la retraite, mais ne fait pas partie du décaissement, et ses gains en capital, dividendes et intérêts ne sont pas imposés.",
       },
       {
+        term: "REEI",
+        definition:
+          "Régime enregistré d'épargne-invalidité. Les cotisations après impôt cessent après l'année de vos 59 ans ; les retraits commencent à 60 ans avec le minimum PVID et un maximum prudent de 10 %. Les retraits sont répartis au prorata entre montants imposables et non imposables selon la base de cotisation suivie, sont exclus du test de récupération de la SV et du SRG, et le compte ne roule pas au survivant.",
+      },
+      {
+        term: "Invalidité RPC/RRQ",
+        definition:
+          "Prestation imposable facultative d'un âge de début personnel jusqu'à 64 ans, indexée avec le plan. Elle entre dans l'impôt, la récupération de la SV et le revenu aux fins du SRG. En sa présence, la retraite RPC/RRQ ne peut pas commencer avant 65 ans.",
+      },
+      {
+        term: "Soutien provincial à l'invalidité",
+        definition:
+          "Revenu d'invalidité non imposable, neutre quant à la province et saisi par l'utilisateur sur une plage d'âges avec indexation facultative. Il compte dans le revenu net et l'assiette de récupération de la SV, est exclu du revenu imposable et du test de revenu du SRG, et ne vérifie ni l'admissibilité, ni le revenu, ni les actifs.",
+      },
+      {
         term: "RAP",
         definition:
           "Le Régime d'accession à la propriété. Un retrait REER pour une première propriété, remboursé sur 15 ans ; un remboursement manqué devient un revenu imposable.",
@@ -355,7 +378,7 @@ export const fr: Messages = {
       {
         term: "Transition au survivant",
         definition:
-          "L'année suivant l'âge de fin de plan le plus rapproché, lorsque le plan continue pour le partenaire survivant. Les soldes enregistrés et le CELI sont transférés, le RPC/SV et la rente PD viagère de la personne décédée cessent, les prestations de survivant commencent et les dépenses passent au pourcentage du survivant.",
+          "L'année suivant l'âge de fin de plan le plus rapproché, lorsque le plan continue pour le partenaire survivant. Les soldes enregistrés et le CELI sont transférés sauf le REEI, le RPC/SV, l'invalidité RPC/RRQ, le soutien provincial et la rente PD viagère de la personne décédée cessent, les prestations de survivant commencent et les dépenses passent au pourcentage du survivant.",
       },
       {
         term: "Projection",
@@ -395,12 +418,12 @@ export const fr: Messages = {
       {
         term: "SRG",
         definition:
-          "Une prestation fédérale non imposable pour les personnes âgées à faible revenu qui reçoivent la SV. Modélisée aux taux pour une personne, pour un couple dont les deux reçoivent la SV et pour un couple dont une seule personne la reçoit, selon le revenu de l'année courante excluant la SV et le SRG ; les retraits CELI ne comptent pas.",
+          "Une prestation fédérale non imposable pour les personnes âgées à faible revenu qui reçoivent la SV. Modélisée aux taux pour une personne, pour un couple dont les deux reçoivent la SV et pour un couple dont une seule personne la reçoit, selon le revenu de l'année courante avant la SV et le SRG ; les retraits CELI, les retraits REEI et le soutien provincial à l'invalidité ne comptent pas, tandis que l'invalidité RPC/RRQ compte.",
       },
       {
         term: "Récupération de la SV",
         definition:
-          "L'impôt de récupération de la SV : 15 % du revenu au-dessus du seuil annuel indexé, plafonné à la SV reçue.",
+          "L'impôt de récupération de la SV : 15 % du revenu de retraite mondial net au-dessus du seuil annuel indexé, plafonné à la SV reçue. La base comprend le soutien provincial à l'invalidité et exclut les retraits REEI et le SRG.",
       },
       {
         term: "Solde du portefeuille",
@@ -1443,6 +1466,7 @@ export const fr: Messages = {
     lif: "FRV",
     rrif: "FERR",
     rrsp: "REER",
+    rdsp: "REEI",
     unlockedLira: "CRI débloqué",
     tfsa: "CELI",
     netIncome: "Revenu net",
@@ -1623,6 +1647,10 @@ export const fr: Messages = {
         "Les cotisations comprises dans le solde de départ ne peuvent pas dépasser le solde de départ.",
       supportEndAge:
         "L'âge de fin doit être postérieur à l'âge de début.",
+      rdspGrantLimit:
+        "Les subventions REEI projetées dépassent le plafond viager de 70 000 $.",
+      rdspBondLimit:
+        "Les obligations REEI projetées dépassent le plafond viager de 20 000 $.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>

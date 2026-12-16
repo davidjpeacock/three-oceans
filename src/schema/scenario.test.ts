@@ -158,7 +158,7 @@ describe("scenario schema", () => {
     }
   });
 
-  it("rejects a retirement allocation on projection-only account types", () => {
+  it("rejects a retirement allocation on account types that do not accept one", () => {
     for (const type of ["FHSA", "Non-Registered"]) {
       expect(() =>
         account({
@@ -168,6 +168,12 @@ describe("scenario schema", () => {
         type,
       ).toThrow();
     }
+    expect(() =>
+      account({
+        type: "RDSP",
+        retirementAllocation: { share: 0.6, annualReturn: 0.03 },
+      }),
+    ).toThrow();
   });
 
   it("validates the retirement allocation share and return", () => {

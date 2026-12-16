@@ -14,7 +14,12 @@ import {
 } from "../../model/home";
 import { buildProjection } from "../../model/projection";
 import { validateDatedFlows } from "../../model/dated-flows";
-import { annualCpp, annualOas } from "../../model/income";
+import {
+  annualCpp,
+  annualCppDisability,
+  annualOas,
+  annualProvincialSupport,
+} from "../../model/income";
 import {
   buildTimeline,
   type TimelineResult,
@@ -170,9 +175,16 @@ export function buildScenarioView(
       home.transfers.length > 0 ||
       scenario.accounts.some((account) => account.type === "FHSA"),
     hasDbPensions: drawdown.hasDbPensions,
-    hasGovernmentBenefits: scenario.household.persons.some(
-      (person) => annualCpp(person) > 0 || annualOas(person) > 0,
-    ),
+    hasGovernmentBenefits:
+      scenario.household.persons.some(
+        (person) =>
+          annualCpp(person) > 0 ||
+          annualOas(person) > 0 ||
+          annualCppDisability(person) > 0,
+      ) ||
+      scenario.provincialDisabilitySupports.some(
+        (support) => annualProvincialSupport(support) > 0,
+      ),
     capacity,
     debt,
     oneOffExpensesByYear: drawdown.oneOffExpensesByYear,

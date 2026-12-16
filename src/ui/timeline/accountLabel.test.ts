@@ -137,6 +137,18 @@ describe("drawdown account label", () => {
     ).toBe("Rente CD employeur · VGRO");
   });
 
+  it("recognizes RDSP names in English and French", () => {
+    expect(
+      drawdownAccountLabel({ name: "My RDSP", type: "RDSP" }),
+    ).toBe("My RDSP");
+    expect(
+      drawdownAccountLabel({ name: "Mon REEI", type: "RDSP" }),
+    ).toBe("Mon REEI");
+    expect(
+      drawdownAccountLabel({ name: "Disability savings", type: "RDSP" }),
+    ).toBe("Disability savings · RDSP");
+  });
+
   it("trims the vehicle and ignores an empty one", () => {
     expect(
       drawdownAccountLabel({

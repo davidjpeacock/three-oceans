@@ -38,6 +38,10 @@ export function problemDetail(
       return copy.rdspBasisExceedsBalance;
     case "supportEndAge":
       return copy.supportEndAge;
+    case "rdspGrantLimit":
+      return copy.rdspGrantLimit;
+    case "rdspBondLimit":
+      return copy.rdspBondLimit;
     case "unknownAccount":
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":

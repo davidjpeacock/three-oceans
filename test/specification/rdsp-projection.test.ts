@@ -4,6 +4,7 @@ import {
   buildProjection,
   projectionBasisAt,
 } from "../../src/model/projection";
+import { validateDatedFlows } from "../../src/model/dated-flows";
 import {
   TODAY,
   account,
@@ -117,5 +118,71 @@ describe("RDSP projection foundation", () => {
     expect(december?.values["account.a_rdsp.netFlow"]).toBe(100);
     expect(january?.values["account.a_rdsp.netFlow"]).toBe(0);
     expect(projection.accountBasisBalances.get("a_rdsp")?.at(-1)).toBe(11_100);
+  });
+
+  it("warns when projected grants or bonds exceed their lifetime limits", () => {
+    // At the end of 2026, the next projection month is January 2027. A person
+    // born in 1982 turns 49 in 2031, giving 60 monthly deposits (five years).
+    const atBoundary = baseScenario({
+      birthDate: "1982-06-15",
+      accounts: [
+        account("a_rdsp", "RDSP", {
+          startBalance: 10_000,
+          startingContributionBasis: 10_000,
+          annualGrantAmount: 14_000,
+          annualBondAmount: 4_000,
+          annualReturn: 0,
+        }),
+      ],
+    });
+    expect(
+      validateDatedFlows(atBoundary, "2026-12-15").filter(
+        (problem) =>
+          problem.code === "rdspGrantLimit" ||
+          problem.code === "rdspBondLimit",
+      ),
+    ).toEqual([]);
+
+    const over = baseScenario({
+      birthDate: "1982-06-15",
+      accounts: [
+        account("a_rdsp", "RDSP", {
+          startBalance: 10_000,
+          startingContributionBasis: 10_000,
+          annualGrantAmount: 14_001,
+          annualBondAmount: 4_001,
+          annualReturn: 0,
+        }),
+      ],
+    });
+    const warnings = validateDatedFlows(over, "2026-12-15");
+    expect(
+      warnings.map((problem) => [problem.path, problem.code]),
+    ).toEqual([
+      ["accounts.0.annualGrantAmount", "rdspGrantLimit"],
+      ["accounts.0.annualBondAmount", "rdspBondLimit"],
+    ]);
+  });
+
+  it("does not warn once the owner is past the grant and bond age", () => {
+    const scenario = baseScenario({
+      birthDate: "1968-06-15",
+      accounts: [
+        account("a_rdsp", "RDSP", {
+          startBalance: 10_000,
+          startingContributionBasis: 10_000,
+          annualGrantAmount: 50_000,
+          annualBondAmount: 50_000,
+          annualReturn: 0,
+        }),
+      ],
+    });
+    expect(
+      validateDatedFlows(scenario, "2026-12-15").filter(
+        (problem) =>
+          problem.code === "rdspGrantLimit" ||
+          problem.code === "rdspBondLimit",
+      ),
+    ).toEqual([]);
   });
 });
