@@ -5,13 +5,14 @@ view. The form uses the same schema and engine as JSON import, so a field means
 the same thing whichever way it enters the app.
 
 The editor starts with one person. An individual plan has one birthdate, one
-province, and one set of accounts, debts, and pensions. A second person is
-optional: **Add a partner** in the You section adds a partner identity, separate
-CPP/OAS, account and pension owners, an explicit pension split, and the
-survivor settings. The engine computes separate returns for a two-person plan,
-including when the two people retire in different years, and continues the plan
-for the survivor after the earlier plan end. Joint accounts, general income
-attribution, and tax optimisation are not modelled.
+province, and one set of accounts, debts, pensions, and disability income. A
+second person is optional: **Add a partner** in the You section adds a partner
+identity, separate CPP/OAS, CPP/QPP disability fields, account, pension, and
+provincial-support owners, an explicit pension split, and the survivor settings.
+The engine computes separate returns for a two-person plan, including when the
+two people retire in different years, and continues the plan for the survivor
+after the earlier plan end. Joint accounts, general income attribution, and tax
+optimisation are not modelled.
 
 ## Language and formatting
 
@@ -53,7 +54,9 @@ remaining mortgage; toggling the mortgage payment changes how fast the card and
 car clear. **LIRA across a job change**, **Late starter, catch-up saver**, and
 **First home near retirement** intentionally fall short; their results show the
 gap and what would close it. **Quebec QPP retirement** uses the QPP label and
-Quebec tax with a small RRSP/TFSA, QPP, and OAS. **Couple retiring together**
+Quebec tax with a small RRSP/TFSA, QPP, and OAS. **RDSP and disability income**
+shows an RDSP with grants and bonds, CPP/QPP disability, and provincial
+disability support bridging to retirement at 60. **Couple retiring together**
 demonstrates two
 separate returns, a DB pension, and an explicit 50% pension split. **Couple
 retiring apart** shows the
@@ -80,7 +83,9 @@ The **Survivor** block sets **Survivor spending (%)** and **CPP/QPP survivor
 transition starts January 1 of the next year, and the later plan end sets the
 household horizon. Survivor spending applies to the lifestyle target; debt
 payments, HBP repayments, and one-off expenses keep their own rules. DB pensions
-also carry a per-pension **Survivor benefit (%)**.
+also carry a per-pension **Survivor benefit (%)**. A deceased person's RDSP ends
+rather than rolling to the survivor; their CPP/QPP disability and provincial
+disability support also stop, while the survivor's own continue.
 
 Remove an empty partner from the partner card. A partner who owns an account or
 pension must have those items reassigned or removed first.
@@ -166,8 +171,11 @@ the sample name and description become the starting name and tagline.
 | **Inflation rate** | Annual CPI assumption used to index tax brackets, benefits, targets, and the OAS clawback threshold. |
 | **Projection length** | Length and unit (`Years` or `Months`) for a projection-only plan with no drawdown accounts or DB pensions. It also bounds which dated contributions and withdrawals are applied. A drawdown plan always runs from today to the drawdown start, so the field is not used and the form replaces it with a note once an account or DB pension enters drawdown; the stored value is kept for switching back. An already-retired drawdown plan ignores it. |
 | **Desired after-tax income** | Annual ongoing after-tax target in today's dollars. Enter it per month or per year; the scenario stores the amount and unit and the model derives the annual target. The drawdown engine indexes it over time and adds modelled debt payments while a loan remains outstanding during drawdown. Use 0 for no target; the summary then shows the sustainable income instead. |
-| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. A new plan prefills the 2026 maximum of $18,091.80 a year ($1,507.65 a month). Enter it per year (the default) or per month; the scenario stores the amount and unit and the model derives the annual benefit. The prefill is a reference maximum, not an estimate; most people receive less. |
+| **CPP/QPP base at 65** | Benefit at age 65, adjusted for the selected start age. A new plan prefills the 2026 maximum of $18,091.80 a year ($1,507.65 a month). Enter it per year (the default) or per month; the scenario stores the amount and unit and the model derives the annual benefit. The prefill is a reference maximum, not an estimate; most people receive less. When CPP/QPP disability is present, CPP/QPP retirement starts at 65 unless a later start age is selected; an earlier selected start age is warned and treated as 65. |
 | **CPP/QPP start age** | Start age used for the actuarial adjustment (60–70 in the form). |
+| **CPP/QPP disability benefit** | Optional, per person. Enter a monthly or annual amount and the age it begins (18–64). It is taxable, indexed with the plan inflation rate, and stops at 65; CPP/QPP retirement then starts at 65 unless a later age is selected. Leave the amount blank to omit it. Eligibility and medical adjudication are not modelled. |
+| **CPP/QPP disability amount unit** | Per month or per year. Changing the unit converts the entered amount without changing its annual value. |
+| **CPP/QPP disability start age** | Age the disability benefit begins, from 18 to 64. It stops in the year you turn 65. |
 | **OAS base at 65** | OAS at age 65, adjusted for start age and the age-75 increase. A new plan prefills the 2026 maximum of $9,150.00 a year ($762.50 a month) at 65–74. Enter it per year (the default) or per month; the scenario stores the amount and unit and the model derives the annual benefit. The full amount requires 40 years of residence in Canada. |
 | **OAS start age** | OAS start age (65–70 in the form). |
 
@@ -175,8 +183,8 @@ the sample name and description become the starting name and tagline.
 
 Each account has a stable id, a name, an optional vehicle/ticker, a starting
 balance, and an annual return. Accounts that accept regular contributions
-(`RRSP`, `DC`, `TFSA`, `FHSA`, and `Non-Registered`) also have a contribution
-amount with a contribution frequency. The contribution amount is the amount of
+(`RRSP`, `DC`, `TFSA`, `FHSA`, `RDSP`, and `Non-Registered`) also have a
+contribution amount with a contribution frequency. The contribution amount is the amount of
 each scheduled contribution: monthly, semi-monthly, bi-weekly, or weekly. The
 model uses the monthly equivalent and shows it in the form. `RRIF`, `LIRA`, and
 `LIF` accounts have no regular contribution fields; switching an account to one
@@ -198,7 +206,7 @@ entry year: January of the retirement year, or the first modelled year for an
 already-retired plan. Accumulation keeps the account's annual return. The mix
 is assumed rebalanced each year; the model tracks one balance, one series, and
 one vehicle label, not separate sleeve balances. The share and return fields are
-hidden for FHSA, Non-Registered, and a TFSA without retirement intent. A zero
+hidden for FHSA, RDSP, Non-Registered, and a TFSA without retirement intent. A zero
 share is saved as an explicit no-op.
 
 An RRSP in a two-person plan also has a **Contributor** selector. **Same as
@@ -216,6 +224,22 @@ ledger. HBP repayments continue on their repayment schedule. Split mixed persona
 and spousal contributions into two accounts. A standalone RRIF has no contributor
 field.
 
+An `RDSP` also has **Starting contribution basis**, **Annual grant**, and
+**Annual bond**. The basis is the part of the starting balance that came from
+your own after-tax contributions; regular after-tax contributions add to it,
+while growth, grants, and bonds do not. Withdrawals are split pro-rata between
+taxable and non-taxable amounts using the basis at the start of each year.
+Grants and bonds are user-asserted annual amounts spread monthly through
+December of the year the owner turns 49; the app does not income-test or match
+them. Regular RDSP contributions stop after December of the year the owner
+turns 59, and RDSP withdrawals can begin in the year the owner turns 60. The
+lifetime grant limit is $70,000 and the bond limit is $20,000; the app warns
+when projected deposits exceed them but does not block the plan. RDSP
+withdrawals are excluded from the OAS clawback base and GIS income test, while
+their taxable share is still taxed. An RDSP does not roll to a survivor at the
+first death. Pre-60 holdback and AHA rules, grant/bond recapture, eligibility,
+and estate treatment are not modelled.
+
 **Account type is required and is the account's legal identity:**
 
 | Type | Retirement question | Enters drawdown |
@@ -226,6 +250,7 @@ field.
 | `LIF` | None | Always |
 | `DC` | **At retirement, convert to** (`LIF` or `RRSP`); pensionable earnings and pay frequency; one contribution basis and contribution frequency for both shares; optional employer annual cap | Always |
 | `TFSA` | **Retirement intent** toggle, default on | Only if intent is on |
+| `RDSP` | Starting contribution basis, annual grant, annual bond, and contribution frequency | Always; withdrawals available from the year the owner turns 60 |
 | `FHSA` | **First FHSA opened** month, optional | Never; projection-only. Transfer or withdraw before drawdown. |
 | `Non-Registered` | Not asked | Never; projection-only |
 
@@ -387,14 +412,33 @@ years of residence in Canada. Replace the prefilled amounts with your Service
 Canada estimate for CPP, your Retraite Québec estimate for QPP, or your Service
 Canada estimate for OAS. OAS includes the age-75 increase and the recovery tax.
 
+The optional **CPP/QPP disability** fields in Assumptions hold a monthly or
+annual benefit and a start age from 18 to 64. It is taxable, indexed with the
+plan inflation rate, and stops at 65. When a CPP/QPP disability benefit is
+present, CPP/QPP retirement cannot start before 65: an earlier selected start
+age is treated as 65 and shown as a warning, while a later selected age is
+kept. Eligibility, medical adjudication, child benefits, and retroactive
+payments are not modelled.
+
 GIS is calculated, not entered. It is available from 65 while OAS is in pay, is
 non-taxable, and counts toward the after-tax target. The test uses current-year
-income excluding OAS and GIS; TFSA withdrawals do not count. Single and couple
-rates are modelled, and after the first death the survivor is tested as a single
-person. The model uses one linear phase-out between the published maximum and
-income cutoff; the separate top-up phase, earnings exemption, Allowance, and
+income before OAS and GIS. CPP/QPP retirement, CPP/QPP disability, DB pension,
+and taxable registered withdrawals count; TFSA withdrawals, RDSP withdrawals,
+and provincial disability support do not count. Single and couple rates are
+modelled, and after the first death the survivor is tested as a single person.
+The model uses one linear phase-out between the published maximum and income
+cutoff; the separate top-up phase, earnings exemption, Allowance, and
 prior-year income test are not modelled. The assumptions stamp shows the GIS
 table version.
+
+Provincial or territorial disability support is entered as a separate list.
+Each entry has a free-text **Program name**, **Benefit amount**, **Benefit
+amount unit**, **Start age**, **End age**, **Indexing share (%)**, and, with a
+partner, an **Owner**. The support is non-taxable cash, is included in the OAS
+recovery tax base, and is excluded from taxable income and the GIS income test.
+Its annual amount is indexed by `inflation × indexing share` over the entered
+age range. It is province-neutral and user-asserted; eligibility, income and
+asset tests, program formulas, and retroactive payments are not modelled.
 
 ## Retirement expenses
 
@@ -443,8 +487,11 @@ and the payoff charts.
   target is set, **Sustainable income** replaces the first-year income card and
   names the plan end age. The first-year target includes debt payments when a
   loan is still outstanding.
-- **Government benefits:** CPP/QPP, OAS, and GIS appear in the timeline,
-  government totals, income chart, and export. GIS is omitted when it is zero.
+- **Government benefits:** CPP/QPP, OAS, CPP/QPP disability, and provincial
+  disability support appear in the timeline, government totals, income chart,
+  and export. GIS is omitted when it is zero. RDSP withdrawals and end balances
+  have their own series and account columns, and the income chart includes an
+  RDSP series.
 - **Income reality check:** in the Overview section, below the portfolio balance chart,
   the plan reports the maximum constant ongoing after-tax income it can sustain
   through plan end, in today's dollars. When a target is set, it states whether
@@ -465,7 +512,8 @@ and the payoff charts.
   drawdown.
 - **Detail charts:** portfolio composition; income by source with the stepped
   target line and a debt-free marker, separating an unlocked LIRA share from the
-  RRSP series; gross/tax/net; debt remaining vs the minimums-only baseline;
+  RRSP series and including an RDSP series; gross/tax/net; debt remaining vs the
+  minimums-only baseline;
   cumulative interest. Each composition series is labelled with the account
   name, the legal type when the name does not already state it, and the vehicle
   when one is set (for example, `Personal RRSP · VEQT`); accounts stay distinct
@@ -608,6 +656,9 @@ rules.
 - **TFSA:** A tax-free savings account. Contributions and withdrawals are not taxable income; the retirement-intent flag controls whether it enters drawdown.
 - **FHSA:** A first-home savings account. A qualifying withdrawal is tax-free; the account is projection-only and must be transferred or withdrawn before drawdown.
 - **Non-Registered:** A taxable account. It is projected before retirement but is not part of drawdown, and its capital gains, dividends, and interest are not taxed.
+- **RDSP:** A Registered Disability Savings Plan. After-tax contributions stop after the year you turn 59, and withdrawals begin at 60 with the LDAP minimum and conservative maximum. Grants and bonds are user-asserted and are added through age 49. Withdrawals are split pro-rata between taxable and non-taxable amounts using the tracked contribution basis, are excluded from the OAS clawback base and GIS income test, and the account does not roll to a survivor.
+- **CPP/QPP disability:** An optional taxable benefit from a personal start age through 64, indexed with the plan, included in tax, OAS recovery, and GIS income. When present, CPP/QPP retirement starts at 65 unless a later start age is selected.
+- **Provincial disability support:** User-asserted, province-neutral non-taxable disability income over a start-to-end age range, with optional indexing. It counts toward net income and the OAS recovery base, is excluded from taxable income and GIS income, and does not test eligibility, income, or assets.
 - **HBP:** The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income. After 71, the remaining balance is taxable income but not spendable cash; the drawdown covers the resulting tax.
 - **Qualifying withdrawal:** An FHSA withdrawal that meets the home-purchase conditions. The app treats the entered withdrawal as qualifying; it does not test eligibility.
 - **Repayment and taxable shortfall:** The HBP repayment, and the part of the required minimum that is not repaid and is added to taxable income.
@@ -619,7 +670,7 @@ rules.
 - **One-off expense:** A dated retirement cost entered in today's dollars. It is indexed into the target for the drawdown year that contains it and is not an ongoing expense.
 - **CPP / QPP:** Canada Pension Plan or Quebec Pension Plan income. The entered base at 65 is adjusted for the selected start age and indexed.
 - **OAS:** Old Age Security. The entered base at 65 is adjusted for the selected start age, indexed, increased at age 75, and reduced by the recovery tax.
-- **GIS:** The non-taxable Guaranteed Income Supplement for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income excluding OAS and GIS. The model uses one linear phase-out between the published maximum and cutoff; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled.
+- **GIS:** The non-taxable Guaranteed Income Supplement for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income before OAS and GIS; TFSA withdrawals, RDSP withdrawals, and provincial disability support do not count, while CPP/QPP disability does. The model uses one linear phase-out between the published maximum and cutoff; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled.
 - **OAS clawback:** The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.
 - **Age credit:** A federal non-refundable credit for people 65 and older. The age amount is reduced by 15% of net income above the 2026 threshold and claimed at the lowest federal rate. Provincial age credits are not modelled.
 - **Portfolio balance:** The projected investment balance shown in the overview chart. Debt and the home are tracked separately and are not subtracted from it.
@@ -653,9 +704,10 @@ suppress that prompt.
 
 Errors appear beside the field. Warnings appear in a summary panel; examples
 include an unmatched rollover target, a LIRA unlock above the jurisdiction cap,
-or inconsistent plan ages. Fix errors before relying on the results. Every
-editable field can be reached from the error or warning summary, including on a
-phone.
+inconsistent plan ages, a CPP/QPP retirement start below 65 while CPP/QPP
+disability is present, or projected RDSP grants or bonds above their lifetime
+limits. Fix errors before relying on the results. Every editable field can be
+reached from the error or warning summary, including on a phone.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the financial rules and
 [TESTING.md](TESTING.md) for how the engine is verified.

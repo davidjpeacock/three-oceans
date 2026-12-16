@@ -57,8 +57,14 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 `test/specification/` asserts hand-calculated correctness:
 
 - 2026 federal/provincial tax totals, marginal-rate changes, federal and Manitoba
-  BPA phaseouts, Ontario surtax/health premium, and Quebec abatement;
+  BPA phaseouts, Ontario surtax/health premium, Quebec abatement, and separate
+  taxable, OAS-recovery, and GIS income measures;
 - OAS clawback threshold and cap behaviour;
+- RDSP projection and drawdown foundation: contribution basis, grants and bonds
+  through age 49, contribution stop after 59, LDAP rates and caps, pro-rata
+  taxable withdrawals, OAS/GIS exclusion, survivor removal, CPP/QPP disability
+  timing, provincial support indexing and tax treatment, and lifetime limit
+  warnings;
 - LIF maximums and CRA minimums at age and jurisdiction boundaries;
 - parser and date behaviour, including rejection of invalid dates;
 - debt edge cases: no debt, 0% APR, one-month payoff, 360-month cap, excess lump
@@ -98,11 +104,11 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 - **GIS:** finite and non-negative; bounded by the active category maximum;
   non-increasing with countable income; zero before 65, without OAS, and at the
   cutoff; OAS excluded; linear phase-out; non-taxable in the household return.
-- **Projection:** all eight account types; per-account and combined
-  balance/flow/growth conservation; non-negative balances; RRSP stops at the
-  owner's conversion year, other drawdown accounts stop at the owner's plan
-  start, and projection-only accounts run for the horizon; opening balances
-  match the drawdown January or the horizon end.
+- **Projection:** all nine account types; per-account and combined
+  balance/flow/growth conservation; non-negative balances; RRSP and RDSP
+  contribution stops, other drawdown accounts stop at the owner's plan start,
+  and projection-only accounts run for the horizon; opening balances match the
+  drawdown January or the horizon end.
 - **Contribution cadence:** the monthly equivalent scales from the payment
   amount, a quicker cadence never contributes less, the projection flow matches
   the monthly equivalent, and percentage DC plans are invariant across cadences.
@@ -144,11 +150,12 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 
 | Model module | Property coverage | Proof coverage | Other layer |
 | :--- | :--- | :--- | :--- |
-| `tax.ts` | `tax-properties` | `tax.proof` | tax specification |
-| `household-tax.ts` | `household-tax-properties`, `gis-properties` | `household-tax.proof`, `gis.proof` | household tax specification |
-| `gis.ts` | `gis-properties` | `gis.proof` | `gis.test` |
-| `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test` |
-| `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof` | drawdown specification |
+| `tax.ts` | `tax-properties` | `tax.proof`, `disability-income.proof` | tax specification, tax-measures specification |
+| `household-tax.ts` | `household-tax-properties`, `gis-properties` | `household-tax.proof`, `gis.proof`, `disability-income.proof` | household tax specification |
+| `gis.ts` | `gis-properties` | `gis.proof`, `disability-income.proof` | `gis.test` |
+| `projection.ts` | `projection-properties` | `projection.proof`, `rollover.proof` | `projection.test`, `rdsp-projection` |
+| `drawdown.ts` | `drawdown-properties`, `household-drawdown-properties` | `drawdown.proof`, `household-drawdown.proof`, `disability-income.proof` | drawdown specification, `disability-income` |
+| `drawdown.ts` RDSP and disability income | `drawdown-properties`, `registry-properties` | `disability-income.proof` | `disability-income`, `rdsp-projection` |
 | `drawdown.ts` retirement allocation | `retirement-allocation-properties` | `retirement-allocation.proof` | `retirement-allocation.test`, `allocationNotes.test`, retirement-allocation specification |
 | `debt.ts` | `debt-properties`, `debt-phase-properties` | `debt.proof`, `debt-phase.proof` | debt specification |
 | `payments.ts`, `contributions.ts` | `debt-properties`, `contribution-properties` | `debt.proof`, `projection.proof` | `loan-frequency`, `contribution-frequency`, `contribution-eligibility` |
@@ -166,7 +173,8 @@ See [RELEASING.md](RELEASING.md) for the release steps and rollback.
 `home-config.ts` carry no accounting identity; they are covered by
 specification, unit, and data tests. `schedule.ts` feeds timeline and drawdown
 and is covered by their property and proof suites. `dated-flows.ts` is exercised
-through the projection and home-flow properties.
+through the projection and home-flow properties and the RDSP lifetime-limit
+specification tests.
 
 Runs default to seed `20261130`. Override with:
 
@@ -204,6 +212,10 @@ changing an invariant.
 - **Drawdown:** single-account reference cases, CRA minimum and LIF cap
   boundaries, conversion timing, TFSA shielding and registered overflow, DB
   indexing, LIRA splits, and cash-flow/tax conservation.
+- **RDSP and disability income:** LDAP rates and cap across ages, pro-rata
+  taxable shares, CPP/QPP disability timing and indexing, provincial support
+  indexing and non-taxable cash, separate OAS/GIS measures, and survivor RDSP
+  removal.
 - **Retirement allocation:** the share-weighted drawdown return and the LIF
   prior-year earnings cap.
 - **Spousal RRSP attribution:** an independent FIFO window-and-cap reference,
@@ -220,7 +232,7 @@ changing an invariant.
 - **Timeline and registry:** period coverage, age monotonicity, source
   conservation, debt alignment, the assumptions stamp, and bidirectional
   output/registry coverage.
-- **Negative controls:** forty-eight deliberate rule mutations, each with a detector
+- **Negative controls:** fifty-one deliberate rule mutations, each with a detector
   that must reject the mutation.
 
 The proof suite uses named tolerances in `test/proof/tolerance.ts`; see

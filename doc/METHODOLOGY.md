@@ -105,11 +105,11 @@ timezone.
   rejected. The windows are the projection for account events, the debt
   simulation for lump sums, and before drawdown for home flows.
 - **Contribution eligibility:** regular contributions exist only for `RRSP`,
-  `DC`, `TFSA`, `FHSA`, and `Non-Registered` accounts. `RRIF`, `LIRA`, and
-  `LIF` accounts have no contribution amount or frequency; their balance grows
-  from the starting balance, returns, transfers, and dated amounts. A scenario
-  file that stored contributions on an ineligible type is migrated by dropping
-  them.
+  `DC`, `TFSA`, `FHSA`, `RDSP`, and `Non-Registered` accounts. `RRIF`, `LIRA`,
+  and `LIF` accounts have no contribution amount or frequency; their balance
+  grows from the starting balance, returns, transfers, and dated amounts. A
+  scenario file that stored contributions on an ineligible type is migrated by
+  dropping them.
 - **Contribution cadence:** `contributionAmount` is the amount of each
   scheduled contribution for an eligible account type. `contributionFrequency`
   is `Monthly`, `SemiMonthly`, `BiWeekly`, or `Weekly`, and the projection uses
@@ -118,18 +118,20 @@ timezone.
   dated contribution inputs rather than a contribution frequency.
 - **Contribution stop:** an RRSP stops regular contributions after December of
   the year its owner turns `rrspConversionAge` (the birth year plus that age).
-  Other account types that enter drawdown stop at the owner's plan-start
-  drawdown year, keeping the existing January convention; a DC pension keeps
-  that same plan-start stop. Projection-only accounts contribute for the
-  projection length. In a two-person plan the rule is applied per owner. The
-  RRSP stop also bounds the spousal attribution ledger for recurring
+  An RDSP stops regular contributions after December of the year its owner
+  turns 59. Other account types that enter drawdown stop at the owner's
+  plan-start drawdown year, keeping the existing January convention; a DC
+  pension keeps that same plan-start stop. Projection-only accounts contribute
+  for the projection length. In a two-person plan the rule is applied per
+  owner. The RRSP stop also bounds the spousal attribution ledger for recurring
   contributions.
-- **Income entry units:** CPP, OAS, DB pension benefits, and the desired
-  after-tax income store the amount the user entered plus its unit. The model
-  derives the annual value in `model/income.ts`; no annual value is stored.
-  CPP and OAS are monthly benefits, so they only offer a monthly or annual
-  entry unit; annual is the default for a new plan. DB pension and target
-  entry follow the same rule.
+- **Income entry units:** CPP, OAS, CPP/QPP disability, provincial disability
+  support, DB pension benefits, and the desired after-tax income store the
+  amount the user entered plus its unit. The model derives the annual value in
+  `model/income.ts`; no annual value is stored. CPP and OAS are monthly
+  benefits, so they only offer a monthly or annual entry unit; annual is the
+  default for a new plan. DB pension, provincial support, and target entry
+  follow the same rule.
 - **Benefit maximums:** `CPP_QPP_MAX_2026` ($1,507.65 a month, $18,091.80 a
   year for benefits beginning January 2026; the QPP published the same 2026
   maximum) and `OAS_MAX_2026` ($762.50 a month, $9,150.00 a year for
@@ -164,6 +166,20 @@ timezone.
   (`contributionAmount`, or `employeeContributionPercent` for a percentage
   plan) and leaves the employer share and the cap fixed; only the employee share
   is treated as the user's own saving.
+- **RDSP accumulation:** an `RDSP` is a legal account type. It accepts regular
+  after-tax contributions under the contribution rules, and the projection
+  tracks the owner's after-tax contribution basis separately from the market
+  balance. `startingContributionBasis` opens the basis, regular after-tax
+  contributions and positive dated amounts increase it, and the taxable grants,
+  bonds, and investment growth do not. Withdrawals reduce the basis pro-rata to
+  the balance. The owner-asserted `annualGrantAmount` and `annualBondAmount` are
+  deposited monthly as `(annualGrantAmount + annualBondAmount) / 12` through
+  December of the year the owner turns 49. The app does not income-test,
+  match, or enforce the grants and bonds; it warns when projected deposits
+  through that year exceed the `RDSP_LIMITS` lifetime grant (`$70,000`) or bond
+  (`$20,000`) limit. Regular RDSP contributions stop after December of the year
+  the owner turns 59. Opening and monthly basis balances are exposed for
+  drawdown and tests.
 - **Projection length (horizon):** the projection runs for the configured length
   but auto-extends to January of the drawdown start year. For a drawdown plan it
   cannot shorten or lengthen the accumulation timeline; it controls only a
@@ -207,10 +223,13 @@ inflation-indexed after-tax target.
 
 1. **Mandatory floor and fixed income**
    - Adds CPP/QPP (actuarially adjusted and indexed), OAS (adjusted, indexed,
-     plus the 10% age-75 increase), and DB pensions (lifetime plus bridge-to-65,
-     scaled by each pension's CPI share).
+     plus the 10% age-75 increase), DB pensions (lifetime plus bridge-to-65,
+     scaled by each pension's CPI share), optional CPP/QPP disability
+     (indexed, from its start age through age 64), and provincial disability
+     support (indexed by inflation × indexing share over its age range).
    - Applies mandatory CRA minimums to RRIF and LIF income using `1 / (90 − age)`
-     through age 70 and the fixed table from 71 to 95+.
+     through age 70 and the fixed table from 71 to 95+. Applies the RDSP LDAP
+     minimum from the year its owner turns 60 as described below.
    - RRSPs and LIRAs remain unconverted until their global conversion ages. There
      is no minimum in the conversion year; the first RRIF/LIF minimum is the
      following year.
@@ -222,17 +241,20 @@ inflation-indexed after-tax target.
    - LIF withdrawals are capped by the jurisdiction's annual maximum. After the
      first LIF year, the cap is the greater of the scheduled percentage or
      prior-year investment earnings where applicable.
-2. **Pre-clawback registered draws (LIF, then RRIF, then RRSP)**
+2. **Pre-clawback registered draws (LIF, then RRIF, then RRSP, then RDSP)**
    - Draws additional funds up to available room while stopping at the indexed
-     OAS recovery-tax threshold whenever OAS is being received.
+     OAS recovery-tax threshold whenever OAS is being received. RDSP optional
+     draws are not limited by that threshold because RDSP withdrawals are
+     excluded from the recovery-tax base.
    - Pre-conversion RRSP withdrawals are optional and fully taxable.
 3. **TFSA shield**
    - Any remaining after-tax shortfall is drawn tax-free from TFSAs to avoid
      clawbacks and higher marginal rates.
-4. **Registered overflow (LIF, then RRIF, then RRSP)**
+4. **Registered overflow (LIF, then RRIF, then RRSP, then RDSP)**
    - Once TFSAs are exhausted, the remaining net shortfall is solved by bisection
-     (`solveGrossNeededForNet`) across remaining LIF room, RRIF balances, and
-     RRSP balances, accounting for marginal tax and OAS clawback together.
+     (`solveGrossNeededForNet`) across remaining LIF room, RRIF balances,
+     RRSP balances, and RDSP room, accounting for marginal tax and OAS clawback
+     together.
 
 ### Retirement allocation
 
@@ -248,6 +270,55 @@ model does not track sleeve balances. LIRA and locked DC split halves use the
 same blended return in both halves, and the LIF prior-year earnings test uses
 the blend. A share of 0 is an explicit no-op; a share of 1 moves the whole
 account.
+
+### RDSP and disability income
+
+- **RDSP drawdown:** an RDSP enters drawdown as an account but is available for
+  withdrawals from the year its owner turns 60. The mandatory LDAP minimum is
+  `balance × rate`, where `rate = 1 / (max(80, age) + 3 − age)` using the age on
+  January 1 of the drawdown year. The annual maximum is
+  `balance × max(rate, 0.10)`, the conservative PGAP cap, and the optional room
+  is the difference between maximum and minimum. Mandatory LDAP draws occur in
+  the floor; optional RDSP draws follow RRSP and precede TFSA. Before age 60 the
+  holdback and AHA rules are not modelled, and the first drawdown year uses the
+  age on January 1 (for example `1/24` in the year the owner turns 60).
+- **RDSP taxable split:** the taxable share at the start of each drawdown year
+  is `1 − basis / balance`, clamped to `[0, 1]`. Each gross withdrawal is split
+  pro-rata: the taxable share enters taxable income, and the remainder is
+  tax-free cash. The whole gross withdrawal is excluded from the OAS recovery
+  tax base and the GIS income test. The basis is reduced pro-rata by
+  withdrawals and keeps the account's return treatment; no grant/bond recapture
+  or election is modelled. The RDSP ends at the first death and does not roll to
+  the survivor.
+- **CPP/QPP disability:** optional per-person benefit with amount, unit, and a
+  start age from 18 to 64. It pays from `startAge` through the year before age
+  65 (age on January 1 less than 65), indexed by the plan inflation factor. It
+  is taxable, included in the OAS recovery tax base and the GIS income test,
+  and is not eligible pension income. When it is present, CPP/QPP retirement
+  cannot start before 65: an earlier selected CPP/QPP start age is treated as
+  65 and produces a validation warning; a later selected age is preserved.
+- **Provincial disability support:** a plan-level list of province-neutral
+  entries, each with an owner, a free-text program name, an amount and unit,
+  inclusive start age and exclusive end age (`startAge <= age < endAge`, using
+  the age on January 1), and an optional indexing share. The annual amount is
+  indexed by `(1 + inflation × indexingShare)^(years since the base year)`. It
+  is non-taxable cash: it increases gross income and net income, is included in
+  the OAS recovery tax base, and is excluded from taxable income and the GIS
+  income test. Eligibility, income or asset tests, and program benefit formulas
+  are not modelled and are user assertions.
+- **Measure wiring:** each person's return carries separate taxable,
+  OAS-net-world-income, and GIS-net-world-income measures. Government benefits
+  and taxable registered withdrawals enter taxable income; CPP/QPP disability
+  enters all three measures; provincial support enters OAS net world income and
+  net cash but not taxable income or GIS; RDSP withdrawals enter neither OAS
+  nor GIS, and only their taxable share enters taxable income. The gross-up
+  solver accepts withdrawal shares and existing non-taxable/tax-free income so
+  a draw from an RDSP or the presence of provincial support changes the gross
+  needed without changing the target.
+- **Survivor:** at the first death, the deceased's CPP/QPP disability and
+  provincial supports stop, and the deceased's RDSP ends without rolling to the
+  survivor. The survivor keeps their own RDSP, CPP/QPP disability, and supports.
+  Estate payout, AHA elections, and estate tax are not modelled.
 
 ### Household drawdown
 
@@ -268,14 +339,18 @@ The earlier plan end is the last full year both people are alive. From January 1
 of the following year the plan is a survivor plan; the later plan end sets the
 household horizon.
 
-- The deceased person’s CPP, OAS, and DB lifetime pension stop. OAS remains an
-  individual benefit, so the survivor keeps their own OAS. GIS is recalculated
-  as a single-person benefit.
+- The deceased person’s CPP, OAS, CPP/QPP disability, provincial disability
+  support, and DB lifetime pension stop. OAS remains an individual benefit, so
+  the survivor keeps their own OAS. GIS is recalculated as a single-person
+  benefit. The survivor keeps their own CPP/QPP disability and provincial
+  supports.
 - Registered and TFSA balances roll over tax-free to the survivor, preserving
-  account types. Rolled LIRA/LIF accounts keep the deceased person’s LIF
-  jurisdiction, unlock settings, and conversion ages. A rolled account keeps
-  its retirement allocation blend. Account minimums and maximums continue on
-  the original annuitant’s age schedule; income is attributed to the survivor.
+  account types, except that an RDSP does not roll over: the deceased's RDSP
+  ends and its balance is not transferred. Rolled LIRA/LIF accounts keep the
+  deceased person’s LIF jurisdiction, unlock settings, and conversion ages. A
+  rolled account keeps its retirement allocation blend. Account minimums and
+  maximums continue on the original annuitant’s age schedule; income is
+  attributed to the survivor.
 - A DB pension pays the survivor `survivorPercent` of the lifetime benefit. The
   bridge stops at 65 or the first death. The survivor pension begins at the
   later of the first death and the deceased person’s pension start age.
@@ -506,8 +581,10 @@ rule version (`2026.1`):
   jurisdictions, including Ontario's two-tier surtax and health premium and
   Manitoba's BPA phaseout above `$200,000`.
 - **OAS recovery tax:** 15% of net world income above the 2026 threshold
-  (`$95,323`), capped at OAS received and deducted when computing income tax. The
-  threshold and rate have one home in `OAS_CLAWBACK_2026`.
+  (`$95,323`), capped at OAS received and deducted when computing income tax.
+  The threshold and rate have one home in `OAS_CLAWBACK_2026`. Net world income
+  includes taxable income sources and provincial disability support and
+  excludes RDSP withdrawals and GIS.
 - **Indexing:** brackets, BPA phaseout, and the OAS threshold scale by
   `(1 + inflation)^years-from-base`.
 - **CRA minimums:** `CRA_MINIMUM_TABLE_2026` and its version are data in the same
@@ -515,6 +592,29 @@ rule version (`2026.1`):
 - **GIS:** `GIS_2026` owns the single, couple-both-OAS, and couple-one-OAS
   maximums, income cutoffs, and version. The assumptions stamp shows the GIS
   year and version.
+- **RDSP limits:** `RDSP_LIMITS` owns the `$70,000` lifetime grant and `$20,000`
+  lifetime bond amounts used for projected-deposit warnings.
+
+### Separate income measures
+
+`src/model/tax.ts` and `src/model/household-tax.ts` keep three measures per
+return so non-taxable and excluded income does not leak into another test:
+
+- **Taxable income:** CPP/QPP retirement, OAS, CPP/QPP disability, DB pension,
+  HBP taxable amounts, and the taxable share of registered withdrawals. TFSA
+  withdrawals, the RDSP non-taxable share, provincial disability support, and
+  GIS are excluded.
+- **OAS net world income:** includes taxable income sources and provincial
+  disability support; excludes RDSP withdrawals and GIS.
+- **GIS net world income:** income before OAS and GIS; includes taxable income
+  sources including CPP/QPP disability; excludes OAS, GIS, TFSA withdrawals,
+  RDSP withdrawals, and provincial disability support.
+
+The gross-up solver accepts `taxableShare`, `oasShare`, `gisShare`,
+`nonTaxableIncome`, and `taxFreeIncome`, so a gross RDSP withdrawal, provincial
+support, or non-taxable RDSP cash changes the gross needed without changing the
+target. The OAS recovery tax uses the OAS measure, then is deducted from taxable
+income for bracket and age-credit calculations.
 
 ### Household tax foundation
 
@@ -546,9 +646,7 @@ income or the OAS clawback.
   equally.
 - **Couple, one receiving OAS:** the OAS recipient receives the single-scale
   maximum against combined countable income; the other person receives no GIS.
-- **Countable income:** current-year taxable income minus OAS. It includes CPP,
-  DB, registered withdrawals, and other taxable income; it excludes TFSA
-  withdrawals and GIS.
+- **Countable income:** current-year income before OAS and GIS. It includes CPP/QPP retirement, CPP/QPP disability, DB pension, and taxable registered withdrawals; it excludes OAS, GIS, TFSA withdrawals, RDSP withdrawals, and provincial disability support. The engine supplies the GIS measure separately from taxable income and the OAS clawback base.
 - GIS begins at 65 while OAS is in pay. The model does not use prior-year income;
   current-year income is a planning approximation.
 - The published maximum includes the internal top-up; the model uses one linear
@@ -564,9 +662,10 @@ income or the OAS clawback.
   Two-person results allow staggered retirement starts and require explicit
   survivor settings.
 - Account `type` is a required legal enum; the engine never inspects a name.
-- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC always;
-  TFSA only when `retirement` is true; FHSA and Non-Registered never. An FHSA
-  must be transferred or withdrawn before drawdown.
+- `entersDrawdown()` is the only membership rule: RRSP/RRIF/LIRA/LIF/DC/RDSP
+  always; TFSA only when `retirement` is true; FHSA and Non-Registered never. An
+  RDSP is not available for withdrawals before the year the owner turns 60. An
+  FHSA must be transferred or withdrawn before drawdown.
 - Missing birthdate, invalid calendar dates, unknown references, and impossible
   ages are validation problems, not silent repairs. `planStartAge` is 50–109 and
   `planEndAge` is 55–110; the plan start must be before the plan end. A retiree
@@ -574,6 +673,13 @@ income or the OAS clawback.
   clamp.
 - CPP/QPP start ages are 60–70 and OAS start ages are 65–70. A value outside
   the range is a validation problem, including on import, and is never clamped.
+  Optional CPP/QPP disability start ages are 18–64. Provincial disability
+  support start ages are 18–109, end ages 19–110, and the end age must be later
+  than the start age. RDSP starting contribution basis cannot exceed the
+  starting balance.
+- Warnings identify a CPP/QPP retirement start age below 65 when CPP/QPP
+  disability is present and projected RDSP grants or bonds above their lifetime
+  limits; neither blocks the projection.
 - The schema persists inputs only. Results are always recomputed.
 
 ## 7. Scope and known simplifications
@@ -623,9 +729,23 @@ does not have.
   and mixed personal and spousal contributions in one account are not modelled.
   Enter mixed contributions as separate accounts. A standalone RRIF has no
   contributor field.
-- Drawdown covers registered retirement accounts, TFSAs, DC pension accounts,
-  and DB pensions. Non-Registered accounts and FHSAs are projection-only; capital
-  gains, dividends, and interest sequencing are a future modelling feature.
+- Drawdown covers registered retirement accounts, RDSPs, TFSAs, DC pension
+  accounts, DB pensions, CPP/QPP disability, and user-asserted provincial
+  disability support. Non-Registered accounts and FHSAs are projection-only;
+  capital gains, dividends, and interest sequencing are a future modelling
+  feature.
+- RDSP grants and bonds are user assertions. The app does not income-test,
+  match, or enforce the lifetime grant (`$70,000`) or bond (`$20,000`) limits;
+  it warns when projected deposits exceed them. Pre-60 holdback and AHA rules,
+  grant/bond recapture, estate payouts, estate tax, and RDSP rollover to a
+  survivor are not modelled.
+- CPP/QPP disability eligibility, medical adjudication, child benefits, and
+  retroactive payments are not modelled. CPP/QPP disability must stop at 65 and
+  CPP/QPP retirement cannot start before 65 while it is present; an earlier
+  selected retirement start is warned and treated as 65.
+- Provincial disability support is a province-neutral user-asserted cash
+  stream with ages and optional indexing. Program eligibility, income and asset
+  tests, benefit formulas, and retroactive payments are not modelled.
 - A retirement allocation is a two-point blend with annual rebalancing. There is
   no glide path, age schedule, sleeve balance, tax lot, ACB, capital-gains tax
   on a rebalance, or asset location. The moved share is not a transfer, so it
@@ -661,7 +781,8 @@ does not have.
   prorated for a mid-year conversion.
 - LIF maximum schedules and CRA factors use fixed tables; verify against the
   applicable jurisdiction.
-- Provincial income supplements, provincial age credits, the pension income
+- Provincial income supplements other than the user-asserted provincial
+  disability support stream, provincial age credits, the pension income
   credit, and provincial low-income reductions are not modelled. The size and
   direction of the omission depend on income and province.
 - GIS uses one linear phase-out between the published maximum and income cutoff.
