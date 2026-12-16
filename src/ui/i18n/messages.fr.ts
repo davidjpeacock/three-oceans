@@ -770,6 +770,7 @@ export const fr: Messages = {
       accounts: "Comptes",
       debts: "Dettes",
       pensions: "Rentes",
+      disability: "Soutien à l'invalidité",
       expenses: "Dépenses de retraite",
       datedAmounts: "Montants datés",
       home: "Achats de propriété",
@@ -788,7 +789,7 @@ export const fr: Messages = {
       assumptions: {
         title: "Hypothèses",
         description:
-          "L'inflation, la durée de projection, le RPC/RRQ et la SV, et le revenu après impôt visé. Les prestations et la cible conservent le montant et l'unité saisis; le modèle calcule la valeur annuelle.",
+          "L'inflation, la durée de projection, le RPC/RRQ et la SV, l'invalidité RPC/RRQ facultative et le revenu après impôt visé. Les prestations et la cible conservent le montant et l'unité saisis; le modèle calcule la valeur annuelle.",
         summary: (inflation: string, target: string) =>
           `${inflation} % d'inflation · cible ${target} par année`,
       },
@@ -814,6 +815,13 @@ export const fr: Messages = {
           "Revenu à prestations déterminées, y compris une prestation de raccordement facultative et l'indexation au IPC.",
         summary: (count: number) =>
           `${count} ${count === 1 ? "rente" : "rentes"}`,
+      },
+      disability: {
+        title: "Soutien provincial à l'invalidité",
+        description:
+          "Revenu d'invalidité non imposable et neutre quant à la province, sur une plage d'âges, avec une part d'indexation facultative. L'application ne vérifie ni l'admissibilité, ni le revenu, ni les limites d'actifs.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "soutien" : "soutiens"}`,
       },
       expenses: {
         title: "Dépenses de retraite ponctuelles",
@@ -869,6 +877,9 @@ export const fr: Messages = {
       cppAt65: "RPC/RRQ à 65 ans",
       cppUnit: "Unité du montant RPC/RRQ",
       cppStartAge: "Âge de début du RPC/RRQ",
+      cppDisabilityAmount: "Prestation d'invalidité RPC/RRQ (facultative)",
+      cppDisabilityUnit: "Unité du montant d'invalidité RPC/RRQ",
+      cppDisabilityStartAge: "Âge de début de l'invalidité RPC/RRQ",
       oasAt65: "SV à 65 ans",
       oasUnit: "Unité du montant SV",
       oasStartAge: "Âge de début de la SV",
@@ -890,6 +901,9 @@ export const fr: Messages = {
       employerAnnualCap: "Plafond annuel de l'employeur",
       employerAnnualCapPercent: "Plafond annuel de l'employeur (%)",
       dcConversion: "À la retraite, convertir en",
+      startingContributionBasis: "Base de cotisation au départ",
+      annualGrantAmount: "Subvention annuelle",
+      annualBondAmount: "Obligation annuelle",
       annualReturn: "Rendement annuel (%)",
       retirementAllocation: "Répartition au décaissement",
       retirementAllocationShare: "Part transférée au décaissement (%)",
@@ -932,6 +946,12 @@ export const fr: Messages = {
       pensionUnit: "Unité du montant de la prestation",
       bridge: "Raccordement jusqu'à 65 ans",
       indexingShare: "Part d'indexation à l'IPC (%)",
+      supportName: "Nom du programme",
+      supportBenefitAmount: "Montant de la prestation",
+      supportUnit: "Unité du montant de la prestation",
+      supportStartAge: "Âge de début",
+      supportEndAge: "Âge de fin",
+      supportIndexingShare: "Part d'indexation (%)",
       account: "Compte",
     },
     hints: {
@@ -1007,8 +1027,29 @@ export const fr: Messages = {
         `Maximum de 2026 : ${annual} par année (${monthly} par mois) pour 40 ans de résidence au Canada. La plupart des gens reçoivent moins; remplacez ce montant par votre estimation de Service Canada.`,
       cppStartAge:
         "60 à 70. Le modèle applique l'ajustement pour un début anticipé ou reporté.",
+      cppDisability:
+        "Laissez vide si vous ne recevez pas de prestation d'invalidité RPC/RRQ. Elle est imposable, indexée au taux d'inflation du plan et cesse à 65 ans. La retraite RPC/RRQ commence alors à 65 ans.",
+      cppDisabilityStartAge:
+        "18 à 64 ans. La prestation cesse l'année de vos 65 ans.",
       oasStartAge:
         "65 à 70. Le modèle applique l'ajustement pour un début reporté.",
+      rdsp:
+        "Les cotisations REEI cessent après décembre de l'année de vos 59 ans, et les retraits PVID peuvent commencer à 60 ans. Les subventions et obligations sont ajoutées mensuellement jusqu'en décembre de l'année de vos 49 ans. L'application ne vérifie pas l'admissibilité et n'applique pas les plafonds de subvention et d'obligation.",
+      startingContributionBasis:
+        "Part du solde de départ provenant de vos propres cotisations après impôt. Les cotisations régulières s'ajoutent à cette base; la croissance, les subventions et les obligations non. Les retraits sont répartis au prorata entre les montants imposables et non imposables.",
+      annualGrantAmount:
+        "Subvention annuelle facultative (par exemple, la Subvention canadienne pour l'épargne-invalidité). Vous saisissez le montant; l'application n'effectue ni test de revenu ni jumelage. Elle est répartie mensuellement jusqu'en décembre de l'année de vos 49 ans. Plafond viager de la subvention : 70 000 $.",
+      annualBondAmount:
+        "Obligation annuelle facultative (par exemple, l'Obligation canadienne pour l'épargne-invalidité). Vous saisissez le montant; l'application n'effectue pas de test de revenu. Elle est répartie mensuellement jusqu'en décembre de l'année de vos 49 ans. Plafond viager de l'obligation : 20 000 $.",
+      supportName:
+        "Texte libre, par exemple ODSP, AISH ou PWD. L'application ne vérifie pas les règles des programmes.",
+      supportBenefit:
+        "Neutre quant à la province. Saisissez le montant reçu; l'application ne vérifie ni l'admissibilité, ni le revenu, ni les limites d'actifs.",
+      supportStartAge: "Âge auquel le soutien commence.",
+      supportEndAge:
+        "Âge auquel le soutien prend fin; doit être postérieur à l'âge de début.",
+      supportIndexingShare:
+        "Part de l'IPC appliquée chaque année. 0 % maintient la prestation fixe; 100 % l'indexe entièrement.",
       annualEquivalent: (amount: string) => `= ${amount} par année.`,
       monthlyEquivalent: (amount: string) => `= ${amount} par mois.`,
       roundedAnnual: (previous: string, current: string) =>
@@ -1123,6 +1164,7 @@ export const fr: Messages = {
       addLoan: "Ajouter un prêt",
       addLumpSum: "Ajouter une somme forfaitaire",
       addPension: "Ajouter une rente",
+      addProvincialSupport: "Ajouter un soutien provincial à l'invalidité",
       addDebt: "Ajouter une dette",
       addDefinedBenefit: "Ajouter une rente à prestations déterminées",
       addExpense: "Ajouter une dépense de retraite",
@@ -1134,6 +1176,8 @@ export const fr: Messages = {
       removeLumpSum: (index: number) =>
         `Supprimer la somme forfaitaire ${index}`,
       removePension: (title: string) => `Supprimer la rente ${title}`,
+      removeProvincialSupport: (index: number) =>
+        `Supprimer le soutien provincial ${index}`,
       removeExpense: (index: number) => `Supprimer la dépense ${index}`,
       removeDatedAmount: (index: number) =>
         `Supprimer le montant daté ${index}`,
@@ -1153,7 +1197,7 @@ export const fr: Messages = {
     noHomePurchases: "Aucun achat de propriété ajouté pour l'instant.",
     noTransfers: "Aucun transfert ajouté pour l'instant.",
     emptyAccounts:
-      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CELIAPP, un CRI, un FRV, une rente CD, un FERR ou un compte imposable pour commencer la projection.",
+      "Aucun compte pour l'instant. Ajoutez un REER, un CELI, un CELIAPP, un REEI, un CRI, un FRV, une rente CD, un FERR ou un compte imposable pour commencer la projection.",
     accountLegalHint:
       "Il s'agit de l'identité légale du compte, pas d'une étiquette.",
     accountTypeHints: {
@@ -1217,6 +1261,7 @@ export const fr: Messages = {
       loan: (index: number) => `Prêt ${index}`,
       lumpSum: (index: number) => `Somme forfaitaire ${index}`,
       pension: (index: number) => `Rente ${index}`,
+      provincialSupport: (index: number) => `Soutien provincial ${index}`,
       expense: (index: number) => `Dépense de retraite ${index}`,
       datedAmount: (index: number) => `Montant daté ${index}`,
       homePurchase: (index: number) => `Achat de propriété ${index}`,
@@ -1572,6 +1617,12 @@ export const fr: Messages = {
         "Les paramètres du survivant n'ont aucun effet sans partenaire.",
       survivorPercentReview:
         "Vérifiez la prestation de 100 % du survivant pour cette rente.",
+      cppDisabilityOverlap:
+        "La retraite RPC/RRQ commence à 65 ans lorsqu'une prestation d'invalidité RPC/RRQ est présente.",
+      rdspBasisExceedsBalance:
+        "Les cotisations comprises dans le solde de départ ne peuvent pas dépasser le solde de départ.",
+      supportEndAge:
+        "L'âge de fin doit être postérieur à l'âge de début.",
       unknownAccount: (id: string) => `Identifiant de compte inconnu « ${id} ».`,
       unknownLoan: (id: string) => `Identifiant de prêt inconnu « ${id} ».`,
       rolloverLockedAccount: (name: string) =>
@@ -1671,6 +1722,9 @@ export const fr: Messages = {
       cppAt65: "RPC/RRQ à 65 ans",
       cppUnit: "Unité du montant RPC/RRQ",
       cppStartAge: "Âge de début du RPC/RRQ",
+      cppDisabilityAmount: "Prestation d'invalidité RPC/RRQ",
+      cppDisabilityUnit: "Unité du montant d'invalidité RPC/RRQ",
+      cppDisabilityStartAge: "Âge de début de l'invalidité RPC/RRQ",
       oasAt65: "SV à 65 ans",
       oasUnit: "Unité du montant SV",
       oasStartAge: "Âge de début de la SV",
@@ -1702,6 +1756,18 @@ export const fr: Messages = {
       annualReturn: "Rendement annuel",
       retirement: "Intention de retraite",
       contributor: "Cotisant",
+      startingContributionBasis: "Base de cotisation au départ",
+      annualGrantAmount: "Subvention annuelle",
+      annualBondAmount: "Obligation annuelle",
+    },
+    provincialSupport: {
+      name: "Nom du programme",
+      owner: "Titulaire",
+      benefitAmount: "Montant de la prestation",
+      benefitUnit: "Unité du montant de la prestation",
+      startAge: "Âge de début",
+      endAge: "Âge de fin",
+      indexingShare: "Part d'indexation (%)",
     },
     retirementAllocation: {
       share: "Part transférée au décaissement",

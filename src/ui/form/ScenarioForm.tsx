@@ -59,6 +59,7 @@ import {
   newOneOffExpenseDraft,
   newPensionDraft,
   newPersonDraft,
+  newProvincialSupportDraft,
   newTransferDraft,
   nextDraftId,
   partnerAssetCounts,
@@ -77,6 +78,7 @@ import {
   type PensionDraft,
   type PersonDraft,
   type PlanDraft,
+  type ProvincialDisabilitySupportDraft,
   type TransferDraft,
 } from "./draft";
 import styles from "./ScenarioForm.module.css";
@@ -490,6 +492,7 @@ export function ScenarioForm({
     accounts: true,
     debts: true,
     pensions: true,
+    disability: true,
     expenses: true,
     events: true,
     home: true,
@@ -760,6 +763,19 @@ export function ScenarioForm({
     });
   }
 
+  function updateProvincialSupport(
+    index: number,
+    patch: Partial<ProvincialDisabilitySupportDraft>,
+  ): void {
+    update({
+      ...draft,
+      provincialDisabilitySupports: draft.provincialDisabilitySupports.map(
+        (support, supportIndex) =>
+          supportIndex === index ? { ...support, ...patch } : support,
+      ),
+    });
+  }
+
   function setIncomeUnit(
     index: number,
     field: "cpp" | "oas",
@@ -786,6 +802,29 @@ export function ScenarioForm({
         ? { cppUnit: unit, cppBaseAt65: converted }
         : { oasUnit: unit, oasBaseAt65: converted },
     );
+  }
+
+  function setCppDisabilityUnit(index: number, unit: IncomeUnit): void {
+    const person = draft.household.persons[index];
+    if (!person) return;
+    const converted = convertIncomeUnitText(
+      person.cppDisabilityAmount,
+      person.cppDisabilityUnit,
+      unit,
+    );
+    setRoundingNote(
+      `household.persons.${index}.cppDisabilityUnit`,
+      "annual",
+      incomeAnnualValue(
+        person.cppDisabilityAmount,
+        person.cppDisabilityUnit,
+      ),
+      incomeAnnualValue(converted, unit),
+    );
+    updatePerson(index, {
+      cppDisabilityUnit: unit,
+      cppDisabilityAmount: converted,
+    });
   }
 
   function setDesiredIncomeUnit(unit: IncomeUnit): void {
@@ -831,6 +870,29 @@ export function ScenarioForm({
         pension.pensionUnit,
         unit,
       ),
+    });
+  }
+
+  function setProvincialSupportUnit(
+    index: number,
+    unit: IncomeUnit,
+  ): void {
+    const support = draft.provincialDisabilitySupports[index];
+    if (!support) return;
+    const converted = convertIncomeUnitText(
+      support.benefitAmount,
+      support.benefitUnit,
+      unit,
+    );
+    setRoundingNote(
+      `provincialDisabilitySupports.${index}.benefitUnit`,
+      "annual",
+      incomeAnnualValue(support.benefitAmount, support.benefitUnit),
+      incomeAnnualValue(converted, unit),
+    );
+    updateProvincialSupport(index, {
+      benefitUnit: unit,
+      benefitAmount: converted,
     });
   }
 
@@ -1161,6 +1223,21 @@ export function ScenarioForm({
     setOpen((previous) => ({ ...previous, pensions: true }));
   }
 
+  function addProvincialSupport(): void {
+    const id = nextDraftId(
+      "s",
+      draft.provincialDisabilitySupports.map((support) => support.id),
+    );
+    update({
+      ...draft,
+      provincialDisabilitySupports: [
+        ...draft.provincialDisabilitySupports,
+        newProvincialSupportDraft(id),
+      ],
+    });
+    setOpen((previous) => ({ ...previous, disability: true }));
+  }
+
   function addOneOffExpense(): void {
     const id = nextDraftId(
       "x",
@@ -1453,6 +1530,7 @@ export function ScenarioForm({
     draft.assumptions.desiredIncomeUnit,
   );
   const hasPensions = draft.pensions.length > 0;
+  const hasSupports = draft.provincialDisabilitySupports.length > 0;
   const hasExpenses = draft.oneOffExpenses.length > 0;
   const hasEvents = draft.events.length > 0;
   const hasFhsa = draft.accounts.some((account) => account.type === "FHSA");
@@ -1493,6 +1571,15 @@ export function ScenarioForm({
             id: "pensions" as const,
             label: copy.nav.pensions,
             count: String(draft.pensions.length),
+          },
+        ]
+      : []),
+    ...(hasSupports
+      ? [
+          {
+            id: "disability" as const,
+            label: copy.nav.disability,
+            count: String(draft.provincialDisabilitySupports.length),
           },
         ]
       : []),
@@ -2104,8 +2191,13 @@ export function ScenarioForm({
             const path = (field: string) =>
               `household.persons.${index}.${field}`;
             const schemaPath = (
-              field: "cpp" | "oas",
-              leaf: "baseAt65" | "startAge" | "unit",
+              field: "cpp" | "oas" | "cppDisability",
+              leaf:
+                | "baseAt65"
+                | "startAge"
+                | "unit"
+                | "benefitAmount"
+                | "benefitUnit",
             ) => `household.persons.${index}.${field}.${leaf}`;
             const label = (text: string) =>
               index === 0 ? text : `${copy.people.partner} · ${text}`;
@@ -2116,6 +2208,10 @@ export function ScenarioForm({
             const oasAnnual = incomeAnnualValue(
               person.oasBaseAt65,
               person.oasUnit,
+            );
+            const cppDisabilityAnnual = incomeAnnualValue(
+              person.cppDisabilityAmount,
+              person.cppDisabilityUnit,
             );
             const cppCompanion =
               cppAnnual === null
@@ -2136,6 +2232,16 @@ export function ScenarioForm({
                     )
                   : copy.hints.annualEquivalent(
                       format.moneyExact(oasAnnual),
+                    );
+            const cppDisabilityCompanion =
+              cppDisabilityAnnual === null
+                ? ""
+                : person.cppDisabilityUnit === "Annual"
+                  ? copy.hints.monthlyEquivalent(
+                      format.moneyExact(cppDisabilityAnnual / 12),
+                    )
+                  : copy.hints.annualEquivalent(
+                      format.moneyExact(cppDisabilityAnnual),
                     );
             return (
               <div key={person.id}>
@@ -2234,6 +2340,70 @@ export function ScenarioForm({
                     onBlur={() => markTouched(schemaPath("oas", "startAge"))}
                     error={errorFor(schemaPath("oas", "startAge"))}
                     hint={copy.hints.oasStartAge}
+                  />
+                </div>
+                <div className={styles.row}>
+                  <TextField
+                    path={path("cppDisabilityAmount")}
+                    label={label(copy.fields.cppDisabilityAmount)}
+                    value={person.cppDisabilityAmount}
+                    inputMode="decimal"
+                    onChange={(value) => {
+                      clearRoundingNote(path("cppDisabilityUnit"));
+                      updatePerson(index, { cppDisabilityAmount: value });
+                    }}
+                    onBlur={() =>
+                      markTouched(
+                        schemaPath("cppDisability", "benefitAmount"),
+                      )
+                    }
+                    error={errorFor(
+                      schemaPath("cppDisability", "benefitAmount"),
+                    )}
+                    hint={copy.hints.cppDisability}
+                  />
+                  <SelectField
+                    path={path("cppDisabilityUnit")}
+                    label={label(copy.fields.cppDisabilityUnit)}
+                    value={person.cppDisabilityUnit}
+                    options={incomeUnitOptions}
+                    onChange={(value) =>
+                      setCppDisabilityUnit(index, value as IncomeUnit)
+                    }
+                    onBlur={() =>
+                      markTouched(
+                        schemaPath("cppDisability", "benefitUnit"),
+                      )
+                    }
+                    hint={roundingHint(
+                      path("cppDisabilityUnit"),
+                      cppDisabilityCompanion,
+                    )}
+                    error={errorFor(
+                      schemaPath("cppDisability", "benefitUnit"),
+                    )}
+                  />
+                </div>
+                <div className={`${styles.row} ${styles.rowSingle}`}>
+                  <TextField
+                    path={path("cppDisabilityStartAge")}
+                    label={label(copy.fields.cppDisabilityStartAge)}
+                    value={person.cppDisabilityStartAge}
+                    inputMode="numeric"
+                    onChange={(value) =>
+                      updatePerson(index, {
+                        cppDisabilityStartAge: value,
+                      })
+                    }
+                    onBlur={() =>
+                      markTouched(
+                        schemaPath("cppDisability", "startAge"),
+                      )
+                    }
+                    error={errorFor(
+                      schemaPath("cppDisability", "startAge"),
+                    )}
+                    hint={copy.hints.cppDisabilityStartAge}
                   />
                 </div>
               </div>
@@ -2620,6 +2790,78 @@ export function ScenarioForm({
                           }
                         />
                       </div>
+                    </>
+                  ) : null}
+
+                  {account.type === "RDSP" ? (
+                    <>
+                      <div
+                        className={`${styles.row} ${styles.rowSingle}`}
+                      >
+                        <TextField
+                          path={`accounts.${index}.startingContributionBasis`}
+                          label={copy.fields.startingContributionBasis}
+                          value={account.startingContributionBasis}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              startingContributionBasis: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.startingContributionBasis`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.startingContributionBasis`,
+                          )}
+                          hint={copy.hints.startingContributionBasis}
+                        />
+                      </div>
+                      <div className={styles.row}>
+                        <TextField
+                          path={`accounts.${index}.annualGrantAmount`}
+                          label={copy.fields.annualGrantAmount}
+                          value={account.annualGrantAmount}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              annualGrantAmount: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.annualGrantAmount`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.annualGrantAmount`,
+                          )}
+                          hint={copy.hints.annualGrantAmount}
+                        />
+                        <TextField
+                          path={`accounts.${index}.annualBondAmount`}
+                          label={copy.fields.annualBondAmount}
+                          value={account.annualBondAmount}
+                          inputMode="decimal"
+                          onChange={(value) =>
+                            updateAccount(index, {
+                              annualBondAmount: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `accounts.${index}.annualBondAmount`,
+                            )
+                          }
+                          error={errorFor(
+                            `accounts.${index}.annualBondAmount`,
+                          )}
+                          hint={copy.hints.annualBondAmount}
+                        />
+                      </div>
+                      <p className={styles.inlineNote}>{copy.hints.rdsp}</p>
                     </>
                   ) : null}
 
@@ -3026,7 +3268,7 @@ export function ScenarioForm({
           </div>
         </FormSection>
 
-        {(!hasDebts || !hasPensions || !hasExpenses || !hasEvents || !hasHome) ? (
+        {(!hasDebts || !hasPensions || !hasSupports || !hasExpenses || !hasEvents || !hasHome) ? (
           <aside className={styles.modules} aria-label={copy.modules.label}>
             <div>
               <p className={styles.modulesTitle}>{copy.modules.title}</p>
@@ -3041,6 +3283,11 @@ export function ScenarioForm({
               {!hasPensions ? (
                 <Button small onClick={addPension}>
                   {copy.buttons.addDefinedBenefit}
+                </Button>
+              ) : null}
+              {!hasSupports ? (
+                <Button small onClick={addProvincialSupport}>
+                  {copy.buttons.addProvincialSupport}
                 </Button>
               ) : null}
               {!hasExpenses ? (
@@ -3742,6 +3989,237 @@ export function ScenarioForm({
             </div>
             <div className={styles.addRow}>
               <Button onClick={addPension}>{copy.buttons.addPension}</Button>
+            </div>
+          </FormSection>
+        ) : null}
+
+        {hasSupports ? (
+          <FormSection
+            id="disability"
+            title={copy.sections.disability.title}
+            description={copy.sections.disability.description}
+            summary={copy.sections.disability.summary(
+              draft.provincialDisabilitySupports.length,
+            )}
+            open={open.disability}
+            onToggle={() =>
+              setOpen((previous) => ({
+                ...previous,
+                disability: !previous.disability,
+              }))
+            }
+          >
+            <div className={styles.items}>
+              {draft.provincialDisabilitySupports.map((support, index) => {
+                const title =
+                  support.name.trim() ||
+                  copy.item.provincialSupport(index + 1);
+                const supportAnnual = incomeAnnualValue(
+                  support.benefitAmount,
+                  support.benefitUnit,
+                );
+                const supportCompanion =
+                  supportAnnual === null
+                    ? ""
+                    : support.benefitUnit === "Annual"
+                      ? copy.hints.monthlyEquivalent(
+                          format.moneyExact(supportAnnual / 12),
+                        )
+                      : copy.hints.annualEquivalent(
+                          format.moneyExact(supportAnnual),
+                        );
+                return (
+                  <article
+                    key={`${support.id}-${index}`}
+                    className={styles.item}
+                  >
+                    <ItemHeader
+                      title={title}
+                      badge={copy.nav.disability}
+                      onRemove={() =>
+                        update({
+                          ...draft,
+                          provincialDisabilitySupports:
+                            draft.provincialDisabilitySupports.filter(
+                              (_, supportIndex) => supportIndex !== index,
+                            ),
+                        })
+                      }
+                      removeLabel={copy.buttons.removeProvincialSupport(
+                        index + 1,
+                      )}
+                    />
+                    <div
+                      className={
+                        hasPartner
+                          ? styles.row
+                          : `${styles.row} ${styles.rowSingle}`
+                      }
+                    >
+                      <TextField
+                        path={`provincialDisabilitySupports.${index}.name`}
+                        label={copy.fields.supportName}
+                        required
+                        value={support.name}
+                        onChange={(value) =>
+                          updateProvincialSupport(index, { name: value })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.name`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.name`,
+                        )}
+                        hint={copy.hints.supportName}
+                      />
+                      {hasPartner ? (
+                        <SelectField
+                          path={`provincialDisabilitySupports.${index}.owner`}
+                          label={copy.fields.owner}
+                          value={support.owner}
+                          options={personOptions}
+                          onChange={(value) =>
+                            updateProvincialSupport(index, {
+                              owner: value,
+                            })
+                          }
+                          onBlur={() =>
+                            markTouched(
+                              `provincialDisabilitySupports.${index}.owner`,
+                            )
+                          }
+                          error={errorFor(
+                            `provincialDisabilitySupports.${index}.owner`,
+                          )}
+                        />
+                      ) : null}
+                    </div>
+                    <div className={styles.row}>
+                      <TextField
+                        path={`provincialDisabilitySupports.${index}.benefitAmount`}
+                        label={copy.fields.supportBenefitAmount}
+                        required
+                        value={support.benefitAmount}
+                        inputMode="decimal"
+                        onChange={(value) => {
+                          clearRoundingNote(
+                            `provincialDisabilitySupports.${index}.benefitUnit`,
+                          );
+                          updateProvincialSupport(index, {
+                            benefitAmount: value,
+                          });
+                        }}
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.benefitAmount`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.benefitAmount`,
+                        )}
+                        hint={copy.hints.supportBenefit}
+                      />
+                      <SelectField
+                        path={`provincialDisabilitySupports.${index}.benefitUnit`}
+                        label={copy.fields.supportUnit}
+                        value={support.benefitUnit}
+                        options={incomeUnitOptions}
+                        onChange={(value) =>
+                          setProvincialSupportUnit(
+                            index,
+                            value as IncomeUnit,
+                          )
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.benefitUnit`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.benefitUnit`,
+                        )}
+                        hint={roundingHint(
+                          `provincialDisabilitySupports.${index}.benefitUnit`,
+                          supportCompanion,
+                        )}
+                      />
+                    </div>
+                    <div className={styles.row}>
+                      <TextField
+                        path={`provincialDisabilitySupports.${index}.startAge`}
+                        label={copy.fields.supportStartAge}
+                        required
+                        value={support.startAge}
+                        inputMode="numeric"
+                        onChange={(value) =>
+                          updateProvincialSupport(index, {
+                            startAge: value,
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.startAge`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.startAge`,
+                        )}
+                        hint={copy.hints.supportStartAge}
+                      />
+                      <TextField
+                        path={`provincialDisabilitySupports.${index}.endAge`}
+                        label={copy.fields.supportEndAge}
+                        required
+                        value={support.endAge}
+                        inputMode="numeric"
+                        onChange={(value) =>
+                          updateProvincialSupport(index, { endAge: value })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.endAge`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.endAge`,
+                        )}
+                        hint={copy.hints.supportEndAge}
+                      />
+                    </div>
+                    <div
+                      className={`${styles.row} ${styles.rowSingle}`}
+                    >
+                      <TextField
+                        path={`provincialDisabilitySupports.${index}.indexingShare`}
+                        label={copy.fields.supportIndexingShare}
+                        value={support.indexingShare}
+                        inputMode="decimal"
+                        onChange={(value) =>
+                          updateProvincialSupport(index, {
+                            indexingShare: value,
+                          })
+                        }
+                        onBlur={() =>
+                          markTouched(
+                            `provincialDisabilitySupports.${index}.indexingShare`,
+                          )
+                        }
+                        error={errorFor(
+                          `provincialDisabilitySupports.${index}.indexingShare`,
+                        )}
+                        hint={copy.hints.supportIndexingShare}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className={styles.addRow}>
+              <Button onClick={addProvincialSupport}>
+                {copy.buttons.addProvincialSupport}
+              </Button>
             </div>
           </FormSection>
         ) : null}

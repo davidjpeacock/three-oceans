@@ -93,5 +93,27 @@ describe("message catalogues", () => {
         messages,
       ),
     ).toBe("doit être au moins 50.");
+    expect(
+      problemDetail(
+        {
+          path: "household.persons.0.cpp.startAge",
+          message:
+            "CPP/QPP retirement starts at 65 when CPP/QPP disability is present.",
+          code: "cppDisabilityOverlap",
+        },
+        messages,
+      ),
+    ).toContain("65 ans");
+    expect(
+      problemDetail(
+        {
+          path: "accounts.0.startingContributionBasis",
+          message:
+            "Contributions in the starting balance cannot exceed the starting balance.",
+          code: "rdspBasisExceedsBalance",
+        },
+        messages,
+      ),
+    ).toContain("solde de départ");
   });
 });

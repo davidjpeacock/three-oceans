@@ -1889,6 +1889,9 @@ const PERSON_FIELD_KEYS: Readonly<
   "oas.baseAt65": "oasAt65",
   "oas.startAge": "oasStartAge",
   "oas.unit": "oasUnit",
+  "cppDisability.benefitAmount": "cppDisabilityAmount",
+  "cppDisability.benefitUnit": "cppDisabilityUnit",
+  "cppDisability.startAge": "cppDisabilityStartAge",
   cppUnit: "cppUnit",
   oasUnit: "oasUnit",
 };
@@ -1979,6 +1982,29 @@ export function fieldLabel(
     )}`;
   }
 
+  const supportMatch =
+    /^provincialDisabilitySupports\.(\d+)\.(\w+)$/.exec(path);
+  if (supportMatch) {
+    const index = Number(supportMatch[1]);
+    const support = draft.provincialDisabilitySupports[index];
+    const name =
+      support?.name.trim() ||
+      messages.form.item.provincialSupport(index + 1);
+    return `${name} · ${lookup(
+      copy.provincialSupport,
+      supportMatch[2] ?? "",
+      copy.field,
+    )}`;
+  }
+
+  const supportItem =
+    /^provincialDisabilitySupports\.(\d+)$/.exec(path);
+  if (supportItem) {
+    return messages.form.item.provincialSupport(
+      Number(supportItem[1]) + 1,
+    );
+  }
+
   const expenseMatch = /^oneOffExpenses\.(\d+)\.(\w+)$/.exec(path);
   if (expenseMatch) {
     return `${messages.form.item.expense(
@@ -2043,13 +2069,25 @@ const BENEFIT_FIELD_ALIASES: Readonly<Record<string, string>> = {
  * flat (`cppBaseAt65`). Map the nested error path to the input id so the error
  * summary and the inline field point at the same element.
  */
+const DISABILITY_FIELD_ALIASES: Readonly<Record<string, string>> = {
+  benefitAmount: "cppDisabilityAmount",
+  benefitUnit: "cppDisabilityUnit",
+  startAge: "cppDisabilityStartAge",
+};
+
 export function fieldId(path: string): string {
   const benefit = /^(household\.persons\.\d+)\.(cpp|oas)\.(baseAt65|startAge|unit)$/.exec(
     path,
   );
+  const disability =
+    /^(household\.persons\.\d+)\.cppDisability\.(benefitAmount|benefitUnit|startAge)$/.exec(
+      path,
+    );
   const normalized = benefit
     ? `${benefit[1]}.${benefit[2]}${BENEFIT_FIELD_ALIASES[benefit[3]!]}`
-    : path;
+    : disability
+      ? `${disability[1]}.${DISABILITY_FIELD_ALIASES[disability[2]!]}`
+      : path;
   return `field-${normalized.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
@@ -2059,6 +2097,7 @@ export type FormSectionId =
   | "accounts"
   | "debts"
   | "pensions"
+  | "disability"
   | "expenses"
   | "events"
   | "home";
@@ -2067,11 +2106,15 @@ export function sectionForPath(path: string): FormSectionId {
   if (/^household\.persons\.\d+\.(cpp|oas)\./.test(path)) {
     return "assumptions";
   }
+  if (/^household\.persons\.\d+\.cppDisability\./.test(path)) {
+    return "assumptions";
+  }
   if (path.startsWith("household.")) return "identity";
   if (path.startsWith("assumptions.")) return "assumptions";
   if (path.startsWith("accounts.")) return "accounts";
   if (path.startsWith("debts.")) return "debts";
   if (path.startsWith("pensions.")) return "pensions";
+  if (path.startsWith("provincialDisabilitySupports.")) return "disability";
   if (path.startsWith("oneOffExpenses.")) return "expenses";
   if (path.startsWith("events.")) return "events";
   if (path.startsWith("transfers.") || path.startsWith("homePurchases.")) {
