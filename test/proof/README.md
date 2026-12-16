@@ -24,8 +24,11 @@ Reference calculations live in `reference/` and are written from the documented
 rule, not by calling the engine:
 
 - `reference/tax.ts` — brackets, BPA phaseouts, the federal age credit, surtax,
-  abatement, health premium, OAS clawback, indexing, and an independent
-  gross-up bisection.
+  abatement, health premium, OAS clawback with a separate OAS measure, indexing,
+  and an independent gross-up bisection.
+- `disability-income.proof.test.ts` — RDSP LDAP rates and caps, pro-rata taxable
+  share, CPP/QPP disability timing and indexing, provincial support indexing
+  and non-taxable cash, separate OAS/GIS measures, and survivor RDSP removal.
 - `household-tax.proof.test.ts` — per-person returns and the explicit pension
   split, verified against the single-person tax function.
 - `household-drawdown.proof.test.ts` — two owned accounts, household target
@@ -107,6 +110,8 @@ cancellation is not held to an impossible absolute limit.
 | Projection horizon and opening balance | Drawdown extension, retired today's-balance opening, projection-only horizon fallback, account alignment | — (covered by timeline/registry proof) |
 | Contribution eligibility | Ineligible account types return zero flows; RRSP stop at the owner's conversion year; other drawdown accounts stop at plan start | — (covered by projection proof and specification) |
 | Drawdown minima and caps | Full CRA age domain, LIF anchors, single-account reference | Minimum and LIF-cap mutants |
+| RDSP drawdown | LDAP formula through age 95, 10% cap, pro-rata taxable share | LDAP-rate and taxable-share mutants |
+| Disability income | CPP/QPP disability timing and indexing, provincial support indexing and non-taxable cash, OAS/GIS measure separation, survivor removal | CPP/QPP disability timing mutant |
 | Retirement allocation | Share-weighted drawdown return and LIF prior-year earnings cap | Blend mutant |
 | Household tax and pension split | Per-person returns, split conservation, net identity | Split-conservation mutant |
 | Spousal RRSP attribution | Independent FIFO window/cap reference, exhaustive histories, tax routing, GIS invariance, RRIF carry, survivor directions | Contributor-routing, cap, window, and conversion-reset mutants |
@@ -128,7 +133,7 @@ cancellation is not held to an impossible absolute limit.
 
 ## Negative controls
 
-`mutation-controls.test.ts` contains forty-eight controls. Each control runs the same
+`mutation-controls.test.ts` contains fifty-one controls. Each control runs the same
 evidence twice: once against the correct rule and once against a deliberate
 mutation of that rule. The correct run must pass and the mutated run must be
 rejected. This is a dependency-free equivalent of mutation testing; it records

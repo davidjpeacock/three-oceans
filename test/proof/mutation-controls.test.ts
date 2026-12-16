@@ -7,7 +7,7 @@ import {
   simulateDebtPayoff,
 } from "../../src/model/debt";
 import { buildCapacityReport } from "../../src/model/capacity";
-import { buildDrawdown } from "../../src/model/drawdown";
+import { buildDrawdown, rdspTaxableShare } from "../../src/model/drawdown";
 import { addMonths, yearMonth } from "../../src/model/dates";
 import { computeGis } from "../../src/model/gis";
 import { computeHouseholdTax } from "../../src/model/household-tax";
@@ -1172,6 +1172,86 @@ const CONTROLS: MutationControl[] = [
       );
     },
   },
+  {
+    id: "rdsp-ldap-rate",
+    rule: "RDSP LDAP factor and minimum draw",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        birthDate: "1951-06-15",
+        planStartAge: 50,
+        planEndAge: 75,
+        desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
+        inflationRate: 0,
+        accounts: [
+          account("a_rdsp", "RDSP", {
+            startBalance: 1_000_000,
+            startingContributionBasis: 0,
+            contributionAmount: 0,
+            annualReturn: 0,
+          }),
+        ],
+      });
+      const row = buildDrawdown(
+        scenario,
+        TODAY,
+        buildProjection(scenario, TODAY),
+      ).rows[0];
+      assertProofClose(
+        valueOf(row, "account.a_rdsp.ldapMin"),
+        mutate ? 100_000 : 125_000,
+        "RDSP LDAP minimum",
+      );
+    },
+  },
+  {
+    id: "rdsp-taxable-share",
+    rule: "RDSP taxable withdrawal share",
+    check: (mutate) => {
+      assertProofClose(
+        rdspTaxableShare(2_000_000, 1_000_000),
+        mutate ? 0.75 : 0.5,
+        "RDSP taxable share",
+        "rate",
+      );
+    },
+  },
+  {
+    id: "disability-cpp-disability",
+    rule: "CPP/QPP disability payment before 65",
+    check: (mutate) => {
+      const scenario = baseScenario({
+        birthDate: "1962-06-15",
+        planStartAge: 50,
+        planEndAge: 66,
+        desiredAfterTaxIncome: 0,
+        desiredIncomeUnit: "Annual",
+        inflationRate: 0,
+        cppDisability: {
+          benefitAmount: 1_200,
+          benefitUnit: "Monthly",
+          startAge: 50,
+        },
+        accounts: [
+          account("a_tfsa", "TFSA", {
+            startBalance: 100_000,
+            contributionAmount: 0,
+            annualReturn: 0,
+          }),
+        ],
+      });
+      const row = buildDrawdown(
+        scenario,
+        TODAY,
+        buildProjection(scenario, TODAY),
+      ).rows[0];
+      assertProofClose(
+        valueOf(row, "gov.cppDisability"),
+        mutate ? 0 : 14_400,
+        "CPP/QPP disability",
+      );
+    },
+  },
 ];
 
 describe("financial-rule negative controls", () => {
@@ -1195,9 +1275,11 @@ describe("financial-rule negative controls", () => {
         "gis",
         "household",
         "survivor",
+        "rdsp",
+        "disability",
       ]),
     );
-    expect(CONTROLS.length).toBeGreaterThanOrEqual(31);
+    expect(CONTROLS.length).toBeGreaterThanOrEqual(34);
   });
 
   for (const control of CONTROLS) {
