@@ -1390,4 +1390,172 @@ describe("ScenarioForm", () => {
       screen.getByText(/This partner owns 1 account/i),
     ).toBeInTheDocument();
   });
+
+  it("shows RDSP basis, grant, and bond fields only on RDSP accounts", () => {
+    const draft = blankWithIdentity();
+    draft.accounts = [
+      {
+        ...newAccountDraft("a_1"),
+        type: "RDSP",
+        name: "RDSP",
+        startBalance: "10000",
+        annualReturn: "5",
+      },
+    ];
+    renderWithI18n(<Harness initial={draft} />);
+
+    const basis = screen.getByLabelText("Starting contribution basis");
+    expect(basis).toHaveValue("0");
+    expect(basis).toHaveAccessibleDescription(
+      /after-tax contributions.*split pro-rata/i,
+    );
+    expect(screen.getByLabelText("Annual grant")).toHaveAccessibleDescription(
+      /\$70,000/i,
+    );
+    expect(screen.getByLabelText("Annual bond")).toHaveAccessibleDescription(
+      /\$20,000/i,
+    );
+    expect(
+      screen.getByText(/LDAP withdrawals can begin at 60/i),
+    ).toBeInTheDocument();
+
+    fireEvent.change(basis, { target: { value: "12000" } });
+    fireEvent.blur(basis);
+    expect(
+      screen.getAllByText(
+        "Contributions in the starting balance cannot exceed the starting balance.",
+      ).length,
+    ).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText("Account type"), {
+      target: { value: "RRSP" },
+    });
+    expect(
+      screen.queryByLabelText("Starting contribution basis"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Annual grant")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Annual bond")).not.toBeInTheDocument();
+  });
+
+  it("edits CPP/QPP disability and converts its entry unit", () => {
+    const draft = blankWithIdentity();
+    const person = draft.household.persons[0]!;
+    person.cppDisabilityAmount = "1000";
+    person.cppDisabilityUnit = "Monthly";
+    person.cppDisabilityStartAge = "55";
+    renderWithI18n(<Harness initial={draft} />);
+
+    const amount = screen.getByLabelText(
+      "CPP/QPP disability benefit (optional)",
+    );
+    const unit = screen.getByLabelText("CPP/QPP disability amount unit");
+    const startAge = screen.getByLabelText(
+      "CPP/QPP disability start age",
+    );
+    expect(amount).toHaveValue("1000");
+    expect(unit).toHaveAccessibleDescription(/\$12,000\.00 a year/i);
+    expect(amount).toHaveAccessibleDescription(/stops at 65/i);
+    expect(startAge).toHaveValue("55");
+    expect(startAge).toHaveAccessibleDescription(/18–64/);
+
+    fireEvent.change(unit, { target: { value: "Annual" } });
+    expect(amount).toHaveValue("12000");
+    expect(unit).toHaveAccessibleDescription(/\$1,000\.00 a month/i);
+
+    fireEvent.change(startAge, { target: { value: "65" } });
+    fireEvent.blur(startAge);
+    expect(
+      screen.getAllByText(
+        "CPP/QPP disability start age: must be at most 64.",
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("warns when CPP/QPP retirement starts before 65 with CPP/QPP disability", () => {
+    const draft = blankWithIdentity();
+    const person = draft.household.persons[0]!;
+    person.cppDisabilityAmount = "1200";
+    person.cppDisabilityStartAge = "55";
+    person.cppStartAge = "60";
+    renderWithI18n(<Harness initial={draft} />);
+
+    expect(
+      screen.getByRole("heading", { name: /Warnings \(1\)/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /CPP\/QPP retirement starts at 65 when CPP\/QPP disability is present\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("adds and edits provincial disability support", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    expect(screen.queryByLabelText("Program name")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add provincial disability support",
+      }),
+    );
+    expect(
+      screen.getByRole("heading", {
+        name: "Provincial disability support",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Owner")).not.toBeInTheDocument();
+
+    const name = screen.getByLabelText("Program name");
+    const amount = screen.getByLabelText("Benefit amount");
+    const unit = screen.getByLabelText("Benefit amount unit");
+    const startAge = screen.getByLabelText("Start age");
+    const endAge = screen.getByLabelText("End age");
+    const indexing = screen.getByLabelText("Indexing share (%)");
+    expect(startAge).toHaveValue("65");
+    expect(endAge).toHaveValue("95");
+    expect(indexing).toHaveValue("0");
+    expect(amount).toHaveAccessibleDescription(
+      /does not test eligibility, income, or asset limits/i,
+    );
+
+    fireEvent.change(name, { target: { value: "ODSP" } });
+    fireEvent.change(amount, { target: { value: "1000" } });
+    expect(unit).toHaveAccessibleDescription(/\$12,000\.00 a year/i);
+    fireEvent.change(unit, { target: { value: "Annual" } });
+    expect(amount).toHaveValue("12000");
+    expect(unit).toHaveAccessibleDescription(/\$1,000\.00 a month/i);
+
+    fireEvent.change(endAge, { target: { value: "60" } });
+    fireEvent.blur(endAge);
+    expect(
+      screen.getAllByText(
+        "End age must be later than start age.",
+      ).length,
+    ).toBeGreaterThan(0);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove provincial support 1" }),
+    );
+    expect(screen.queryByLabelText("Program name")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Add provincial disability support",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the provincial support owner only with a partner", () => {
+    renderWithI18n(<Harness initial={blankWithIdentity()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a partner" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add provincial disability support",
+      }),
+    );
+
+    const owner = screen.getByLabelText("Owner");
+    expect(owner).toHaveValue("person_1");
+    fireEvent.change(owner, { target: { value: "person_2" } });
+    expect(owner).toHaveValue("person_2");
+  });
 });

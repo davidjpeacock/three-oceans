@@ -594,7 +594,9 @@ export type ValidationProblemCode =
   | "lumpSumOutsideSimulation"
   | "expenseOutsideDrawdown"
   | "dcPercentWithoutEarnings"
-  | "cppDisabilityOverlap";
+  | "cppDisabilityOverlap"
+  | "rdspBasisExceedsBalance"
+  | "supportEndAge";
 
 export type ValidationProblem = {
   path: string;
@@ -1080,6 +1082,15 @@ export function zodProblem(
   }
   if (issue.message === "Use an ISO 8601 timestamp with an offset.") {
     return { ...problem, code: "formatTimestamp" };
+  }
+  if (
+    issue.message ===
+    "Contributions in the starting balance cannot exceed the starting balance."
+  ) {
+    return { ...problem, code: "rdspBasisExceedsBalance" };
+  }
+  if (issue.message === "End age must be later than start age.") {
+    return { ...problem, code: "supportEndAge" };
   }
   return problem;
 }

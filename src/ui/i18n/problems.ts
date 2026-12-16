@@ -32,6 +32,12 @@ export function problemDetail(
       return copy.survivorWithoutPartner;
     case "survivorPercentReview":
       return copy.survivorPercentReview;
+    case "cppDisabilityOverlap":
+      return copy.cppDisabilityOverlap;
+    case "rdspBasisExceedsBalance":
+      return copy.rdspBasisExceedsBalance;
+    case "supportEndAge":
+      return copy.supportEndAge;
     case "unknownAccount":
       return copy.unknownAccount(param(problem, "id"));
     case "unknownLoan":

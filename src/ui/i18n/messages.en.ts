@@ -458,6 +458,11 @@ export const en = {
       unknownLoan: (id: string) => `Unknown loan id "${id}".`,
       planEnd:
         "Plan end age must be later than the plan start age.",
+      cppDisabilityOverlap:
+        "CPP/QPP retirement starts at 65 when CPP/QPP disability is present.",
+      rdspBasisExceedsBalance:
+        "Contributions in the starting balance cannot exceed the starting balance.",
+      supportEndAge: "End age must be later than start age.",
       liraUnlockNoAccount:
         "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
       liraUnlockCap: (
@@ -551,6 +556,9 @@ export const en = {
       cppAt65: "CPP/QPP at 65",
       cppUnit: "CPP/QPP amount unit",
       cppStartAge: "CPP/QPP start age",
+      cppDisabilityAmount: "CPP/QPP disability benefit",
+      cppDisabilityUnit: "CPP/QPP disability amount unit",
+      cppDisabilityStartAge: "CPP/QPP disability start age",
       oasAt65: "OAS at 65",
       oasUnit: "OAS amount unit",
       oasStartAge: "OAS start age",
@@ -582,6 +590,18 @@ export const en = {
       annualReturn: "Annual return",
       retirement: "Retirement intent",
       contributor: "Contributor",
+      startingContributionBasis: "Starting contribution basis",
+      annualGrantAmount: "Annual grant",
+      annualBondAmount: "Annual bond",
+    },
+    provincialSupport: {
+      name: "Program name",
+      owner: "Owner",
+      benefitAmount: "Benefit amount",
+      benefitUnit: "Benefit amount unit",
+      startAge: "Start age",
+      endAge: "End age",
+      indexingShare: "Indexing share (%)",
     },
     retirementAllocation: {
       share: "Share moved at drawdown",
@@ -1137,6 +1157,7 @@ export const en = {
       accounts: "Accounts",
       debts: "Debts",
       pensions: "Pensions",
+      disability: "Disability support",
       expenses: "Retirement expenses",
       datedAmounts: "Dated amounts",
       home: "Home purchases",
@@ -1155,7 +1176,7 @@ export const en = {
       assumptions: {
         title: "Assumptions",
         description:
-          "Inflation, the projection length, CPP/QPP and OAS, and the after-tax income target. Benefits and the target store the amount and unit you enter; the model derives the annual value.",
+          "Inflation, the projection length, CPP/QPP and OAS, optional CPP/QPP disability, and the after-tax income target. Benefits and the target store the amount and unit you enter; the model derives the annual value.",
         summary: (inflation: string, target: string) =>
           `${inflation}% inflation · target ${target} a year`,
       },
@@ -1181,6 +1202,13 @@ export const en = {
           "Defined-benefit income, including an optional bridge benefit and CPI indexing.",
         summary: (count: number) =>
           `${count} ${count === 1 ? "pension" : "pensions"}`,
+      },
+      disability: {
+        title: "Provincial disability support",
+        description:
+          "Province-neutral, non-taxable disability income over an age range, with an optional indexing share. The app does not test eligibility, income, or asset limits.",
+        summary: (count: number) =>
+          `${count} ${count === 1 ? "support" : "supports"}`,
       },
       expenses: {
         title: "One-off retirement expenses",
@@ -1236,6 +1264,9 @@ export const en = {
       cppAt65: "CPP/QPP at 65",
       cppUnit: "CPP/QPP amount unit",
       cppStartAge: "CPP/QPP start age",
+      cppDisabilityAmount: "CPP/QPP disability benefit (optional)",
+      cppDisabilityUnit: "CPP/QPP disability amount unit",
+      cppDisabilityStartAge: "CPP/QPP disability start age",
       oasAt65: "OAS at 65",
       oasUnit: "OAS amount unit",
       oasStartAge: "OAS start age",
@@ -1257,6 +1288,9 @@ export const en = {
       employerAnnualCap: "Employer annual cap",
       employerAnnualCapPercent: "Employer annual cap (%)",
       dcConversion: "At retirement, convert to",
+      startingContributionBasis: "Starting contribution basis",
+      annualGrantAmount: "Annual grant",
+      annualBondAmount: "Annual bond",
       annualReturn: "Annual return (%)",
       retirementAllocation: "Retirement allocation",
       retirementAllocationShare: "Share moved at drawdown (%)",
@@ -1298,6 +1332,12 @@ export const en = {
       pensionUnit: "Benefit amount unit",
       bridge: "Bridge to 65",
       indexingShare: "Indexing share of CPI (%)",
+      supportName: "Program name",
+      supportBenefitAmount: "Benefit amount",
+      supportUnit: "Benefit amount unit",
+      supportStartAge: "Start age",
+      supportEndAge: "End age",
+      supportIndexingShare: "Indexing share (%)",
       account: "Account",
     },
     hints: {
@@ -1373,8 +1413,29 @@ export const en = {
         `2026 maximum: ${annual} a year (${monthly} a month) for 40 years of residence in Canada. Most people receive less; replace this with your Service Canada estimate.`,
       cppStartAge:
         "60–70. The model applies the early-start or deferral adjustment.",
+      cppDisability:
+        "Leave blank if you are not receiving CPP/QPP disability. It is taxable, indexed with the plan inflation rate, and stops at 65. CPP/QPP retirement then starts at 65.",
+      cppDisabilityStartAge:
+        "18–64. The benefit stops in the year you turn 65.",
       oasStartAge:
         "65–70. The model applies the deferral adjustment.",
+      rdsp:
+        "RDSP contributions stop after December of the year you turn 59, and LDAP withdrawals can begin at 60. Grants and bonds are added monthly through December of the year you turn 49. The app does not test eligibility or enforce grant and bond limits.",
+      startingContributionBasis:
+        "Part of the starting balance that came from your own after-tax contributions. Regular contributions add to this basis; growth, grants, and bonds do not. Withdrawals are split pro-rata between taxable and non-taxable amounts.",
+      annualGrantAmount:
+        "Optional annual grant (for example, the Canada Disability Savings Grant). You assert the amount; the app does not income-test or match it. It is spread monthly through December of the year you turn 49. The lifetime grant limit is $70,000.",
+      annualBondAmount:
+        "Optional annual bond (for example, the Canada Disability Savings Bond). You assert the amount; the app does not income-test it. It is spread monthly through December of the year you turn 49. The lifetime bond limit is $20,000.",
+      supportName:
+        "Free text, for example ODSP, AISH, or PWD. The app does not check program rules.",
+      supportBenefit:
+        "Province-neutral. Enter the amount received; the app does not test eligibility, income, or asset limits.",
+      supportStartAge: "Age the support begins.",
+      supportEndAge:
+        "Age the support ends; must be later than the start age.",
+      supportIndexingShare:
+        "Share of CPI applied each year. 0% keeps the benefit flat; 100% indexes it fully.",
       annualEquivalent: (amount: string) => `= ${amount} a year.`,
       monthlyEquivalent: (amount: string) => `= ${amount} a month.`,
       roundedAnnual: (previous: string, current: string) =>
@@ -1487,6 +1548,7 @@ export const en = {
       addLoan: "Add loan",
       addLumpSum: "Add lump sum",
       addPension: "Add pension",
+      addProvincialSupport: "Add provincial disability support",
       addDebt: "Add debt",
       addDefinedBenefit: "Add defined-benefit pension",
       addExpense: "Add a retirement expense",
@@ -1497,6 +1559,8 @@ export const en = {
       removeLoan: (title: string) => `Remove loan ${title}`,
       removeLumpSum: (index: number) => `Remove lump sum ${index}`,
       removePension: (title: string) => `Remove pension ${title}`,
+      removeProvincialSupport: (index: number) =>
+        `Remove provincial support ${index}`,
       removeExpense: (index: number) => `Remove expense ${index}`,
       removeDatedAmount: (index: number) => `Remove dated amount ${index}`,
       removeHomePurchase: (index: number) => `Remove home purchase ${index}`,
@@ -1513,7 +1577,7 @@ export const en = {
     noHomePurchases: "No home purchases added yet.",
     noTransfers: "No transfers added yet.",
     emptyAccounts:
-      "No accounts yet. Add an RRSP, TFSA, FHSA, LIRA, LIF, DC pension, RRIF, or taxable account to start the projection.",
+      "No accounts yet. Add an RRSP, TFSA, FHSA, RDSP, LIRA, LIF, DC pension, RRIF, or taxable account to start the projection.",
     accountLegalHint: "This is the account's legal identity, not a label.",
     accountTypeHints: {
       RRSP: "Registered retirement savings plan. A two-person plan can name a contributor for spousal attribution.",
@@ -1574,6 +1638,8 @@ export const en = {
       loan: (index: number) => `Loan ${index}`,
       lumpSum: (index: number) => `Lump sum ${index}`,
       pension: (index: number) => `Pension ${index}`,
+      provincialSupport: (index: number) =>
+        `Provincial support ${index}`,
       expense: (index: number) => `Retirement expense ${index}`,
       datedAmount: (index: number) => `Dated amount ${index}`,
       homePurchase: (index: number) => `Home purchase ${index}`,
