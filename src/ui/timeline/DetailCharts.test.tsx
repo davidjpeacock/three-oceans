@@ -100,4 +100,43 @@ describe("portfolio composition labels", () => {
       ).toBeInTheDocument();
     }
   });
+
+  it("shows RDSP withdrawals as an income source", () => {
+    const base = scenario();
+    const rdspScenario: Scenario = {
+      ...base,
+      household: {
+        ...base.household,
+        persons: base.household.persons.map((person) => ({
+          ...person,
+          planStartAge: 60,
+        })),
+      },
+      accounts: [
+        {
+          id: "a_rdsp",
+          owner: "person_1",
+          name: "Disability savings",
+          type: "RDSP",
+          startBalance: 300_000,
+          contributionAmount: 0,
+          contributionFrequency: "Monthly",
+          annualReturn: 0.04,
+          startingContributionBasis: 100_000,
+          annualGrantAmount: 0,
+          annualBondAmount: 0,
+        },
+      ],
+    };
+    renderWithI18n(
+      <DetailCharts view={buildScenarioView(rdspScenario, TODAY)} />,
+    );
+    const income = screen
+      .getByRole("heading", { name: "Income by source" })
+      .closest("figure");
+    if (!income) throw new Error("missing income chart");
+    expect(
+      within(income).getByRole("list", { name: "Income by source legend" }),
+    ).toHaveTextContent("RDSP");
+  });
 });

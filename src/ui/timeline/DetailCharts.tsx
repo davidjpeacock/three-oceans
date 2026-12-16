@@ -33,6 +33,7 @@ const INCOME_SOURCES = [
   { source: "series.lifDraw", key: "lif", color: chartColors.series[2] },
   { source: "series.rrifDraw", key: "rrif", color: chartColors.series[3] },
   { source: "series.rrspDraw", key: "rrsp", color: chartColors.series[4] },
+  { source: "series.rdspDraw", key: "rdsp", color: chartColors.series[7] },
   {
     source: "series.unlockedLiraDraw",
     key: "unlockedLira",

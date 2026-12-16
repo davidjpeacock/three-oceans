@@ -2654,7 +2654,8 @@ export function ScenarioForm({
                     />
                   </div>
 
-                  {draftAccountEntersDrawdown(account) ? (
+                  {account.type !== "RDSP" &&
+                  draftAccountEntersDrawdown(account) ? (
                     <div
                       className={styles.allocationGroup}
                       role="group"

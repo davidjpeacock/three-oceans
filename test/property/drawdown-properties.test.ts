@@ -424,13 +424,17 @@ describe("drawdown property invariants", () => {
             const withdrawn =
               entry.type === "TFSA"
                 ? numeric(row, `${base}.withdrawal`)
-                : entry.type === "RRSP" || entry.type === "RRIF"
-                  ? numeric(row, `${base}.craMin`) +
+                : entry.type === "RDSP"
+                  ? numeric(row, `${base}.ldapMin`) +
                     numeric(row, `${base}.extraDraw`) +
                     numeric(row, `${base}.overflowDraw`)
-                  : numeric(row, `${base}.minDraw`) +
-                    numeric(row, `${base}.extraDraw`) +
-                    numeric(row, `${base}.overflowDraw`);
+                  : entry.type === "RRSP" || entry.type === "RRIF"
+                    ? numeric(row, `${base}.craMin`) +
+                      numeric(row, `${base}.extraDraw`) +
+                      numeric(row, `${base}.overflowDraw`)
+                    : numeric(row, `${base}.minDraw`) +
+                      numeric(row, `${base}.extraDraw`) +
+                      numeric(row, `${base}.overflowDraw`);
 
             if (
               !Number.isFinite(start) ||

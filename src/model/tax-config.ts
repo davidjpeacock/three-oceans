@@ -268,6 +268,15 @@ export const GIS_2026 = {
 } as const;
 
 /**
+ * Federal RDSP lifetime limits. Grants and bonds are user-asserted; the model
+ * warns when projected deposits exceed these limits but does not enforce them.
+ */
+export const RDSP_LIMITS = {
+  lifetimeGrant: 70_000,
+  lifetimeBond: 20_000,
+} as const;
+
+/**
  * Maximum CPP/QPP retirement pension at 65 for benefits beginning January
  * 2026. Retraite Québec published the same 2026 maximum for the QPP. Monthly is
  * the published amount; the annual figure is twelve months. Source: Canada.ca,

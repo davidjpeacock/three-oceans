@@ -503,6 +503,57 @@ describe("ResultsView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows government columns for disability-only income", () => {
+    const person = SAMPLE_SCENARIO.household.persons[0]!;
+    const scenario: Scenario = {
+      ...SAMPLE_SCENARIO,
+      household: {
+        ...SAMPLE_SCENARIO.household,
+        persons: [
+          {
+            ...person,
+            cpp: { baseAt65: 0, unit: "Annual", startAge: 65 },
+            oas: { baseAt65: 0, unit: "Annual", startAge: 65 },
+            cppDisability: {
+              benefitAmount: 1500,
+              benefitUnit: "Monthly",
+              startAge: 20,
+            },
+          },
+        ],
+      },
+      provincialDisabilitySupports: [
+        {
+          id: "s_1",
+          owner: "person_1",
+          name: "Disability support",
+          benefitAmount: 800,
+          benefitUnit: "Monthly",
+          startAge: 20,
+          endAge: 65,
+          indexingShare: 0,
+        },
+      ],
+    };
+
+    renderWithI18n(
+      <ResultsView
+        scenario={scenario}
+        today={TODAY}
+        onStrategyChange={strategyChange}
+        title="Disability income"
+        description="CPP/QPP disability and provincial support."
+      />,
+    );
+
+    expect(
+      screen.getByRole("columnheader", { name: "CPP/QPP disability" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Provincial disability support" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders per-person columns only for a two-person household", () => {
     const couple = SAMPLE_SCENARIOS.find(
       (sample) => sample.id === "couple-retiring-together",

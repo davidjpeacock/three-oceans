@@ -47,6 +47,7 @@ describe("sample scenarios", () => {
     "first-home-purchase": true,
     "first-home-near-retirement": false,
     "workplace-dc-pension": true,
+    "rdsp-disability-income": true,
   };
 
   it("round-trips every sample through the schema", () => {
@@ -508,6 +509,41 @@ describe("sample scenarios", () => {
         snowball.totalInterestPaid,
       );
     }
+  });
+
+  it("models the RDSP and disability income sample", () => {
+    const sample = SAMPLE_SCENARIOS.find(
+      (entry) => entry.id === "rdsp-disability-income",
+    );
+    if (!sample) throw new Error("missing rdsp-disability-income sample");
+    const projection = buildProjection(sample.scenario, TODAY);
+    const rdspMonth = projection.months[0];
+    expect(rdspMonth?.ym).toBe("2027-01");
+    expect(rdspMonth?.netFlows["a_rdsp"]).toBeCloseTo(
+      300 + (3500 + 1000) / 12,
+      6,
+    );
+    expect(projection.accountBasisBalances.get("a_rdsp")?.[0]).toBe(
+      30300,
+    );
+
+    const drawdown = buildDrawdown(sample.scenario, TODAY, projection);
+    expect(drawdown.firstDrawdownCalendarYear).toBe(2044);
+    const first = drawdown.rows[0];
+    expect(Number(first?.values["gov.cppDisability"] ?? 0)).toBeGreaterThan(
+      0,
+    );
+    expect(
+      Number(first?.values["gov.provincialSupport"] ?? 0),
+    ).toBeGreaterThan(0);
+    expect(Number(first?.values["account.a_rdsp.ldapMin"] ?? 0)).toBeGreaterThan(
+      0,
+    );
+    const at65 = drawdown.rows.find(
+      (row) => Number(row.values["timeline.age"] ?? 0) === 65,
+    );
+    expect(Number(at65?.values["gov.cppDisability"] ?? 0)).toBe(0);
+    expect(Number(at65?.values["gov.cpp"] ?? 0)).toBeGreaterThan(0);
   });
 
   it("switches each account in the staggered allocation sample at its own entry", () => {

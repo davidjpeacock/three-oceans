@@ -943,7 +943,9 @@ export type RetirementAllocationPreview = {
 export function retirementAllocationPreview(
   account: AccountDraft,
 ): RetirementAllocationPreview | null {
-  if (!draftAccountEntersDrawdown(account)) return null;
+  if (account.type === "RDSP" || !draftAccountEntersDrawdown(account)) {
+    return null;
+  }
   const share = parsePercent(account.retirementAllocationShare);
   const moved = parsePercent(account.retirementAllocationReturn);
   const current = parsePercent(account.annualReturn);
@@ -973,6 +975,7 @@ function accountCandidate(account: AccountDraft): Record<string, unknown> {
   const vehicle = account.vehicle.trim();
   if (vehicle) base["vehicle"] = vehicle;
   if (
+    account.type !== "RDSP" &&
     draftAccountEntersDrawdown(account) &&
     (account.retirementAllocationShare.trim() ||
       account.retirementAllocationReturn.trim())

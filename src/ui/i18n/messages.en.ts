@@ -102,6 +102,11 @@ export const en = {
       description:
         "A late first home funded by an FHSA and a $60,000 HBP withdrawal; the repayments overlap an early retirement and the plan falls short.",
     },
+    "rdsp-disability-income": {
+      name: "RDSP and disability income",
+      description:
+        "An RDSP with grants and bonds, CPP/QPP disability, and provincial disability support bridging to retirement at 60.",
+    },
   } as Readonly<Record<string, SampleCopy>>,
   meta: {
     title: "Three Oceans — Canadian Retirement & Debt Wayfinder",
@@ -166,23 +171,26 @@ export const en = {
     ],
     modelsHeading: "What it models",
     models: [
-      "Accumulation: monthly compounding, employee and employer DC contributions in dollars or as a percentage of salary, an employer annual cap, dated account events and transfers, and opening balances.",
-      "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, the OAS age-75 increase and clawback, RRIF/LIF minimums and maximums, and spousal RRSP attribution when a contributor is named.",
+      "Accumulation: monthly compounding, employee and employer DC contributions in dollars or as a percentage of salary, an employer annual cap, RDSP after-tax contribution basis with user-asserted grants and bonds through age 49, dated account events and transfers, and opening balances.",
+      "Retirement income: RRSP/RRIF, LIRA/LIF, DC conversion, RDSP LDAP minimums and caps from age 60, TFSA retirement intent, DB pensions, CPP/QPP and OAS start-age adjustments, CPP/QPP disability through age 64, provincial disability support, the OAS age-75 increase and clawback, RRIF/LIF minimums and maximums, and spousal RRSP attribution when a contributor is named.",
       "Spending and debt: an indexed after-tax target, debt payments while debt remains, one-off retirement expenses, HBP repayments, avalanche or snowball payoff, lump sums, and rollover after payoff.",
       "Home purchases: HBP and FHSA withdrawals, direct transfers, the HBP repayment schedule, and the FHSA participation deadline.",
-      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, GIS, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
+      "Tax and capacity: 2026 federal and provincial/territorial tax, the federal age credit, two-person tax returns, pension splitting, separate taxable, OAS-recovery, and GIS income measures, GIS, and the survivor transition when a partner is added, Ontario surtax and health premium, OAS recovery, sustainable income, contribution and return solves, and shortfall years.",
     ],
     scopeHeading: "What it does not model",
     scope: [
       "Spousal RRSP attribution is modelled for an RRSP with a named contributor: withdrawals are reported on the contributor's return when the contributor made a contribution in the withdrawal year or either of the two preceding years, up to those contributions. Contributions before the plan start and monthly, dated, or rollover contributions after the annuitant's plan start are not recorded; HBP repayments continue on their schedule. Joint accounts, general income attribution, and estate planning are not modelled. Add a partner to compute a two-person plan.",
-      "Drawdown covers registered retirement accounts, TFSAs marked for retirement, DC pension accounts, and DB pensions. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
+      "Drawdown covers registered retirement accounts, RDSPs, TFSAs marked for retirement, DC pension accounts, DB pensions, CPP/QPP disability, and user-asserted provincial disability support. Non-Registered accounts are projection-only; capital gains, dividends, and interest sequencing are outside the model.",
+      "RDSP grants and bonds are user assertions. Eligibility, income tests, matching formulas, and lifetime limits are not enforced, though projected grants above $70,000 or bonds above $20,000 produce warnings. Pre-60 holdback and AHA rules, grant and bond recapture, estate payout, estate tax, and RDSP rollover to a survivor are not modelled.",
+      "CPP/QPP disability eligibility, medical adjudication, child benefits, and retroactive payments are not modelled. CPP/QPP retirement cannot start before 65 while CPP/QPP disability is present; an earlier selected start age is warned and treated as 65.",
+      "Provincial disability support is province-neutral and user-asserted. Program eligibility, income and asset tests, benefit formulas, and retroactive payments are not modelled.",
       "Home purchases happen before drawdown only. The home is not an asset, so the portfolio balance falls at purchase and excludes both the home and any mortgage.",
       "HBP and FHSA eligibility, participation room, contribution room, first-time-buyer status, and statutory caps are user assertions. The app does not check them.",
       "Non-qualifying FHSA withdrawals, excess FHSA amounts, the 1% monthly FHSA tax, early HBP repayments, and per-year custom HBP schedules are not modelled. The age-71 HBP rule uses the spread-over-remaining-years option only.",
       "A DC pension converts at drawdown start. Employee and employer contributions can be dollars or a salary percentage, with an optional employer annual cap. Locked DC balances use the LIF jurisdiction and LIRA unlock percentage; unlocked DC balances follow RRSP treatment until the RRSP conversion age. Direct DC-to-RRIF transfers, annuity purchases, contribution room, the pension adjustment, vesting, salary growth, employer match formulas, and per-account conversion settings are not modelled.",
       "LIRA and locked DC unlocking are modelled as a tax-deferred RRSP transfer. Cash unlocking, small-balance, hardship, and shortened-life-expectancy routes are not modelled.",
       "The conversion year is a full calendar year; first-year LIF maximums are not prorated for a mid-year conversion. LIF maximum schedules and CRA factors use fixed tables; verify them against the applicable jurisdiction.",
-      "Provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. GIS uses one linear phase-out; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
+      "Other provincial income supplements, provincial age credits, the pension income credit, and provincial low-income reductions are not modelled. GIS uses one linear phase-out; the separate top-up phase, earnings exemption, Allowance, and prior-year income test are not modelled. Ontario Health Premium thresholds are nominal and not inflation-indexed.",
       "Returns and inflation are fixed assumptions: one nominal annual return per account and one inflation rate. There is no market volatility, sequence-of-returns risk, account fee, variable rate, new borrowing, or change to minimum payments.",
       "The capacity report is deterministic and assumption-driven. It names no product, provider, or vehicle allocation, and it is not financial, tax, or legal advice.",
     ],
@@ -229,6 +237,21 @@ export const en = {
           "A taxable account. It is projected before retirement but is not part of drawdown, and its capital gains, dividends, and interest are not taxed.",
       },
       {
+        term: "RDSP",
+        definition:
+          "A Registered Disability Savings Plan. After-tax contributions stop after the year you turn 59; withdrawals start at 60 with the LDAP minimum and a 10% conservative maximum. Withdrawals are split pro-rata between taxable and non-taxable amounts using the tracked contribution basis, are excluded from the OAS clawback and GIS income tests, and the account does not roll to a survivor.",
+      },
+      {
+        term: "CPP/QPP disability",
+        definition:
+          "An optional taxable benefit from a personal start age through age 64, indexed with the plan. It is included in tax, OAS recovery, and GIS income. When present, CPP/QPP retirement cannot start before 65.",
+      },
+      {
+        term: "Provincial disability support",
+        definition:
+          "User-asserted, province-neutral non-taxable disability income over an age range with optional indexing. It counts toward net income and the OAS recovery base, is excluded from taxable income and GIS income, and does not test eligibility, income, or assets.",
+      },
+      {
         term: "HBP",
         definition:
           "The Home Buyers' Plan. An RRSP withdrawal for a first home, repaid over 15 years; a missed repayment becomes taxable income.",
@@ -251,7 +274,7 @@ export const en = {
       {
         term: "Survivor transition",
         definition:
-          "The year after the earlier plan end, when the plan continues for the surviving partner. Registered and TFSA balances roll over, the deceased person's CPP/OAS and DB lifetime pension stop, survivor benefits begin, and spending steps to the survivor percentage.",
+          "The year after the earlier plan end, when the plan continues for the surviving partner. Registered and TFSA balances roll over except an RDSP, the deceased person's CPP/OAS, CPP/QPP disability, provincial support, and DB lifetime pension stop, survivor benefits begin, and spending steps to the survivor percentage.",
       },
       {
         term: "Projection",
@@ -291,12 +314,12 @@ export const en = {
       {
         term: "GIS",
         definition:
-          "A non-taxable federal benefit for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income excluding OAS and GIS; TFSA withdrawals do not count.",
+          "A non-taxable federal benefit for low-income OAS recipients. Modelled at single, couple-both-OAS, and couple-one-OAS rates using current-year income before OAS and GIS; TFSA withdrawals, RDSP withdrawals, and provincial disability support do not count, while CPP/QPP disability does.",
       },
       {
         term: "OAS clawback",
         definition:
-          "The OAS recovery tax: 15% of income above the indexed annual threshold, capped at OAS received.",
+          "The OAS recovery tax: 15% of net world retirement income above the indexed annual threshold, capped at OAS received. The base includes provincial disability support and excludes RDSP withdrawals and GIS.",
       },
       {
         term: "Portfolio balance",
@@ -463,6 +486,10 @@ export const en = {
       rdspBasisExceedsBalance:
         "Contributions in the starting balance cannot exceed the starting balance.",
       supportEndAge: "End age must be later than start age.",
+      rdspGrantLimit:
+        "Projected RDSP grants exceed the $70,000 lifetime limit.",
+      rdspBondLimit:
+        "Projected RDSP bonds exceed the $20,000 lifetime limit.",
       liraUnlockNoAccount:
         "A LIRA unlock percentage has no LIRA, LIF, or locked DC account to apply to.",
       liraUnlockCap: (
@@ -861,6 +888,7 @@ export const en = {
     lif: "LIF",
     rrif: "RRIF",
     rrsp: "RRSP",
+    rdsp: "RDSP",
     unlockedLira: "Unlocked LIRA",
     tfsa: "TFSA",
     netIncome: "Net income",

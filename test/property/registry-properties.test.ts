@@ -182,7 +182,9 @@ describe("column registry property invariants", () => {
           if (
             column.label.kind === "accountDraw" &&
             (column.label.field === "craMinRate" ||
-              column.label.field === "lifMaxRate")
+              column.label.field === "lifMaxRate" ||
+              column.label.field === "ldapMinRate" ||
+              column.label.field === "ldapMaxRate")
           ) {
             expect(column.format).toBe("percent");
           }
