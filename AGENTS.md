@@ -44,11 +44,28 @@ is a design change, not a refactor.
   `model/dates.ts` and `model/parse.ts`; never timezone-dependent `Date`
   parsing.
 - **Account type is legal fact.** `type` is `RRSP`, `RRIF`, `LIRA`, `LIF`, `DC`,
-  `TFSA`, `FHSA`, or `Non-Registered`. Never infer it from a name or vehicle.
+  `TFSA`, `FHSA`, `RDSP`, or `Non-Registered`. Never infer it from a name or
+  vehicle.
 - **A DC pension is an account, not a DB pension.** It accumulates employee and
   employer contributions, then converts at drawdown start to a LIF or unlocked
   RRSP path chosen by the required `conversion` field. Its drawdown behaviour is
   selected in `buildDrawdownAccounts()`; `accountState()` stays behaviour-driven.
+- **An RDSP is a legal account with after-tax basis.** The projection tracks
+  after-tax contribution basis separately from grants, bonds, and growth;
+  contributions stop after December of the year the owner turns 59, and
+  user-asserted grants and bonds are added monthly through age 49. Drawdown
+  starts LDAP withdrawals in
+  the year the owner turns 60 using `1 / (max(80, age) + 3 − age)` and a 10%
+  maximum, splits withdrawals pro-rata by taxable share, excludes them from the
+  OAS clawback and GIS measures, and ends the account at the first death rather
+  than rolling it to a survivor. Projected grants above `$70,000` or bonds above
+  `$20,000` warn but do not block.
+- **Disability income is explicit.** Optional CPP/QPP disability is taxable,
+  indexed, stops at 65, and starts CPP/QPP retirement no earlier than 65 with a
+  warning for earlier selected ages. Provincial disability support is
+  user-asserted, non-taxable cash over an age range with optional indexing; it
+  counts in the OAS recovery base but not taxable income or GIS. Neither rule
+  tests eligibility or program formulas.
 - **Membership is derived once.** `entersDrawdown()` is the only drawdown
   membership rule. TFSA carries a `retirement` intent flag; `FHSA` and
   `Non-Registered` are projection-only. An FHSA must be transferred or withdrawn
@@ -60,8 +77,8 @@ is a design change, not a refactor.
 - **No silent defaults.** A missing birthdate, province, income, or invalid
   conversion setting is a validation error. Never fabricate a value.
 - **Tax rules are data.** `model/tax-config.ts` owns `TAX_CONFIG_2026`, the OAS
-  clawback parameters, the CRA minimum table, and the LIRA unlock caps. New
-  tax-year rules go there.
+  clawback parameters, the CRA minimum table, the LIRA unlock caps, `GIS_2026`,
+  and `RDSP_LIMITS`. New tax-year rules go there.
 - **Tax and benefit scope is deliberate.** A proposed tax or benefit rule must
   pass the scope test in `doc/METHODOLOGY.md` §7 before it enters the engine.
   Elective rules enter as explicit inputs or documented defaults, never as an
@@ -73,16 +90,20 @@ is a design change, not a refactor.
   drawdown reads the full persons array.
 - **Survivor rules are explicit.** The earlier plan end is the last full year
   together; the survivor transition starts the following January. Registered
-  and TFSA balances roll over tax-free, and rolled locked accounts keep the
-  deceased’s jurisdiction and age schedule. Survivor spending, CPP survivor, and
-  DB survivor percentages are explicit inputs and are never optimised. The
-  deceased’s return and financial columns are zero in survivor years.
-- **GIS is non-taxable and income-tested.** Countable income is current-year
-  taxable income excluding OAS and GIS; TFSA withdrawals do not count. Use the
-  single, couple-both-OAS, and couple-one-OAS categories from `GIS_2026`, with
-  one linear phase-out between the published maximum and cutoff. The survivor is
-  tested as a single person. GIS never enters taxable income, the OAS clawback,
-  or an optimiser.
+  and TFSA balances roll over tax-free, except RDSPs which end at death; rolled
+  locked accounts keep the deceased’s jurisdiction and age schedule. Survivor
+  spending, CPP survivor, and DB survivor percentages are explicit inputs and
+  are never optimised. The deceased’s return and financial columns are zero in
+  survivor years.
+- **GIS is non-taxable and income-tested.** Countable income uses the separate
+  GIS measure: current-year income before OAS and GIS, including taxable income
+  sources and CPP/QPP disability, excluding TFSA withdrawals, RDSP withdrawals,
+  and provincial disability support. The OAS recovery base similarly excludes
+  RDSP withdrawals and includes provincial support. Use the single,
+  couple-both-OAS, and couple-one-OAS categories from `GIS_2026`, with one linear
+  phase-out between the published maximum and cutoff. The survivor is tested as
+  a single person. GIS never enters taxable income, the OAS clawback, or an
+  optimiser.
 - **Balances are keyed.** Projection exposes balances by account id and
   `openingBalances`; drawdown consumes those keys. Column positions belong to
   the UI registry, never to the engine.
@@ -106,10 +127,10 @@ is a design change, not a refactor.
   amount is never stored. A term over 360 months or a payment that does not
   cover interest is a validation error.
 - **Contribution eligibility is legal fact.** `RRSP`, `DC`, `TFSA`, `FHSA`,
-  and `Non-Registered` accept regular contributions. `RRIF`, `LIRA`, and `LIF`
-  do not; their schema shapes omit the fields and the projection treats them as
-  zero. Switching an account to an ineligible type clears the contribution
-  amount and frequency.
+  `RDSP`, and `Non-Registered` accept regular contributions. `RRIF`, `LIRA`, and
+  `LIF` do not; their schema shapes omit the fields and the projection treats
+  them as zero. Switching an account to an ineligible type clears the
+  contribution amount and frequency.
 - **Retirement allocation is a drawdown blend.** An account may carry one
   `retirementAllocation` with `share`, `annualReturn`, and an optional `vehicle`.
   Drawdown uses the share-weighted return from the account's entry year; the

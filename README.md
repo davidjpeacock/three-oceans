@@ -19,24 +19,31 @@ and published from a tag-triggered GitHub Pages workflow.
   with a derived payment, top-ups at a chosen cadence, targeted and general lump
   sums, minimums-only baselines, and freed-payment rollover into investments.
 - **Accumulation:** monthly compounding across unlimited accounts with scheduled
-  contributions on RRSP, DC, TFSA, FHSA, and Non-Registered accounts, withdrawals,
-  and debt rollover inflows. Contribution amounts store the entered cadence and
-  use the monthly equivalent; RRSP contributions stop after the owner's RRSP
-  conversion year. DC pension accounts add employee and employer contributions in
+  contributions on RRSP, DC, TFSA, FHSA, RDSP, and Non-Registered accounts,
+  withdrawals, and debt rollover inflows. Contribution amounts store the entered
+  cadence and use the monthly equivalent; RRSP contributions stop after the
+  owner's RRSP conversion year and RDSP contributions stop after the year the
+  owner turns 59. RDSPs track starting contribution basis separately, and
+  user-asserted grants and bonds are added monthly through age 49 with lifetime
+  limit warnings. DC pension accounts add employee and employer contributions in
   dollars or as a percentage of salary, apply an optional employer annual cap,
   and convert at retirement.
 - **Home purchases:** Home Buyers' Plan and FHSA qualifying withdrawals, HBP
   repayment schedules with taxable shortfalls, and tax-free FHSA/RRSP transfers.
   Eligibility and contribution room are user assertions, not calculations.
-- **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, DC pension, TFSA,
-  CPP/QPP, OAS, and defined-benefit pension cash flow for one or two people,
-  including staggered retirements and a survivor transition. An account can
-  carry a retirement allocation that blends its accumulation return with a
-  post-drawdown return. The target steps down when a retirement debt is cleared,
-  and dated one-off retirement expenses are added to their containing year.
+- **Retirement drawdown:** year-by-year RRSP/RRIF, LIRA/LIF, DC pension, RDSP,
+  TFSA, CPP/QPP, OAS, CPP/QPP disability, provincial disability support, and
+  defined-benefit pension cash flow for one or two people, including staggered
+  retirements and a survivor transition. RDSPs draw from age 60 with the LDAP
+  minimum and conservative cap, split withdrawals pro-rata using contribution
+  basis, and do not roll to a survivor. An account can carry a retirement
+  allocation that blends its accumulation return with a post-drawdown return.
+  The target steps down when a retirement debt is cleared, and dated one-off
+  retirement expenses are added to their containing year.
 - **Canadian tax:** 2026 federal and all 13 provincial/territorial brackets,
   the federal age credit, Ontario surtax and health premium, Quebec federal
-  abatement, OAS clawback, GIS for single and couple households, CRA minimums,
+  abatement, OAS clawback, GIS for single and couple households, separate
+  taxable, OAS-recovery, and GIS income measures, CRA minimums, RDSP limits,
   jurisdictional LIF maximums, and spousal RRSP attribution for a named
   contributor.
 - **One timeline:** monthly pre-retirement, annual drawdown, separate debt and
